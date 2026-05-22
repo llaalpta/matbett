@@ -62,7 +62,7 @@ function SinglePhaseRewardsSection({
       : phaseAccess.structureLockedReason;
 
   return (
-    <div className="mt-6 border-t pt-6">
+    <div className="space-y-3">
       <PhaseRewardsTable
         rewards={phaseServerData?.rewards ?? []}
         phaseId={phaseServerData?.id}
@@ -169,7 +169,7 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
     <form
       ref={formRef}
       onSubmit={handleSubmit(onFormSubmit, focusFirstInvalidField)}
-      className="space-y-6 pb-24"
+      className="space-y-5"
       noValidate
     >
       <ValidationErrorBanner<PromotionFormData>
@@ -203,16 +203,16 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
 
       {!isSinglePhase && (
         <div className="space-y-4">
-          <div className="flex flex-row items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <TypographyH2>Fases de la promoción</TypographyH2>
-            <Button type="button" variant="outline" onClick={addPhase}>
+            <Button type="button" variant="outline" size="sm" onClick={addPhase}>
               + Añadir fase
             </Button>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-4">
             {phasesFieldArray.fields.map((field, index) => (
-              <div key={field.id} className="rounded-lg border bg-card p-4">
+              <div key={field.id} className="space-y-3">
                 <PhaseForm
                   phaseIndex={index}
                   onRemove={
@@ -238,7 +238,7 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
         showBackButton={showBackButton}
         backHref={backHref}
         backToLabel={backToLabel}
-        saveLabel={isEditing ? "Actualizar promoción" : "Registrar Promoción"}
+        saveLabel={isEditing ? "Actualizar promoción" : "Registrar promoción"}
         discardLabel="Descartar"
       />
 
@@ -246,8 +246,8 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
         open={showConfirmDialog}
         onOpenChange={handleConfirmDialogOpenChange}
         title="Cambiar a fase única"
-        description="Se eliminaran las fases adicionales. Continuar?"
-        confirmText="Si"
+        description="Se eliminarán las fases adicionales. ¿Continuar?"
+        confirmText="Sí"
         cancelText="Cancelar"
         onConfirm={handleConfirmToggle}
       />

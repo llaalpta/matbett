@@ -33,17 +33,94 @@ export class BookmakerAccountRepository {
 
   async count(
     userId: string,
-    options?: {
-      where?: Prisma.BookmakerAccountWhereInput;
-    },
+    where: Prisma.BookmakerAccountWhereInput = {},
     tx: Prisma.TransactionClient = prisma,
   ) {
-    const where: Prisma.BookmakerAccountWhereInput = {
+    const resolvedWhere: Prisma.BookmakerAccountWhereInput = {
       userId,
-      ...(options?.where ?? {}),
+      ...where,
     };
 
-    return tx.bookmakerAccount.count({ where });
+    return tx.bookmakerAccount.count({ where: resolvedWhere });
+  }
+
+  async countPromotionsByAccount(
+    userId: string,
+    accountIds: string[],
+    tx: Prisma.TransactionClient = prisma,
+  ) {
+    if (accountIds.length === 0) {
+      return [];
+    }
+
+    return tx.promotion.groupBy({
+      by: ['bookmakerAccountId'],
+      where: {
+        userId,
+        bookmakerAccountId: { in: accountIds },
+      },
+      _count: { _all: true },
+    });
+  }
+
+  async countDepositsByAccount(
+    userId: string,
+    accountIds: string[],
+    tx: Prisma.TransactionClient = prisma,
+  ) {
+    if (accountIds.length === 0) {
+      return [];
+    }
+
+    return tx.deposit.groupBy({
+      by: ['bookmakerAccountId'],
+      where: {
+        userId,
+        bookmakerAccountId: { in: accountIds },
+      },
+      _count: { _all: true },
+    });
+  }
+
+  async countBetsByAccount(
+    userId: string,
+    accountIds: string[],
+    tx: Prisma.TransactionClient = prisma,
+  ) {
+    if (accountIds.length === 0) {
+      return [];
+    }
+
+    return tx.bet.groupBy({
+      by: ['bookmakerAccountId'],
+      where: {
+        userId,
+        bookmakerAccountId: { in: accountIds },
+      },
+      _count: { _all: true },
+    });
+  }
+
+  async findDistinctBetBatchesByAccount(
+    userId: string,
+    accountIds: string[],
+    tx: Prisma.TransactionClient = prisma,
+  ) {
+    if (accountIds.length === 0) {
+      return [];
+    }
+
+    return tx.bet.findMany({
+      where: {
+        userId,
+        bookmakerAccountId: { in: accountIds },
+      },
+      distinct: ['bookmakerAccountId', 'batchId'],
+      select: {
+        bookmakerAccountId: true,
+        batchId: true,
+      },
+    });
   }
 
   async findById(

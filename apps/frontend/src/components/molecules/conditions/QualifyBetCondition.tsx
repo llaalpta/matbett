@@ -9,16 +9,17 @@ import {
   useWatch,
 } from "react-hook-form";
 
-import { CheckboxField, InputField } from "@/components/atoms";
+import { BooleanSelectField, InputField } from "@/components/atoms";
 import {
-  BetLiveOddsCheckbox,
+  BetLiveOddsPolicySelect,
   BetOddsRestrictionFields,
-  BetOnlyFirstBetCheckbox,
+  BetOnlyFirstBetPolicySelect,
   BetRequiredOutcomeField,
   BetStakeRestrictionFields,
   BetTextRestrictionsFields,
   type BetRestrictionsPaths,
 } from "@/components/molecules/BetRestrictionsBlock";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 export interface QualifyBetConditionPaths<T extends FieldValues>
   extends BetRestrictionsPaths<T> {
@@ -49,11 +50,13 @@ export interface QualifyBetConditionPaths<T extends FieldValues>
 interface QualifyBetConditionProps<T extends FieldValues> {
   control: Control<T>;
   paths: QualifyBetConditionPaths<T>;
+  density?: "default" | "compact";
 }
 
 export function QualifyBetCondition<T extends FieldValues>({
   control,
   paths,
+  density = "default",
 }: QualifyBetConditionProps<T>) {
   const contributesToRewardValue = useWatch({
     control,
@@ -99,6 +102,12 @@ export function QualifyBetCondition<T extends FieldValues>({
     returnPercentage > 0 && maxRewardAmount > 0
       ? maxRewardAmount / (returnPercentage / 100)
       : undefined;
+  const isCompact = density === "compact";
+  const fieldSize = isCompact ? "sm" : "md";
+  const labelClassName = isCompact
+    ? "text-muted-foreground text-[11px] font-medium leading-none"
+    : undefined;
+  const gridDensity = isCompact ? "compact" : "default";
 
   useEffect(() => {
     if (!allowRetries && maxAttempts !== 1) {
@@ -107,68 +116,94 @@ export function QualifyBetCondition<T extends FieldValues>({
   }, [allowRetries, maxAttempts, maxAttemptsController.field]);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <CheckboxField<T>
+    <div className={isCompact ? "space-y-3" : "space-y-4"}>
+      <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <BooleanSelectField<T>
           control={control}
           name={paths.allowRetries}
-          label="Se permiten reintentos si falla la condición"
+          label="Reintentos"
+          labelClassName={labelClassName}
+          options={[
+            { value: false, label: "No permitidos" },
+            { value: true, label: "Permitidos" },
+          ]}
+          size={fieldSize}
           onValueChange={(checked) => {
             if (!checked) {
               maxAttemptsController.field.onChange(1);
             }
           }}
         />
-        <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
-        <BetOnlyFirstBetCheckbox<T> path={paths.onlyFirstBetCounts} />
-        <CheckboxField<T>
+        <BetLiveOddsPolicySelect<T>
+          path={paths.allowLiveOddsChanges}
+          labelClassName={labelClassName}
+          size={fieldSize}
+        />
+        <BetOnlyFirstBetPolicySelect<T>
+          path={paths.onlyFirstBetCounts}
+          labelClassName={labelClassName}
+          size={fieldSize}
+        />
+        <BooleanSelectField<T>
           control={control}
           name={paths.allowMultipleBets}
-          label="Se permiten apuestas combinadas"
+          label="Apuestas combinadas"
+          labelClassName={labelClassName}
+          options={[
+            { value: false, label: "No permitidas" },
+            { value: true, label: "Permitidas" },
+          ]}
+          size={fieldSize}
         />
-      </div>
+      </FormFieldGrid>
 
       {!contributesToRewardValue ? (
-        <div className="space-y-4">
+        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
           <InputField<T>
             control={control}
             name={paths.targetStake}
             label="Stake requerido para cumplir condición (EUR)"
+            labelClassName={labelClassName}
             type="number"
             step={1}
             min={0}
             placeholder="50"
             required
+            size={fieldSize}
           />
-        </div>
+        </FormFieldGrid>
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className={isCompact ? "space-y-2" : "space-y-4"}>
+          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
             <InputField<T>
               control={control}
               name={paths.returnPercentage}
               label="Porcentaje de retorno sobre stake (%)"
+              labelClassName={labelClassName}
               type="number"
               step={0.01}
               min={0}
               max={100}
               placeholder="50"
               required
+              size={fieldSize}
             />
             <InputField<T>
               control={control}
               name={paths.maxRewardAmount}
               label="Recompensa máxima obtenible (EUR)"
+              labelClassName={labelClassName}
               type="number"
               step={0.01}
               min={0}
               placeholder="50"
               required
+              size={fieldSize}
             />
-          </div>
+          </FormFieldGrid>
 
           {optimalStake ? (
-            <div className="rounded-md bg-blue-50 p-3 text-sm dark:bg-blue-950">
+            <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs dark:bg-blue-950">
               <p className="font-medium text-blue-900 dark:text-blue-100">
                 Stake optimo: EUR{optimalStake.toFixed(2)}
               </p>
@@ -187,20 +222,25 @@ export function QualifyBetCondition<T extends FieldValues>({
         </div>
       )}
 
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className={isCompact ? "space-y-3" : "space-y-4"}>
+        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
           <InputField<T>
             control={control}
             name={paths.maxAttempts}
             label="Numero máximo de intentos"
+            labelClassName={labelClassName}
             type="number"
             placeholder="3"
             min={1}
             step={1}
             disabled={!allowRetries}
+            size={fieldSize}
           />
-          <BetRequiredOutcomeField<T> path={paths.requiredBetOutcome} />
-        </div>
+          <BetRequiredOutcomeField<T>
+            path={paths.requiredBetOutcome}
+            density={density}
+          />
+        </FormFieldGrid>
 
         {contributesToRewardValue ? (
           <BetStakeRestrictionFields<T>
@@ -208,6 +248,7 @@ export function QualifyBetCondition<T extends FieldValues>({
               stakeMin: paths.stakeMin,
               stakeMax: paths.stakeMax,
             }}
+            density={density}
           />
         ) : null}
 
@@ -216,41 +257,50 @@ export function QualifyBetCondition<T extends FieldValues>({
             oddsMin: paths.oddsMin,
             oddsMax: paths.oddsMax,
           }}
+          density={density}
         />
 
         {allowMultipleBets ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
             <InputField<T>
               control={control}
               name={paths.multipleMinSelections}
               label="Número mínimo de selecciones en apuestas combinadas"
+              labelClassName={labelClassName}
               type="number"
               placeholder="2"
+              size={fieldSize}
             />
             <InputField<T>
               control={control}
               name={paths.multipleMaxSelections}
               label="Numero máximo de selecciones en apuestas combinadas"
+              labelClassName={labelClassName}
               type="number"
               placeholder="Sin límite"
+              size={fieldSize}
             />
             <InputField<T>
               control={control}
               name={paths.multipleMinOddsPerSelection}
               label="Cuota mínima permitida por selección en apuestas combinadas"
+              labelClassName={labelClassName}
               type="number"
               step={0.01}
               placeholder="1.20"
+              size={fieldSize}
             />
             <InputField<T>
               control={control}
               name={paths.multipleMaxOddsPerSelection}
               label="Cuota máxima permitida por selección en apuestas combinadas"
+              labelClassName={labelClassName}
               type="number"
               step={0.01}
               placeholder="Sin límite"
+              size={fieldSize}
             />
-          </div>
+          </FormFieldGrid>
         ) : null}
       </div>
 
@@ -260,6 +310,7 @@ export function QualifyBetCondition<T extends FieldValues>({
           selectionRestrictions: paths.selectionRestrictions,
           otherRestrictions: paths.otherRestrictions,
         }}
+        density={density}
       />
     </div>
   );

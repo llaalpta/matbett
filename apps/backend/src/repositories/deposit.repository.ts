@@ -33,14 +33,21 @@ const depositQualifyConditionInclude = {
   promotion: {
     select: {
       bookmakerAccountId: true,
+      status: true,
     },
   },
   rewards: {
     select: {
       id: true,
+      status: true,
       valueType: true,
       phaseId: true,
       promotionId: true,
+      phase: {
+        select: {
+          status: true,
+        },
+      },
     },
   },
 } satisfies Prisma.RewardQualifyConditionInclude;

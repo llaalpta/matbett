@@ -7,6 +7,9 @@ import { useParams, useRouter } from "next/navigation";
 import { CenteredErrorState } from "@/components/feedback";
 import { BookmakerAccountForm } from "@/components/molecules";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   useBookmakerAccount,
   useUpdateBookmakerAccount,
@@ -45,28 +48,20 @@ export default function EditBookmakerAccountPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando cuenta...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando cuenta..." />;
   }
 
   if (error || !account) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="Cuenta no encontrada."
-          onRetry={() => {
-            void refetch();
-          }}
-          backHref="/bookmaker-accounts"
-          backLabel="Volver a cuentas"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="Cuenta no encontrada."
+        onRetry={() => {
+          void refetch();
+        }}
+        backHref="/bookmaker-accounts"
+        backLabel="Volver a cuentas"
+      />
     );
   }
 
@@ -74,32 +69,29 @@ export default function EditBookmakerAccountPage() {
   const accountTypeLabel = getBookmakerAccountTypeLabel(account.accountType);
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <Link href="/bookmaker-accounts">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver a cuentas
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold">Editar cuenta</h1>
-          <p className="text-muted-foreground">
-            {accountLabel} · {accountTypeLabel}
-          </p>
-        </div>
-      </div>
+    <PageContent variant="form">
+      <PageHeader
+        eyebrow="Cuentas"
+        title="Editar cuenta"
+        description={`${accountLabel} · ${accountTypeLabel}`}
+        actions={
+          <Link href="/bookmaker-accounts">
+            <Button variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Volver a cuentas
+            </Button>
+          </Link>
+        }
+      />
 
-      <div className="max-w-3xl rounded-lg border p-6">
-        <BookmakerAccountForm
-          initialData={account}
-          onSubmit={handleSubmit}
-          isLoading={updateBookmakerAccount.isPending}
-          apiErrorMessage={apiErrorMessage}
-          onDismissApiError={clearApiError}
-          submitLabel="Guardar cambios"
-        />
-      </div>
-    </div>
+      <BookmakerAccountForm
+        initialData={account}
+        onSubmit={handleSubmit}
+        isLoading={updateBookmakerAccount.isPending}
+        apiErrorMessage={apiErrorMessage}
+        onDismissApiError={clearApiError}
+        submitLabel="Guardar cambios"
+      />
+    </PageContent>
   );
 }

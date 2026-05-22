@@ -45,7 +45,7 @@ export function FormFieldLabel({
             </span>
           </TooltipTrigger>
           <TooltipContent side="right" className="max-w-xs">
-            <p>{tooltip}</p>
+            <p className="whitespace-pre-line">{tooltip}</p>
           </TooltipContent>
         </Tooltip>
       )}

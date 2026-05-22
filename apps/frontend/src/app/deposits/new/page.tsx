@@ -1,18 +1,16 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, WalletCards } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { CenteredErrorState } from "@/components/feedback";
 import { DepositForm } from "@/components/molecules/DepositForm";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDeposits } from "@/hooks/api/useDeposits";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
@@ -44,85 +42,86 @@ export default function NewDepositPage() {
         date: data.date,
         code: data.code,
       });
-      notifySuccess("Deposito registrado.");
+      notifySuccess("Depósito registrado.");
       router.push("/deposits");
     } catch (error) {
-      setApiError(error, "No se pudo registrar el deposito.");
+      setApiError(error, "No se pudo registrar el depósito.");
     }
   };
 
   if (isLoadingAccounts) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando cuentas...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando cuentas..." />;
   }
 
   if (bookmakerAccountsError) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-          No se pudieron cargar las cuentas necesarias para registrar depósitos.
-        </div>
-      </div>
+      <CenteredErrorState
+        error={bookmakerAccountsError}
+        fallbackMessage="No se pudieron cargar las cuentas necesarias para registrar depósitos."
+        backHref="/deposits"
+        backLabel="Volver a depósitos"
+      />
     );
   }
 
   if (bookmakerAccounts.length === 0) {
     return (
-      <div className="container mx-auto p-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Necesitas una cuenta</CardTitle>
-            <CardDescription>
-              El registro de depósitos utiliza cuentas reales del usuario. Crea una
-              cuenta antes de continuar.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-3">
+      <PageContent variant="form">
+        <PageHeader
+          eyebrow="Depósitos"
+          title="Nuevo depósito"
+          description="Registra un movimiento real de entrada en una cuenta de bookmaker."
+          actions={
+            <Link href="/deposits">
+              <Button variant="outline">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Volver a depósitos
+              </Button>
+            </Link>
+          }
+        />
+        <EmptyState
+          icon={WalletCards}
+          title="Necesitas una cuenta"
+          description="El registro de depósitos utiliza cuentas reales del usuario. Crea una cuenta antes de continuar."
+          action={
+            <>
             <Link href="/bookmaker-accounts/new">
               <Button>Crear cuenta</Button>
             </Link>
             <Link href="/bookmaker-accounts">
               <Button variant="outline">Ver cuentas</Button>
             </Link>
-          </CardContent>
-        </Card>
-      </div>
+            </>
+          }
+        />
+      </PageContent>
     );
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <Link href="/deposits">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver a depositos
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold">Nuevo deposito</h1>
-          <p className="text-muted-foreground">
-            Registra un nuevo deposito en tu casa de apuestas.
-          </p>
-        </div>
-      </div>
+    <PageContent variant="form">
+      <PageHeader
+        eyebrow="Depósitos"
+        title="Nuevo depósito"
+        description="Registra un movimiento real de entrada en una cuenta de bookmaker."
+        actions={
+          <Link href="/deposits">
+            <Button variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Volver a depósitos
+            </Button>
+          </Link>
+        }
+      />
 
-        <div className="max-w-2xl">
-          <div className="rounded-lg border p-6">
-            <DepositForm
-              initialData={{ bookmakerAccountId: defaultBookmakerAccountId }}
-              onSubmit={handleSubmit}
-              isLoading={isCreating}
-              apiErrorMessage={apiErrorMessage}
-            onDismissApiError={clearApiError}
-          />
-        </div>
-      </div>
-    </div>
+      <DepositForm
+        initialData={{ bookmakerAccountId: defaultBookmakerAccountId }}
+        onSubmit={handleSubmit}
+        isLoading={isCreating}
+        apiErrorMessage={apiErrorMessage}
+        onDismissApiError={clearApiError}
+      />
+    </PageContent>
   );
 }

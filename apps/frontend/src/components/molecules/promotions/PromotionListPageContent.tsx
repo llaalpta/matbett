@@ -12,7 +12,12 @@ import {
   rewardStatusOptions,
   rewardTypeOptions,
 } from "@matbett/shared";
-import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
+import type {
+  ColumnDef,
+  PaginationState,
+  Row,
+  SortingState,
+} from "@tanstack/react-table";
 import { ChevronDown, ChevronRight, Eye, FolderKanban, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -23,6 +28,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   Select,
@@ -32,6 +38,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { usePromotions } from "@/hooks/api/usePromotions";
 import { cn } from "@/lib/utils";
@@ -40,7 +55,7 @@ import {
   formatCurrencyAmount,
   formatDate,
   formatFixedPercentage,
-  isGenericPhaseName,
+  formatPhaseContextLabel,
 } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
@@ -79,7 +94,7 @@ function MetricValue({
   return (
     <div
       className={cn(
-        "min-w-[96px] text-right font-medium tabular-nums whitespace-nowrap",
+        compactTableCellClassName("money"),
         tone === "positive" && "text-emerald-600 dark:text-emerald-400",
         tone === "negative" && "text-red-600 dark:text-red-400",
         tone === "neutral" && "text-foreground",
@@ -107,26 +122,13 @@ function flattenPromotionRewards(promotion: PromotionEntity): PromotionRewardRow
 }
 
 function getPromotionPhaseSummary(promotionName: string, phaseName: string, phaseIndex: number) {
-  const phaseLabel = `F${phaseIndex + 1}`;
-  const normalizedPhaseName = phaseName.trim().toLocaleLowerCase();
-  const normalizedPromotionName = promotionName.trim().toLocaleLowerCase();
-
-  if (!normalizedPhaseName || normalizedPhaseName === normalizedPromotionName) {
-    return {
-      primary: phaseLabel,
-      secondary: undefined,
-    };
-  }
-
-  if (isGenericPhaseName(phaseName)) {
-    return {
-      primary: phaseLabel,
-      secondary: undefined,
-    };
-  }
-
   return {
-    primary: `${phaseLabel} · ${phaseName}`,
+    primary:
+      formatPhaseContextLabel({
+        phaseName,
+        phaseIndex,
+        promotionName,
+      }) ?? `F${phaseIndex + 1}`,
     secondary: undefined,
   };
 }
@@ -198,6 +200,10 @@ function getPromotionRewardUsageFollowUp(reward: RewardEntity) {
 
 function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
   const rewardRows = flattenPromotionRewards(promotion);
+  const headerClassName =
+    "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
+  const cellClassName =
+    "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
 
   if (rewardRows.length === 0) {
     return (
@@ -213,66 +219,67 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
         Recompensas de la promoción
       </div>
       <div className="overflow-hidden rounded-md border border-border/70 bg-background/80">
-        <div className="overflow-x-auto">
-      <table className="min-w-full text-xs">
-        <thead className="bg-muted/25">
-          <tr className="border-b">
-            <th className="text-muted-foreground px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+        <Table className="min-w-full text-xs">
+        <TableHeader className="bg-muted/25">
+          <TableRow className="border-b hover:bg-transparent">
+            <TableHead className={headerClassName}>
               Tipo
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={headerClassName}>
               Fase
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-right text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={cn(headerClassName, "text-right")}>
               Valor
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={headerClassName}>
               Estado
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={headerClassName}>
               Calificación
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={headerClassName}>
               Uso
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-right text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={cn(headerClassName, "text-right")}>
               Stake
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-right text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={cn(headerClassName, "text-right")}>
               Balance
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-right text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={cn(headerClassName, "text-right")}>
               Yield
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+            <TableHead className={headerClassName} />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rewardRows.map(({ phaseId, phaseName, phaseIndex, reward }) => {
             const qualify = getPromotionRewardQualifySummary(reward);
             const usage = getPromotionRewardUsageFollowUp(reward);
             const phaseSummary = getPromotionPhaseSummary(promotion.name, phaseName, phaseIndex);
 
             return (
-              <tr key={`${phaseId}-${reward.id}`} className="border-b border-border/50 last:border-b-0">
-                <td className="px-2.5 py-1.5">
+              <TableRow
+                key={`${phaseId}-${reward.id}`}
+                className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+              >
+                <TableCell className={cellClassName}>
                   <div
                     className="min-w-[150px] max-w-[190px] truncate font-medium"
                     title={getLabel(rewardTypeOptions, reward.type)}
                   >
                     {getLabel(rewardTypeOptions, reward.type)}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <div className="min-w-[90px] max-w-[140px] truncate font-medium" title={phaseSummary.primary}>
                     {phaseSummary.primary}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
-                  <MetricValue value={formatCurrencyAmount(reward.value ?? 0)} className="min-w-[112px]" />
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  <MetricValue value={formatCurrencyAmount(reward.value ?? 0)} />
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <StatusBadge
                     status={reward.status}
                     label={getCompactStatusLabel(
@@ -281,24 +288,23 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
                     )}
                     title={getLabel(rewardStatusOptions, reward.status)}
                   />
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <div className="min-w-[92px] max-w-[110px] truncate font-medium" title={qualify.primary}>
                     {qualify.primary}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <div className="min-w-[168px] max-w-[230px] truncate font-medium" title={usage.primary}>
                     {usage.primary}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
-                  <MetricValue value={formatCurrencyAmount(reward.totalStake ?? 0)} className="min-w-[112px]" />
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  <MetricValue value={formatCurrencyAmount(reward.totalStake ?? 0)} />
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <MetricValue
                     value={formatCurrencyAmount(reward.totalBalance)}
-                    className="min-w-[112px]"
                     tone={
                       reward.totalBalance > 0
                         ? "positive"
@@ -307,11 +313,14 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
                           : "neutral"
                     }
                   />
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
-                  <MetricValue value={formatFixedPercentage(reward.aggregateYield ?? 0)} className="min-w-[92px]" />
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  <MetricValue
+                    value={formatFixedPercentage(reward.aggregateYield ?? 0)}
+                    className={compactTableCellClassName("percent")}
+                  />
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <Link href={`/rewards/${reward.id}`}>
                     <Button
                       variant="ghost"
@@ -323,15 +332,145 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
                       <Eye className="h-4 w-4" />
                     </Button>
                   </Link>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
-        </div>
+        </TableBody>
+      </Table>
       </div>
     </div>
+  );
+}
+
+function PromotionMobileRow({
+  row,
+  bookmakerAccountLabelById,
+}: {
+  row: Row<PromotionEntity>;
+  bookmakerAccountLabelById: Map<string, string>;
+}) {
+  const promotion = row.original;
+  const rewardsCount = getPromotionRewardCount(promotion);
+  const accountLabel =
+    bookmakerAccountLabelById.get(promotion.bookmakerAccountId ?? "") ??
+    `${promotion.bookmaker}${promotion.bookmakerAccountIdentifier ? ` · ${promotion.bookmakerAccountIdentifier}` : ""}`;
+
+  return (
+    <article
+      className={cn(
+        "rounded-md border border-border/70 bg-background p-2 text-xs",
+        row.getIsExpanded() &&
+          "border-sky-200 bg-sky-50/70 dark:border-sky-800/70 dark:bg-sky-950/20"
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate font-medium" title={promotion.name}>
+            {promotion.name}
+          </div>
+          <div
+            className="text-muted-foreground mt-0.5 truncate text-[11px]"
+            title={accountLabel}
+          >
+            {accountLabel}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          {rewardsCount > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              onClick={() => {
+                row.toggleExpanded();
+              }}
+              aria-label={
+                row.getIsExpanded()
+                  ? "Ocultar recompensas de la promoción"
+                  : "Ver recompensas de la promoción"
+              }
+              title={
+                row.getIsExpanded()
+                  ? "Ocultar recompensas de la promoción"
+                  : "Ver recompensas de la promoción"
+              }
+            >
+              {row.getIsExpanded() ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </Button>
+          ) : null}
+          <Link href={`/promotions/${promotion.id}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              title="Abrir promoción"
+              aria-label="Abrir promoción"
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <StatusBadge
+          status={promotion.status}
+          label={getCompactStatusLabel(
+            promotion.status,
+            getLabel(promotionStatusOptions, promotion.status)
+          )}
+          title={getLabel(promotionStatusOptions, promotion.status)}
+        />
+        <span className="text-muted-foreground text-[11px]">
+          {rewardsCount} recompensa{rewardsCount === 1 ? "" : "s"}
+        </span>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Inicio</div>
+          <div className="tabular-nums">
+            {promotion.timeframeStart
+              ? formatDate(promotion.timeframeStart)
+              : "Sin resolver"}
+          </div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Fin</div>
+          <div className="tabular-nums">
+            {promotion.timeframeEnd
+              ? formatDate(promotion.timeframeEnd)
+              : "Sin fecha de fin"}
+          </div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Balance</div>
+          <MetricValue
+            value={formatCurrencyAmount(promotion.totalBalance)}
+            className="min-w-0 text-left"
+            tone={
+              promotion.totalBalance > 0
+                ? "positive"
+                : promotion.totalBalance < 0
+                  ? "negative"
+                  : "neutral"
+            }
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Actividad</div>
+          <div>
+            {promotion.totalLegs ?? 0} apuestas · {promotion.totalDeposits ?? 0} depósitos
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -417,7 +556,7 @@ export default function PromotionListPageContent() {
         enableSorting: true,
         cell: ({ row }) => (
           <div
-            className="min-w-[104px] font-medium tabular-nums whitespace-nowrap"
+            className={compactTableCellClassName("date", "font-medium")}
             title={row.original.timeframeStart ? formatDate(row.original.timeframeStart) : "Sin resolver"}
           >
             {row.original.timeframeStart ? formatDate(row.original.timeframeStart) : "Sin resolver"}
@@ -434,7 +573,7 @@ export default function PromotionListPageContent() {
             : "Sin fecha de fin";
 
           return (
-            <div className="min-w-[104px] tabular-nums whitespace-nowrap" title={label}>
+            <div className={compactTableCellClassName("date")} title={label}>
               {label}
             </div>
           );
@@ -516,7 +655,7 @@ export default function PromotionListPageContent() {
         header: "Stake",
         enableSorting: false,
         cell: ({ row }) => (
-          <MetricValue value={formatCurrencyAmount(row.original.totalStake ?? 0)} className="min-w-[112px]" />
+          <MetricValue value={formatCurrencyAmount(row.original.totalStake ?? 0)} />
         ),
       },
       {
@@ -526,7 +665,6 @@ export default function PromotionListPageContent() {
         cell: ({ row }) => (
           <MetricValue
             value={formatCurrencyAmount(row.original.totalBalance)}
-            className="min-w-[112px]"
             tone={
               row.original.totalBalance > 0
                 ? "positive"
@@ -542,7 +680,10 @@ export default function PromotionListPageContent() {
         header: "Yield",
         enableSorting: false,
         cell: ({ row }) => (
-          <MetricValue value={formatFixedPercentage(row.original.aggregateYield ?? 0)} className="min-w-[92px]" />
+          <MetricValue
+            value={formatFixedPercentage(row.original.aggregateYield ?? 0)}
+            className={compactTableCellClassName("percent")}
+          />
         ),
       },
       {
@@ -581,7 +722,7 @@ export default function PromotionListPageContent() {
   }
 
   return (
-    <div className="space-y-5">
+    <PageContent fitViewport>
       <PageHeader
         eyebrow="Promociones"
         title="Promociones"
@@ -603,6 +744,7 @@ export default function PromotionListPageContent() {
       />
 
       <DataTable
+        fitViewport
         columns={columns}
         data={promotions}
         sorting={sorting}
@@ -615,6 +757,12 @@ export default function PromotionListPageContent() {
         getRowId={(promotion) => promotion.id}
         getRowCanExpand={(row) => flattenPromotionRewards(row.original).length > 0}
         renderExpandedRow={(row) => <PromotionExpandedPanel promotion={row.original} />}
+        renderMobileRow={(row) => (
+          <PromotionMobileRow
+            row={row}
+            bookmakerAccountLabelById={bookmakerAccountLabelById}
+          />
+        )}
         toolbar={
           <FilterBar>
             <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
@@ -702,7 +850,7 @@ export default function PromotionListPageContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-start sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
@@ -735,6 +883,6 @@ export default function PromotionListPageContent() {
           />
         }
       />
-    </div>
+    </PageContent>
   );
 }

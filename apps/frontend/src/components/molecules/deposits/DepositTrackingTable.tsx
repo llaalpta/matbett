@@ -5,8 +5,92 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import { cn } from "@/lib/utils";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+
+const headerClassName =
+  "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
+const cellClassName = "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
+
+function DepositTrackingMobileCard({
+  deposit,
+  contextColumn,
+}: {
+  deposit: DepositEntity;
+  contextColumn?: {
+    header: string;
+    render: (deposit: DepositEntity) => {
+      primary: string;
+      secondary?: string;
+    };
+  };
+}) {
+  const contextSummary = contextColumn?.render(deposit);
+
+  return (
+    <div className="rounded-md border border-border/70 bg-background p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="font-medium tabular-nums">
+            {formatCurrencyAmount(deposit.amount)}
+          </div>
+          <div
+            className="text-muted-foreground mt-0.5 truncate text-[11px]"
+            title={formatBookmakerAccountLabel(deposit)}
+          >
+            {formatBookmakerAccountLabel(deposit)}
+          </div>
+        </div>
+        <Link href={`/deposits/${deposit.id}`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            title="Abrir depósito"
+            aria-label="Abrir depósito"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </Link>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Fecha</div>
+          <div className="tabular-nums">{formatDate(deposit.date)}</div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Hora</div>
+          <div className="tabular-nums">{formatTime(deposit.date)}</div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Código</div>
+          <div className="truncate" title={deposit.code ?? "Sin código"}>
+            {deposit.code ?? "Sin código"}
+          </div>
+        </div>
+        {contextSummary ? (
+          <div>
+            <div className="text-muted-foreground">{contextColumn?.header}</div>
+            <div className="truncate" title={contextSummary.primary}>
+              {contextSummary.primary}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 export function DepositTrackingTable({
   deposits,
@@ -22,54 +106,66 @@ export function DepositTrackingTable({
   };
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-xs">
-        <thead className="bg-muted/25">
-          <tr className="border-b">
-            <th className="text-muted-foreground px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+    <>
+      <div className="space-y-2 xl:hidden">
+        {deposits.map((deposit) => (
+          <DepositTrackingMobileCard
+            key={deposit.id}
+            deposit={deposit}
+            contextColumn={contextColumn}
+          />
+        ))}
+      </div>
+
+      <Table containerClassName="hidden xl:block" className="min-w-full text-xs">
+        <TableHeader className="bg-muted/25">
+          <TableRow className="border-b hover:bg-transparent">
+            <TableHead className={headerClassName}>
               Fecha
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={headerClassName}>
               Hora
-            </th>
+            </TableHead>
             {contextColumn ? (
-              <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+              <TableHead className={headerClassName}>
                 {contextColumn.header}
-              </th>
+              </TableHead>
             ) : null}
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            <TableHead className={headerClassName}>
               Código
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={headerClassName}>
               Cuenta
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-right text-[11px] font-medium tracking-[0.03em]">
+            </TableHead>
+            <TableHead className={cn(headerClassName, "text-right")}>
               Importe
-            </th>
-            <th className="text-muted-foreground border-l border-border/30 px-2.5 py-1 text-left text-[11px] font-medium tracking-[0.03em]">
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+            <TableHead className={headerClassName} />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {deposits.map((deposit) => {
             const contextSummary = contextColumn?.render(deposit);
 
             return (
-              <tr key={deposit.id} className="border-b border-border/50 last:border-b-0">
-                <td className="px-2.5 py-1.5">
-                  <div className="min-w-[104px] font-medium tabular-nums whitespace-nowrap">
+              <TableRow
+                key={deposit.id}
+                className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+              >
+                <TableCell className={cellClassName}>
+                  <div className={compactTableCellClassName("date")}>
                     {formatDate(deposit.date)}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
-                  <div className="min-w-[78px] tabular-nums whitespace-nowrap">
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  <div className={compactTableCellClassName("time")}>
                     {formatTime(deposit.date)}
                   </div>
-                </td>
+                </TableCell>
                 {contextSummary ? (
-                  <td className="border-l border-border/30 px-2.5 py-1.5">
-                    <div className="min-w-[132px] max-w-[170px]">
-                      <div className="truncate font-medium" title={contextSummary.primary}>
+                  <TableCell className={cellClassName}>
+                    <div className="min-w-[118px] max-w-[150px]">
+                      <div className="truncate" title={contextSummary.primary}>
                         {contextSummary.primary}
                       </div>
                       {contextSummary.secondary ? (
@@ -78,24 +174,24 @@ export function DepositTrackingTable({
                         </div>
                       ) : null}
                     </div>
-                  </td>
+                  </TableCell>
                 ) : null}
-                <td className="border-l border-border/30 px-2.5 py-1.5">
-                  <div className="min-w-[120px] max-w-[150px] truncate" title={deposit.code ?? "Sin código"}>
+                <TableCell className={cellClassName}>
+                  <div className="min-w-[104px] max-w-[140px] truncate" title={deposit.code ?? "Sin código"}>
                     {deposit.code ?? "Sin código"}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5 font-normal">
-                  <div className="min-w-[160px] max-w-[220px] truncate" title={formatBookmakerAccountLabel(deposit)}>
+                </TableCell>
+                <TableCell className={cn(cellClassName, "font-normal")}>
+                  <div className="min-w-[140px] max-w-[200px] truncate" title={formatBookmakerAccountLabel(deposit)}>
                     {formatBookmakerAccountLabel(deposit)}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
-                  <div className="min-w-[112px] text-right font-medium tabular-nums whitespace-nowrap">
+                </TableCell>
+                <TableCell className={cellClassName}>
+                  <div className={compactTableCellClassName("money")}>
                     {formatCurrencyAmount(deposit.amount)}
                   </div>
-                </td>
-                <td className="border-l border-border/30 px-2.5 py-1.5">
+                </TableCell>
+                <TableCell className={cellClassName}>
                   <Link href={`/deposits/${deposit.id}`}>
                     <Button
                       variant="ghost"
@@ -107,12 +203,12 @@ export function DepositTrackingTable({
                       <Eye className="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </Link>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </>
   );
 }

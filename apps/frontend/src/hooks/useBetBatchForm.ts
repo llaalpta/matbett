@@ -129,13 +129,7 @@ function buildBetBatchEditorDefaults(
         lineMode: "SINGLE",
       },
       strategy: { kind: "NONE" },
-      calculation: contextualParticipation
-        ? {
-            target: {
-              participationKey: contextualParticipation.participationKey,
-            },
-          }
-        : {},
+      calculation: {},
       events: [createDefaultBatchEvent(0)],
       legs: [
         {
@@ -157,7 +151,8 @@ function buildBetBatchEditorDefaults(
   return {
     operation: initialData.operation,
     strategy: initialData.strategy,
-    calculation: initialData.calculationParticipationId
+    calculation:
+      initialData.strategy.kind === "HEDGE" && initialData.calculationParticipationId
       ? {
           scenarioId: initialData.scenarioId,
           target: {

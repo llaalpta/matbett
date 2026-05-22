@@ -13,6 +13,8 @@ import { z } from "zod";
 import { InputField, SelectField } from "@/components/atoms";
 import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
+import { FormSectionCard } from "@/components/ui/form-section-card";
 import { useFormInvalidSubmitFocus } from "@/hooks/useFormInvalidSubmitFocus";
 
 type BookmakerAccountFormValues = z.input<typeof BookmakerAccountSchema>;
@@ -69,7 +71,7 @@ export function BookmakerAccountForm({
       <form
         ref={formRef}
         onSubmit={handleSubmit(onSubmit, focusFirstInvalidField)}
-        className="space-y-6"
+        className="space-y-4"
       >
         <ValidationErrorBanner<BookmakerAccountFormValues>
           errors={formMethods.formState.errors}
@@ -83,50 +85,63 @@ export function BookmakerAccountForm({
           onDismissError={onDismissApiError}
         />
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <InputField<BookmakerAccountFormValues>
-            name="bookmaker"
-            label="Operador / casa"
-            placeholder="Bet365, Betfair Exchange, OrbitX..."
-            required
-          />
-          <SelectField<BookmakerAccountFormValues>
-            name="accountType"
-            label="Tipo de cuenta"
-            options={bookmakerAccountTypeOptions}
-            required
-          />
-        </div>
+        <FormSectionCard
+          title="Identificación"
+          description="Datos que identifican la cuenta en formularios de promociones, depósitos y apuestas."
+        >
+          <FormFieldGrid density="compact" align="end">
+            <InputField<BookmakerAccountFormValues>
+              name="bookmaker"
+              label="Casa / exchange"
+              placeholder="Bet365, Betfair Exchange, OrbitX..."
+              required
+            />
+            <SelectField<BookmakerAccountFormValues>
+              name="accountType"
+              label="Tipo de cuenta"
+              options={bookmakerAccountTypeOptions}
+              required
+            />
+            <InputField<BookmakerAccountFormValues>
+              name="accountIdentifier"
+              label="Identificador"
+              placeholder="usuario@email.com"
+              required
+            />
+          </FormFieldGrid>
+        </FormSectionCard>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <InputField<BookmakerAccountFormValues>
-            name="accountIdentifier"
-            label="Identificador de cuenta"
-            placeholder="usuario@email.com"
-            required
-          />
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          <InputField<BookmakerAccountFormValues>
-            name="realBalance"
-            label="Saldo real"
-            type="number"
-            step={0.01}
-          />
-          <InputField<BookmakerAccountFormValues>
-            name="bonusBalance"
-            label="Saldo bono"
-            type="number"
-            step={0.01}
-          />
-          <InputField<BookmakerAccountFormValues>
-            name="freebetBalance"
-            label="Saldo freebet"
-            type="number"
-            step={0.01}
-          />
-        </div>
+        <FormSectionCard
+          title="Saldos"
+          description="Saldo inicial o corrección manual. Después se actualizarán por depósitos, apuestas y operativa promocional."
+        >
+          <FormFieldGrid density="compact" align="end">
+            <InputField<BookmakerAccountFormValues>
+              name="realBalance"
+              label="Saldo real"
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="0.00"
+            />
+            <InputField<BookmakerAccountFormValues>
+              name="bonusBalance"
+              label="Saldo bono"
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="0.00"
+            />
+            <InputField<BookmakerAccountFormValues>
+              name="freebetBalance"
+              label="Saldo freebet"
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="0.00"
+            />
+          </FormFieldGrid>
+        </FormSectionCard>
 
         <div className="flex justify-end">
           <Button type="submit" disabled={isLoading}>

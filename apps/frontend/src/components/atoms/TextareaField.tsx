@@ -23,11 +23,14 @@ interface TextareaFieldProps<
   control?: Control<TFieldValues>;
   name: TName;
   label?: string;
+  labelClassName?: string;
   placeholder?: string;
   tooltip?: string; // Texto que aparece en el tooltip al hacer hover sobre el ícono (?)
   rows?: number;
+  size?: "sm" | "md";
   className?: string;
   containerClassName?: string;
+  textareaClassName?: string;
   disabled?: boolean;
   onValueChange?: (value: string | undefined) => void;
   required?: boolean; // Campo requerido - muestra asterisco y highlight amarillo si vacío
@@ -41,18 +44,27 @@ export function TextareaField<
   control, // Puede ser undefined
   name,
   label,
+  labelClassName,
   placeholder,
   tooltip,
   rows = 3,
+  size = "md",
   className,
   containerClassName,
+  textareaClassName,
   disabled = false,
   onValueChange,
   required = false,
   displayError = false,
 }: TextareaFieldProps<TFieldValues, TName>) {
   return (
-    <div className={cn("min-w-0 space-y-2", containerClassName)}>
+    <div
+      className={cn(
+        "min-w-0",
+        size === "sm" ? "space-y-1" : "space-y-2",
+        containerClassName
+      )}
+    >
       <FormField
         control={control}
         name={name}
@@ -72,6 +84,7 @@ export function TextareaField<
                   label={label}
                   required={required}
                   tooltip={tooltip}
+                  className={labelClassName}
                 />
               )}
               <FormControl>
@@ -84,7 +97,11 @@ export function TextareaField<
                   required={required}
                   aria-required={required}
                   data-visual-state={visualState}
-                  className="rounded-md"
+                  className={cn(
+                    "rounded-md",
+                    size === "sm" && "px-2 py-1.5 text-xs",
+                    textareaClassName
+                  )}
                   onChange={(e) => {
                     field.onChange(e);
                     onValueChange?.(e.target.value);

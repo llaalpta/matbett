@@ -54,6 +54,8 @@ This is a finance/ops tool. It is not a marketing product.
 - Show the current section through a clear active state.
 - Keep the current section title and primary page actions near the top of the
   content area.
+- On mobile, horizontal navigation should keep the active item in view and hide
+  decorative scrollbars while preserving horizontal scrolling.
 - Prefer page-level navigation and direct links to related records over nested
   modal workflows for large operational forms.
 - Use back links sparingly. Prefer stable section routes over ad hoc browser
@@ -69,6 +71,45 @@ This is a finance/ops tool. It is not a marketing product.
   compact meta row.
 - Do not use oversized hero headers or decorative summary cards.
 
+## Page Layout Rules
+
+- The app shell owns viewport height, horizontal page padding, and the broad
+  content limit.
+- The document body should not be the primary operational scroll container.
+  Keep the shell fixed to the viewport and scroll inside `main`.
+- The main scroll container should reset to top when the route pathname changes.
+- Page routes and page-content molecules must not add `container`, `mx-auto`, or
+  duplicated page padding.
+- Use `PageContent` as the canonical page wrapper for route-level content.
+- `PageContent` must stay left-aligned. Do not center operational pages inside
+  the available workspace.
+- Use `PageContent` default/full width for list, table, and detail/review pages.
+- Use `PageContent variant="form"` for focused create/edit forms that do not
+  need the full table workspace.
+- Use `PageContent reserveActionBar` when a fixed bottom action bar is present
+  so the bar never covers the final form/table content.
+- Forms that render `FormActionBar` must rely on their page-level
+  `PageContent reserveActionBar`; they should not add their own `pb-*` action
+  bar padding.
+- The fixed form action bar must align to the same shell width and left edge as
+  the page content, including the desktop sidebar offset.
+- On mobile, fixed form action bars should stack navigation and submit actions
+  into separate rows so destructive/submit buttons never overflow the viewport.
+- Reserve bottom space with safe-area awareness when fixed actions are present.
+- On wide screens, unused space should remain on the right of the workspace
+  rather than centering content and breaking scan alignment.
+- Use `PageContent fitViewport` only for primary operational list routes where
+  the table is the main workspace. Do not use it for detail forms, subrows, or
+  embedded tables.
+- Primary operational list tables may use `DataTable fitViewport` on desktop as
+  an auto-height table capped by the available viewport. Short tables should end
+  after their rows and footer; long tables should scroll rows inside the table
+  frame while filters/header and pagination remain visible. Mobile/tablet keeps
+  the normal `main` scroll and card/table adaptation.
+- Do not add ad hoc vertical scroll containers to tables. If a list needs
+  viewport behavior, use the shared `PageContent fitViewport` +
+  `DataTable fitViewport` pairing.
+
 ## Tables
 
 - Tables are the default pattern for operational lists.
@@ -83,6 +124,12 @@ This is a finance/ops tool. It is not a marketing product.
   - progress
   - available actions
 - Numeric values should be right-aligned.
+- Compact comparable columns such as `Fecha`, `Hora`, `Stake`, `Cuota`,
+  `Balance`, `Valor`, `Importe`, and `Yield` should use the shared
+  `compactTableCellClassName` helper instead of ad hoc `min-w-*` classes.
+  Target widths are intentionally tight: dates and monetary amounts around
+  `80px`, time around `72px`, odds around `64px`, and percentages around
+  `72px`.
 - Date and time should be separated when the time is operationally relevant.
   For lifecycle/timeframe views, prefer explicit deadline columns such as
   `Inicio`, `Fin`, `Calificación hasta`, and `Uso hasta`.
@@ -106,6 +153,9 @@ This is a finance/ops tool. It is not a marketing product.
   directly without wrapping it in an extra card/panel.
 - Keep vertical dividers subtle and subject to visual re-evaluation; do not
   turn tables into heavy spreadsheet grids.
+- On narrow screens, operational tables that are too wide should switch to
+  compact cards with the same primary facts and actions instead of forcing a
+  cramped table.
 
 ## Forms
 
@@ -114,6 +164,12 @@ This is a finance/ops tool. It is not a marketing product.
   - content composes sections and domain hooks
 - Labels, field sizes, required marks, helper text, and validation placement
   should stay consistent across forms.
+- Use `FormFieldGrid` for standard editable field rows. It should render one
+  field per row on mobile, two on tablet, and up to four on desktop so a normal
+  input never occupies more than one quarter of the available form width.
+- Do not force long text fields, textareas, explanatory blocks, tables, filters,
+  metrics, or read-only detail grids into `FormFieldGrid`; keep those in layouts
+  sized for their content.
 - Group related fields into compact sections.
 - Place section actions on the same row as the section title when screen width
   allows. Stack vertically only on narrow layouts.
@@ -121,6 +177,29 @@ This is a finance/ops tool. It is not a marketing product.
 - Use inline derived values and calculation summaries where they reduce errors.
 - Keep dangerous actions visually distinct from normal submit actions.
 - Prefer explicit confirmations for destructive actions, not for normal save.
+
+## Form Access And Feedback
+
+- Use status badges only for domain statuses and compact type/context labels.
+- Do not use repeated badges to explain the same read-only reason across several
+  form sections.
+- Show lifecycle warnings and locks in one compact global summary near the top of
+  the form, after validation/API feedback and before editable sections.
+- Lifecycle summary items should be semantic chips such as `Fuera de plazo`,
+  `Configuración bloqueada`, `Estado bloqueado`, or `Tracking bloqueado`.
+- Lifecycle chips must be click/focus accessible and open a popover with the
+  detailed reason, so the same pattern works on desktop and mobile.
+- When lifecycle rules make form sections unavailable, show only a minimal lock
+  icon in the affected section header. Do not repeat the full reason in every
+  section.
+- Avoid full-width read-only banners for routine lifecycle locks. Use banners
+  for validation errors, API errors, or exceptional high-risk states.
+- When only one field or action is unavailable, explain the reason with that
+  field/action tooltip instead of adding another banner or badge.
+- Keep manual status controls visually normal when they remain editable, even if
+  the surrounding configuration is read-only.
+- Use `Alert` only for real validation/API/risk states, not for routine
+  lifecycle warnings or read-only explanations.
 
 ## Cards vs Tables vs Detail Rows
 
@@ -186,6 +265,9 @@ Keep these meanings stable across entities.
 - Explain why blocked actions are unavailable near the blocked area.
 - Use warnings for real inconsistencies, not for routine guidance.
 - Avoid duplicate instructional copy.
+- Status selectors must always have a value. Disabled status options should stay
+  on one line; show blocking reasons in the field tooltip, not as a second line
+  in the dropdown and not as a second icon beside the label.
 
 ## Domain Presentation Rules
 
@@ -201,6 +283,15 @@ Keep these meanings stable across entities.
     comparison useful, and should focus on possible outcomes instead of
     duplicating the editable leg table
   - aggregated batch review lives in `/bets/batches`
+- `Deposits` / depósitos:
+  - use the real movement date (`date`) as the operational date in tables,
+    filters, sorting, detail headers, and tracking views
+  - keep `createdAt` as audit metadata only; do not use it as the primary
+    visible deposit date
+  - list/detail should prioritize date, amount, account, promotional context,
+    code, and available actions
+  - detail routes are edit-first and should show context before the compact
+    deposit form
 - `Qualify Conditions` / condiciones de calificación:
   - list should prioritize timeframe, parent promotion/recompensa, condition type,
     condition details, status, progress, related records, and contextual actions
@@ -208,10 +299,13 @@ Keep these meanings stable across entities.
   - list should prioritize parent promotion/phase, type, state, value,
     qualification deadline/progress, usage deadline/progress, compact usage
     state, balance, and actions
-  - related bets/deposits belong in the reward detail, not as an expandable
-    table inside the rewards index
-  - detail should show summary, qualification conditions, usage, and related
-    activity before the collapsed definition-editing form
+  - detail should start with the compact persisted form for definition, manual
+    status, and usage conditions
+  - qualification conditions belong in a table filtered to the reward and should
+    reuse the same row expansion/actions as the global condition list
+  - qualification tracking belongs under each condition row; usage tracking
+    belongs in its own reward usage table
+  - avoid generic summary/activity cards that mix qualification and usage data
 - `Promotions`:
   - list should prioritize timeframe, name, bookmaker account, status, reward
     count, related bets/deposits, real stake, balance, yield, and expandable

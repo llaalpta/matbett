@@ -4,7 +4,10 @@ import {
   rewardTypeOptions,
 } from "@matbett/shared";
 
-import { formatCurrencyAmount } from "./formatters";
+import {
+  formatCurrencyAmount,
+  formatPhaseContextLabel,
+} from "./formatters";
 
 export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
   primary: string;
@@ -88,22 +91,17 @@ export function getQualifyConditionParentSummary(condition: QualifyConditionEnti
     };
   }
 
-  const phaseName = primaryReward.phaseName?.trim();
-  const promotionName = condition.promotionName?.trim();
-  const normalizedPhaseName = phaseName?.toLocaleLowerCase();
-  const normalizedPromotionName = promotionName?.toLocaleLowerCase();
-  const phaseLabel =
-    primaryReward.phaseIndex !== undefined ? `F${primaryReward.phaseIndex + 1}` : undefined;
+  const phaseLabel = formatPhaseContextLabel({
+    phaseName: primaryReward.phaseName,
+    phaseIndex: primaryReward.phaseIndex,
+    promotionName: condition.promotionName,
+  });
   const rewardLabel = getLabel(rewardTypeOptions, primaryReward.type);
 
   return {
     primary: [
       condition.promotionName ?? "Promoción",
-      phaseLabel && phaseName && normalizedPhaseName !== normalizedPromotionName
-        ? `${phaseLabel} · ${rewardLabel}`
-        : phaseLabel
-          ? `${phaseLabel} · ${rewardLabel}`
-          : rewardLabel,
+      [phaseLabel, rewardLabel].filter(Boolean).join(" · "),
     ]
       .filter(Boolean)
       .join(" · "),

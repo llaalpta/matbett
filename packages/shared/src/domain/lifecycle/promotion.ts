@@ -86,7 +86,7 @@ function buildPromotionStatusOptionReasons(
     reasons.push({
       code: 'no_rewards',
       message:
-        'La promotion sin rewards solo puede permanecer en estado No iniciada.',
+        'La promoción sin recompensas solo puede permanecer en estado No iniciada.',
     });
   }
 
@@ -96,7 +96,7 @@ function buildPromotionStatusOptionReasons(
         reasons.push({
           code: 'phase_tree_not_initial',
           message:
-            'La promotion solo puede volver a No iniciada si todas las phases están No iniciadas, con rewards en Calificando y qualify conditions en Pendiente.',
+            'La promoción solo puede volver a No iniciada si todas las fases están No iniciadas, con recompensas en Calificando y condiciones de calificación en Pendiente.',
         });
       }
       break;
@@ -105,7 +105,7 @@ function buildPromotionStatusOptionReasons(
         reasons.push({
           code: 'no_open_phases',
           message:
-            'La promotion solo puede estar Activa si al menos una phase sigue No iniciada o Activa.',
+            'La promoción solo puede estar Activa si al menos una fase sigue No iniciada o Activa.',
         });
       }
       break;
@@ -115,7 +115,7 @@ function buildPromotionStatusOptionReasons(
         reasons.push({
           code: 'open_phases_present',
           message:
-            'La promotion no puede cerrarse mientras tenga phases en estados abiertos.',
+            'La promoción no puede cerrarse mientras tenga fases en estados abiertos.',
         });
       }
       break;
@@ -138,7 +138,7 @@ function buildPromotionWarnings(
     warnings.push({
       code: 'outside_promotion_timeframe',
       message:
-        'La promotion está fuera de su periodo configurado, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.',
+        'La promoción está fuera de su periodo configurado, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.',
     });
   }
 
@@ -146,7 +146,7 @@ function buildPromotionWarnings(
     warnings.push({
       code: 'promotion_active_before_start',
       message:
-        'La promotion figura Activa antes del inicio de su periodo configurado. Revisa si debes actualizar manualmente el estado.',
+        'La promoción figura Activa antes del inicio de su periodo configurado. Revisa si debes actualizar manualmente el estado.',
     });
   }
 
@@ -166,7 +166,7 @@ export function getPromotionLifecyclePolicy(
       structureReasons.push({
         code: 'promotion_not_open',
         message:
-          'La configuración solo se puede editar mientras la promotion está No iniciada o Activa.',
+          'La configuración solo se puede editar mientras la promoción está No iniciada o Activa.',
       });
     }
   }

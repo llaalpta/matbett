@@ -1,152 +1,201 @@
 "use client";
 
-import { ArrowLeft, Pencil } from "lucide-react";
+import { getQualifyConditionLifecyclePolicy, type Deposit } from "@matbett/shared";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useMemo } from "react";
 
-import { CenteredErrorState } from "@/components/feedback";
+import { CenteredErrorState, EntityLifecycleSummary } from "@/components/feedback";
+import { DepositForm } from "@/components/molecules/DepositForm";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useDeposit } from "@/hooks/api/useDeposits";
+import { FormSectionCard } from "@/components/ui/form-section-card";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
+import { useDeposit, useUpdateDeposit } from "@/hooks/api/useDeposits";
+import { useQualifyCondition } from "@/hooks/api/useQualifyConditions";
+import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
+import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 import { formatBookmakerAccountLabel, getBookmakerAccountTypeLabel } from "@/utils/bookmakerAccounts";
+import { getDepositPromotionSummary } from "@/utils/deposits";
+import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+
+function DetailItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="text-muted-foreground text-[11px] font-medium uppercase tracking-[0.06em]">
+        {label}
+      </div>
+      <div className="mt-1 truncate text-sm" title={value}>
+        {value}
+      </div>
+    </div>
+  );
+}
 
 export default function DepositDetailPage() {
   const params = useParams<{ id: string }>();
   const depositId = params.id;
   const { data: deposit, isLoading, error, refetch } = useDeposit(depositId);
-  const qualifyParticipation = deposit?.participations.find(
+  const updateDeposit = useUpdateDeposit();
+  const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
+  const { notifySuccess } = useApiSuccessToast();
+  const qualifyTrackingParticipation = deposit?.participations.find(
     (participation) => participation.role === "QUALIFY_TRACKING"
   );
-  const accountLabel = deposit ? formatBookmakerAccountLabel(deposit) : "";
-  const accountTypeLabel = deposit
-    ? getBookmakerAccountTypeLabel(deposit.bookmakerAccountType)
-    : "";
+  const { data: qualifyCondition, isLoading: isLoadingQualifyCondition } =
+    useQualifyCondition(qualifyTrackingParticipation?.qualifyConditionId);
+  const contextualDepositLock = useMemo(() => {
+    if (!qualifyCondition) {
+      return null;
+    }
+
+    const lifecycle = getQualifyConditionLifecyclePolicy({
+      isPersisted: true,
+      conditionType: qualifyCondition.type,
+      conditionStatus: qualifyCondition.status,
+      parents: qualifyCondition.linkedRewards.map((reward) => ({
+        rewardStatus: reward.status,
+        phaseStatus: reward.phaseStatus,
+        promotionStatus: reward.promotionStatus,
+      })),
+    });
+
+    if (lifecycle.depositEntry.enabled) {
+      return null;
+    }
+
+    return {
+      code: "contextual_deposit_tracking_locked",
+      label: "Tracking bloqueado",
+      message:
+        lifecycle.depositEntry.reasons.map((reason) => reason.message).join(" ") ||
+        "No se puede modificar este depósito porque el tracking contextual está bloqueado.",
+      affectedAreas: ["Depósito", "Tracking de calificación"],
+    };
+  }, [qualifyCondition]);
+  const isContextualDepositChecking =
+    Boolean(qualifyTrackingParticipation) && isLoadingQualifyCondition;
+  const isDepositReadOnly =
+    Boolean(contextualDepositLock) || isContextualDepositChecking;
+  const readOnlyReason = isContextualDepositChecking
+    ? "Comprobando las reglas de tracking contextual antes de permitir cambios."
+    : contextualDepositLock?.message;
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando deposito...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando depósito..." />;
   }
 
   if (error || !deposit) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="Deposito no encontrado."
-          onRetry={() => {
-            void refetch();
-          }}
-          backHref="/deposits"
-          backLabel="Volver a depositos"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="Depósito no encontrado."
+        onRetry={() => {
+          void refetch();
+        }}
+        backHref="/deposits"
+        backLabel="Volver a depósitos"
+      />
     );
   }
 
+  const participation = deposit.participations[0];
+  const promotionSummary = getDepositPromotionSummary(deposit);
+  const accountLabel = formatBookmakerAccountLabel(deposit);
+  const accountTypeLabel = deposit.bookmakerAccountType
+    ? getBookmakerAccountTypeLabel(deposit.bookmakerAccountType)
+    : "Sin tipo";
+
+  const handleSubmit = async (data: Deposit) => {
+    if (isDepositReadOnly) {
+      return;
+    }
+
+    clearApiError();
+
+    try {
+      await updateDeposit.mutateAsync({
+        id: depositId,
+        data: {
+          bookmakerAccountId: data.bookmakerAccountId,
+          amount: data.amount,
+          date: data.date,
+          code: data.code,
+        },
+      });
+      notifySuccess("Depósito actualizado.");
+    } catch (submitError) {
+      setApiError(submitError, "No se pudo actualizar el depósito.");
+    }
+  };
+
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/deposits">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver a depositos
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold">Deposito - EUR {deposit.amount}</h1>
-            <p className="text-muted-foreground">{accountLabel}</p>
-          </div>
+    <PageContent variant="form">
+      <PageHeader
+        eyebrow="Depósitos"
+        title={`Depósito ${formatCurrencyAmount(deposit.amount)}`}
+        description="Edita los datos operativos del depósito y revisa el contexto promocional asociado."
+        actions={
+          <>
+            <Link href="/deposits">
+              <Button variant="outline">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Volver a depósitos
+              </Button>
+            </Link>
+            {participation?.promotionId ? (
+              <Link href={`/promotions/${participation.promotionId}`}>
+                <Button variant="outline">
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  Ver promoción
+                </Button>
+              </Link>
+            ) : null}
+          </>
+        }
+        meta={
+          <>
+            <span>{formatDate(deposit.date)}</span>
+            <span>{formatTime(deposit.date)}</span>
+            <span>{accountLabel}</span>
+          </>
+        }
+      />
+
+      <FormSectionCard
+        title="Contexto asociado"
+        description="Cuenta, fecha operativa y relación promocional del depósito."
+      >
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <DetailItem label="Cuenta" value={accountLabel} />
+          <DetailItem label="Tipo de cuenta" value={accountTypeLabel} />
+          <DetailItem label="Código" value={deposit.code ?? "Sin código"} />
+          <DetailItem label="Promoción" value={promotionSummary.primary} />
         </div>
-        <Link href={`/deposits/${depositId}/edit`}>
-          <Button>
-            <Pencil className="mr-2 h-4 w-4" />
-            Editar
-          </Button>
-        </Link>
-      </div>
+      </FormSectionCard>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Informacion del deposito</CardTitle>
-            <CardDescription>Detalles basicos del deposito</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div>
-              <p className="text-sm font-medium">Cantidad</p>
-              <p className="text-muted-foreground text-sm">EUR {deposit.amount}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium">Cuenta</p>
-              <p className="text-muted-foreground text-sm">{accountLabel}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium">Tipo</p>
-              <p className="text-muted-foreground text-sm">{accountTypeLabel}</p>
-            </div>
-            <div>
-              <p className="text-sm font-medium">Fecha de creacion</p>
-              <p className="text-muted-foreground text-sm">
-                {new Date(deposit.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm font-medium">ID</p>
-              <p className="text-muted-foreground font-mono text-sm">
-                {deposit.id}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+      <EntityLifecycleSummary
+        locks={contextualDepositLock ? [contextualDepositLock] : undefined}
+      />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Contexto de promocion</CardTitle>
-            <CardDescription>Tracking asociado a condiciones de calificación</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {qualifyParticipation ? (
-              <div className="space-y-2">
-                <div>
-                  <p className="text-sm font-medium">ID de condición</p>
-                  <p className="text-muted-foreground text-sm">
-                    {qualifyParticipation.qualifyConditionId}
-                  </p>
-                </div>
-                {qualifyParticipation.promotionId ? (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium">Promocion ID</p>
-                    <p className="text-muted-foreground text-sm">
-                      {qualifyParticipation.promotionId}
-                    </p>
-                    <Link href={`/promotions/${qualifyParticipation.promotionId}`}>
-                      <Button variant="outline" size="sm">
-                        Ver promocion
-                      </Button>
-                    </Link>
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <p className="text-muted-foreground">
-                No esta asociado a ninguna promocion.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+      <DepositForm
+        initialData={deposit}
+        onSubmit={handleSubmit}
+        isLoading={updateDeposit.isPending}
+        apiErrorMessage={apiErrorMessage}
+        onDismissApiError={clearApiError}
+        submitLabel="Guardar depósito"
+        readOnly={isDepositReadOnly}
+        readOnlyReason={readOnlyReason}
+      />
+    </PageContent>
   );
 }

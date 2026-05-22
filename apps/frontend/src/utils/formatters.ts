@@ -109,6 +109,44 @@ export const isGenericPhaseName = (phaseName?: string | null): boolean => {
   return /^fase\s+\d+$/i.test(normalizedPhaseName) || /^f\d+$/i.test(normalizedPhaseName);
 };
 
+export const formatPhaseContextLabel = ({
+  phaseName,
+  phaseIndex,
+  promotionName,
+}: {
+  phaseName?: string | null;
+  phaseIndex?: number | null;
+  promotionName?: string | null;
+}): string | undefined => {
+  const normalizedPhaseName = phaseName?.trim();
+  const normalizedPromotionName = promotionName?.trim().toLocaleLowerCase();
+  const phaseLabel =
+    phaseIndex !== null && phaseIndex !== undefined && phaseIndex >= 0
+      ? `F${phaseIndex + 1}`
+      : formatCompactPhaseLabel(phaseName);
+
+  if (!phaseLabel) {
+    return undefined;
+  }
+
+  if (!normalizedPhaseName || isGenericPhaseName(normalizedPhaseName)) {
+    return phaseLabel;
+  }
+
+  if (
+    normalizedPromotionName &&
+    normalizedPhaseName.toLocaleLowerCase() === normalizedPromotionName
+  ) {
+    return phaseIndex !== null && phaseIndex !== undefined ? phaseLabel : undefined;
+  }
+
+  if (phaseLabel !== normalizedPhaseName) {
+    return `${phaseLabel} · ${normalizedPhaseName}`;
+  }
+
+  return normalizedPhaseName;
+};
+
 export const getSignedMetricToneClass = (value: number): string =>
   value > 0
     ? "text-emerald-600 dark:text-emerald-400"

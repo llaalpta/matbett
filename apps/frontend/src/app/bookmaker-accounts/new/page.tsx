@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 
 import { BookmakerAccountForm } from "@/components/molecules";
 import { Button } from "@/components/ui/button";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
 import { useCreateBookmakerAccount } from "@/hooks/api/useBookmakerAccounts";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
@@ -30,31 +32,28 @@ export default function NewBookmakerAccountPage() {
   };
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <Link href="/bookmaker-accounts">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver a cuentas
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold">Nueva cuenta</h1>
-          <p className="text-muted-foreground">
-            Registra una casa de apuestas o exchange para reutilizarla en el resto del flujo.
-          </p>
-        </div>
-      </div>
+    <PageContent variant="form">
+      <PageHeader
+        eyebrow="Cuentas"
+        title="Nueva cuenta"
+        description="Registra una casa de apuestas o exchange para reutilizarla en promociones, depósitos y apuestas."
+        actions={
+          <Link href="/bookmaker-accounts">
+            <Button variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Volver a cuentas
+            </Button>
+          </Link>
+        }
+      />
 
-      <div className="max-w-3xl rounded-lg border p-6">
-        <BookmakerAccountForm
-          onSubmit={handleSubmit}
-          isLoading={createBookmakerAccount.isPending}
-          apiErrorMessage={apiErrorMessage}
-          onDismissApiError={clearApiError}
-          submitLabel="Crear cuenta"
-        />
-      </div>
-    </div>
+      <BookmakerAccountForm
+        onSubmit={handleSubmit}
+        isLoading={createBookmakerAccount.isPending}
+        apiErrorMessage={apiErrorMessage}
+        onDismissApiError={clearApiError}
+        submitLabel="Crear cuenta"
+      />
+    </PageContent>
   );
 }

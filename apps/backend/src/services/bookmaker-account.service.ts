@@ -31,7 +31,21 @@ export class BookmakerAccountService implements IBookmakerAccountService {
    * Lists bookmaker accounts for a user with pagination
    */
   async list(userId: string, input: BookmakerAccountListInput): Promise<PaginatedResponse<BookmakerAccountEntity>> {
-    const { pageIndex, pageSize, sorting } = input;
+    const { pageIndex, pageSize, sorting, globalFilter, columnFilters } = input;
+    const where: Prisma.BookmakerAccountWhereInput = {};
+
+    const accountTypeFilter = columnFilters?.find((filter) => filter.id === 'accountType');
+    if (typeof accountTypeFilter?.value === 'string' && accountTypeFilter.value !== 'ALL') {
+      where.accountType = accountTypeFilter.value;
+    }
+
+    if (globalFilter?.trim()) {
+      const search = globalFilter.trim();
+      where.OR = [
+        { bookmaker: { contains: search, mode: 'insensitive' } },
+        { accountIdentifier: { contains: search, mode: 'insensitive' } },
+      ];
+    }
 
     // Default sorting by operator name asc
     let orderBy: Prisma.BookmakerAccountOrderByWithRelationInput = { bookmaker: 'asc' };
@@ -49,6 +63,7 @@ export class BookmakerAccountService implements IBookmakerAccountService {
       const dataPromise = this.repository.findMany(
         userId,
         {
+          where,
           orderBy,
           skip: pageIndex * pageSize,
           take: pageSize,
@@ -56,12 +71,53 @@ export class BookmakerAccountService implements IBookmakerAccountService {
         tx
       );
 
-      const countPromise = this.repository.count(userId, {}, tx);
+      const countPromise = this.repository.count(userId, where, tx);
 
       return Promise.all([dataPromise, countPromise]);
     });
 
-    const accountEntities = accounts.map(toBookmakerAccountEntity);
+    const accountIds = accounts.map((account) => account.id);
+    const [
+      promotionCounts,
+      depositCounts,
+      betCounts,
+      distinctBetBatches,
+    ] = await prisma.$transaction(async (tx) =>
+      Promise.all([
+        this.repository.countPromotionsByAccount(userId, accountIds, tx),
+        this.repository.countDepositsByAccount(userId, accountIds, tx),
+        this.repository.countBetsByAccount(userId, accountIds, tx),
+        this.repository.findDistinctBetBatchesByAccount(userId, accountIds, tx),
+      ])
+    );
+
+    const promotionCountByAccount = new Map(
+      promotionCounts.map((entry) => [entry.bookmakerAccountId, entry._count._all])
+    );
+    const depositCountByAccount = new Map(
+      depositCounts.map((entry) => [entry.bookmakerAccountId, entry._count._all])
+    );
+    const betCountByAccount = new Map(
+      betCounts.map((entry) => [entry.bookmakerAccountId, entry._count._all])
+    );
+    const betBatchCountByAccount = new Map<string, number>();
+
+    for (const batch of distinctBetBatches) {
+      betBatchCountByAccount.set(
+        batch.bookmakerAccountId,
+        (betBatchCountByAccount.get(batch.bookmakerAccountId) ?? 0) + 1,
+      );
+    }
+
+    const accountEntities = accounts.map((account) => ({
+      ...toBookmakerAccountEntity(account),
+      stats: {
+        promotionCount: promotionCountByAccount.get(account.id) ?? 0,
+        depositCount: depositCountByAccount.get(account.id) ?? 0,
+        betCount: betCountByAccount.get(account.id) ?? 0,
+        betBatchCount: betBatchCountByAccount.get(account.id) ?? 0,
+      },
+    }));
     const pageCount = Math.ceil(total / pageSize);
 
     return {

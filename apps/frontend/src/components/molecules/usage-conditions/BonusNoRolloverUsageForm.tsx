@@ -5,10 +5,10 @@ import { FieldValues, Path } from "react-hook-form";
 
 import { CheckboxField, InputField } from "@/components/atoms";
 import {
-  BetLiveOddsCheckbox,
+  BetLiveOddsPolicySelect,
   BetMultipleBetsFields,
   BetOddsRestrictionFields,
-  BetOnlyFirstBetCheckbox,
+  BetOnlyFirstBetPolicySelect,
   BetRequiredOutcomeField,
   BetStakeRestrictionFields,
   BetTextRestrictionsFields,
@@ -18,6 +18,7 @@ import {
   TimeframeForm,
   type TimeframePaths,
 } from "@/components/molecules/TimeframeForm";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 export interface BonusNoRolloverUsageFormPaths<T extends FieldValues>
   extends BetRestrictionsPaths<T> {
@@ -76,7 +77,7 @@ export function BonusNoRolloverUsageForm<T extends FieldValues>({
           Reglas de cómputo y operativa
         </h4>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <FormFieldGrid>
           <CheckboxField<T>
             name={paths.countOnlySettledBets}
             label="Sólo cuentan para el uso del bono las apuestas liquidadas"
@@ -93,13 +94,13 @@ export function BonusNoRolloverUsageForm<T extends FieldValues>({
             name={paths.cashoutBetsCountForUsage}
             label="Las apuestas con cashout cuentan para el uso del bono"
           />
-          <BetOnlyFirstBetCheckbox<T> path={paths.onlyFirstBetCounts} />
-          <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
-        </div>
+          <BetOnlyFirstBetPolicySelect<T> path={paths.onlyFirstBetCounts} />
+          <BetLiveOddsPolicySelect<T> path={paths.allowLiveOddsChanges} />
+        </FormFieldGrid>
 
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <InputField<T>
           name={paths.maxConversionMultiplier}
           label="Multiplicador de conversión máxima (x)"
@@ -116,11 +117,11 @@ export function BonusNoRolloverUsageForm<T extends FieldValues>({
           min={0}
           placeholder="Sin límite"
         />
-      </div>
+      </FormFieldGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <BetRequiredOutcomeField<T> path={paths.requiredBetOutcome} />
-      </div>
+      </FormFieldGrid>
 
       <BetStakeRestrictionFields<T>
         paths={{

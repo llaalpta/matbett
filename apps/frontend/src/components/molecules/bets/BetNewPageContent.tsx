@@ -18,6 +18,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
 import { useCreateBetBatch } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
@@ -33,12 +35,15 @@ type BetNewPageContentProps = {
 };
 
 function toRegisterPayload(data: UpdateBetsBatch): RegisterBetsBatch {
+  const shouldIncludeCalculationTarget =
+    data.strategy.kind === "HEDGE" && Boolean(data.calculation.scenarioId);
+
   return RegisterBetsBatchSchema.parse({
     operation: data.operation,
     strategy: data.strategy,
     calculation: {
       scenarioId: data.calculation.scenarioId,
-      target: data.calculation.target?.participationKey
+      target: shouldIncludeCalculationTarget && data.calculation.target?.participationKey
         ? {
             participationKey: data.calculation.target.participationKey,
           }
@@ -85,33 +90,25 @@ export function BetNewPageContent({
   };
 
   if (isBookmakerAccountsLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando cuentas de bookmaker...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando cuentas de bookmaker..." />;
   }
 
   if (bookmakerAccountsError) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={bookmakerAccountsError}
-          fallbackMessage="No se pudieron cargar las cuentas de bookmaker."
-          onRetry={() => {
-            void refetchBookmakerAccounts();
-          }}
-          backHref={backHref}
-          backLabel={backLabel}
-        />
-      </div>
+      <CenteredErrorState
+        error={bookmakerAccountsError}
+        fallbackMessage="No se pudieron cargar las cuentas de bookmaker."
+        onRetry={() => {
+          void refetchBookmakerAccounts();
+        }}
+        backHref={backHref}
+        backLabel={backLabel}
+      />
     );
   }
 
   return (
-    <div className="container mx-auto min-w-0 overflow-x-hidden p-4 lg:p-5">
+    <PageContent className="overflow-x-hidden">
       <div className="mb-4 flex flex-wrap items-start gap-3">
         <Link href={backHref}>
           <Button variant="outline" size="sm">
@@ -155,6 +152,6 @@ export function BetNewPageContent({
           onDismissApiError={clearApiError}
         />
       )}
-    </div>
+    </PageContent>
   );
 }

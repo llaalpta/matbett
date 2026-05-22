@@ -6,7 +6,7 @@ import type { DepositQualifyConditionServerModel } from "@/types/hooks";
 import { formatCurrency, formatDateTime, formatPercentage } from "@/utils/formatters";
 
 /**
- * DepositTracking - Componente READ-ONLY para mostrar tracking de depositos
+ * DepositTracking - Componente READ-ONLY para mostrar tracking de depósitos
  *
  * IMPORTANTE: Este componente NO edita datos, solo los muestra.
  * El tracking es calculado por el backend y se pasa como prop desde serverData.
@@ -50,7 +50,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-medium text-blue-900">
-            Seguimiento de Deposito
+            Seguimiento de depósito
           </CardTitle>
           {tracking?.totalDepositedAmount && (
             <Badge variant="outline" className="bg-blue-100">
@@ -62,7 +62,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
       <CardContent className="space-y-4">
         <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           Esta condición admite un único depósito calificatorio. Si te equivocaste, edita o
-          elimina ese deposito para registrar uno nuevo.
+          elimina ese depósito para registrar uno nuevo.
         </div>
 
         {conditions && (
@@ -71,7 +71,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
               <>
                 <div>
                   <span className="text-muted-foreground block font-semibold">
-                    Monto Minimo Requerido:
+                    Importe mínimo requerido:
                   </span>
                   <span className="font-mono">
                     {conditions.minAmount !== undefined
@@ -82,14 +82,14 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                 {conditions.maxAmount && (
                   <div>
                     <span className="text-muted-foreground block font-semibold">
-                      Monto Maximo:
+                    Importe máximo:
                     </span>
                     <span className="font-mono">{formatCurrency(conditions.maxAmount)}</span>
                   </div>
                 )}
                 <div>
                   <span className="text-muted-foreground block font-semibold">
-                    Bonus Porcentaje:
+                    Porcentaje de bonus:
                   </span>
                   <span className="font-mono">
                     {conditions.bonusPercentage !== undefined
@@ -101,7 +101,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
             ) : (
               <div>
                 <span className="text-muted-foreground block font-semibold">
-                  Monto Requerido:
+                  Importe requerido:
                 </span>
                 <span className="font-mono">
                   {conditions.targetAmount !== undefined
@@ -113,7 +113,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
             {conditions.depositCode && (
               <div>
                 <span className="text-muted-foreground block font-semibold">
-                  Codigo Requerido:
+                  Código requerido:
                 </span>
                 <span className="font-mono">{conditions.depositCode}</span>
               </div>
@@ -123,14 +123,14 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
 
         {tracking ? (
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-blue-900">Deposito Realizado:</div>
+            <div className="text-xs font-semibold text-blue-900">Depósito realizado:</div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-white rounded-md border p-3">
-                <div className="text-xs text-muted-foreground">ID de Deposito</div>
+                <div className="text-xs text-muted-foreground">ID de depósito</div>
                 <div className="font-mono text-sm">{tracking.qualifyingDepositId || "N/A"}</div>
               </div>
               <div className="bg-white rounded-md border p-3">
-                <div className="text-xs text-muted-foreground">Monto Depositado</div>
+                <div className="text-xs text-muted-foreground">Importe depositado</div>
                 <div className="font-mono text-sm font-semibold">
                   {tracking.totalDepositedAmount
                     ? formatCurrency(tracking.totalDepositedAmount)
@@ -141,14 +141,14 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
 
             {qualifyingDeposit?.code && (
               <div className="bg-white rounded-md border p-3">
-                <div className="text-xs text-muted-foreground">Codigo Usado</div>
+                <div className="text-xs text-muted-foreground">Código usado</div>
                 <div className="font-mono text-sm">{qualifyingDeposit.code}</div>
               </div>
             )}
 
             {qualifyingDeposit?.depositedAt && (
               <div className="bg-white rounded-md border p-3">
-                <div className="text-xs text-muted-foreground">Fecha de Deposito</div>
+                <div className="text-xs text-muted-foreground">Fecha de depósito</div>
                 <div className="font-mono text-sm">
                   {formatDateTime(qualifyingDeposit.depositedAt)}
                 </div>
@@ -157,7 +157,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
           </div>
         ) : (
           <div className="py-4 text-center text-sm text-muted-foreground">
-            Esperando deposito del usuario...
+            Esperando depósito del usuario...
           </div>
         )}
       </CardContent>

@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DetailGrid, DetailRow } from "@/components/ui/detail-grid";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { usePromotion } from "@/hooks/api/usePromotions";
 
@@ -26,7 +27,7 @@ export default function RewardCreateFromPhasePage() {
 
   if (!promotionId) {
     return (
-      <div className="container mx-auto space-y-6 p-6">
+      <PageContent variant="form" spacing="loose">
         <Link href="/promotions">
           <Button variant="outline" size="sm">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -42,12 +43,12 @@ export default function RewardCreateFromPhasePage() {
             </CardDescription>
           </CardHeader>
         </Card>
-      </div>
+      </PageContent>
     );
   }
 
   return (
-    <div className="container mx-auto space-y-6 p-6">
+    <PageContent variant="form" spacing="loose" reserveActionBar>
       <PageHeader
         eyebrow="Recompensas"
         title="Nueva recompensa"
@@ -74,6 +75,6 @@ export default function RewardCreateFromPhasePage() {
       </section>
 
       <RewardCreateForm promotionId={promotionId} phaseId={phaseId} />
-    </div>
+    </PageContent>
   );
 }

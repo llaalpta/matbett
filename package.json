@@ -2,7 +2,9 @@
   "name": "matbett",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@9.15.9",
   "scripts": {
+    "preinstall": "node scripts/ensure-pnpm.js",
     "dev": "pnpm --parallel --stream dev",
     "dev:frontend": "pnpm --filter frontend dev",
     "dev:backend": "pnpm --filter backend dev",
@@ -17,6 +19,7 @@
     "lint": "pnpm --recursive lint",
     "format": "pnpm --recursive format",
     "ts": "pnpm --recursive --parallel ts",
+    "mcp:chrome-devtools": "chrome-devtools-mcp \"--executablePath=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --isolated --viewport=1440x900 --no-usage-statistics",
     "db:up": "docker-compose up -d",
     "db:down": "docker-compose down",
     "db:logs": "docker-compose logs -f postgres"
@@ -25,6 +28,7 @@
     "@eslint/eslintrc": "2.1.4",
     "@next/eslint-plugin-next": "^15.4.6",
     "baseline-browser-mapping": "^2.9.18",
+    "chrome-devtools-mcp": "1.0.1",
     "eslint": "8.57.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",

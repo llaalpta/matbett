@@ -110,7 +110,7 @@ const BaseQualifyConditionSchema = z.object({
   id: z.string().optional(),
   clientId: z.string().uuid().optional(),
   description: z.string().nullish(),
-  status: QualifyConditionStatusSchema.optional(),
+  status: QualifyConditionStatusSchema,
   statusDate: z.date(), // Nueva propiedad para tracking histórico
   timeframe: BoundedTimeframeSchema,
 }).refine((value) => Boolean(value.id || value.clientId), {
@@ -370,6 +370,7 @@ export const QualifyConditionListInputSchema = PaginationInputSchema.extend({
   status: QualifyConditionStatusSchema.optional(),
   type: z.enum(['DEPOSIT', 'BET', 'LOSSES_CASHBACK']).optional(),
   promotionId: z.string().optional(),
+  rewardId: z.string().optional(),
 });
 
 // =============================================

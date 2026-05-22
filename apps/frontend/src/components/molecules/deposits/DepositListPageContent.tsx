@@ -1,7 +1,12 @@
 "use client";
 
 import type { DepositEntity, DepositListInput } from "@matbett/shared";
-import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
+import type {
+  ColumnDef,
+  PaginationState,
+  Row,
+  SortingState,
+} from "@tanstack/react-table";
 import { Eye, FolderKanban, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -12,6 +17,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   Select,
@@ -20,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDepositsList } from "@/hooks/api/useDeposits";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
@@ -46,8 +53,72 @@ function DepositContextCell({ deposit }: { deposit: DepositEntity }) {
   );
 }
 
+function DepositMobileRow({
+  row,
+  bookmakerAccountLabelById,
+}: {
+  row: Row<DepositEntity>;
+  bookmakerAccountLabelById: Map<string, string>;
+}) {
+  const deposit = row.original;
+  const promotionSummary = getDepositPromotionSummary(deposit);
+  const accountLabel =
+    bookmakerAccountLabelById.get(deposit.bookmakerAccountId ?? "") ??
+    `${deposit.bookmaker}${deposit.bookmakerAccountIdentifier ? ` · ${deposit.bookmakerAccountIdentifier}` : ""}`;
+
+  return (
+    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="font-medium tabular-nums">
+            {formatCurrencyAmount(deposit.amount)}
+          </div>
+          <div
+            className="text-muted-foreground mt-0.5 truncate text-[11px]"
+            title={promotionSummary.primary}
+          >
+            {promotionSummary.primary}
+          </div>
+        </div>
+        <Link href={`/deposits/${deposit.id}`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            title="Abrir depósito"
+            aria-label="Abrir depósito"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Fecha</div>
+          <div className="tabular-nums">
+            {formatDate(deposit.date)} · {formatTime(deposit.date)}
+          </div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Código</div>
+          <div className="truncate" title={deposit.code ?? "Sin código"}>
+            {deposit.code ?? "Sin código"}
+          </div>
+        </div>
+        <div className="col-span-2">
+          <div className="text-muted-foreground">Cuenta</div>
+          <div className="truncate" title={accountLabel}>
+            {accountLabel}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function DepositListPageContent() {
-  const [sorting, setSorting] = useState<SortingState>([{ id: "createdAt", desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: "date", desc: true }]);
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 20,
@@ -87,21 +158,21 @@ export default function DepositListPageContent() {
   const columns = useMemo<Array<ColumnDef<DepositEntity>>>(
     () => [
       {
-        accessorKey: "createdAt",
+        accessorKey: "date",
         header: "Fecha",
         enableSorting: true,
         cell: ({ row }) => (
-          <div className="min-w-[104px] font-medium tabular-nums whitespace-nowrap">
-            {formatDate(row.original.createdAt)}
+          <div className={compactTableCellClassName("date", "font-medium")}>
+            {formatDate(row.original.date)}
           </div>
         ),
       },
       {
-        id: "createdTime",
+        id: "depositTime",
         header: "Hora",
         cell: ({ row }) => (
-          <div className="min-w-[78px] tabular-nums whitespace-nowrap">
-            {formatTime(row.original.createdAt)}
+          <div className={compactTableCellClassName("time")}>
+            {formatTime(row.original.date)}
           </div>
         ),
       },
@@ -125,7 +196,7 @@ export default function DepositListPageContent() {
         header: "Importe",
         enableSorting: true,
         cell: ({ row }) => (
-          <div className="min-w-[112px] text-right font-medium tabular-nums whitespace-nowrap">
+          <div className={compactTableCellClassName("money")}>
             {formatCurrencyAmount(row.original.amount)}
           </div>
         ),
@@ -182,7 +253,7 @@ export default function DepositListPageContent() {
   }
 
   return (
-    <div className="space-y-5">
+    <PageContent fitViewport>
       <PageHeader
         eyebrow="Operativa"
         title="Depósitos"
@@ -204,6 +275,7 @@ export default function DepositListPageContent() {
       />
 
       <DataTable
+        fitViewport
         columns={columns}
         data={deposits}
         sorting={sorting}
@@ -213,6 +285,12 @@ export default function DepositListPageContent() {
         rowCount={meta?.rowCount}
         pageCount={meta?.pageCount}
         isLoading={isLoading}
+        renderMobileRow={(row) => (
+          <DepositMobileRow
+            row={row}
+            bookmakerAccountLabelById={bookmakerAccountLabelById}
+          />
+        )}
         toolbar={
           <FilterBar>
             <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -271,14 +349,14 @@ export default function DepositListPageContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-start sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => {
                   setFilters(defaultFilters);
-                  setSorting([{ id: "createdAt", desc: true }]);
+                  setSorting([{ id: "date", desc: true }]);
                   setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
                 }}
               >
@@ -304,6 +382,6 @@ export default function DepositListPageContent() {
           />
         }
       />
-    </div>
+    </PageContent>
   );
 }

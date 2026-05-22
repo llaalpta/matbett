@@ -69,7 +69,7 @@ export function QualifyConditionStandaloneForm({
       <form
         ref={formRef}
         onSubmit={form.handleSubmit(handleSubmit, focusFirstInvalidField)}
-        className="space-y-6 pb-24"
+        className="space-y-4"
       >
         <ValidationErrorBanner<RewardQualifyConditionFormData>
           errors={form.formState.errors}

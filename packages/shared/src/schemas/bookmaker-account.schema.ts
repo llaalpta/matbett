@@ -28,6 +28,12 @@ export const BookmakerAccountEntitySchema = BookmakerAccountSchema.extend({
   userId: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
+  stats: z.object({
+    promotionCount: z.number().int().min(0),
+    betBatchCount: z.number().int().min(0),
+    betCount: z.number().int().min(0),
+    depositCount: z.number().int().min(0),
+  }).optional(),
 });
 
 // =============================================

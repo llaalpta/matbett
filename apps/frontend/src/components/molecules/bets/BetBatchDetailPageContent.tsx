@@ -3,33 +3,57 @@
 import {
   betParticipationKindOptions,
   betStatusOptions,
+  getLabel,
   getScenarioNaturalLabel,
+  hedgeModeOptions,
   optionsOptions,
   rewardTypeOptions,
+  strategyKindOptions,
+  strategyTypeOptions,
   type BetRegistrationBatch,
 } from "@matbett/shared";
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
+import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { FormSectionCard } from "@/components/ui/form-section-card";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { cn } from "@/lib/utils";
 import {
+  getBetLineModeLabel,
   getBetOperationBetSummary,
 } from "@/utils/bets";
+import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
   formatCurrencyAmount,
+  formatDate,
   formatFixedNumber,
   formatFixedPercentage,
   formatSignedCurrencyAmount,
+  formatTime,
 } from "@/utils/formatters";
+
+type Participation =
+  BetRegistrationBatch["legs"][number]["participations"][number];
+
+const tableHeadClassName =
+  "text-muted-foreground h-auto border-l border-border/30 px-2 py-1.5 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
+const numericHeadClassName = cn(tableHeadClassName, "text-right");
+const tableCellClassName =
+  "border-l border-border/30 px-2 py-1.5 align-top first:border-l-0";
 
 function getBatchPresentation(batch: BetRegistrationBatch) {
   const scenarioLabel = batch.scenarioId
@@ -48,19 +72,52 @@ function getBatchPresentation(batch: BetRegistrationBatch) {
   };
 }
 
+function getStrategySummary(batch: BetRegistrationBatch) {
+  if (batch.strategy.kind === "NONE") {
+    return getLabel(strategyKindOptions, batch.strategy.kind);
+  }
+
+  return [
+    getLabel(strategyTypeOptions, batch.strategy.strategyType),
+    getLabel(hedgeModeOptions, batch.strategy.mode),
+  ].join(" · ");
+}
+
+function getScenarioSummary(batch: BetRegistrationBatch) {
+  if (!batch.scenarioId) {
+    return "Sin escenario";
+  }
+
+  const scenarioLabel = getScenarioNaturalLabel(batch.scenarioId);
+
+  return `${scenarioLabel.primary} · ${scenarioLabel.secondary}`;
+}
+
+function getParticipationLabel(participation: Participation) {
+  const kind = getLabel(betParticipationKindOptions, participation.kind);
+  const reward = participation.rewardType
+    ? getLabel(rewardTypeOptions, participation.rewardType)
+    : "Recompensa";
+
+  return `${kind} · ${reward}`;
+}
+
 function BatchValue({
   value,
   tone = "neutral",
+  className,
 }: {
   value: string;
   tone?: "positive" | "negative" | "neutral";
+  className?: string;
 }) {
   return (
     <div
       className={cn(
-        "text-right font-medium tabular-nums",
+        compactTableCellClassName("money"),
         tone === "positive" && "text-emerald-600 dark:text-emerald-400",
-        tone === "negative" && "text-red-600 dark:text-red-400"
+        tone === "negative" && "text-red-600 dark:text-red-400",
+        className
       )}
     >
       {value}
@@ -68,25 +125,135 @@ function BatchValue({
   );
 }
 
-function getOptionLabel(
-  options: readonly { value: string; label: string }[],
-  value: string | undefined,
-  fallback = "Sin valor"
-) {
-  if (!value) {
-    return fallback;
-  }
-
-  return options.find((option) => option.value === value)?.label ?? value;
+function MobileDetailItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="text-muted-foreground text-[10px] font-medium uppercase tracking-[0.06em]">
+        {label}
+      </div>
+      <div className="mt-0.5 truncate text-xs" title={value}>
+        {value}
+      </div>
+    </div>
+  );
 }
 
-function getParticipationLabel(
-  participation: BetRegistrationBatch["legs"][number]["participations"][number]
-) {
-  return `${getOptionLabel(
-    betParticipationKindOptions,
-    participation.kind
-  )} · ${getOptionLabel(rewardTypeOptions, participation.rewardType)}`;
+function DetailItem({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="text-muted-foreground text-[11px] font-medium uppercase tracking-[0.06em]">
+        {label}
+      </div>
+      <div className="mt-1 truncate text-sm" title={value}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function EventMobileCard({
+  event,
+  index,
+}: {
+  event: BetRegistrationBatch["events"][number];
+  index: number;
+}) {
+  return (
+    <div className="rounded-md border bg-background p-3 text-xs">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-muted-foreground text-[10px] font-medium uppercase tracking-[0.06em]">
+            Evento {index + 1}
+          </div>
+          <div className="truncate font-medium" title={event.eventName}>
+            {event.eventName}
+          </div>
+        </div>
+        <div className="text-right text-muted-foreground whitespace-nowrap">
+          {event.eventDate ? formatDate(event.eventDate) : "-"}
+          <div>{event.eventDate ? formatTime(event.eventDate) : "-"}</div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <MobileDetailItem label="Mercado" value={event.marketName} />
+        <MobileDetailItem
+          label="Opciones"
+          value={getLabel(optionsOptions, event.eventOptions)}
+        />
+      </div>
+    </div>
+  );
+}
+
+function LegMobileCard({
+  leg,
+  index,
+  operation,
+  strategy,
+  accountLabel,
+}: {
+  leg: BetRegistrationBatch["legs"][number];
+  index: number;
+  operation: BetRegistrationBatch["operation"];
+  strategy: BetRegistrationBatch["strategy"];
+  accountLabel: string;
+}) {
+  const roleSummary = getBetOperationBetSummary({
+    index,
+    operation,
+    role: leg.legRole,
+    strategy,
+  });
+  const context =
+    leg.participations.length > 0
+      ? leg.participations.map(getParticipationLabel).join(" · ")
+      : "Sin promoción";
+  const selectionSummary = leg.selections
+    .map((selection) => {
+      const oddsLabel = selection.odds ? ` · ${formatFixedNumber(selection.odds)}` : "";
+
+      return `Evento ${selection.eventIndex + 1}: ${selection.selection}${oddsLabel}`;
+    })
+    .join(" · ");
+
+  return (
+    <div className="rounded-md border bg-background p-3 text-xs">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-medium">{roleSummary.label}</div>
+          <div className="text-muted-foreground truncate" title={roleSummary.description}>
+            {roleSummary.description}
+          </div>
+        </div>
+        <StatusBadge
+          status={leg.status}
+          label={getLabel(betStatusOptions, leg.status)}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <MobileDetailItem label="Cuenta" value={accountLabel} />
+        <MobileDetailItem label="Selección" value={selectionSummary || "-"} />
+        <MobileDetailItem label="Stake" value={formatCurrencyAmount(leg.stake)} />
+        <MobileDetailItem label="Cuota" value={formatFixedNumber(leg.odds)} />
+        <MobileDetailItem label="Profit est." value={formatSignedCurrencyAmount(leg.profit)} />
+        <MobileDetailItem label="Riesgo est." value={formatSignedCurrencyAmount(leg.risk)} />
+        <MobileDetailItem label="Yield est." value={formatFixedPercentage(leg.yield)} />
+        <MobileDetailItem label="Contexto" value={context} />
+      </div>
+    </div>
+  );
 }
 
 export function BetBatchDetailPageContent({
@@ -95,158 +262,276 @@ export function BetBatchDetailPageContent({
   batch: BetRegistrationBatch;
 }) {
   const batchPresentation = getBatchPresentation(batch);
+  const { data: bookmakerAccountsData } = useBookmakerAccounts({
+    pageIndex: 0,
+    pageSize: 100,
+  });
+  const bookmakerAccountLabelById = useMemo(
+    () =>
+      new Map(
+        (bookmakerAccountsData?.data ?? []).map((account) => [
+          account.id,
+          formatBookmakerAccountLabel(account),
+        ])
+      ),
+    [bookmakerAccountsData]
+  );
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/bets/batches">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver a operaciones
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold">{batchPresentation.title}</h1>
-            <p className="text-muted-foreground">{batchPresentation.subtitle}</p>
-          </div>
+    <PageContent>
+      <PageHeader
+        eyebrow="Operaciones de apuestas"
+        title={batchPresentation.title}
+        description={batchPresentation.subtitle}
+        actions={
+          <>
+            <Link href="/bets/batches">
+              <Button variant="outline">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Volver a operaciones
+              </Button>
+            </Link>
+            <Link href={`/bets/${batch.id}`}>
+              <Button>
+                <Pencil className="mr-2 h-4 w-4" />
+                Editar operación
+              </Button>
+            </Link>
+          </>
+        }
+        meta={
+          <>
+            <span>{formatDate(batch.createdAt)}</span>
+            <span>{formatTime(batch.createdAt)}</span>
+            <span>{batch.legs.length} apuestas</span>
+          </>
+        }
+      />
+
+      <FormSectionCard
+        title="Configuración de la operación"
+        description="Escenario, cobertura y resultado estimado registrado para esta operación."
+      >
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <DetailItem label="Formato" value={getBetLineModeLabel(batch.operation.lineMode)} />
+          <DetailItem label="Cobertura" value={getStrategySummary(batch)} />
+          <DetailItem label="Escenario" value={getScenarioSummary(batch)} />
+          <DetailItem
+            label="Profit estimado"
+            value={formatSignedCurrencyAmount(batch.profit)}
+          />
+          <DetailItem label="Risk estimado" value={formatSignedCurrencyAmount(batch.risk)} />
+          <DetailItem label="Yield estimado" value={formatFixedPercentage(batch.yield)} />
         </div>
-        <Link href={`/bets/${batch.id}`}>
-          <Button>
-            <Pencil className="mr-2 h-4 w-4" />
-            Editar operación
-          </Button>
-        </Link>
-      </div>
+      </FormSectionCard>
 
-      <div className="grid gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Configuración de la operación</CardTitle>
-            <CardDescription>{batch.id}</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-3">
-            <div>Profit {formatSignedCurrencyAmount(batch.profit)}</div>
-            <div>Risk {formatSignedCurrencyAmount(batch.risk)}</div>
-            <div>Yield {formatFixedPercentage(batch.yield)}</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Evento{batch.events.length > 1 ? "s" : ""} de la operación</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+      <FormSectionCard
+        title={`Evento${batch.events.length > 1 ? "s" : ""} de la operación`}
+        description="Mercados y selecciones base que contextualizan las apuestas registradas."
+      >
+        <div className="space-y-2 md:hidden">
+          {batch.events.map((event, index) => (
+            <EventMobileCard
+              key={`${event.eventName}-${index}-mobile`}
+              event={event}
+              index={index}
+            />
+          ))}
+        </div>
+        <Table className="min-w-full text-xs" containerClassName="hidden md:block">
+          <TableHeader className="bg-muted/25">
+            <TableRow className="border-b hover:bg-transparent">
+              <TableHead className={tableHeadClassName}>Evento</TableHead>
+              <TableHead className={tableHeadClassName}>Mercado</TableHead>
+              <TableHead className={tableHeadClassName}>Opciones</TableHead>
+              <TableHead className={tableHeadClassName}>Fecha</TableHead>
+              <TableHead className={tableHeadClassName}>Hora</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {batch.events.map((event, index) => (
-              <div key={`${event.eventName}-${index}`} className="rounded-md border p-3 text-sm">
-                <p className="font-medium">{event.eventName}</p>
-                <p className="text-muted-foreground">
-                  {event.marketName} · {getOptionLabel(optionsOptions, event.eventOptions)}
-                </p>
-              </div>
+              <TableRow
+                key={`${event.eventName}-${index}`}
+                className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+              >
+                <TableCell className={tableCellClassName}>
+                  <div className="min-w-[180px] truncate font-medium" title={event.eventName}>
+                    {event.eventName}
+                  </div>
+                </TableCell>
+                <TableCell className={tableCellClassName}>
+                  <div className="min-w-[160px] truncate" title={event.marketName}>
+                    {event.marketName}
+                  </div>
+                </TableCell>
+                <TableCell className={tableCellClassName}>
+                  {getLabel(optionsOptions, event.eventOptions)}
+                </TableCell>
+                <TableCell className={tableCellClassName}>
+                  <div className={compactTableCellClassName("date")}>
+                    {event.eventDate ? formatDate(event.eventDate) : "-"}
+                  </div>
+                </TableCell>
+                <TableCell className={tableCellClassName}>
+                  <div className={compactTableCellClassName("time")}>
+                    {event.eventDate ? formatTime(event.eventDate) : "-"}
+                  </div>
+                </TableCell>
+              </TableRow>
             ))}
-          </CardContent>
-        </Card>
+          </TableBody>
+        </Table>
+      </FormSectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Apuestas de la operación</CardTitle>
-            <CardDescription>Vista plana de las apuestas registradas dentro de esta operación.</CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-muted/40">
-                <tr className="border-b">
-                  <th className="px-3 py-2 text-left text-xs font-semibold tracking-[0.04em]">Apuesta</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold tracking-[0.04em]">Estado</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold tracking-[0.04em]">Selección</th>
-                  <th className="px-3 py-2 text-right text-xs font-semibold tracking-[0.04em]">Stake</th>
-                  <th className="px-3 py-2 text-right text-xs font-semibold tracking-[0.04em]">Cuota</th>
-                  <th className="px-3 py-2 text-right text-xs font-semibold tracking-[0.04em]">Profit</th>
-                  <th className="px-3 py-2 text-right text-xs font-semibold tracking-[0.04em]">Risk</th>
-                  <th className="px-3 py-2 text-right text-xs font-semibold tracking-[0.04em]">Yield</th>
-                  <th className="px-3 py-2 text-left text-xs font-semibold tracking-[0.04em]">Participaciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {batch.legs.map((leg, index) => {
-                  const roleSummary = getBetOperationBetSummary({
-                    index,
-                    operation: batch.operation,
-                    role: leg.legRole,
-                    strategy: batch.strategy,
-                  });
+      <FormSectionCard
+        title="Apuestas de la operación"
+        description="Vista plana de las apuestas registradas dentro de esta operación."
+      >
+        <div className="space-y-2 xl:hidden">
+          {batch.legs.map((leg, index) => {
+            const accountLabel =
+              bookmakerAccountLabelById.get(leg.bookmakerAccountId) ??
+              leg.bookmakerAccountId;
 
-                  return (
-                  <tr key={leg.id} className="border-b last:border-b-0">
-                    <td className="px-3 py-2">
+            return (
+              <LegMobileCard
+                key={`${leg.id}-mobile`}
+                leg={leg}
+                index={index}
+                operation={batch.operation}
+                strategy={batch.strategy}
+                accountLabel={accountLabel}
+              />
+            );
+          })}
+        </div>
+        <Table className="min-w-full text-xs" containerClassName="hidden xl:block">
+          <TableHeader className="bg-muted/25">
+            <TableRow className="border-b hover:bg-transparent">
+              <TableHead className={tableHeadClassName}>Apuesta</TableHead>
+              <TableHead className={tableHeadClassName}>Cuenta</TableHead>
+              <TableHead className={tableHeadClassName}>Estado</TableHead>
+              <TableHead className={tableHeadClassName}>Selección</TableHead>
+              <TableHead className={numericHeadClassName}>Stake</TableHead>
+              <TableHead className={numericHeadClassName}>Cuota</TableHead>
+              <TableHead className={numericHeadClassName}>Profit est.</TableHead>
+              <TableHead className={numericHeadClassName}>Riesgo est.</TableHead>
+              <TableHead className={numericHeadClassName}>Yield est.</TableHead>
+              <TableHead className={tableHeadClassName}>Contexto</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {batch.legs.map((leg, index) => {
+              const roleSummary = getBetOperationBetSummary({
+                index,
+                operation: batch.operation,
+                role: leg.legRole,
+                strategy: batch.strategy,
+              });
+              const accountLabel =
+                bookmakerAccountLabelById.get(leg.bookmakerAccountId) ??
+                leg.bookmakerAccountId;
+
+              return (
+                <TableRow
+                  key={leg.id}
+                  className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+                >
+                  <TableCell className={tableCellClassName}>
+                    <div className="min-w-[130px]">
                       <div className="font-medium">{roleSummary.label}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-muted-foreground text-[11px]">
                         {roleSummary.description}
                       </div>
-                    </td>
-                    <td className="px-3 py-2">
-                      <StatusBadge
-                        status={leg.status}
-                        label={getOptionLabel(betStatusOptions, leg.status)}
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="space-y-1">
-                        {leg.selections.map((selection, index) => (
-                          <div key={`${selection.eventIndex}-${index}`}>
-                            Evento {selection.eventIndex + 1}: {selection.selection}
-                            {selection.odds ? ` · ${selection.odds}` : ""}
-                          </div>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2">
-                      <BatchValue value={formatCurrencyAmount(leg.stake)} />
-                    </td>
-                    <td className="px-3 py-2">
-                      <BatchValue value={formatFixedNumber(leg.odds)} />
-                    </td>
-                    <td className="px-3 py-2">
-                      <BatchValue
-                        value={formatSignedCurrencyAmount(leg.profit)}
-                        tone={
-                          leg.profit > 0
+                    </div>
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <div className="min-w-[140px] max-w-[200px] truncate" title={accountLabel}>
+                      {accountLabel}
+                    </div>
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <StatusBadge
+                      status={leg.status}
+                      label={getLabel(betStatusOptions, leg.status)}
+                    />
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <div className="min-w-[190px] max-w-[260px] space-y-1">
+                      {leg.selections.map((selection, selectionIndex) => (
+                        <div
+                          key={`${selection.eventIndex}-${selectionIndex}`}
+                          className="truncate"
+                          title={selection.selection}
+                        >
+                          Evento {selection.eventIndex + 1}: {selection.selection}
+                          {selection.odds ? ` · ${formatFixedNumber(selection.odds)}` : ""}
+                        </div>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <BatchValue value={formatCurrencyAmount(leg.stake)} />
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <BatchValue
+                      value={formatFixedNumber(leg.odds)}
+                      className={compactTableCellClassName("odds")}
+                    />
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <BatchValue
+                      value={formatSignedCurrencyAmount(leg.profit)}
+                      tone={
+                        leg.profit > 0
+                          ? "positive"
+                          : leg.profit < 0
+                            ? "negative"
+                            : "neutral"
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <BatchValue
+                      value={formatSignedCurrencyAmount(leg.risk)}
+                      tone={
+                        leg.risk < 0
+                          ? "negative"
+                          : leg.risk > 0
                             ? "positive"
-                            : leg.profit < 0
-                              ? "negative"
-                              : "neutral"
-                        }
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <BatchValue
-                        value={formatSignedCurrencyAmount(leg.risk)}
-                        tone={
-                          leg.risk < 0 ? "negative" : leg.risk > 0 ? "positive" : "neutral"
-                        }
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <BatchValue value={formatFixedPercentage(leg.yield)} />
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="space-y-1">
-                        {leg.participations.map((participation) => (
-                          <div key={participation.id}>
+                            : "neutral"
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <BatchValue
+                      value={formatFixedPercentage(leg.yield)}
+                      className={compactTableCellClassName("percent")}
+                    />
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    <div className="min-w-[160px] max-w-[220px] space-y-1">
+                      {leg.participations.length > 0 ? (
+                        leg.participations.map((participation) => (
+                          <div
+                            key={participation.id}
+                            className="truncate"
+                            title={getParticipationLabel(participation)}
+                          >
                             {getParticipationLabel(participation)}
                           </div>
-                        ))}
-                      </div>
-                    </td>
-                  </tr>
-                );
-                })}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground">Sin promoción</span>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </FormSectionCard>
+    </PageContent>
   );
 }

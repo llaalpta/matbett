@@ -46,6 +46,7 @@ export type QualifyConditionLifecyclePolicy = {
 };
 
 const qcTrackableStatuses = new Set<QualifyConditionStatus>(['PENDING', 'QUALIFYING']);
+type ParentConsistencyReasonTarget = 'structure' | 'status';
 
 function dedupeReasons(reasons: LifecycleReason[]): LifecycleReason[] {
   const seen = new Set<string>();
@@ -81,15 +82,18 @@ function resolveParents(input: QualifyConditionLifecyclePolicyInput) {
 
 function getParentConsistencyReasons(
   parents: QualifyConditionParentContext[],
+  target: ParentConsistencyReasonTarget,
 ): LifecycleReason[] {
   const reasons: LifecycleReason[] = [];
+  const blockedTarget =
+    target === 'status' ? 'el estado' : 'la definición';
 
   for (const parent of parents) {
     if (!isStructureOpenPromotionStatus(parent.promotionStatus)) {
       reasons.push({
         code: 'promotion_not_open',
         message:
-          'La promotion padre ya no está en un estado abierto; la qualify condition queda bloqueada.',
+          `La promoción padre ya no está en un estado abierto; ${blockedTarget} de la condición no se puede modificar.`,
       });
     }
 
@@ -97,7 +101,7 @@ function getParentConsistencyReasons(
       reasons.push({
         code: 'phase_not_open',
         message:
-          'La phase padre ya no está en un estado abierto; la qualify condition queda bloqueada.',
+          `La fase padre ya no está en un estado abierto; ${blockedTarget} de la condición no se puede modificar.`,
       });
     }
 
@@ -105,7 +109,7 @@ function getParentConsistencyReasons(
       reasons.push({
         code: 'reward_not_qualifying',
         message:
-          'La reward asociada ya no está calificando; el estado de la qualify condition queda bloqueado.',
+          `La recompensa asociada ya no está calificando; ${blockedTarget} de la condición no se puede modificar.`,
       });
     }
   }
@@ -123,7 +127,7 @@ function getTrackingActionReasons(
     reasons.push({
       code: 'condition_not_persisted',
       message:
-        'Guarda la qualify condition primero para poder registrar acciones de tracking desde su contexto.',
+        'Guarda la condición de calificación primero para poder registrar acciones de tracking desde su contexto.',
     });
   }
 
@@ -131,7 +135,7 @@ function getTrackingActionReasons(
     reasons.push({
       code: 'condition_not_trackable',
       message:
-        'Solo se pueden registrar acciones de tracking cuando la qualify condition está Pendiente o Calificando.',
+        'Solo se pueden registrar acciones de tracking cuando la condición de calificación está Pendiente o Calificando.',
     });
   }
 
@@ -139,7 +143,7 @@ function getTrackingActionReasons(
     reasons.push({
       code: 'missing_parent_context',
       message:
-        'No hay una reward activa asociada a esta qualify condition para registrar tracking contextual.',
+        'No hay una recompensa activa asociada a esta condición de calificación para registrar tracking contextual.',
     });
   }
 
@@ -148,7 +152,7 @@ function getTrackingActionReasons(
       reasons.push({
         code: 'reward_not_qualifying',
         message:
-          'La reward asociada ya no está en fase de calificación.',
+          'La recompensa asociada ya no está en fase de calificación.',
       });
     }
 
@@ -156,7 +160,7 @@ function getTrackingActionReasons(
       reasons.push({
         code: 'promotion_not_active',
         message:
-          'La promotion debe estar activa para registrar tracking sobre esta qualify condition.',
+          'La promoción debe estar activa para registrar tracking sobre esta condición de calificación.',
       });
     }
 
@@ -164,7 +168,7 @@ function getTrackingActionReasons(
       reasons.push({
         code: 'phase_not_active',
         message:
-          'La phase debe estar activa para registrar tracking sobre esta qualify condition.',
+          'La fase debe estar activa para registrar tracking sobre esta condición de calificación.',
       });
     }
   }
@@ -187,7 +191,7 @@ function buildQualifyConditionWarnings(
     warnings.push({
       code: 'no_retries_remaining',
       message:
-        'La qualify condition ya no tiene reintentos disponibles, pero su estado sigue abierto.',
+        'La condición de calificación ya no tiene reintentos disponibles, pero su estado sigue abierto.',
     });
   }
 
@@ -195,7 +199,7 @@ function buildQualifyConditionWarnings(
     warnings.push({
       code: 'outside_qualification_timeframe',
       message:
-        'La qualify condition está fuera de su periodo de calificación, pero su estado sigue abierto.',
+        'La condición de calificación está fuera de su periodo de calificación, pero su estado sigue abierto.',
     });
   }
 
@@ -203,7 +207,7 @@ function buildQualifyConditionWarnings(
     warnings.push({
       code: 'qualification_before_start',
       message:
-        'La qualify condition figura Calificando antes del inicio de su periodo de calificación.',
+        'La condición de calificación figura Calificando antes del inicio de su periodo de calificación.',
     });
   }
 
@@ -214,8 +218,12 @@ export function getQualifyConditionLifecyclePolicy(
   input: QualifyConditionLifecyclePolicyInput,
 ): QualifyConditionLifecyclePolicy {
   const parents = resolveParents(input);
-  const statusReasons = input.isPersisted ? getParentConsistencyReasons(parents) : [];
-  const structureReasons: LifecycleReason[] = [...statusReasons];
+  const statusReasons = input.isPersisted
+    ? getParentConsistencyReasons(parents, 'status')
+    : [];
+  const structureReasons: LifecycleReason[] = input.isPersisted
+    ? getParentConsistencyReasons(parents, 'structure')
+    : [];
 
   if (
     input.isPersisted &&
@@ -225,7 +233,7 @@ export function getQualifyConditionLifecyclePolicy(
     structureReasons.push({
       code: 'condition_not_open',
       message:
-        'La definición solo se puede editar mientras la qualify condition está Pendiente o Calificando.',
+        'La definición solo se puede modificar mientras la condición está Pendiente o Calificando.',
     });
   }
 

@@ -3,9 +3,9 @@
 import type { AnchorCatalog, AnchorOccurrences } from "@matbett/shared";
 import { useWatch, FieldValues, Path, useFormContext } from "react-hook-form";
 
-import { CheckboxField } from "@/components/atoms";
+import { BooleanSelectField } from "@/components/atoms";
 import {
-  BetLiveOddsCheckbox,
+  BetLiveOddsPolicySelect,
   BetMultipleBetsFields,
   BetOddsRestrictionFields,
   BetStakeRestrictionFields,
@@ -14,6 +14,7 @@ import {
 } from "@/components/molecules/BetRestrictionsBlock";
 import { TimeframeForm } from "@/components/molecules/TimeframeForm";
 import type { TimeframePaths } from "@/components/molecules/TimeframeForm";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 export interface FreeBetUsageFormPaths<T extends FieldValues>
   extends BetRestrictionsPaths<T> {
@@ -40,6 +41,7 @@ interface FreeBetUsageFormProps<T extends FieldValues> {
   paths: FreeBetUsageFormPaths<T>;
   anchorCatalog?: AnchorCatalog;
   anchorOccurrences?: AnchorOccurrences;
+  density?: "default" | "compact";
 }
 
 /**
@@ -50,6 +52,7 @@ export function FreeBetUsageForm<T extends FieldValues>({
   paths,
   anchorCatalog,
   anchorOccurrences,
+  density = "default",
 }: FreeBetUsageFormProps<T>) {
   const { control } = useFormContext<T>();
 
@@ -58,8 +61,13 @@ export function FreeBetUsageForm<T extends FieldValues>({
     name: paths.mustUseComplete,
   });
 
+  const isCompact = density === "compact";
+  const compactLabelClassName =
+    "text-muted-foreground text-[11px] font-medium leading-none";
+  const allowsFractionalUse = mustUseComplete === false;
+
   return (
-    <div className="space-y-4">
+    <div className={isCompact ? "space-y-3" : "space-y-4"}>
       {/* Timeframe */}
       <TimeframeForm<T>
         paths={paths.timeframe}
@@ -68,36 +76,62 @@ export function FreeBetUsageForm<T extends FieldValues>({
         hideModeSelector={false}
         anchorCatalog={anchorCatalog}
         anchorOccurrences={anchorOccurrences}
+        density={density}
       />
 
       {/* Comportamiento de uso - campos planos */}
-      <CheckboxField<T>
-        name={paths.mustUseComplete}
-        label="Debe usarse en una única apuesta (no fraccionable)"
-        tooltip="La freebet NO se puede dividir en multiples apuestas"
-      />
-      {!mustUseComplete && (
-        <CheckboxField<T>
-          name={paths.lockWinningsUntilFullyUsed}
-          label="Bloquear ganancias hasta usar completamente"
-          tooltip="Las ganancias quedan bloqueadas hasta usar todo el saldo"
+      <FormFieldGrid density={isCompact ? "compact" : "default"} align={isCompact ? "end" : "start"}>
+        <BooleanSelectField<T>
+          name={paths.mustUseComplete}
+          label="Uso de la freebet"
+          tooltip="La freebet NO se puede dividir en multiples apuestas"
+          options={[
+            { value: true, label: "Una única apuesta" },
+            { value: false, label: "Permite uso fraccionado" },
+          ]}
+          size={isCompact ? "sm" : "md"}
+          labelClassName={isCompact ? compactLabelClassName : undefined}
         />
-      )}
+        {allowsFractionalUse && (
+          <BooleanSelectField<T>
+            name={paths.lockWinningsUntilFullyUsed}
+            label="Ganancias al fraccionar"
+            tooltip="Las ganancias quedan bloqueadas hasta usar todo el saldo"
+            options={[
+              { value: true, label: "Bloqueadas hasta usar completamente" },
+              { value: false, label: "Disponibles según liquidación" },
+            ]}
+            size={isCompact ? "sm" : "md"}
+            labelClassName={isCompact ? compactLabelClassName : undefined}
+          />
+        )}
 
-      <CheckboxField<T>
-        name={paths.voidConsumesBalance}
-        label="Si se anula la apuesta se consume la freebet"
-        tooltip="Si una apuesta se anula (void), el saldo de la freebet se pierde"
-      />
+        <BooleanSelectField<T>
+          name={paths.voidConsumesBalance}
+          label="Apuesta anulada"
+          tooltip="Si una apuesta se anula (void), el saldo de la freebet se pierde"
+          options={[
+            { value: true, label: "Consume la freebet" },
+            { value: false, label: "No consume la freebet" },
+          ]}
+          size={isCompact ? "sm" : "md"}
+          labelClassName={isCompact ? compactLabelClassName : undefined}
+        />
 
-      <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
+        <BetLiveOddsPolicySelect<T>
+          path={paths.allowLiveOddsChanges}
+          size={isCompact ? "sm" : "md"}
+          labelClassName={isCompact ? compactLabelClassName : undefined}
+        />
+      </FormFieldGrid>
 
-      {!mustUseComplete ? (
+      {allowsFractionalUse ? (
         <BetStakeRestrictionFields<T>
           paths={{
             stakeMin: paths.stakeMin,
             stakeMax: paths.stakeMax,
           }}
+          density={density}
         />
       ) : null}
 
@@ -106,6 +140,7 @@ export function FreeBetUsageForm<T extends FieldValues>({
           oddsMin: paths.oddsMin,
           oddsMax: paths.oddsMax,
         }}
+        density={density}
       />
 
       <BetMultipleBetsFields<T>
@@ -116,6 +151,7 @@ export function FreeBetUsageForm<T extends FieldValues>({
           multipleMinOddsPerSelection: paths.multipleMinOddsPerSelection,
           multipleMaxOddsPerSelection: paths.multipleMaxOddsPerSelection,
         }}
+        density={density}
       />
 
       <BetTextRestrictionsFields<T>
@@ -124,6 +160,7 @@ export function FreeBetUsageForm<T extends FieldValues>({
           selectionRestrictions: paths.selectionRestrictions,
           otherRestrictions: paths.otherRestrictions,
         }}
+        density={density}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import { FieldValues, Path, useFormContext } from "react-hook-form";
 
 import { InputField } from "@/components/atoms";
 import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 export interface CasinoSpinsUsageFormPaths<T extends FieldValues> {
   timeframe: TimeframePaths<T>;
@@ -42,7 +43,7 @@ export function CasinoSpinsUsageForm<T extends FieldValues>({
       />
 
       {/* Configuracion de tiradas */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <InputField<T>
           name={paths.spinsCount}
           label="Número de tiradas"
@@ -58,7 +59,7 @@ export function CasinoSpinsUsageForm<T extends FieldValues>({
           type="text"
           placeholder="Ej: Starburst"
         />
-      </div>
+      </FormFieldGrid>
     </div>
   );
 }

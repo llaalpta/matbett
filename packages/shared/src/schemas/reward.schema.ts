@@ -79,7 +79,7 @@ const BaseRewardSchema = z.object({
   activationRestrictions: z.string().nullish(),
   claimRestrictions: z.string().nullish(),
   withdrawalRestrictions: z.string().nullish(),
-  status: RewardStatusSchema.optional(),
+  status: RewardStatusSchema,
   statusDate: z.date(), // Nueva propiedad para tracking histórico
   qualifyConditions: z.array(QualifyConditionSchema).min(0),
 }).refine((value) => Boolean(value.id || value.clientId), {

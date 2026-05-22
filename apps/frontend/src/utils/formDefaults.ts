@@ -132,8 +132,16 @@ export const buildBoundedTimeframe = (
     return buildDefaultAbsoluteTimeframe();
   }
 
-  if (timeframe.mode !== "ABSOLUTE") {
-    return timeframe as PhaseFormData["timeframe"];
+  if (timeframe.mode === "PROMOTION") {
+    return { mode: "PROMOTION" };
+  }
+
+  if (timeframe.mode === "RELATIVE") {
+    return {
+      mode: "RELATIVE",
+      anchor: timeframe.anchor,
+      offsetDays: timeframe.offsetDays,
+    };
   }
 
   const start = coerceDate(timeframe.start);

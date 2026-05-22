@@ -8,6 +8,8 @@ import { ConfirmDialog } from "@/components/atoms/ConfirmDialog";
 import { CenteredErrorState } from "@/components/feedback";
 import { PromotionForm } from "@/components/organisms/PromotionForm";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   useDeletePromotion,
@@ -34,9 +36,9 @@ export default function PromotionEditPage() {
     clearApiError();
     try {
       await updatePromotion.mutateAsync({ id: promotionId, data });
-      notifySuccess("Promocion actualizada.");
+      notifySuccess("Promoción actualizada.");
     } catch (error) {
-      setApiError(error, "No se pudo actualizar la promocion.");
+      setApiError(error, "No se pudo actualizar la promoción.");
     }
   };
 
@@ -44,44 +46,36 @@ export default function PromotionEditPage() {
     clearApiError();
     try {
       await deletePromotion.mutateAsync({ id: promotionId });
-      notifySuccess("Promocion eliminada.");
+      notifySuccess("Promoción eliminada.");
       router.push("/promotions");
     } catch (error) {
-      setApiError(error, "No se pudo eliminar la promocion.");
+      setApiError(error, "No se pudo eliminar la promoción.");
     }
   };
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando promocion...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando promoción..." />;
   }
 
   if (error || !promotion) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="Promocion no encontrada."
-          onRetry={() => {
-            void refetch();
-          }}
-          backHref="/promotions"
-          backLabel="Volver a promociones"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="Promoción no encontrada."
+        onRetry={() => {
+          void refetch();
+        }}
+        backHref="/promotions"
+        backLabel="Volver a promociones"
+      />
     );
   }
 
   return (
-    <div className="container mx-auto space-y-6 p-6">
+    <PageContent reserveActionBar>
       <PageHeader
         eyebrow="Promociones"
-        title="Actualizar promoción"
+        title="Detalle de promoción"
         description={`${promotion.name}${promotion.description ? ` - ${promotion.description}` : ""}`}
         actions={
           <>
@@ -111,21 +105,21 @@ export default function PromotionEditPage() {
         isLoading={updatePromotion.isPending}
         promotionId={promotionId}
         showBackButton
-        backToLabel="Volver a Promociones"
+        backToLabel="Volver a promociones"
         backHref="/promotions"
       />
 
       <ConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        title="Eliminar promocion"
-        description="Esta accion eliminara la promocion y todos sus datos asociados."
+        title="Eliminar promoción"
+        description="Esta acción eliminará la promoción y todos sus datos asociados."
         confirmText="Eliminar"
         cancelText="Cancelar"
         onConfirm={() => {
           void handleDeletePromotion();
         }}
       />
-    </div>
+    </PageContent>
   );
 }

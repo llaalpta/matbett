@@ -231,7 +231,7 @@ export function getRewardLifecyclePolicy(
       structureReasons.push({
         code: 'promotion_not_open',
         message:
-          'La promoción ya no está en una fase editable; la configuración de la recompensa queda bloqueada.',
+          'La promoción ya no está en una fase editable; la configuración de la recompensa no se puede modificar.',
       });
     }
 
@@ -239,7 +239,7 @@ export function getRewardLifecyclePolicy(
       structureReasons.push({
         code: 'phase_not_open',
         message:
-          'La fase ya no está en un estado editable; la configuración de la recompensa queda bloqueada.',
+          'La fase ya no está en un estado editable; la configuración de la recompensa no se puede modificar.',
       });
     }
 

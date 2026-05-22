@@ -8,7 +8,7 @@ import type {
 } from "@matbett/shared";
 import { getLabel, rewardTypeOptions } from "@matbett/shared";
 
-import { formatCompactPhaseLabel } from "./formatters";
+import { formatPhaseContextLabel } from "./formatters";
 
 type BetOperationRoleDescriptionArgs = {
   index: number;
@@ -160,7 +160,10 @@ export function getBetPromotionSummary(context: BetPromotionContext | null | und
     };
   }
 
-  const compactPhaseLabel = formatCompactPhaseLabel(context.phaseName);
+  const compactPhaseLabel = formatPhaseContextLabel({
+    phaseName: context.phaseName,
+    promotionName: context.promotionName,
+  });
 
   return {
     primary: [

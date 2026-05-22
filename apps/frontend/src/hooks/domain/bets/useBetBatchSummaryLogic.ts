@@ -626,10 +626,12 @@ export function useBetBatchSummaryLogic() {
 
   useEffect(() => {
     const currentTargetValue = form.getValues("calculation.target");
+    const shouldUseCalculationTarget = strategy.kind === "HEDGE";
 
-    if (!nextTargetValue && currentTargetValue) {
+    if ((!shouldUseCalculationTarget || !nextTargetValue) && currentTargetValue) {
       form.setValue("calculation.target", undefined);
     } else if (
+      shouldUseCalculationTarget &&
       nextTargetValue &&
       currentTargetValue?.participationKey !== nextTargetValue.participationKey
     ) {
@@ -690,7 +692,15 @@ export function useBetBatchSummaryLogic() {
     lastSuggestedHedgeStakeRef.current = calculationContext.suggestedHedgeStake;
     isManualHedgeStakeRef.current = calculationContext.isManualHedgeStake;
     lastUpstreamSignatureRef.current = calculationContext.upstreamSignature;
-  }, [calculationContext, form, legs, nextScenarioId, nextTargetValue, totals]);
+  }, [
+    calculationContext,
+    form,
+    legs,
+    nextScenarioId,
+    nextTargetValue,
+    strategy.kind,
+    totals,
+  ]);
 
   return {
     scenarioOutcomeSummary,

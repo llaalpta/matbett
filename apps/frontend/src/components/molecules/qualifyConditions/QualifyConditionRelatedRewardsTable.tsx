@@ -17,31 +17,77 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { formatPhaseContextLabel } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
 type LinkedRewardRow = QualifyConditionEntity["linkedRewards"][number];
 
 type QualifyConditionRelatedRewardsTableProps = {
   rewards: LinkedRewardRow[];
+  promotionName?: string | null;
 };
+
+function getRewardPhaseLabel(
+  reward: LinkedRewardRow,
+  promotionName?: string | null
+) {
+  return (
+    formatPhaseContextLabel({
+      phaseName: reward.phaseName,
+      phaseIndex: reward.phaseIndex,
+      promotionName,
+    }) ?? "Sin fase"
+  );
+}
 
 export function QualifyConditionRelatedRewardsTable({
   rewards,
+  promotionName,
 }: QualifyConditionRelatedRewardsTableProps) {
   const columns = useMemo<Array<ColumnDef<LinkedRewardRow>>>(
     () => [
       {
         accessorKey: "type",
         header: "Recompensa",
-        cell: ({ row }) => (
-          <div className="min-w-[120px] font-medium">
-            {getLabel(rewardTypeOptions, row.original.type)}
-          </div>
-        ),
+        cell: ({ row }) => {
+          const rewardLabel = getLabel(rewardTypeOptions, row.original.type);
+
+          return (
+            <div className="min-w-[140px] max-w-[220px]">
+              <div className="truncate font-medium" title={rewardLabel}>
+                {rewardLabel}
+              </div>
+              {promotionName ? (
+                <div
+                  className="truncate text-[11px] text-muted-foreground"
+                  title={promotionName}
+                >
+                  {promotionName}
+                </div>
+              ) : null}
+            </div>
+          );
+        },
+      },
+      {
+        id: "phase",
+        header: "Fase",
+        cell: ({ row }) => {
+          const phaseLabel = getRewardPhaseLabel(row.original, promotionName);
+
+          return (
+            <div
+              className="min-w-[70px] max-w-[140px] truncate tabular-nums"
+              title={phaseLabel}
+            >
+              {phaseLabel}
+            </div>
+          );
+        },
       },
       {
         accessorKey: "status",
-        header: "Estado de la recompensa",
+        header: "Estado recompensa",
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -51,15 +97,6 @@ export function QualifyConditionRelatedRewardsTable({
             )}
             title={getLabel(rewardStatusOptions, row.original.status)}
           />
-        ),
-      },
-      {
-        id: "phase",
-        header: "Fase",
-        cell: ({ row }) => (
-          <div className="min-w-[130px] max-w-[220px] truncate" title={row.original.phaseName}>
-            {row.original.phaseName ?? `F${(row.original.phaseIndex ?? 0) + 1}`}
-          </div>
         ),
       },
       {
@@ -111,15 +148,15 @@ export function QualifyConditionRelatedRewardsTable({
         ),
       },
     ],
-    []
+    [promotionName]
   );
 
   return (
     <section className="space-y-3">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">Recompensas asociadas</h2>
-        <p className="text-muted-foreground text-sm">
-          El estado de estas recompensas puede bloquear la edición o el tracking de esta condición.
+        <p className="text-sm text-muted-foreground">
+          Recompensas y estados padre que condicionan la edición o el tracking de esta condición.
         </p>
       </div>
 

@@ -11,6 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
 import { useBetNewFromQualifyConditionContext } from "@/hooks/domain/bets/useBetNewFromQualifyConditionContext";
 
 export default function NewBetFromQualifyConditionPage() {
@@ -20,26 +22,24 @@ export default function NewBetFromQualifyConditionPage() {
     useBetNewFromQualifyConditionContext(qualifyConditionId);
 
   if (isLoading) {
-    return <div className="container mx-auto p-6">Cargando contexto de condición...</div>;
+    return <LoadingState label="Cargando contexto de condición..." />;
   }
 
   if (isError) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="No se pudo cargar el contexto de la condición."
-          onRetry={retry}
-          backHref={`/qualify-conditions/${qualifyConditionId}`}
-          backLabel="Volver a la condición"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="No se pudo cargar el contexto de la condición."
+        onRetry={retry}
+        backHref={`/qualify-conditions/${qualifyConditionId}`}
+        backLabel="Volver a la condición"
+      />
     );
   }
 
   if (!initialContext) {
     return (
-      <div className="container mx-auto p-6">
+      <PageContent variant="form">
         <Card className="max-w-2xl">
           <CardHeader>
             <CardTitle>No se puede precargar esta condición</CardTitle>
@@ -50,7 +50,7 @@ export default function NewBetFromQualifyConditionPage() {
           </CardHeader>
           <CardContent />
         </Card>
-      </div>
+      </PageContent>
     );
   }
 

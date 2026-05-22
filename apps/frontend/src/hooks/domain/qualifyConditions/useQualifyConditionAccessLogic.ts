@@ -2,6 +2,7 @@ import {
   evaluateTimeframeState,
   getQualifyConditionLifecyclePolicy,
   type AnchorOccurrences,
+  type LifecycleReason,
   TimeframeSchema,
 } from "@matbett/shared";
 import { useMemo } from "react";
@@ -72,6 +73,17 @@ const dedupeParentContexts = (
   });
 };
 
+const joinReasonMessages = (reasons: LifecycleReason[]) =>
+  reasons.map((reason) => reason.message).join(" ") || undefined;
+
+const getDefinitionLockedReason = (reasons: LifecycleReason[]) => {
+  const ownDefinitionReason = reasons.find(
+    (reason) => reason.code === "condition_not_open"
+  );
+
+  return joinReasonMessages(ownDefinitionReason ? [ownDefinitionReason] : reasons);
+};
+
 export function useQualifyConditionAccessLogic({
   isPersisted,
   conditionId,
@@ -133,34 +145,34 @@ export function useQualifyConditionAccessLogic({
       supportsDepositRegistration: lifecycle.supportsDepositRegistration,
       canRegisterTrackingAction: lifecycle.trackingAction.enabled,
       trackingActionDisabledReason:
-        lifecycle.trackingAction.reasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+        joinReasonMessages(lifecycle.trackingAction.reasons),
+      trackingActionReasons: lifecycle.trackingAction.reasons,
       canLaunchBetEntry: lifecycle.betEntry.enabled,
-      betEntryDisabledReason:
-        lifecycle.betEntry.reasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      betEntryDisabledReason: joinReasonMessages(lifecycle.betEntry.reasons),
+      betEntryReasons: lifecycle.betEntry.reasons,
       canLaunchDepositEntry: lifecycle.depositEntry.enabled,
       depositEntryDisabledReason:
-        lifecycle.depositEntry.reasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+        joinReasonMessages(lifecycle.depositEntry.reasons),
+      depositEntryReasons: lifecycle.depositEntry.reasons,
       isDefinitionEditable: lifecycle.canEditStructure,
-      definitionLockedReason:
-        lifecycle.structureReasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      definitionLockedReason: getDefinitionLockedReason(
+        lifecycle.structureReasons
+      ),
+      structureReasons: lifecycle.structureReasons,
       canEditStatus: lifecycle.canEditStatus,
-      statusLockedReason:
-        lifecycle.statusReasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      statusLockedReason: joinReasonMessages(lifecycle.statusReasons),
+      statusReasons: lifecycle.statusReasons,
       statusOptions: lifecycle.statusOptions.map((option) => ({
         value: option.value,
         label: option.label,
         disabled: !option.enabled,
         description:
           option.reasons.length > 0
-            ? option.reasons.map((reason) => reason.message).join(" ")
+            ? joinReasonMessages(option.reasons)
             : undefined,
       })),
       warnings: lifecycle.warnings.map((warning) => warning.message),
+      warningReasons: lifecycle.warnings,
     };
   }, [
     conditionId,

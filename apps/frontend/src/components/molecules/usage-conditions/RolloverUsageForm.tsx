@@ -16,7 +16,7 @@ import {
 
 import { InputField, CheckboxField, SelectField } from "@/components/atoms";
 import {
-  BetLiveOddsCheckbox,
+  BetLiveOddsPolicySelect,
   BetMultipleBetsFields,
   BetOddsRestrictionFields,
   BetRequiredOutcomeField,
@@ -27,6 +27,7 @@ import {
 import { RolloverAnalysisPanel } from "@/components/molecules/RolloverAnalysisPanel";
 import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { useRolloverProfitabilityCalculation } from "@/hooks/useRolloverProfitabilityCalculation";
 import { toFiniteNumber } from "@/utils/numberHelpers";
 
@@ -326,7 +327,7 @@ export function RolloverUsageForm<T extends FieldValues>({
           }}
         />
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormFieldGrid>
           <SelectField<T>
             name={paths.rolloverContributionWallet}
             label="Tipo de saldo que cuenta para cumplir el rollover"
@@ -367,9 +368,9 @@ export function RolloverUsageForm<T extends FieldValues>({
             placeholder="50"
             disabled={rolloverContributionWalletValue !== "MIXED"}
           />
-        </div>
+        </FormFieldGrid>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <FormFieldGrid>
           <CheckboxField<T>
             name={paths.allowDepositsAfterActivation}
             label="Se permiten depositos despues de activar el bono"
@@ -409,14 +410,14 @@ export function RolloverUsageForm<T extends FieldValues>({
                 : undefined
             }
           />
-          <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
-        </div>
+          <BetLiveOddsPolicySelect<T> path={paths.allowLiveOddsChanges} />
+        </FormFieldGrid>
 
       </div>
 
       {/* Parametros numericos del rollover */}
       <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormFieldGrid>
           <InputField<T>
             name={paths.multiplier}
             label="Rollover (x) *"
@@ -434,8 +435,8 @@ export function RolloverUsageForm<T extends FieldValues>({
             step={0.5}
             placeholder="5"
           />
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        </FormFieldGrid>
+        <FormFieldGrid>
           <InputField<T>
             name={paths.maxConversionMultiplier}
             label="Multiplicador de conversión máxima (x)"
@@ -452,8 +453,8 @@ export function RolloverUsageForm<T extends FieldValues>({
             min={0}
             placeholder="Sin límite"
           />
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        </FormFieldGrid>
+        <FormFieldGrid>
           <InputField<T>
             name={paths.minBetsRequired}
             label="Número mínimo de apuestas a realizar"
@@ -462,7 +463,7 @@ export function RolloverUsageForm<T extends FieldValues>({
             step={1}
           />
           <BetRequiredOutcomeField<T> path={paths.requiredBetOutcome} />
-        </div>
+        </FormFieldGrid>
       </div>
       <BetStakeRestrictionFields<T>
         paths={{

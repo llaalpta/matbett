@@ -10,6 +10,7 @@ import {
   DetailGrid,
   DetailRow,
 } from "@/components/ui/detail-grid";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { usePromotion } from "@/hooks/api/usePromotions";
 import { useCreateQualifyConditionForReward } from "@/hooks/api/useQualifyConditions";
@@ -38,7 +39,7 @@ export default function QualifyConditionCreateFromRewardPage() {
   const isLoading = isLoadingReward || isLoadingPromotion;
 
   return (
-    <div className="container mx-auto space-y-6 p-6">
+    <PageContent variant="form" spacing="loose" reserveActionBar>
       <PageHeader
         eyebrow="Condiciones de calificación"
         title="Nueva condición de calificación"
@@ -80,6 +81,6 @@ export default function QualifyConditionCreateFromRewardPage() {
         successMessage="Condición de calificación creada."
         errorMessage="No se pudo crear la condición de calificación."
       />
-    </div>
+    </PageContent>
   );
 }

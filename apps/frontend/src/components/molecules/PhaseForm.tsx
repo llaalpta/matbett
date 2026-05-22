@@ -5,14 +5,16 @@ import { Trash2 } from "lucide-react";
 import React from "react";
 
 import {
+  StatusSelectField,
   TypographyH3,
-  TypographyH4,
 } from "@/components/atoms";
 import { InputField } from "@/components/atoms/InputField";
 import { SelectField } from "@/components/atoms/SelectField";
 import { TextareaField } from "@/components/atoms/TextareaField";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { EntityLifecycleSummary } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
+import { FormSectionCard } from "@/components/ui/form-section-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { usePhaseAccessLogic } from "@/hooks/domain/promotions/usePhaseAccessLogic";
 import { usePhaseLogic } from "@/hooks/domain/promotions/usePhaseLogic";
@@ -22,6 +24,8 @@ import { DateTimeField } from "../atoms";
 
 import { PhaseRewardsTable } from "./promotions/PhaseRewardsTable";
 import { TimeframeForm } from "./TimeframeForm";
+
+const readOnlyFallbackReason = "No se puede modificar con el estado actual.";
 
 interface PhaseFormProps {
   phaseIndex: number;
@@ -78,6 +82,21 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
     !phaseServerData?.id
       ? "Guarda la promoción primero para añadir recompensas a esta fase."
       : phaseAccess.structureLockedReason;
+  const structureAccessState = !phaseAccess.isStructureEditable
+      ? {
+          label: "Bloqueada",
+          reason: phaseAccess.structureLockedReason ?? readOnlyFallbackReason,
+          summaryOnly: true,
+        }
+    : undefined;
+  const structureLock = structureAccessState
+    ? {
+        code: "phase_structure_locked",
+        label: "Configuración bloqueada",
+        message: structureAccessState.reason,
+        affectedAreas: ["Información básica", "Duración de la fase"],
+      }
+    : undefined;
 
   const renderRewardsSection = () => (
     <PhaseRewardsTable
@@ -90,27 +109,16 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
   );
 
   return (
-    <div className="space-y-4">
-      {phaseAccess.warnings.length > 0 ? (
-        <Alert className="border-amber-300 bg-amber-50/70 text-amber-900">
-          <AlertDescription className="space-y-1 text-amber-900">
-            {phaseAccess.warnings.map((warning) => (
-              <div key={warning}>{warning}</div>
-            ))}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
-      {!phaseAccess.isStructureEditable && phaseAccess.structureLockedReason ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          {phaseAccess.structureLockedReason}
-        </div>
-      ) : null}
+    <div className="space-y-3">
+      <EntityLifecycleSummary
+        warnings={phaseAccess.warningReasons}
+        locks={structureLock ? [structureLock] : undefined}
+      />
 
       {!isSimplified ? (
         <div className="flex items-center justify-between">
         <TypographyH3>
-          {`Fase ${phaseIndex + 1}`}
+          {`F${phaseIndex + 1}`}
         </TypographyH3>
         {(onRemove || removeDisabledReason) ? (
           <Tooltip>
@@ -148,56 +156,78 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
         <TypographyH3>Fase principal</TypographyH3>
       )}
 
-      <fieldset disabled={!phaseAccess.isStructureEditable} className="space-y-4">
-        <TypographyH4>Información básica</TypographyH4>
-
-        <InputField<PromotionFormData>
-          name={namePath}
-          label="Nombre de la fase"
-          placeholder="Ej: Depósito inicial, Apuesta de calificación, etc."
-          required
-        />
-
-        <TextareaField<PromotionFormData>
-          name={descriptionPath}
-          label="Descripción"
-          placeholder="Describe qué debe hacer el usuario en esta fase"
-          rows={3}
-        />
-        
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SelectField<PromotionFormData>
-            name={activationMethodPath}
-            label="Método de activación"
-            options={activationMethodOptions}
+      <FormSectionCard
+        title="Información básica"
+        description="Nombre, descripción y activación de esta fase."
+        accessState={structureAccessState}
+      >
+        <fieldset disabled={!phaseAccess.isStructureEditable} className="space-y-3">
+          <InputField<PromotionFormData>
+            name={namePath}
+            label="Nombre de la fase"
+            placeholder="Ej: Depósito inicial, Apuesta de calificación, etc."
+            size="sm"
             required
           />
-        </div>
-      </fieldset>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
-        <SelectField<PromotionFormData>
-          name={statusPath}
-          label="Estado"
-          options={phaseAccess.statusOptions}
-        />
-        <DateTimeField<PromotionFormData>
-          name={statusDatePath}
-          label="Fecha del cambio de estado"
-          tooltip="Fecha en la que la fase cambió a este estado"
-        />
-      </div>
+          <TextareaField<PromotionFormData>
+            name={descriptionPath}
+            label="Descripción"
+            placeholder="Describe qué debe hacer el usuario en esta fase"
+            rows={2}
+            size="sm"
+          />
 
-      <fieldset disabled={!phaseAccess.isStructureEditable}>
-        <TimeframeForm<PromotionFormData>
-          paths={timeframePaths}
-          anchorCatalog={anchorCatalog}
-          anchorOccurrences={anchorOccurrences}
-          title="Duración de la fase"
-        />
-      </fieldset>
+          <FormFieldGrid density="compact" align="end">
+            <SelectField<PromotionFormData>
+              name={activationMethodPath}
+              label="Método de activación"
+              options={activationMethodOptions}
+              size="sm"
+              required
+            />
+          </FormFieldGrid>
+        </fieldset>
+      </FormSectionCard>
 
-      <div className="space-y-4">
+      <FormSectionCard
+        title="Estado"
+        description="Estado actual de la fase en su ciclo de vida."
+      >
+        <FormFieldGrid density="compact" align="end">
+          <StatusSelectField<PromotionFormData>
+            name={statusPath}
+            label="Estado"
+            options={phaseAccess.statusOptions}
+            size="sm"
+            required
+          />
+          <DateTimeField<PromotionFormData>
+            name={statusDatePath}
+            label="Fecha del cambio de estado"
+            tooltip="Fecha en la que la fase cambió a este estado"
+            size="sm"
+          />
+        </FormFieldGrid>
+      </FormSectionCard>
+
+      <FormSectionCard
+        title="Duración de la fase"
+        description="Periodo en el que esta fase puede estar operativa."
+        accessState={structureAccessState}
+      >
+        <fieldset disabled={!phaseAccess.isStructureEditable}>
+          <TimeframeForm<PromotionFormData>
+            paths={timeframePaths}
+            anchorCatalog={anchorCatalog}
+            anchorOccurrences={anchorOccurrences}
+            title="Duración de la fase"
+            density="compact"
+          />
+        </fieldset>
+      </FormSectionCard>
+
+      <div className="space-y-3">
         {renderRewardsSection()}
       </div>
     </div>

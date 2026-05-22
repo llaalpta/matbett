@@ -8,6 +8,8 @@ import { InputField, SelectField } from "@/components/atoms";
 import { DateTimeField } from "@/components/atoms/DateTimeField";
 import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
+import { FormSectionCard } from "@/components/ui/form-section-card";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDepositForm } from "@/hooks/useDepositForm";
 import { useFormInvalidSubmitFocus } from "@/hooks/useFormInvalidSubmitFocus";
@@ -23,6 +25,9 @@ interface DepositFormProps {
   apiErrorMessage?: string | null;
   onDismissApiError?: () => void;
   showSubmitButton?: boolean;
+  submitLabel?: string;
+  readOnly?: boolean;
+  readOnlyReason?: string;
 }
 
 export const DepositForm: React.FC<DepositFormProps> = ({
@@ -33,6 +38,9 @@ export const DepositForm: React.FC<DepositFormProps> = ({
   apiErrorMessage,
   onDismissApiError,
   showSubmitButton = true,
+  submitLabel = "Registrar depósito",
+  readOnly = false,
+  readOnlyReason,
 }) => {
   const { formMethods } = useDepositForm({
     initialData,
@@ -61,6 +69,8 @@ export const DepositForm: React.FC<DepositFormProps> = ({
   );
 
   const handleSubmit = formMethods.handleSubmit(onSubmit, focusFirstInvalidField);
+  const resolvedReadOnlyReason =
+    readOnlyReason ?? "No se puede modificar este depósito con el estado actual.";
 
   return (
     <FormProvider {...formMethods}>
@@ -77,49 +87,81 @@ export const DepositForm: React.FC<DepositFormProps> = ({
           onDismissError={onDismissApiError}
         />
 
-        <InputField<DepositFormData>
-          control={formMethods.control}
-          name="amount"
-          label="Cantidad"
-          type="number"
-          placeholder="0.00"
-          onValueChange={handleAmountChange}
-        />
-
-        <SelectField<DepositFormData>
-          control={formMethods.control}
-          name="bookmakerAccountId"
-          label="Cuenta"
-          options={bookmakerAccountOptions}
-          placeholder={
-            isLoadingAccounts ? "Cargando cuentas..." : "Selecciona una cuenta"
+        <FormSectionCard
+          title="Datos del depósito"
+          description="Importe, cuenta, fecha real del movimiento y código usado si aplica."
+          accessState={
+            readOnly
+              ? {
+                  label: "Bloqueada",
+                  reason: resolvedReadOnlyReason,
+                }
+              : undefined
           }
-          disabled={isLoadingAccounts || bookmakerAccountOptions.length === 0}
-        />
+        >
+          <FormFieldGrid density="compact" align="end">
+            <InputField<DepositFormData>
+              control={formMethods.control}
+              name="amount"
+              label="Importe"
+              type="number"
+              min={0.01}
+              step={0.01}
+              placeholder="0.00"
+              required
+              treatZeroAsEmpty
+              onValueChange={handleAmountChange}
+              disabled={readOnly}
+            />
 
-        {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
-          <p className="text-sm text-destructive">
-            Necesitas crear una cuenta antes de registrar depósitos.
-          </p>
-        ) : null}
+            <SelectField<DepositFormData>
+              control={formMethods.control}
+              name="bookmakerAccountId"
+              label="Cuenta"
+              options={bookmakerAccountOptions}
+              placeholder={
+                isLoadingAccounts ? "Cargando cuentas..." : "Selecciona una cuenta"
+              }
+              disabled={
+                readOnly || isLoadingAccounts || bookmakerAccountOptions.length === 0
+              }
+              required
+            />
 
-        <DateTimeField<DepositFormData>
-          control={formMethods.control}
-          name="date"
-          label="Fecha y Hora"
-        />
+            <DateTimeField<DepositFormData>
+              control={formMethods.control}
+              name="date"
+              label="Fecha del depósito"
+              required
+              disabled={readOnly}
+            />
 
-        <InputField<DepositFormData>
-          control={formMethods.control}
-          name="code"
-          label="Codigo Promocional (opcional)"
-          placeholder="ej: WELCOME100"
-        />
+            <InputField<DepositFormData>
+              control={formMethods.control}
+              name="code"
+              label="Código promocional"
+              placeholder="Ej: WELCOME100"
+              disabled={readOnly}
+            />
+          </FormFieldGrid>
+
+          {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
+            <p className="text-sm text-destructive">
+              Necesitas crear una cuenta antes de registrar depósitos.
+            </p>
+          ) : null}
+        </FormSectionCard>
 
         {showSubmitButton ? (
-          <Button type="submit" disabled={isLoading} className="w-full">
-            {isLoading ? "Guardando..." : "Registrar Deposito"}
-          </Button>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              disabled={isLoading || readOnly}
+              title={readOnly ? resolvedReadOnlyReason : undefined}
+            >
+              {isLoading ? "Guardando..." : submitLabel}
+            </Button>
+          </div>
         ) : null}
       </form>
     </FormProvider>

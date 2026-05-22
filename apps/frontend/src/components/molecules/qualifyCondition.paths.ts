@@ -34,6 +34,7 @@ export const buildPromotionQualifyConditionPathsGetter = (
       basePath,
       type: p(`${basePath}.type`),
       status: p(`${basePath}.status`),
+      statusDate: p(`${basePath}.statusDate`),
       description: p(`${basePath}.description`),
       otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       timeframe: timeframePaths,
@@ -47,6 +48,7 @@ export const buildPromotionQualifyConditionPathsGetter = (
         targetAmount: p(`${basePath}.conditions.targetAmount`),
         depositCode: p(`${basePath}.conditions.depositCode`),
         firstDepositOnly: p(`${basePath}.conditions.firstDepositOnly`),
+        otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
       bet: {
         contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
@@ -122,6 +124,7 @@ export const buildRewardQualifyConditionPathsGetter = (
       basePath,
       type: p(`${basePath}.type`),
       status: p(`${basePath}.status`),
+      statusDate: p(`${basePath}.statusDate`),
       description: p(`${basePath}.description`),
       otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       timeframe: timeframePaths,
@@ -135,6 +138,7 @@ export const buildRewardQualifyConditionPathsGetter = (
         targetAmount: p(`${basePath}.conditions.targetAmount`),
         depositCode: p(`${basePath}.conditions.depositCode`),
         firstDepositOnly: p(`${basePath}.conditions.firstDepositOnly`),
+        otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
       bet: {
         contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
@@ -208,6 +212,7 @@ export const buildQualifyConditionStandalonePaths = (
     basePath: "",
     type: p("type"),
     status: p("status"),
+    statusDate: p("statusDate"),
     description: p("description"),
     otherRestrictions: p("conditions.otherRestrictions"),
     timeframe: timeframePaths,
@@ -221,6 +226,7 @@ export const buildQualifyConditionStandalonePaths = (
       targetAmount: p("conditions.targetAmount"),
       depositCode: p("conditions.depositCode"),
       firstDepositOnly: p("conditions.firstDepositOnly"),
+      otherRestrictions: p("conditions.otherRestrictions"),
     },
     bet: {
       contributesToRewardValue: p("conditions.contributesToRewardValue"),

@@ -24,8 +24,8 @@ still lives in the user's global Codex config, not inside the repository.
 
 ```toml
 [mcp_servers.chrome-devtools]
-command = "cmd"
-args = ["/c", "npx", "-y", "chrome-devtools-mcp@latest", "--executablePath=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "--isolated", "--viewport=1440x900", "--no-usage-statistics"]
+command = "pnpm"
+args = ["--silent", "--dir", "A:\\Proyectos\\matbett\\matbett", "exec", "chrome-devtools-mcp", '--executablePath=C:\Program Files\Google\Chrome\Application\chrome.exe', "--isolated", "--viewport=1440x900", "--no-usage-statistics"]
 startup_timeout_ms = 20000
 ```
 

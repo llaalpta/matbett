@@ -89,7 +89,7 @@ function buildPhaseStatusOptionReasons(
     reasons.push({
       code: 'no_rewards',
       message:
-        'La phase sin rewards solo puede permanecer en estado No iniciada.',
+        'La fase sin recompensas solo puede permanecer en estado No iniciada.',
     });
   }
 
@@ -99,14 +99,14 @@ function buildPhaseStatusOptionReasons(
         reasons.push({
           code: 'promotion_not_open',
           message:
-            'La promotion padre debe estar abierta para volver la phase a No iniciada.',
+            'La promoción padre debe estar abierta para volver la fase a No iniciada.',
         });
       }
       if (!areRewardsInitial(input.rewards)) {
         reasons.push({
           code: 'reward_tree_not_initial',
           message:
-            'Todas las rewards deben estar en Calificando y sus qualify conditions en Pendiente para volver la phase a No iniciada.',
+            'Todas las recompensas deben estar en Calificando y sus condiciones de calificación en Pendiente para volver la fase a No iniciada.',
         });
       }
       break;
@@ -114,14 +114,14 @@ function buildPhaseStatusOptionReasons(
       if (input.promotionStatus !== 'ACTIVE') {
         reasons.push({
           code: 'promotion_not_active',
-          message: 'La promotion padre debe estar Activa para activar esta phase.',
+          message: 'La promoción padre debe estar Activa para activar esta fase.',
         });
       }
       if (!hasOpenRewards(input.rewards)) {
         reasons.push({
           code: 'no_open_rewards',
           message:
-            'La phase solo puede estar Activa si al menos una reward hija sigue abierta.',
+            'La fase solo puede estar Activa si al menos una recompensa hija sigue abierta.',
         });
       }
       break;
@@ -131,7 +131,7 @@ function buildPhaseStatusOptionReasons(
         reasons.push({
           code: 'open_rewards_present',
           message:
-            'La phase no puede cerrarse mientras tenga rewards en estados abiertos.',
+            'La fase no puede cerrarse mientras tenga recompensas en estados abiertos.',
         });
       }
       break;
@@ -152,7 +152,7 @@ function buildPhaseWarnings(input: PhaseLifecyclePolicyInput): LifecycleWarning[
     warnings.push({
       code: 'outside_phase_timeframe',
       message:
-        'La phase está fuera de su periodo configurado, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.',
+        'La fase está fuera de su periodo configurado, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.',
     });
   }
 
@@ -160,7 +160,7 @@ function buildPhaseWarnings(input: PhaseLifecyclePolicyInput): LifecycleWarning[
     warnings.push({
       code: 'phase_active_before_start',
       message:
-        'La phase figura Activa antes del inicio de su periodo configurado. Revisa si debes actualizar manualmente el estado.',
+        'La fase figura Activa antes del inicio de su periodo configurado. Revisa si debes actualizar manualmente el estado.',
     });
   }
 
@@ -177,7 +177,7 @@ export function getPhaseLifecyclePolicy(
       structureReasons.push({
         code: 'promotion_not_open',
         message:
-          'La promotion ya no está en una fase editable; la configuración de la phase queda bloqueada.',
+          'La promoción ya no está en una fase editable; la configuración de la fase no se puede modificar.',
       });
     }
 
@@ -185,7 +185,7 @@ export function getPhaseLifecyclePolicy(
       structureReasons.push({
         code: 'phase_not_open',
         message:
-          'La configuración solo se puede editar mientras la phase está No iniciada o Activa.',
+          'La configuración solo se puede editar mientras la fase está No iniciada o Activa.',
       });
     }
   }

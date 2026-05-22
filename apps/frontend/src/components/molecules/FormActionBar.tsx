@@ -42,16 +42,16 @@ export function FormActionBar({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4 shadow-up z-50">
-      <div className="container mx-auto flex items-center justify-between gap-4">
+    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-up lg:left-[248px]">
+      <div className="box-border mx-4 flex w-[calc(100%-2rem)] max-w-[1600px] flex-col gap-2 sm:mx-0 sm:w-full sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
         {/* Left Side: Back Button */}
-        <div>
+        <div className="min-w-0">
           {showBackButton && (backHref || typeof window !== 'undefined' && window.history.length > 1) && (
             <Button
               type="button"
               variant="ghost"
               onClick={handleBackClick}
-              className="pl-0 cursor-pointer hover:text-primary"
+              className="h-8 pl-0 cursor-pointer hover:text-primary sm:h-9"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               {/* Texto corto en móvil, completo en pantallas medianas+ */}
@@ -62,15 +62,21 @@ export function FormActionBar({
         </div>
 
         {/* Right Side: Actions */}
-        <div className="flex items-center gap-4">
-          <Button type="button" variant="outline" onClick={onDiscard} disabled={isLoading}>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onDiscard}
+            disabled={isLoading}
+            className="w-full min-w-0 overflow-hidden sm:w-auto"
+          >
             {discardLabel}
           </Button>
           <Button 
             type={onSave ? "button" : "submit"} 
             onClick={onSave}
             disabled={isLoading} 
-            className="min-w-[120px]"
+            className="w-full min-w-0 overflow-hidden sm:w-auto sm:min-w-[120px]"
           >
             {isLoading ? "Guardando..." : saveLabel}
           </Button>

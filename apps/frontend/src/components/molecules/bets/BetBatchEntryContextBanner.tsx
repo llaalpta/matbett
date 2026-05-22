@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { BetBatchInitialContext } from "@/hooks/useBetBatchForm";
+import { formatPhaseContextLabel } from "@/utils/formatters";
 
 type BetBatchEntryContextBannerProps = {
   initialContext?: BetBatchInitialContext;
@@ -23,6 +24,10 @@ export function BetBatchEntryContextBanner({
   if (!initialContext) {
     return null;
   }
+  const phaseLabel = formatPhaseContextLabel({
+    phaseName: initialContext.phaseName,
+    promotionName: initialContext.promotionName,
+  });
 
   return (
     <Card className="border-sky-200 bg-sky-50/40">
@@ -67,7 +72,7 @@ export function BetBatchEntryContextBanner({
               </div>
               <div className="text-sm">
                 <span className="font-medium">Fase:</span>{" "}
-                {initialContext.phaseName ?? "Sin dato"}
+                {phaseLabel ?? "Sin dato"}
               </div>
             </>
           )}

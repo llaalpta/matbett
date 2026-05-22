@@ -1,6 +1,7 @@
 import {
   evaluateTimeframeState,
   getPromotionLifecyclePolicy,
+  type LifecycleReason,
   TimeframeSchema,
 } from "@matbett/shared";
 import { useMemo } from "react";
@@ -42,12 +43,12 @@ export function usePromotionAccessLogic({
         })),
       })),
     });
+    const structureLockedReason = joinReasonMessages(lifecycle.structureReasons);
 
     return {
       isStructureEditable: lifecycle.canEditStructure,
-      structureLockedReason:
-        lifecycle.structureReasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      structureLockedReason,
+      structureReasons: lifecycle.structureReasons,
       statusOptions: lifecycle.statusOptions.map((option) => ({
         value: option.value,
         label: option.label,
@@ -58,6 +59,10 @@ export function usePromotionAccessLogic({
             : undefined,
       })),
       warnings: lifecycle.warnings.map((warning) => warning.message),
+      warningReasons: lifecycle.warnings,
     };
   }, [isPersisted, phases, promotionStatus, timeframe]);
 }
+
+const joinReasonMessages = (reasons: LifecycleReason[]) =>
+  reasons.map((reason) => reason.message).join(" ") || undefined;

@@ -4,6 +4,7 @@ import { betStatusOptions } from "@matbett/shared";
 
 import { DateTimeField, InputField, SelectField } from "@/components/atoms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { useBetLegCardLogic } from "@/hooks/domain/bets/useBetLegCardLogic";
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
 import { getBetOperationBetSummary } from "@/utils/bets";
@@ -76,7 +77,7 @@ export function BetBatchLegCard({
           />
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <FormFieldGrid density="compact">
               <SelectField<BetBatchFormValues>
                 name={`legs.${legIndex}.bookmakerAccountId`}
                 label="Cuenta"
@@ -132,14 +133,14 @@ export function BetBatchLegCard({
                 label="Estado"
                 options={betStatusOptions}
               />
-            </div>
+            </FormFieldGrid>
 
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <FormFieldGrid density="compact">
               <DateTimeField<BetBatchFormValues>
                 name={`legs.${legIndex}.placedAt`}
                 label="Fecha de colocación"
               />
-            </div>
+            </FormFieldGrid>
           </>
         )}
 

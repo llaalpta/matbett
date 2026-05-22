@@ -1,10 +1,9 @@
 "use client";
 
-import { FileText } from "lucide-react";
 import { Control, FieldValues, Path, useWatch } from "react-hook-form";
 
-import { InputField, SwitchField } from "@/components/atoms";
-import { Button } from "@/components/ui/button";
+import { BooleanSelectField, InputField, TextareaField } from "@/components/atoms";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 export interface DepositConditionPaths<T extends FieldValues> {
   contributesToRewardValue: Path<T>;
   bonusPercentage: Path<T>;
@@ -14,22 +13,21 @@ export interface DepositConditionPaths<T extends FieldValues> {
   targetAmount: Path<T>;
   depositCode: Path<T>;
   firstDepositOnly: Path<T>;
+  otherRestrictions: Path<T>;
 }
 
 interface DepositConditionProps<T extends FieldValues> {
   control: Control<T>;
   paths: DepositConditionPaths<T>;
-  onViewTracking?: () => void; // Callback to open tracking modal
-  isEditing?: boolean; // Only show tracking button when editing
   readOnly?: boolean;
+  density?: "default" | "compact";
 }
 
 export function DepositCondition<T extends FieldValues>({
   control,
   paths,
-  onViewTracking,
-  isEditing = false,
   readOnly = false,
+  density = "default",
 }: DepositConditionProps<T>) {
   // Watchers
   const contributesToRewardValue = useWatch({
@@ -51,82 +49,82 @@ export function DepositCondition<T extends FieldValues>({
     control,
     name: paths.minAmount,
   });
+  const isCompact = density === "compact";
+  const fieldSize = isCompact ? "sm" : "md";
+  const labelClassName = isCompact
+    ? "text-muted-foreground text-[11px] font-medium leading-none"
+    : undefined;
+  const gridDensity = isCompact ? "compact" : "default";
 
   return (
-    <div className="space-y-4">
-      {/* View Tracking Button - only in edit mode */}
-      {isEditing && onViewTracking && (
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onViewTracking}
-          >
-            <FileText className="mr-2 h-4 w-4" />
-            Ver Tracking de Depositos
-          </Button>
-        </div>
-      )}
-
-      <fieldset disabled={readOnly} className="space-y-4">
+    <div className={isCompact ? "space-y-3" : "space-y-4"}>
+      <fieldset disabled={readOnly} className={isCompact ? "space-y-3" : "space-y-4"}>
         {/* Campos segun tipo de valor */}
         {!contributesToRewardValue ? (
           /* VALOR FIJO */
-          <div className="space-y-4">
-            <h4 className="text-sm font-medium text-muted-foreground">
+          <div className={isCompact ? "space-y-2" : "space-y-4"}>
+            <h4 className="text-xs font-semibold text-muted-foreground">
               Configuración de depósito (Valor fijado en la promoción)
             </h4>
-            <InputField<T>
-              control={control}
-              name={paths.targetAmount}
-              label="Importe de deposito requerido (EUR)"
-              type="number"
-              step={0.01}
-              placeholder="50"
-              min={0}
-              tooltip="Importe exacto que debe depositar el usuario para calificar"
-              required
-            />
+            <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+              <InputField<T>
+                control={control}
+                name={paths.targetAmount}
+                label="Importe de deposito requerido (EUR)"
+                labelClassName={labelClassName}
+                type="number"
+                step={0.01}
+                placeholder="50"
+                min={0}
+                tooltip="Importe exacto que debe depositar el usuario para calificar"
+                required
+                size={fieldSize}
+              />
+            </FormFieldGrid>
           </div>
         ) : (
           /* VALOR CALCULADO */
-          <div className="space-y-4">
-            <h4 className="text-sm font-medium text-muted-foreground">
+          <div className={isCompact ? "space-y-2" : "space-y-4"}>
+            <h4 className="text-xs font-semibold text-muted-foreground">
               Configuración de depósito (Valor calculado)
             </h4>
 
             {/* Restricciones de deposito */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
               <InputField<T>
                 control={control}
                 name={paths.minAmount}
                 label="Importe mínimo de depósito (EUR)"
+                labelClassName={labelClassName}
                 type="number"
                 step={0.01}
                 placeholder="20"
                 min={0}
                 tooltip="Importe mínimo de depósito para calificar"
                 required
+                size={fieldSize}
               />
               <InputField<T>
                 control={control}
                 name={paths.maxAmount}
                 label="Importe máximo de depósito (EUR)"
+                labelClassName={labelClassName}
                 type="number"
                 step={0.01}
                 placeholder="Sin límite"
                 min={0}
                 tooltip="Límite opcional de depósito (dejar vacío si no hay límite)"
+                size={fieldSize}
               />
-            </div>
+            </FormFieldGrid>
 
             {/* Calculo del bonus */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
               <InputField<T>
                 control={control}
                 name={paths.bonusPercentage}
                 label="Porcentaje de bonus sobre deposito (%)"
+                labelClassName={labelClassName}
                 type="number"
                 step={0.01}
                 placeholder="100"
@@ -134,23 +132,26 @@ export function DepositCondition<T extends FieldValues>({
                 max={500}
                 tooltip="% del deposito que se devuelve como bonus (ej: 100% = igual al deposito)"
                 required
+                size={fieldSize}
               />
               <InputField<T>
                 control={control}
                 name={paths.maxBonusAmount}
                 label="Bonus máximo obtenible (EUR)"
+                labelClassName={labelClassName}
                 type="number"
                 step={0.01}
                 placeholder="50"
                 min={0}
                 tooltip="Límite máximo del bonus generado"
                 required
+                size={fieldSize}
               />
-            </div>
+            </FormFieldGrid>
 
             {/* Warning de deposito optimo */}
             {bonusPercentage > 0 && maxBonusAmount > 0 && (
-              <div className="rounded-md bg-blue-50 p-3 text-sm dark:bg-blue-950">
+              <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs dark:bg-blue-950">
                 <p className="font-medium text-blue-900 dark:text-blue-100">
                   Deposito optimo: EUR{(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)}
                 </p>
@@ -169,28 +170,45 @@ export function DepositCondition<T extends FieldValues>({
         )}
 
         {/* Campos comunes (siempre visibles) */}
-        <div className="space-y-4">
-          <h4 className="text-sm font-medium text-muted-foreground">
+        <div className={isCompact ? "space-y-2" : "space-y-4"}>
+          <h4 className="text-xs font-semibold text-muted-foreground">
               Configuración adicional
           </h4>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
             <InputField<T>
               control={control}
               name={paths.depositCode}
               label="Código promocional de depósito"
+              labelClassName={labelClassName}
               placeholder="WELCOME50"
               tooltip="Código promocional opcional que debe usar el usuario"
+              size={fieldSize}
             />
 
-            <div className="flex items-end pb-2">
-              <SwitchField<T>
-                control={control}
-                name={paths.firstDepositOnly}
-                label="Sólo cuenta el primer depósito para cumplir esta condición"
-              />
-            </div>
-          </div>
+            <BooleanSelectField<T>
+              control={control}
+              name={paths.firstDepositOnly}
+              label="Depósito válido"
+              labelClassName={labelClassName}
+              options={[
+                { value: true, label: "Solo primer depósito" },
+                { value: false, label: "Cualquier depósito elegible" },
+              ]}
+              size={fieldSize}
+            />
+          </FormFieldGrid>
         </div>
+
+        <TextareaField<T>
+          control={control}
+          name={paths.otherRestrictions}
+          label="Otras restricciones"
+          labelClassName={labelClassName}
+          placeholder="Ej: Solo nuevos usuarios, excluir ciertos juegos, etc."
+          rows={2}
+          size={fieldSize}
+          tooltip="Restricciones adicionales no cubiertas por los campos especificos"
+        />
       </fieldset>
     </div>
   );

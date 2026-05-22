@@ -10,9 +10,12 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { DateTimeField } from "@/components/atoms/DateTimeField";
 import { InputField } from "@/components/atoms/InputField";
 import { SelectField } from "@/components/atoms/SelectField";
+import { StatusSelectField } from "@/components/atoms/StatusSelectField";
 import { TextareaField } from "@/components/atoms/TextareaField";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { EntityLifecycleSummary } from "@/components/feedback";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
+import { FormSectionCard } from "@/components/ui/form-section-card";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { usePromotionAccessLogic } from "@/hooks/domain/promotions/usePromotionAccessLogic";
 import { usePromotionStatusDateSync } from "@/hooks/useStatusDateSync";
@@ -31,6 +34,7 @@ const addDays = (date: Date, days: number) => {
   nextDate.setDate(nextDate.getDate() + days);
   return nextDate;
 };
+const readOnlyFallbackReason = "No se puede modificar con el estado actual.";
 
 export function PromotionBasicInfoForm({
   onSinglePhaseChange,
@@ -92,6 +96,21 @@ export function PromotionBasicInfoForm({
     timeframe: promotionTimeframe,
     phases,
   });
+  const structureAccessState = !promotionAccess.isStructureEditable
+      ? {
+          label: "Bloqueada",
+          reason: promotionAccess.structureLockedReason ?? readOnlyFallbackReason,
+          summaryOnly: true,
+        }
+    : undefined;
+  const structureLock = structureAccessState
+    ? {
+        code: "promotion_structure_locked",
+        label: "Configuración bloqueada",
+        message: structureAccessState.reason,
+        affectedAreas: ["Definición básica", "Periodo de promoción"],
+      }
+    : undefined;
 
   const handleNoTimeframeEndChange = (checked: boolean) => {
     if (checked) {
@@ -112,119 +131,131 @@ export function PromotionBasicInfoForm({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-4">
-        {promotionAccess.warnings.length > 0 ? (
-          <Alert className="border-amber-300 bg-amber-50/70 text-amber-900">
-            <AlertDescription className="space-y-1 text-amber-900">
-              {promotionAccess.warnings.map((warning) => (
-                <div key={warning}>{warning}</div>
-              ))}
-            </AlertDescription>
-          </Alert>
-        ) : null}
+    <div className="space-y-3">
+      <div className="space-y-3">
+        <EntityLifecycleSummary
+          warnings={promotionAccess.warningReasons}
+          locks={structureLock ? [structureLock] : undefined}
+        />
 
-        {!promotionAccess.isStructureEditable &&
-        promotionAccess.structureLockedReason ? (
-          <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            {promotionAccess.structureLockedReason}
-          </div>
-        ) : null}
-
-        <fieldset
-          disabled={!promotionAccess.isStructureEditable}
-          className="space-y-4"
+        <FormSectionCard
+          title="Definición básica"
+          description="Cuenta, tipo, activación e identificación de la promoción."
+          accessState={structureAccessState}
         >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <SelectField<PromotionFormData>
-            name="bookmakerAccountId"
-            label="Cuenta de la promoción"
-            options={bookmakerAccountOptions}
-            placeholder={
-              isLoadingAccounts ? "Cargando cuentas..." : "Selecciona una cuenta"
-            }
-            disabled={isLoadingAccounts || bookmakerAccountOptions.length === 0}
-            required
-          />
-          <SelectField<PromotionFormData>
-            name="cardinality"
-            label="Tipo de promoción"
-            options={promotionCardinalityOptions}
-            onValueChange={handleSinglePhaseChange}
-            required
-          />
-          <SelectField<PromotionFormData>
-            name="activationMethod"
-            label="Método de activación"
-            options={activationMethodOptions}
-          />
-        </div>
+          <fieldset
+            disabled={!promotionAccess.isStructureEditable}
+            className="space-y-3"
+          >
+            <FormFieldGrid density="compact" align="end">
+              <SelectField<PromotionFormData>
+                name="bookmakerAccountId"
+                label="Cuenta de la promoción"
+                options={bookmakerAccountOptions}
+                placeholder={
+                  isLoadingAccounts ? "Cargando cuentas..." : "Selecciona una cuenta"
+                }
+                disabled={isLoadingAccounts || bookmakerAccountOptions.length === 0}
+                size="sm"
+                required
+              />
+              <SelectField<PromotionFormData>
+                name="cardinality"
+                label="Tipo de promoción"
+                options={promotionCardinalityOptions}
+                onValueChange={handleSinglePhaseChange}
+                size="sm"
+                required
+              />
+              <SelectField<PromotionFormData>
+                name="activationMethod"
+                label="Método de activación"
+                options={activationMethodOptions}
+                size="sm"
+              />
+            </FormFieldGrid>
 
-        {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
-          <p className="text-sm text-destructive">
-            Necesitas crear una cuenta antes de registrar promociones.
-          </p>
-        ) : null}
+            {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
+              <p className="text-sm text-destructive">
+                Necesitas crear una cuenta antes de registrar promociones.
+              </p>
+            ) : null}
 
-        <InputField<PromotionFormData>
-          name="name"
-          label="Nombre"
-          onValueChange={onNameChange}
-          required
-        />
+            <InputField<PromotionFormData>
+              name="name"
+              label="Nombre"
+              onValueChange={onNameChange}
+              size="sm"
+              required
+            />
 
-        <TextareaField<PromotionFormData>
-          name="description"
-          label="Descripción"
-          rows={3}
-          onValueChange={onDescriptionChange}
-        />
-        </fieldset>
+            <TextareaField<PromotionFormData>
+              name="description"
+              label="Descripción"
+              rows={2}
+              size="sm"
+              onValueChange={onDescriptionChange}
+            />
+          </fieldset>
+        </FormSectionCard>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
-          <SelectField<PromotionFormData>
-            name="status"
-            label="Estado"
-            options={promotionAccess.statusOptions}
-          />
-          <DateTimeField<PromotionFormData>
-            name="statusDate"
-            label="Fecha del cambio de estado"
-            tooltip="Fecha en la que la promoción cambió a este estado"
-          />
-        </div>
+        <FormSectionCard
+          title="Estado"
+          description="Estado actual de la promoción en su ciclo de vida."
+        >
+          <FormFieldGrid density="compact" align="end">
+            <StatusSelectField<PromotionFormData>
+              name="status"
+              label="Estado"
+              options={promotionAccess.statusOptions}
+              size="sm"
+              required
+            />
+            <DateTimeField<PromotionFormData>
+              name="statusDate"
+              label="Fecha del cambio de estado"
+              tooltip="Fecha en la que la promoción cambió a este estado"
+              size="sm"
+            />
+          </FormFieldGrid>
+        </FormSectionCard>
       </div>
 
-      <fieldset
-        disabled={!promotionAccess.isStructureEditable}
-        className="space-y-2 rounded-md border border-border/40 bg-muted/20 p-4"
+      <FormSectionCard
+        title="Periodo de promoción"
+        description="Ventana temporal global de la promoción."
+        accessState={structureAccessState}
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <DateTimeField<PromotionFormData>
-            name="timeframe.start"
-            label="Fecha de inicio de la promoción"
-            required
-          />
-          <div className="space-y-2">
+        <fieldset disabled={!promotionAccess.isStructureEditable}>
+          <FormFieldGrid density="compact" align="end">
             <DateTimeField<PromotionFormData>
-              name="timeframe.end"
-              label="Fecha de finalización de la promoción"
-              disabled={hasNoTimeframeEnd}
-              tooltip="Opcional solo para promociones abiertas. Las fases, condiciones y uso de recompensas mantienen sus propios plazos."
+              name="timeframe.start"
+              label="Fecha de inicio de la promoción"
+              size="sm"
+              required
             />
-            <label className="flex min-h-8 items-center gap-2 text-sm text-muted-foreground">
-              <Checkbox
-                checked={hasNoTimeframeEnd}
-                onCheckedChange={(checked) => {
-                  handleNoTimeframeEndChange(checked === true);
-                }}
-                disabled={!promotionAccess.isStructureEditable}
+            <div className="space-y-2">
+              <DateTimeField<PromotionFormData>
+                name="timeframe.end"
+                label="Fecha de finalización de la promoción"
+                disabled={hasNoTimeframeEnd}
+                tooltip="Opcional solo para promociones abiertas. Las fases, condiciones y uso de recompensas mantienen sus propios plazos."
+                size="sm"
               />
-              Sin fecha de fin
-            </label>
-          </div>
-        </div>
-      </fieldset>
+              <label className="flex min-h-8 items-center gap-2 text-sm text-muted-foreground">
+                <Checkbox
+                  checked={hasNoTimeframeEnd}
+                  onCheckedChange={(checked) => {
+                    handleNoTimeframeEndChange(checked === true);
+                  }}
+                  disabled={!promotionAccess.isStructureEditable}
+                />
+                Sin fecha de fin
+              </label>
+            </div>
+          </FormFieldGrid>
+        </fieldset>
+      </FormSectionCard>
     </div>
   );
 }

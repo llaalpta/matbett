@@ -8,6 +8,9 @@ import { useParams, useRouter } from "next/navigation";
 import { CenteredErrorState } from "@/components/feedback";
 import { BetBatchForm } from "@/components/molecules";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
 import { useBetBatch, useUpdateBetBatch } from "@/hooks/api/useBets";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
@@ -73,44 +76,35 @@ export default function EditBetPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando operación...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando operación..." />;
   }
 
   if (error || !batch) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="Operación no encontrada."
-          backHref="/bets"
-          backLabel="Volver a apuestas"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="Operación no encontrada."
+        backHref="/bets"
+        backLabel="Volver a apuestas"
+      />
     );
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <Link href={`/bets/batches/${batchId}`}>
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver al detalle
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold">Editar operación de apuestas</h1>
-          <p className="text-muted-foreground">
-            Edita evento, apuestas relacionadas y contexto promocional de la operación.
-          </p>
-        </div>
-      </div>
+    <PageContent>
+      <PageHeader
+        eyebrow="Operaciones de apuestas"
+        title="Editar operación de apuestas"
+        description="Edita evento, apuestas relacionadas y contexto promocional de la operación."
+        actions={
+          <Link href={`/bets/batches/${batchId}`}>
+            <Button variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Volver al detalle
+            </Button>
+          </Link>
+        }
+      />
 
       <BetBatchForm
         mode="edit"
@@ -120,6 +114,6 @@ export default function EditBetPage() {
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}
       />
-    </div>
+    </PageContent>
   );
 }

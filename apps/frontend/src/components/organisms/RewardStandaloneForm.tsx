@@ -75,7 +75,7 @@ export function RewardStandaloneForm({
       <form
         ref={formRef}
         onSubmit={form.handleSubmit(onSubmit, focusFirstInvalidField)}
-        className="space-y-6 pb-24"
+        className="space-y-5"
       >
         <ValidationErrorBanner<RewardFormData>
           errors={form.formState.errors}
@@ -173,7 +173,7 @@ export function RewardCreateForm({
       <form
         ref={formRef}
         onSubmit={form.handleSubmit(onSubmit, focusFirstInvalidField)}
-        className="space-y-6 pb-24"
+        className="space-y-6"
       >
         <ValidationErrorBanner<RewardFormData>
           errors={form.formState.errors}

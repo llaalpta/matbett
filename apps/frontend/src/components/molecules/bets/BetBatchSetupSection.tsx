@@ -4,6 +4,7 @@ import { optionsOptions, strategyKindOptions } from "@matbett/shared";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { DateTimeField, InputField, SelectField } from "@/components/atoms";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { useBetBatchStrategyLogic } from "@/hooks/domain/bets/useBetBatchStrategyLogic";
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
 
@@ -17,8 +18,6 @@ const compactLabelClassName =
 const setupGroupHeaderClassName =
   "text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground";
 const setupGroupClassName = "space-y-2 px-3 py-2";
-const setupFieldsGridClassName =
-  "grid items-end gap-2 sm:grid-cols-2 xl:grid-cols-4";
 
 export function BetBatchSetupSection({
   mode,
@@ -45,7 +44,7 @@ export function BetBatchSetupSection({
       <div className="divide-y">
         <div className={setupGroupClassName}>
           <div className={setupGroupHeaderClassName}>Formato y cobertura</div>
-          <div className={setupFieldsGridClassName}>
+          <FormFieldGrid density="compact" align="end">
             <SelectField<BetBatchFormValues>
               name="operation.lineMode"
               label="Formato de apuesta"
@@ -83,7 +82,7 @@ export function BetBatchSetupSection({
                 />
               </>
             ) : null}
-          </div>
+          </FormFieldGrid>
         </div>
 
         {events.map((_, eventIndex) => (
@@ -94,7 +93,7 @@ export function BetBatchSetupSection({
             <div className={setupGroupHeaderClassName}>
               {events.length === 1 ? "Evento" : `Evento ${eventIndex + 1}`}
             </div>
-            <div className={setupFieldsGridClassName}>
+            <FormFieldGrid density="compact" align="end">
               <InputField<BetBatchFormValues>
                 name={`events.${eventIndex}.eventName`}
                 label="Evento"
@@ -125,9 +124,8 @@ export function BetBatchSetupSection({
                 label="Fecha del evento"
                 labelClassName={compactLabelClassName}
                 size="sm"
-                required
               />
-            </div>
+            </FormFieldGrid>
           </div>
         ))}
 

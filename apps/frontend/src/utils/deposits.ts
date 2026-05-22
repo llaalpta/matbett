@@ -1,7 +1,7 @@
 import type { DepositEntity } from "@matbett/shared";
 import { getLabel, rewardTypeOptions } from "@matbett/shared";
 
-import { formatCompactPhaseLabel } from "./formatters";
+import { formatPhaseContextLabel } from "./formatters";
 
 export function getDepositAccountLabel(deposit: DepositEntity) {
   return [deposit.bookmaker, deposit.bookmakerAccountIdentifier]
@@ -20,7 +20,10 @@ export function getDepositPromotionSummary(deposit: DepositEntity) {
     };
   }
 
-  const compactPhaseLabel = formatCompactPhaseLabel(participation.phaseName);
+  const compactPhaseLabel = formatPhaseContextLabel({
+    phaseName: participation.phaseName,
+    promotionName: participation.promotionName,
+  });
 
   return {
     primary: [

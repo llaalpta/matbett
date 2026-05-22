@@ -8,7 +8,12 @@ import {
   rewardStatusOptions,
   rewardTypeOptions,
 } from "@matbett/shared";
-import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
+import type {
+  ColumnDef,
+  PaginationState,
+  Row,
+  SortingState,
+} from "@tanstack/react-table";
 import {
   ArrowRightLeft,
   Eye,
@@ -25,6 +30,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   Select,
@@ -34,6 +40,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { usePromotions } from "@/hooks/api/usePromotions";
 import { useRewards } from "@/hooks/api/useRewards";
 import { useRewardAccessLogic } from "@/hooks/domain/rewards/useRewardAccessLogic";
@@ -41,7 +48,7 @@ import type { PromotionServerModel } from "@/types/hooks";
 import {
   formatCurrencyAmount,
   formatDate,
-  isGenericPhaseName,
+  formatPhaseContextLabel,
 } from "@/utils/formatters";
 import {
   getRewardIdentitySummary,
@@ -94,22 +101,17 @@ function getRewardPhaseSummary(
       : reward.phaseName?.trim();
 
   if (phaseIndex >= 0) {
-    const phaseLabel = `F${phaseIndex + 1}`;
-    const normalizedPhaseName = resolvedPhaseName?.toLocaleLowerCase().trim();
-    const normalizedPromotionName = reward.promotionName?.toLocaleLowerCase().trim();
-
-    if (
-      !normalizedPhaseName ||
-      normalizedPhaseName === normalizedPromotionName ||
-      isGenericPhaseName(resolvedPhaseName)
-    ) {
-      return phaseLabel;
-    }
-
-    return `${phaseLabel} · ${resolvedPhaseName}`;
+    return formatPhaseContextLabel({
+      phaseName: resolvedPhaseName,
+      phaseIndex,
+      promotionName: promotion?.name ?? reward.promotionName,
+    });
   }
 
-  return resolvedPhaseName || undefined;
+  return formatPhaseContextLabel({
+    phaseName: resolvedPhaseName,
+    promotionName: promotion?.name ?? reward.promotionName,
+  });
 }
 
 function RewardActions({
@@ -179,6 +181,76 @@ function RewardActions({
         </Button>
       </Link>
     </div>
+  );
+}
+
+function RewardMobileRow({
+  row,
+  promotionDataById,
+}: {
+  row: Row<RewardEntity>;
+  promotionDataById: Map<string, PromotionSummary>;
+}) {
+  const reward = row.original;
+  const promotion = promotionDataById.get(reward.promotionId ?? "");
+  const phaseSummary = getRewardPhaseSummary(reward, promotionDataById);
+  const promotionSummary = getRewardPromotionSummary(reward, phaseSummary);
+  const identitySummary = getRewardIdentitySummary(reward);
+  const qualifySummary = getRewardQualifySummary(reward);
+  const usageSummary = getRewardUsageSummary(reward);
+
+  return (
+    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate font-medium" title={promotionSummary.primary}>
+            {promotionSummary.primary}
+          </div>
+          <div
+            className="text-muted-foreground mt-0.5 truncate text-[11px]"
+            title={identitySummary.primary}
+          >
+            {identitySummary.primary}
+          </div>
+        </div>
+        <RewardActions reward={reward} promotion={promotion} />
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <StatusBadge
+          status={reward.status}
+          label={getCompactStatusLabel(
+            reward.status,
+            getLabel(rewardStatusOptions, reward.status)
+          )}
+          title={getLabel(rewardStatusOptions, reward.status)}
+        />
+        <span className="text-muted-foreground text-[11px]">
+          {formatCurrencyAmount(reward.value ?? 0)}
+        </span>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Condiciones</div>
+          <div className="truncate" title={qualifySummary.primary}>
+            {qualifySummary.primary}
+          </div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Uso</div>
+          <div className="truncate" title={usageSummary.primary}>
+            {usageSummary.primary}
+          </div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Balance</div>
+          <div className="font-medium tabular-nums">
+            {formatCurrencyAmount(reward.totalBalance)}
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -279,7 +351,7 @@ export default function RewardListPageContent() {
         header: "Valor",
         enableSorting: true,
         cell: ({ row }) => (
-          <div className="min-w-[110px] text-right font-medium tabular-nums whitespace-nowrap">
+          <div className={compactTableCellClassName("money")}>
             {formatCurrencyAmount(row.original.value ?? 0)}
           </div>
         ),
@@ -303,7 +375,7 @@ export default function RewardListPageContent() {
                     : "Sin resolver";
 
           return (
-            <div className="min-w-[104px] font-medium tabular-nums whitespace-nowrap" title={label}>
+            <div className={compactTableCellClassName("date", "font-medium")} title={label}>
               {label}
             </div>
           );
@@ -339,7 +411,7 @@ export default function RewardListPageContent() {
               : "Sin fecha de fin";
 
           return (
-            <div className="min-w-[104px] tabular-nums whitespace-nowrap" title={label}>
+            <div className={compactTableCellClassName("date")} title={label}>
               {label}
             </div>
           );
@@ -365,7 +437,7 @@ export default function RewardListPageContent() {
         cell: ({ row }) => (
           <div
             className={[
-              "min-w-[110px] text-right font-medium tabular-nums whitespace-nowrap",
+              compactTableCellClassName("money"),
               row.original.totalBalance > 0
                 ? "text-emerald-600 dark:text-emerald-400"
                 : row.original.totalBalance < 0
@@ -406,7 +478,7 @@ export default function RewardListPageContent() {
   }
 
   return (
-    <div className="space-y-5">
+    <PageContent fitViewport>
       <PageHeader
         eyebrow="Promociones"
         title="Recompensas"
@@ -428,6 +500,7 @@ export default function RewardListPageContent() {
       />
 
       <DataTable
+        fitViewport
         columns={columns}
         data={rewards}
         sorting={sorting}
@@ -438,6 +511,9 @@ export default function RewardListPageContent() {
         pageCount={meta?.pageCount}
         isLoading={isLoading}
         getRowId={(reward) => reward.id}
+        renderMobileRow={(row) => (
+          <RewardMobileRow row={row} promotionDataById={promotionDataById} />
+        )}
         toolbar={
           <FilterBar>
             <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
@@ -551,7 +627,7 @@ export default function RewardListPageContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-start sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
@@ -584,6 +660,6 @@ export default function RewardListPageContent() {
           />
         }
       />
-    </div>
+    </PageContent>
   );
 }

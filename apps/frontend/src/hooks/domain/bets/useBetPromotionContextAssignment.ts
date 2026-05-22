@@ -12,6 +12,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
 import type { BetAvailablePromotionContexts } from "@/types/hooks";
 import { getBetOperationBetSummary } from "@/utils/bets";
+import { formatPhaseContextLabel } from "@/utils/formatters";
 
 type BetParticipation =
   NonNullable<BetBatchFormValues["legs"][number]["participations"]>[number];
@@ -106,10 +107,23 @@ function getContextLabel(
   }
 
   const context = rewardUsageContextById.get(participation.usageTrackingId);
+  const phaseLabel = context
+    ? formatPhaseContextLabel({
+        phaseName: context.phaseName,
+        promotionName: context.promotionName,
+      })
+    : undefined;
+
   return {
     label: context?.promotionName ?? "Uso de recompensa",
     description: context
-      ? `${context.phaseName} · ${getLabel(rewardTypeOptions, context.rewardType)} · ${context.rewardValue}`
+      ? [
+          phaseLabel,
+          getLabel(rewardTypeOptions, context.rewardType),
+          context.rewardValue,
+        ]
+          .filter(Boolean)
+          .join(" · ")
       : getLabel(betParticipationKindOptions, participation.kind),
   };
 }

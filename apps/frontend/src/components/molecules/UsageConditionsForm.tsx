@@ -34,6 +34,7 @@ interface UsageConditionsFormProps<T extends FieldValues> {
   anchorOccurrences?: AnchorOccurrences;
   rewardValueForAnalysis?: number;
   depositRequiredForAnalysis?: number;
+  density?: "default" | "compact";
 }
 
 /**
@@ -46,6 +47,7 @@ export function UsageConditionsForm<T extends FieldValues>({
   anchorOccurrences,
   rewardValueForAnalysis,
   depositRequiredForAnalysis,
+  density = "default",
 }: UsageConditionsFormProps<T>) {
   const { control } = useFormContext<T>();
 
@@ -67,6 +69,7 @@ export function UsageConditionsForm<T extends FieldValues>({
           paths={paths.freebet}
           anchorCatalog={anchorCatalog}
           anchorOccurrences={anchorOccurrences}
+          density={density}
         />
       )}
 

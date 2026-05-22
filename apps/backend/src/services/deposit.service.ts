@@ -6,6 +6,7 @@ import {
   DepositQualifyConditionSchema,
   DepositSchema,
   DeleteDepositResultSchema,
+  getQualifyConditionLifecyclePolicy,
   type DeleteDepositResult,
   type Deposit,
   type DepositEntity,
@@ -51,7 +52,14 @@ export class DepositService implements IDepositService {
     userId: string,
     input: DepositListInput,
   ): Promise<PaginatedResponse<DepositEntity>> {
-    const { pageIndex, pageSize, bookmakerAccountId, qualifyConditionId, sorting } = input;
+    const {
+      pageIndex,
+      pageSize,
+      bookmakerAccountId,
+      qualifyConditionId,
+      sorting,
+      globalFilter,
+    } = input;
     const where: Prisma.DepositWhereInput = { userId };
 
     if (bookmakerAccountId) {
@@ -64,8 +72,30 @@ export class DepositService implements IDepositService {
         },
       };
     }
+    if (globalFilter?.trim()) {
+      const search = globalFilter.trim();
 
-    let orderBy: Prisma.DepositOrderByWithRelationInput = { createdAt: 'desc' };
+      where.OR = [
+        { code: { contains: search, mode: 'insensitive' } },
+        { bookmaker: { contains: search, mode: 'insensitive' } },
+        {
+          bookmakerAccount: {
+            accountIdentifier: { contains: search, mode: 'insensitive' },
+          },
+        },
+        {
+          participations: {
+            some: {
+              promotion: {
+                name: { contains: search, mode: 'insensitive' },
+              },
+            },
+          },
+        },
+      ];
+    }
+
+    let orderBy: Prisma.DepositOrderByWithRelationInput = { date: 'desc' };
     if (sorting && sorting.length > 0 && sorting[0]) {
       const { id, desc } = sorting[0];
       const direction = desc ? 'desc' : 'asc';
@@ -159,6 +189,7 @@ export class DepositService implements IDepositService {
           tx,
           contextual.qualifyConditionId,
         );
+        this.assertContextualDepositTrackingEditable(contextualCondition);
         this.assertDepositConditionAccount(
           contextualCondition,
           nextBookmakerAccount.id,
@@ -221,6 +252,7 @@ export class DepositService implements IDepositService {
           tx,
           contextual.qualifyConditionId,
         );
+        this.assertContextualDepositTrackingEditable(contextualCondition);
         await this.syncDepositQualifyConditionState(tx, contextualCondition, null);
       }
 
@@ -278,6 +310,7 @@ export class DepositService implements IDepositService {
         tx,
         context.qualifyConditionId,
       );
+      this.assertContextualDepositTrackingEditable(condition);
       this.assertDepositConditionAccount(
         condition,
         bookmakerAccount.id,
@@ -410,6 +443,34 @@ export class DepositService implements IDepositService {
     if (condition.promotion.bookmakerAccountId !== bookmakerAccountId) {
       throw new BadRequestError(mismatchMessage);
     }
+  }
+
+  private assertContextualDepositTrackingEditable(
+    condition: DepositQualifyConditionForSync,
+  ) {
+    const lifecycle = getQualifyConditionLifecyclePolicy({
+      isPersisted: true,
+      conditionType: condition.type,
+      conditionStatus: condition.status,
+      parents: condition.rewards.map((reward) => ({
+        rewardStatus: reward.status,
+        phaseStatus: reward.phase.status,
+        promotionStatus: condition.promotion.status,
+      })),
+    });
+
+    if (lifecycle.depositEntry.enabled) {
+      return;
+    }
+
+    const reason = lifecycle.depositEntry.reasons
+      .map((item) => item.message)
+      .join(' ');
+
+    throw new BadRequestError(
+      reason ||
+        'No se puede modificar este depósito porque el tracking contextual está bloqueado.',
+    );
   }
 
   private async syncDepositQualifyConditionState(

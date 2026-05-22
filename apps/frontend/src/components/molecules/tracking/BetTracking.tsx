@@ -3,6 +3,7 @@ import { Control, FieldValues } from "react-hook-form";
 
 import { InputField } from "@/components/atoms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 interface BetTrackingProps {
   control: Control<FieldValues>;
@@ -18,7 +19,7 @@ export function BetTracking({ control, basePath }: BetTrackingProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormFieldGrid>
           <InputField
             control={control}
             name={`${basePath}.tracking.currentAttempts`}
@@ -26,7 +27,7 @@ export function BetTracking({ control, basePath }: BetTrackingProps) {
             type="number"
             placeholder="0"
           />
-        </div>
+        </FormFieldGrid>
 
         <div className="space-y-2">
           <InputField

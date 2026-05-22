@@ -41,6 +41,7 @@ interface SelectFieldProps<
   placeholder?: string;
   tooltip?: string; // Texto que aparece en el tooltip al hacer hover sobre el ícono (?)
   options: readonly SelectOption[];
+  optionDescriptionMode?: "inline" | "none";
   size?: "sm" | "md" | "lg";
   className?: string;
   containerClassName?: string;
@@ -61,6 +62,7 @@ export function SelectField<
   placeholder,
   tooltip,
   options,
+  optionDescriptionMode = "inline",
   size = "lg",
   className,
   containerClassName,
@@ -131,27 +133,35 @@ export function SelectField<
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {options.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      disabled={option.disabled}
-                      textValue={option.description ? option.label : undefined}
-                    >
-                      <span className="flex min-w-0 flex-col items-start gap-1">
-                        {option.description ? (
-                          <SelectItemText>{option.label}</SelectItemText>
-                        ) : (
-                          <span>{option.label}</span>
-                        )}
-                        {option.description ? (
-                          <span className="text-muted-foreground line-clamp-3 text-xs whitespace-normal">
-                            {option.description}
-                          </span>
-                        ) : null}
-                      </span>
-                    </SelectItem>
-                  ))}
+                  {options.map((option) => {
+                    const shouldRenderInlineDescription =
+                      option.description && optionDescriptionMode === "inline";
+                    const textValue = shouldRenderInlineDescription
+                      ? option.label
+                      : undefined;
+
+                    return (
+                      <SelectItem
+                        key={option.value}
+                        value={option.value}
+                        disabled={option.disabled}
+                        textValue={textValue}
+                      >
+                        <span className="flex min-w-0 flex-col items-start gap-1">
+                          {shouldRenderInlineDescription ? (
+                            <SelectItemText>{option.label}</SelectItemText>
+                          ) : (
+                            <span>{option.label}</span>
+                          )}
+                          {shouldRenderInlineDescription ? (
+                            <span className="text-muted-foreground line-clamp-3 text-xs whitespace-normal">
+                              {option.description}
+                            </span>
+                          ) : null}
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
               {displayError && <FormMessage />}

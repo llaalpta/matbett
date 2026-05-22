@@ -3,16 +3,22 @@
 import { cashbackCalculationMethodOptions } from "@matbett/shared";
 import { Control, FieldValues, Path, useWatch } from "react-hook-form";
 
-import { CheckboxField, InputField, SelectField } from "@/components/atoms";
 import {
-  BetLiveOddsCheckbox,
+  BooleanSelectField,
+  CheckboxField,
+  InputField,
+  SelectField,
+} from "@/components/atoms";
+import {
+  BetLiveOddsPolicySelect,
   BetOddsRestrictionFields,
-  BetOnlyFirstBetCheckbox,
+  BetOnlyFirstBetPolicySelect,
   BetRequiredOutcomeField,
   BetStakeRestrictionFields,
   BetTextRestrictionsFields,
   type BetRestrictionsPaths,
 } from "@/components/molecules/BetRestrictionsBlock";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 export interface LossesCashbackConditionPaths<T extends FieldValues>
   extends BetRestrictionsPaths<T> {
@@ -43,49 +49,78 @@ export interface LossesCashbackConditionPaths<T extends FieldValues>
 interface LossesCashbackConditionProps<T extends FieldValues> {
   control: Control<T>;
   paths: LossesCashbackConditionPaths<T>;
+  density?: "default" | "compact";
 }
 
 export function LossesCashbackCondition<T extends FieldValues>({
   control,
   paths,
+  density = "default",
 }: LossesCashbackConditionProps<T>) {
   const allowMultipleBets = useWatch({
     control,
     name: paths.allowMultipleBets,
   });
+  const isCompact = density === "compact";
+  const fieldSize = isCompact ? "sm" : "md";
+  const labelClassName = isCompact
+    ? "text-muted-foreground text-[11px] font-medium leading-none"
+    : undefined;
+  const gridDensity = isCompact ? "compact" : "default";
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className={isCompact ? "space-y-3" : "space-y-4"}>
+      <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
         <CheckboxField<T>
           control={control}
           name={paths.countOnlySettledBets}
           label="Sólo cuentan para cashback las apuestas liquidadas"
+          className={isCompact ? "h-8 px-2 text-xs" : undefined}
+          labelClassName={labelClassName}
         />
         <CheckboxField<T>
           control={control}
           name={paths.returnedBetsCountForCashback}
           label="Las apuestas devueltas cuentan para cashback"
+          className={isCompact ? "h-8 px-2 text-xs" : undefined}
+          labelClassName={labelClassName}
         />
         <CheckboxField<T>
           control={control}
           name={paths.cashoutBetsCountForCashback}
           label="Las apuestas con cashout cuentan para cashback"
+          className={isCompact ? "h-8 px-2 text-xs" : undefined}
+          labelClassName={labelClassName}
         />
-        <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
-        <BetOnlyFirstBetCheckbox<T> path={paths.onlyFirstBetCounts} />
-        <CheckboxField<T>
+        <BetLiveOddsPolicySelect<T>
+          path={paths.allowLiveOddsChanges}
+          labelClassName={labelClassName}
+          size={fieldSize}
+        />
+        <BetOnlyFirstBetPolicySelect<T>
+          path={paths.onlyFirstBetCounts}
+          labelClassName={labelClassName}
+          size={fieldSize}
+        />
+        <BooleanSelectField<T>
           control={control}
           name={paths.allowMultipleBets}
-          label="Se permiten apuestas combinadas"
+          label="Apuestas combinadas"
+          labelClassName={labelClassName}
+          options={[
+            { value: false, label: "No permitidas" },
+            { value: true, label: "Permitidas" },
+          ]}
+          size={fieldSize}
         />
-      </div>
+      </FormFieldGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
         <InputField<T>
           control={control}
           name={paths.cashbackPercentage}
           label="Porcentaje de cashback aplicado (%)"
+          labelClassName={labelClassName}
           type="number"
           placeholder="100"
           min={0}
@@ -93,81 +128,101 @@ export function LossesCashbackCondition<T extends FieldValues>({
           step={1}
           tooltip="Porcentaje entero (0-100) aplicado sobre la base de calculo seleccionada."
           required
+          size={fieldSize}
         />
         <InputField<T>
           control={control}
           name={paths.maxCashbackAmount}
           label="Cashback máximo obtenible (EUR)"
+          labelClassName={labelClassName}
           type="number"
           placeholder="50"
           required
+          size={fieldSize}
         />
-      </div>
+      </FormFieldGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
         <SelectField<T>
           control={control}
           name={paths.calculationMethod}
           label="Base de calculo del cashback"
+          labelClassName={labelClassName}
           tooltip="Define sobre que importe se aplica el porcentaje de cashback."
           options={cashbackCalculationMethodOptions}
           required
+          size={fieldSize}
         />
         <InputField<T>
           control={control}
           name={paths.calculationPeriod}
           label="Periodo de calculo de perdidas"
+          labelClassName={labelClassName}
           placeholder="Ej: fin de semana, lunes a viernes"
+          size={fieldSize}
         />
-      </div>
+      </FormFieldGrid>
 
       <BetStakeRestrictionFields<T>
         paths={{
           stakeMin: paths.stakeMin,
           stakeMax: paths.stakeMax,
         }}
+        density={density}
       />
       <BetOddsRestrictionFields<T>
         paths={{
           oddsMin: paths.oddsMin,
           oddsMax: paths.oddsMax,
         }}
+        density={density}
       />
-      <BetRequiredOutcomeField<T> path={paths.requiredBetOutcome} />
+      <BetRequiredOutcomeField<T>
+        path={paths.requiredBetOutcome}
+        density={density}
+      />
 
       {allowMultipleBets ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
           <InputField<T>
             control={control}
             name={paths.multipleMinSelections}
             label="Número mínimo de selecciones en apuestas combinadas"
+            labelClassName={labelClassName}
             type="number"
             placeholder="2"
+            size={fieldSize}
           />
           <InputField<T>
             control={control}
             name={paths.multipleMaxSelections}
             label="Numero máximo de selecciones en apuestas combinadas"
+            labelClassName={labelClassName}
             type="number"
             placeholder="Sin límite"
+            size={fieldSize}
           />
           <InputField<T>
             control={control}
             name={paths.multipleMinOddsPerSelection}
             label="Cuota mínima permitida por selección en apuestas combinadas"
+            labelClassName={labelClassName}
             type="number"
             step={0.01}
             placeholder="1.20"
+            size={fieldSize}
           />
           <InputField<T>
             control={control}
             name={paths.multipleMaxOddsPerSelection}
             label="Cuota máxima permitida por selección en apuestas combinadas"
+            labelClassName={labelClassName}
             type="number"
             step={0.01}
             placeholder="Sin límite"
+            size={fieldSize}
           />
-        </div>
+        </FormFieldGrid>
       ) : null}
 
       <BetTextRestrictionsFields<T>
@@ -176,6 +231,7 @@ export function LossesCashbackCondition<T extends FieldValues>({
           selectionRestrictions: paths.selectionRestrictions,
           otherRestrictions: paths.otherRestrictions,
         }}
+        density={density}
       />
     </div>
   );

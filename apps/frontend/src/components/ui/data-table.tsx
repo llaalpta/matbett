@@ -14,11 +14,19 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight } from "lucide-react";
-import { Fragment, type ReactNode, useMemo, useState } from "react";
+import { Fragment, type ReactNode, useId, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
 type DataTableProps<TData> = {
@@ -37,7 +45,9 @@ type DataTableProps<TData> = {
   getRowId?: (originalRow: TData, index: number, parent?: Row<TData>) => string;
   getRowCanExpand?: (row: Row<TData>) => boolean;
   renderExpandedRow?: (row: Row<TData>) => ReactNode;
+  renderMobileRow?: (row: Row<TData>) => ReactNode;
   className?: string;
+  fitViewport?: boolean;
   tableClassName?: string;
   showFooter?: boolean;
   variant?: "default" | "embedded";
@@ -59,12 +69,15 @@ export function DataTable<TData>({
   getRowId,
   getRowCanExpand,
   renderExpandedRow,
+  renderMobileRow,
   className,
+  fitViewport = false,
   tableClassName,
   showFooter = true,
   variant = "default",
 }: DataTableProps<TData>) {
   const [expanded, setExpanded] = useState<ExpandedState>({});
+  const pageSizeSelectId = useId();
 
   const resolvedPagination = pagination ?? { pageIndex: 0, pageSize: 20 };
   const resolvedSorting = sorting ?? [];
@@ -133,26 +146,49 @@ export function DataTable<TData>({
         .filter((header) => header.column.getIsVisible()).length || 1,
     [table]
   );
+  const rows = table.getRowModel().rows;
+  const cellPaddingClassName =
+    variant === "embedded" ? "px-2 py-1" : "px-2.5 py-1.5";
 
   if (isLoading && data.length === 0) {
     return <LoadingState label="Cargando registros..." />;
   }
 
   return (
-    <div className={cn("space-y-2.5", className)}>
+    <div
+      className={cn(
+        "space-y-2.5",
+        fitViewport &&
+          "xl:flex xl:min-h-0 xl:shrink xl:flex-col xl:space-y-0 xl:gap-2.5",
+        className
+      )}
+    >
       {toolbar}
 
       <div
         className={cn(
           "bg-card overflow-hidden border",
+          fitViewport && "xl:flex xl:min-h-0 xl:shrink xl:flex-col",
           variant === "default" ? "rounded-lg" : "rounded-md"
         )}
       >
-        <div className="overflow-x-auto">
-          <table className={cn("min-w-full border-collapse text-[13px]", tableClassName)}>
-            <thead className="bg-muted/40">
+        <Table
+          containerClassName={cn(
+            renderMobileRow && "hidden xl:block",
+            fitViewport && "xl:min-h-0 xl:shrink xl:overflow-auto"
+          )}
+          className={cn(
+            "min-w-full border-collapse",
+            variant === "embedded" ? "text-xs" : "text-[13px]",
+            tableClassName
+          )}
+        >
+            <TableHeader className="bg-muted/40">
               {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="border-border/70 border-b">
+                <TableRow
+                  key={headerGroup.id}
+                  className="border-border/70 border-b hover:bg-transparent"
+                >
                   {headerGroup.headers.map((header, headerIndex) => {
                     if (header.isPlaceholder) {
                       return null;
@@ -162,11 +198,13 @@ export function DataTable<TData>({
                     const sortingState = header.column.getIsSorted();
 
                     return (
-                      <th
+                      <TableHead
                         key={header.id}
                         colSpan={header.colSpan}
                         className={cn(
-                          "text-muted-foreground px-2.5 py-1.5 text-left text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap",
+                          "text-muted-foreground h-auto text-left text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap",
+                          fitViewport && "sticky top-0 z-10 bg-muted",
+                          cellPaddingClassName,
                           headerIndex > 0 && "border-l border-border/40"
                         )}
                       >
@@ -192,17 +230,17 @@ export function DataTable<TData>({
                             header.getContext()
                           )
                         )}
-                      </th>
+                      </TableHead>
                     );
                   })}
-                </tr>
+                </TableRow>
               ))}
-            </thead>
+            </TableHeader>
 
-            <tbody>
-              {table.getRowModel().rows.length === 0 ? (
-                <tr>
-                    <td colSpan={visibleHeaders} className="px-3 py-6">
+            <TableBody>
+              {rows.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={visibleHeaders} className="px-3 py-6">
                     {emptyState ?? (
                       <EmptyState
                         title="No hay registros"
@@ -210,12 +248,12 @@ export function DataTable<TData>({
                         className="min-h-[180px] border-none px-0 py-0"
                       />
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
-                table.getRowModel().rows.map((row) => (
+                rows.map((row) => (
                   <Fragment key={row.id}>
-                    <tr
+                    <TableRow
                       className={cn(
                         "border-border/60 border-b last:border-b-0",
                         row.getIsExpanded()
@@ -224,35 +262,65 @@ export function DataTable<TData>({
                       )}
                     >
                       {row.getVisibleCells().map((cell, cellIndex) => (
-                        <td
+                        <TableCell
                           key={cell.id}
                           className={cn(
-                            "px-2.5 py-1.5 align-top",
+                            "align-top",
+                            cellPaddingClassName,
                             cellIndex > 0 && "border-l border-border/40"
                           )}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
+                        </TableCell>
                       ))}
-                    </tr>
+                    </TableRow>
                     {row.getIsExpanded() && renderExpandedRow ? (
-                      <tr className="bg-sky-50/55 dark:bg-sky-950/15">
-                        <td
+                      <TableRow className="bg-sky-50/55 hover:bg-sky-50/55 dark:bg-sky-950/15 dark:hover:bg-sky-950/15">
+                        <TableCell
                           colSpan={visibleHeaders}
-                          className="border-sky-200/70 border-b px-2.5 py-1.5 dark:border-sky-800/60"
+                          className={cn(
+                            "border-sky-200/70 border-b dark:border-sky-800/60",
+                            cellPaddingClassName
+                          )}
                         >
                           <div className="ml-5">
                             {renderExpandedRow(row)}
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : null}
                   </Fragment>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+        </Table>
+
+        {renderMobileRow ? (
+          <div className="space-y-2 p-2 xl:hidden">
+            {rows.length === 0 ? (
+              <div className="px-1 py-4">
+                {emptyState ?? (
+                  <EmptyState
+                    title="No hay registros"
+                    description="Ajusta los filtros o crea un nuevo registro."
+                    className="min-h-[160px] border-none px-0 py-0"
+                  />
+                )}
+              </div>
+            ) : (
+              rows.map((row) => (
+                <Fragment key={row.id}>
+                  {renderMobileRow(row)}
+                  {row.getIsExpanded() && renderExpandedRow ? (
+                    <div className="rounded-md border border-sky-200/70 bg-sky-50/55 p-2 dark:border-sky-800/60 dark:bg-sky-950/15">
+                      {renderExpandedRow(row)}
+                    </div>
+                  ) : null}
+                </Fragment>
+              ))
+            )}
+          </div>
+        ) : null}
 
         {showFooter ? (
           <div className="bg-card flex flex-col gap-2.5 border-t px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -263,11 +331,14 @@ export function DataTable<TData>({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {onPaginationChange ? (
               <div className="flex items-center gap-2">
-                <label className="text-muted-foreground text-[11px] font-medium">
+                <label
+                  htmlFor={pageSizeSelectId}
+                  className="text-muted-foreground text-[11px] font-medium"
+                >
                   Filas
                 </label>
                 <select
-                  id="data-table-page-size"
+                  id={pageSizeSelectId}
                   name="pageSize"
                   aria-label="Filas por página"
                   className="border-input bg-background h-8 rounded-md border px-2 text-[13px]"
@@ -288,7 +359,7 @@ export function DataTable<TData>({
               </div>
             ) : null}
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <Button
                 type="button"
                 variant="outline"

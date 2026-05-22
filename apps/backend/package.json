@@ -6,7 +6,7 @@
   "type": "module",
   "engines": {
     "node": ">=20.0.0",
-    "npm": ">=9.0.0"
+    "pnpm": ">=9.0.0"
   },
   "scripts": {
     "dev": "tsx --watch src/server.ts",
@@ -28,11 +28,11 @@
     "prisma:migrate:prod": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "prisma:seed": "tsx prisma/seed.ts",
-    "prisma:reset": "prisma migrate reset --force && npm run prisma:seed",
+    "prisma:reset": "prisma migrate reset --force && pnpm prisma:seed",
     "docker:up": "docker-compose -f ../../docker-compose.yml up -d",
     "docker:down": "docker-compose -f ../../docker-compose.yml down",
     "docker:logs": "docker-compose -f ../../docker-compose.yml logs -f postgres",
-    "check": "npm run lint && npm run format:check && npm run ts"
+    "check": "pnpm lint && pnpm format:check && pnpm ts"
   },
   "keywords": [
     "matched-betting",

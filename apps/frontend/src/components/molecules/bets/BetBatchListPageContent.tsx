@@ -5,6 +5,7 @@ import {
   betLineModeOptions,
   betStatusOptions,
   getLabel,
+  getScenarioNaturalLabel,
   hedgeModeOptions,
   strategyKindOptions,
   strategyTypeOptions,
@@ -22,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   Select,
@@ -31,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { useBetBatches, useDeleteBetBatch } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
@@ -66,16 +69,22 @@ function isStrategyKindFilter(value: string): value is BatchFilters["strategyKin
 }
 
 function getStrategySummary(batch: BetBatchSummary) {
+  const scenarioLabel = batch.scenarioId
+    ? getScenarioNaturalLabel(batch.scenarioId)
+    : null;
+
   if (batch.strategy.kind === "NONE") {
     return {
       primary: getLabel(betLineModeOptions, batch.operation.lineMode),
-      secondary: getLabel(strategyKindOptions, batch.strategy.kind),
+      secondary: scenarioLabel?.primary ?? getLabel(strategyKindOptions, batch.strategy.kind),
     };
   }
 
   return {
     primary: getLabel(betLineModeOptions, batch.operation.lineMode),
-    secondary: `${getLabel(strategyTypeOptions, batch.strategy.strategyType)} · ${getLabel(hedgeModeOptions, batch.strategy.mode)}`,
+    secondary: scenarioLabel
+      ? `${scenarioLabel.primary} · ${scenarioLabel.secondary}`
+      : `${getLabel(strategyTypeOptions, batch.strategy.strategyType)} · ${getLabel(hedgeModeOptions, batch.strategy.mode)}`,
   };
 }
 
@@ -114,7 +123,7 @@ function BatchValue({
   return (
     <div
       className={cn(
-        "min-w-[96px] text-right font-medium tabular-nums",
+        compactTableCellClassName("money"),
         tone === "positive" && "text-emerald-600 dark:text-emerald-400",
         tone === "negative" && "text-red-600 dark:text-red-400",
         tone === "neutral" && "text-foreground",
@@ -188,8 +197,8 @@ export default function BetBatchListPageContent() {
             <div className="font-medium tabular-nums">
               {formatDateTime(row.original.createdAt)}
             </div>
-            <div className="text-muted-foreground mt-1 max-w-[260px] truncate font-mono text-[11px]">
-              {row.original.scenarioId ?? "Sin scenarioId"}
+            <div className="text-muted-foreground mt-1 text-[11px]">
+              Operación registrada
             </div>
           </div>
         ),
@@ -251,7 +260,6 @@ export default function BetBatchListPageContent() {
         cell: ({ row }) => (
           <BatchValue
             value={formatSignedCurrencyAmount(row.original.profit)}
-            className="min-w-[108px]"
             tone={row.original.profit > 0 ? "positive" : row.original.profit < 0 ? "negative" : "neutral"}
           />
         ),
@@ -263,7 +271,6 @@ export default function BetBatchListPageContent() {
         cell: ({ row }) => (
           <BatchValue
             value={formatSignedCurrencyAmount(row.original.risk)}
-            className="min-w-[108px]"
             tone={row.original.risk < 0 ? "negative" : row.original.risk > 0 ? "positive" : "neutral"}
           />
         ),
@@ -273,7 +280,10 @@ export default function BetBatchListPageContent() {
         header: "Yield",
         enableSorting: true,
         cell: ({ row }) => (
-          <BatchValue value={formatFixedPercentage(row.original.yield)} className="min-w-[88px]" />
+          <BatchValue
+            value={formatFixedPercentage(row.original.yield)}
+            className={compactTableCellClassName("percent")}
+          />
         ),
       },
       {
@@ -394,7 +404,7 @@ export default function BetBatchListPageContent() {
   }
 
   return (
-    <div className="space-y-5">
+    <PageContent fitViewport>
       <PageHeader
         eyebrow="Operativa"
         title="Operaciones de apuestas"
@@ -429,6 +439,7 @@ export default function BetBatchListPageContent() {
       />
 
       <DataTable
+        fitViewport
         columns={columns}
         data={batches}
         sorting={sorting}
@@ -517,7 +528,7 @@ export default function BetBatchListPageContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-start sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
@@ -566,6 +577,6 @@ export default function BetBatchListPageContent() {
           void handleConfirmDelete();
         }}
       />
-    </div>
+    </PageContent>
   );
 }

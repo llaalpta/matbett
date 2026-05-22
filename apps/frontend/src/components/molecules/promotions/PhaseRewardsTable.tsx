@@ -6,7 +6,7 @@ import {
   rewardTypeOptions,
   type RewardEntity,
 } from "@matbett/shared";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, Row } from "@tanstack/react-table";
 import { Eye, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -15,7 +15,15 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { formatCurrencyAmount } from "@/utils/formatters";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  formatCurrencyAmount,
+  formatFixedPercentage,
+} from "@/utils/formatters";
+import {
+  getRewardQualifySummary,
+  getRewardUsageSummary,
+} from "@/utils/rewards";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
 type PhaseRewardsTableProps = {
@@ -28,6 +36,121 @@ type PhaseRewardsTableProps = {
   description?: string;
   emptyDescription?: string;
 };
+
+function MetricValue({
+  value,
+  tone = "neutral",
+  className,
+}: {
+  value: string;
+  tone?: "positive" | "negative" | "neutral";
+  className?: string;
+}) {
+  return (
+    <div
+      className={[
+        compactTableCellClassName("money"),
+        tone === "positive" ? "text-emerald-600 dark:text-emerald-400" : "",
+        tone === "negative" ? "text-red-600 dark:text-red-400" : "",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {value}
+    </div>
+  );
+}
+
+function getMetricTone(value: number | null | undefined) {
+  if ((value ?? 0) > 0) {
+    return "positive";
+  }
+
+  if ((value ?? 0) < 0) {
+    return "negative";
+  }
+
+  return "neutral";
+}
+
+function PhaseRewardMobileRow({ row }: { row: Row<RewardEntity> }) {
+  const reward = row.original;
+  const qualifySummary = getRewardQualifySummary(reward);
+  const usageSummary = getRewardUsageSummary(reward);
+
+  return (
+    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div
+            className="truncate font-medium"
+            title={getLabel(rewardTypeOptions, reward.type)}
+          >
+            {getLabel(rewardTypeOptions, reward.type)}
+          </div>
+          <div className="text-muted-foreground mt-0.5 text-[11px]">
+            {formatCurrencyAmount(reward.value ?? 0)}
+          </div>
+        </div>
+        <Link href={`/rewards/${reward.id}`}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            aria-label="Abrir recompensa"
+            title="Abrir recompensa"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <StatusBadge
+          status={reward.status}
+          label={getCompactStatusLabel(
+            reward.status,
+            getLabel(rewardStatusOptions, reward.status)
+          )}
+          title={getLabel(rewardStatusOptions, reward.status)}
+        />
+        <span className="text-muted-foreground text-[11px]">
+          Calificación {qualifySummary.primary}
+        </span>
+        <span className="text-muted-foreground text-[11px]">
+          Uso {usageSummary.primary}
+        </span>
+      </div>
+
+      <div className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1 text-[11px]">
+        <div>
+          <div className="text-muted-foreground">Stake</div>
+          <MetricValue
+            value={formatCurrencyAmount(reward.totalStake ?? 0)}
+            className="min-w-0 text-left"
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Balance</div>
+          <MetricValue
+            value={formatCurrencyAmount(reward.totalBalance)}
+            className="min-w-0 text-left"
+            tone={getMetricTone(reward.totalBalance)}
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Yield</div>
+          <MetricValue
+            value={formatFixedPercentage(reward.aggregateYield ?? 0)}
+            className="min-w-0 text-left"
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function PhaseRewardsTable({
   rewards,
@@ -68,7 +191,7 @@ export function PhaseRewardsTable({
         accessorKey: "value",
         header: "Valor",
         cell: ({ row }) => (
-          <div className="min-w-[112px] text-right font-medium tabular-nums whitespace-nowrap">
+          <div className={compactTableCellClassName("money")}>
             {formatCurrencyAmount(row.original.value ?? 0)}
           </div>
         ),
@@ -77,17 +200,62 @@ export function PhaseRewardsTable({
         id: "qualifyConditions",
         header: "Condiciones",
         cell: ({ row }) => {
-          const fulfilledCount = row.original.qualifyConditions.filter(
-            (condition) => condition.status === "FULFILLED"
-          ).length;
-          const total = row.original.qualifyConditions.length;
+          const summary = getRewardQualifySummary(row.original);
 
           return (
-            <div className="min-w-[70px] font-medium">
-              {total === 0 ? "Sin condiciones" : `${fulfilledCount}/${total}`}
+            <div
+              className="min-w-[86px] max-w-[120px] truncate font-medium"
+              title={summary.primary}
+            >
+              {summary.primary}
             </div>
           );
         },
+      },
+      {
+        id: "usage",
+        header: "Uso",
+        cell: ({ row }) => {
+          const summary = getRewardUsageSummary(row.original);
+
+          return (
+            <div
+              className="min-w-[110px] max-w-[160px] truncate font-medium"
+              title={summary.primary}
+            >
+              {summary.primary}
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: "totalStake",
+        header: "Stake",
+        cell: ({ row }) => (
+          <MetricValue
+            value={formatCurrencyAmount(row.original.totalStake ?? 0)}
+          />
+        ),
+      },
+      {
+        accessorKey: "totalBalance",
+        header: "Balance",
+        cell: ({ row }) => (
+          <MetricValue
+            value={formatCurrencyAmount(row.original.totalBalance)}
+            tone={getMetricTone(row.original.totalBalance)}
+          />
+        ),
+      },
+      {
+        accessorKey: "aggregateYield",
+        header: "Yield",
+        cell: ({ row }) => (
+          <MetricValue
+            value={formatFixedPercentage(row.original.aggregateYield ?? 0)}
+            className={compactTableCellClassName("percent")}
+          />
+        ),
       },
       {
         id: "actions",
@@ -155,6 +323,7 @@ export function PhaseRewardsTable({
         getRowId={(reward) => reward.id}
         showFooter={false}
         variant="embedded"
+        renderMobileRow={(row) => <PhaseRewardMobileRow row={row} />}
         emptyState={
           <EmptyState
             title="Sin recompensas"

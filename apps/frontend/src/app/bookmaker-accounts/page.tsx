@@ -1,17 +1,29 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import type { BookmakerAccountEntity, BookmakerAccountListInput } from "@matbett/shared";
+import type { ColumnDef, PaginationState, Row, SortingState } from "@tanstack/react-table";
+import { Landmark, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 
+import { ConfirmDialog } from "@/components/atoms/ConfirmDialog";
 import { ApiErrorBanner, CenteredErrorState } from "@/components/feedback";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { Input } from "@/components/ui/input";
+import { PageContent } from "@/components/ui/page-content";
+import { PageHeader } from "@/components/ui/page-header";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import {
   useBookmakerAccounts,
   useDeleteBookmakerAccount,
@@ -22,162 +34,475 @@ import {
   formatBookmakerAccountLabel,
   getBookmakerAccountTypeLabel,
 } from "@/utils/bookmakerAccounts";
-import { formatCurrencyAmount } from "@/utils/formatters";
+import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+
+type AccountFilters = {
+  globalFilter: string;
+  accountType: string | "ALL";
+};
+
+const defaultFilters: AccountFilters = {
+  globalFilter: "",
+  accountType: "ALL",
+};
+
+function getAccountTotalBalance(account: BookmakerAccountEntity) {
+  return account.realBalance + account.bonusBalance + account.freebetBalance;
+}
+
+function getAccountStats(account: BookmakerAccountEntity) {
+  return {
+    promotionCount: account.stats?.promotionCount ?? 0,
+    betBatchCount: account.stats?.betBatchCount ?? 0,
+    betCount: account.stats?.betCount ?? 0,
+    depositCount: account.stats?.depositCount ?? 0,
+  };
+}
+
+function NumericCell({ value }: { value: string }) {
+  return (
+    <div className={compactTableCellClassName("money")}>
+      {value}
+    </div>
+  );
+}
+
+function CountCell({ value }: { value: number }) {
+  return (
+    <div className="min-w-[72px] text-right tabular-nums whitespace-nowrap">
+      {value}
+    </div>
+  );
+}
+
+function AccountMobileRow({ row }: { row: Row<BookmakerAccountEntity> }) {
+  const account = row.original;
+  const accountLabel = formatBookmakerAccountLabel(account);
+  const accountTypeLabel = getBookmakerAccountTypeLabel(account.accountType);
+  const stats = getAccountStats(account);
+
+  return (
+    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate font-medium" title={accountLabel}>
+            {accountLabel}
+          </div>
+          <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span>{accountTypeLabel}</span>
+            <span>Actualizada {formatDate(account.updatedAt)}</span>
+          </div>
+        </div>
+        <Link href={`/bookmaker-accounts/${account.id}/edit`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            title="Editar cuenta"
+            aria-label="Editar cuenta"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Saldo real</div>
+          <div className="font-medium tabular-nums">
+            {formatCurrencyAmount(account.realBalance)}
+          </div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Bono</div>
+          <div className="tabular-nums">{formatCurrencyAmount(account.bonusBalance)}</div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Freebet</div>
+          <div className="tabular-nums">{formatCurrencyAmount(account.freebetBalance)}</div>
+        </div>
+        <div>
+          <div className="text-muted-foreground">Total</div>
+          <div className="font-medium tabular-nums">
+            {formatCurrencyAmount(getAccountTotalBalance(account))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-2 grid grid-cols-4 gap-2 border-t pt-2 text-center text-[11px]">
+        <div>
+          <div className="font-medium tabular-nums">{stats.promotionCount}</div>
+          <div className="text-muted-foreground">Promos</div>
+        </div>
+        <div>
+          <div className="font-medium tabular-nums">{stats.betBatchCount}</div>
+          <div className="text-muted-foreground">Ops.</div>
+        </div>
+        <div>
+          <div className="font-medium tabular-nums">{stats.betCount}</div>
+          <div className="text-muted-foreground">Apuestas</div>
+        </div>
+        <div>
+          <div className="font-medium tabular-nums">{stats.depositCount}</div>
+          <div className="text-muted-foreground">Depósitos</div>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function BookmakerAccountsPage() {
-  const { data, isLoading, error, refetch } = useBookmakerAccounts({
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "bookmaker", desc: false },
+  ]);
+  const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 100,
+    pageSize: 20,
   });
+  const [filters, setFilters] = useState<AccountFilters>(defaultFilters);
+  const [pendingDeleteAccount, setPendingDeleteAccount] =
+    useState<BookmakerAccountEntity | null>(null);
+
+  const queryInput: BookmakerAccountListInput = {
+    pageIndex: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    sorting,
+    globalFilter: filters.globalFilter.trim() || undefined,
+    columnFilters:
+      filters.accountType === "ALL"
+        ? undefined
+        : [{ id: "accountType", value: filters.accountType }],
+  };
+
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useBookmakerAccounts(queryInput);
   const deleteBookmakerAccount = useDeleteBookmakerAccount();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
   const accounts = data?.data ?? [];
+  const meta = data?.meta;
 
-  const handleDelete = async (id: string, accountLabel: string) => {
-    const confirmed = window.confirm(
-      `Se eliminará la cuenta ${accountLabel}. ¿Continuar?`
-    );
-    if (!confirmed) {
+  const handleConfirmDelete = async () => {
+    if (!pendingDeleteAccount) {
       return;
     }
 
     clearApiError();
 
     try {
-      await deleteBookmakerAccount.mutateAsync({ id });
+      await deleteBookmakerAccount.mutateAsync({ id: pendingDeleteAccount.id });
       notifySuccess("Cuenta eliminada.");
+      setPendingDeleteAccount(null);
     } catch (deleteError) {
       setApiError(deleteError, "No se pudo eliminar la cuenta.");
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando cuentas de bookmaker...</p>
-        </div>
-      </div>
-    );
-  }
+  const columns = useMemo<Array<ColumnDef<BookmakerAccountEntity>>>(
+    () => [
+      {
+        accessorKey: "bookmaker",
+        header: "Casa / cuenta",
+        enableSorting: true,
+        cell: ({ row }) => {
+          const accountLabel = formatBookmakerAccountLabel(row.original);
 
-  if (error) {
+          return (
+            <div className="min-w-[190px] max-w-[260px]">
+              <div className="truncate font-medium" title={accountLabel}>
+                {row.original.bookmaker}
+              </div>
+              <div
+                className="text-muted-foreground truncate text-[11px]"
+                title={row.original.accountIdentifier}
+              >
+                {row.original.accountIdentifier}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: "accountType",
+        header: "Tipo",
+        enableSorting: true,
+        cell: ({ row }) => (
+          <Badge variant="outline">
+            {getBookmakerAccountTypeLabel(row.original.accountType)}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: "realBalance",
+        header: "Saldo real",
+        enableSorting: true,
+        cell: ({ row }) => (
+          <NumericCell value={formatCurrencyAmount(row.original.realBalance)} />
+        ),
+      },
+      {
+        accessorKey: "bonusBalance",
+        header: "Saldo bono",
+        enableSorting: true,
+        cell: ({ row }) => (
+          <NumericCell value={formatCurrencyAmount(row.original.bonusBalance)} />
+        ),
+      },
+      {
+        accessorKey: "freebetBalance",
+        header: "Saldo freebet",
+        enableSorting: true,
+        cell: ({ row }) => (
+          <NumericCell value={formatCurrencyAmount(row.original.freebetBalance)} />
+        ),
+      },
+      {
+        id: "totalBalance",
+        header: "Total",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <NumericCell
+            value={formatCurrencyAmount(getAccountTotalBalance(row.original))}
+          />
+        ),
+      },
+      {
+        id: "promotionCount",
+        header: "Promos",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <CountCell value={getAccountStats(row.original).promotionCount} />
+        ),
+      },
+      {
+        id: "betBatchCount",
+        header: "Operaciones",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <CountCell value={getAccountStats(row.original).betBatchCount} />
+        ),
+      },
+      {
+        id: "betCount",
+        header: "Apuestas",
+        enableSorting: false,
+        cell: ({ row }) => <CountCell value={getAccountStats(row.original).betCount} />,
+      },
+      {
+        id: "depositCount",
+        header: "Depósitos",
+        enableSorting: false,
+        cell: ({ row }) => (
+          <CountCell value={getAccountStats(row.original).depositCount} />
+        ),
+      },
+      {
+        accessorKey: "updatedAt",
+        header: "Actualizada",
+        enableSorting: true,
+        cell: ({ row }) => (
+          <div className={compactTableCellClassName("date", "text-xs")}>
+            <div>{formatDate(row.original.updatedAt)}</div>
+            <div className="text-muted-foreground">{formatTime(row.original.updatedAt)}</div>
+          </div>
+        ),
+      },
+      {
+        id: "actions",
+        header: "",
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-0.5">
+            <Link href={`/bookmaker-accounts/${row.original.id}/edit`}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0"
+                title="Editar cuenta"
+                aria-label="Editar cuenta"
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+              title="Eliminar cuenta"
+              aria-label="Eliminar cuenta"
+              onClick={() => setPendingDeleteAccount(row.original)}
+              disabled={deleteBookmakerAccount.isPending}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [deleteBookmakerAccount.isPending]
+  );
+
+  if (isError && !data) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="No se pudieron cargar las cuentas de bookmaker."
-          onRetry={() => {
-            void refetch();
-          }}
-          backHref="/"
-          backLabel="Volver al inicio"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="No se pudieron cargar las cuentas."
+        onRetry={() => {
+          void refetch();
+        }}
+        backHref="/"
+        backLabel="Volver al inicio"
+      />
     );
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Cuentas</h1>
-          <p className="text-muted-foreground">
-            Gestiona las cuentas reales que usarás en promociones, depósitos y apuestas.
-          </p>
-        </div>
-        <Link href="/bookmaker-accounts/new">
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Nueva cuenta
-          </Button>
-        </Link>
-      </div>
+    <PageContent fitViewport>
+      <PageHeader
+        eyebrow="Operativa"
+        title="Cuentas"
+        description="Resumen de saldos y actividad por casa o exchange para revisar dónde se concentran promociones, apuestas y depósitos."
+        actions={
+          <Link href="/bookmaker-accounts/new">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Nueva cuenta
+            </Button>
+          </Link>
+        }
+        meta={
+          <>
+            <span>{meta?.rowCount ?? 0} cuentas</span>
+            <span>{isFetching ? "Actualizando datos..." : "Datos sincronizados"}</span>
+          </>
+        }
+      />
 
       <ApiErrorBanner
         errorMessage={apiErrorMessage}
         onDismissError={clearApiError}
       />
 
-      {accounts.length === 0 ? (
-        <div className="flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
-          <h2 className="text-xl font-semibold">No hay cuentas registradas</h2>
-          <p className="text-muted-foreground mt-2 max-w-xl">
-            Crea al menos una cuenta para poder alimentar el resto de formularios
-            con tus operadores reales.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/bookmaker-accounts/new">
-              <Button>Registrar primera cuenta</Button>
-            </Link>
-            <Link href="/bets/new">
-              <Button variant="outline">Ir a apuestas</Button>
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {accounts.map((account) => {
-            const accountLabel = formatBookmakerAccountLabel(account);
-            const accountTypeLabel = getBookmakerAccountTypeLabel(
-              account.accountType
-            );
+      <DataTable
+        fitViewport
+        columns={columns}
+        data={accounts}
+        sorting={sorting}
+        onSortingChange={setSorting}
+        pagination={pagination}
+        onPaginationChange={setPagination}
+        rowCount={meta?.rowCount}
+        pageCount={meta?.pageCount}
+        isLoading={isLoading}
+        renderMobileRow={(row) => <AccountMobileRow row={row} />}
+        toolbar={
+          <FilterBar>
+            <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div className="space-y-1 xl:col-span-2">
+                <label
+                  htmlFor="accountSearch"
+                  className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+                >
+                  Buscar
+                </label>
+                <Input
+                  id="accountSearch"
+                  name="accountSearch"
+                  placeholder="Casa o identificador"
+                  value={filters.globalFilter}
+                  onChange={(event) => {
+                    setFilters((current) => ({
+                      ...current,
+                      globalFilter: event.target.value,
+                    }));
+                    setPagination((current) => ({ ...current, pageIndex: 0 }));
+                  }}
+                />
+              </div>
 
-            return (
-              <Card key={account.id} className="transition-shadow hover:shadow-md">
-                <CardHeader>
-                  <CardTitle className="flex items-start justify-between gap-3">
-                    <span>{account.bookmaker}</span>
-                    <span className="rounded-full bg-muted px-2 py-1 text-xs font-medium">
-                      {accountTypeLabel}
-                    </span>
-                  </CardTitle>
-                  <CardDescription>
-                    {account.accountIdentifier}
-                    {" · "}
-                    Actualizada{" "}
-                    {new Date(account.updatedAt).toLocaleDateString("es-ES")}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid gap-2 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Saldo real</span>
-                      <span>{formatCurrencyAmount(account.realBalance)}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Saldo bono</span>
-                      <span>{formatCurrencyAmount(account.bonusBalance)}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Saldo freebet</span>
-                      <span>{formatCurrencyAmount(account.freebetBalance)}</span>
-                    </div>
-                  </div>
+              <div className="space-y-1">
+                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                  Tipo
+                </div>
+                <Select
+                  name="accountTypeFilter"
+                  value={filters.accountType}
+                  onValueChange={(value) => {
+                    setFilters((current) => ({
+                      ...current,
+                      accountType: value,
+                    }));
+                    setPagination((current) => ({ ...current, pageIndex: 0 }));
+                  }}
+                >
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Filtrar cuentas por tipo"
+                  >
+                    <SelectValue placeholder="Todos los tipos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">Todos los tipos</SelectItem>
+                    <SelectItem value="SPORTSBOOK">Bookmaker</SelectItem>
+                    <SelectItem value="EXCHANGE">Exchange</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-                  <div className="flex justify-end gap-2">
-                    <Link href={`/bookmaker-accounts/${account.id}/edit`}>
-                      <Button variant="outline" size="sm">
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-red-500 hover:text-red-700"
-                      onClick={() => handleDelete(account.id, accountLabel)}
-                      disabled={deleteBookmakerAccount.isPending}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-    </div>
+            <div className="flex items-center justify-start sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setFilters(defaultFilters);
+                  setSorting([{ id: "bookmaker", desc: false }]);
+                  setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+                }}
+              >
+                Limpiar filtros
+              </Button>
+            </div>
+          </FilterBar>
+        }
+        emptyState={
+          <EmptyState
+            title="No hay cuentas registradas"
+            description="Crea al menos una cuenta para poder usarla en promociones, apuestas y depósitos."
+            icon={Landmark}
+            action={
+              <Link href="/bookmaker-accounts/new">
+                <Button>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Registrar primera cuenta
+                </Button>
+              </Link>
+            }
+            className="min-h-[220px] border-none px-0 py-0"
+          />
+        }
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteAccount)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingDeleteAccount(null);
+          }
+        }}
+        title="Eliminar cuenta"
+        description={
+          pendingDeleteAccount
+            ? `Se eliminará la cuenta ${formatBookmakerAccountLabel(pendingDeleteAccount)}. Esta acción fallará si todavía hay registros relacionados que impiden borrarla.`
+            : "Se eliminará la cuenta seleccionada."
+        }
+        confirmText="Eliminar cuenta"
+        cancelText="Cancelar"
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
+      />
+    </PageContent>
   );
 }

@@ -63,7 +63,7 @@ export function RewardForm({
   const { control, setValue } = useFormContext<PromotionFormData>();
   const p = (value: Path<PromotionFormData>) => value;
 
-  const { paths, qualifyConditionsPath, usagePaths } =
+  const { paths, qualifyConditionsPath: _qualifyConditionsPath, usagePaths } =
     buildPromotionRewardPaths(fieldPath, p);
 
   const usageTypeRaw = useWatch({
@@ -161,7 +161,7 @@ export function RewardForm({
   return (
     <RewardFormBase<
       PromotionFormData,
-      typeof qualifyConditionsPath,
+      typeof _qualifyConditionsPath,
       typeof paths
     >
       paths={paths}
@@ -181,7 +181,7 @@ export function RewardForm({
       isUsageConditionsReadOnly={!rewardAccess.isStructureEditable}
       usageConditionsReadOnlyReason={rewardAccess.structureLockedReason}
       rewardStatusOptions={rewardAccess.statusOptions}
-      rewardWarnings={rewardAccess.warnings}
+      rewardWarningReasons={rewardAccess.warningReasons}
       rewardValueForAnalysis={
         typeof currentRewardValue === "number" ? currentRewardValue : undefined
       }
@@ -203,7 +203,7 @@ export function StandaloneRewardFormFields({
 }) {
   const { control, setValue } = useFormContext<RewardFormData>();
   const p = (value: Path<RewardFormData>) => value;
-  const { paths, qualifyConditionsPath, usagePaths } =
+  const { paths, qualifyConditionsPath: _qualifyConditionsPath, usagePaths } =
     buildRewardStandalonePaths(p);
 
   const currentReward = useWatch({
@@ -299,7 +299,7 @@ export function StandaloneRewardFormFields({
   return (
     <RewardFormBase<
       RewardFormData,
-      typeof qualifyConditionsPath,
+      typeof _qualifyConditionsPath,
       typeof paths
     >
       paths={paths}
@@ -319,7 +319,7 @@ export function StandaloneRewardFormFields({
       isUsageConditionsReadOnly={!rewardAccess.isStructureEditable}
       usageConditionsReadOnlyReason={rewardAccess.structureLockedReason}
       rewardStatusOptions={rewardAccess.statusOptions}
-      rewardWarnings={rewardAccess.warnings}
+      rewardWarningReasons={rewardAccess.warningReasons}
       rewardValueForAnalysis={
         typeof currentRewardValue === "number" ? currentRewardValue : undefined
       }

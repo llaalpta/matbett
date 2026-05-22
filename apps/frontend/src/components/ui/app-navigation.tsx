@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -118,6 +119,7 @@ function NavigationLink({
   return (
     <Link
       href={item.href}
+      data-active={isActive ? "true" : undefined}
       className={cn(
         "flex items-center gap-2 rounded-md border text-sm transition-colors",
         mobile
@@ -137,10 +139,22 @@ function NavigationLink({
 export function AppNavigation() {
   const pathname = usePathname();
   const activeItem = findActiveItem(pathname);
+  const mobileNavigationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const activeLink = mobileNavigationRef.current?.querySelector(
+      '[data-active="true"]'
+    );
+
+    activeLink?.scrollIntoView({
+      block: "nearest",
+      inline: "center",
+    });
+  }, [pathname]);
 
   return (
     <>
-      <header className="bg-background/95 sticky top-0 z-30 border-b backdrop-blur lg:hidden">
+      <header className="bg-background/95 z-30 shrink-0 border-b backdrop-blur lg:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <Link href="/" className="text-sm font-semibold tracking-[0.06em] uppercase">
             MatBett
@@ -150,7 +164,10 @@ export function AppNavigation() {
           </span>
         </div>
         <div className="border-t px-4 py-2">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div
+            ref={mobileNavigationRef}
+            className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {navigationGroups.flatMap((group) =>
               group.items.map((item) => (
                 <NavigationLink
@@ -165,7 +182,7 @@ export function AppNavigation() {
         </div>
       </header>
 
-      <aside className="bg-sidebar hidden border-r lg:flex lg:min-h-screen lg:flex-col">
+      <aside className="bg-sidebar hidden min-h-0 border-r lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto">
         <div className="border-b px-5 py-5">
           <Link href="/" className="block">
             <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">

@@ -2,6 +2,7 @@ import {
   evaluateTimeframeState,
   getRewardLifecyclePolicy,
   type AnchorOccurrences,
+  type LifecycleReason,
   TimeframeSchema,
 } from "@matbett/shared";
 import { useMemo } from "react";
@@ -85,17 +86,17 @@ export function useRewardAccessLogic({
       qualifyConditionStatuses,
       usageTimeframeState,
     });
+    const structureLockedReason = joinReasonMessages(lifecycle.structureReasons);
+    const betEntryDisabledReason = joinReasonMessages(lifecycle.betEntry.reasons);
 
     return {
       supportsBetUsage: lifecycle.supportsBetUsage,
       canLaunchBetEntry: lifecycle.betEntry.enabled,
-      betEntryDisabledReason:
-        lifecycle.betEntry.reasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      betEntryDisabledReason,
+      betEntryReasons: lifecycle.betEntry.reasons,
       isStructureEditable: lifecycle.canEditStructure,
-      structureLockedReason:
-        lifecycle.structureReasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      structureLockedReason,
+      structureReasons: lifecycle.structureReasons,
       statusOptions: lifecycle.statusOptions.map((option) => ({
         value: option.value,
         label: option.label,
@@ -106,6 +107,7 @@ export function useRewardAccessLogic({
             : undefined,
       })),
       warnings: lifecycle.warnings.map((warning) => warning.message),
+      warningReasons: lifecycle.warnings,
     };
   }, [
     claimMethod,
@@ -122,3 +124,6 @@ export function useRewardAccessLogic({
     usageTimeframe,
   ]);
 }
+
+const joinReasonMessages = (reasons: LifecycleReason[]) =>
+  reasons.map((reason) => reason.message).join(" ") || undefined;

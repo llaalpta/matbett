@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 
 import { Providers } from "@/components/providers";
+import { AppMainScrollArea } from "@/components/ui/app-main-scroll-area";
 import { AppNavigation } from "@/components/ui/app-navigation";
 
 const geistSans = Geist({
@@ -48,17 +49,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" className="h-dvh overflow-hidden">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground min-h-screen antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground h-dvh overflow-hidden antialiased`}
       >
         <Providers>
-          <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+          <div className="flex h-dvh min-h-0 flex-col overflow-hidden lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
             <AppNavigation />
-            <main className="min-w-0 bg-muted/20">
-              <div className="mx-auto w-full max-w-[1600px] px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
-                {children}
-              </div>
+            <main className="min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/20">
+              <AppMainScrollArea>
+                <div className="flex h-full min-h-0 w-full min-w-0 max-w-[1600px] flex-col px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+                  {children}
+                </div>
+              </AppMainScrollArea>
             </main>
           </div>
         </Providers>

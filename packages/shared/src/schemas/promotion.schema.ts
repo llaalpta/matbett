@@ -54,7 +54,7 @@ export const PromotionSchema = z.object({
   name: z.string().min(1, 'El nombre es requerido'),
   description: z.string().nullish(),
   bookmakerAccountId: z.string().min(1, 'Selecciona una cuenta para la promoción'),
-  status: PromotionStatusSchema.optional(),
+  status: PromotionStatusSchema,
   
   // Fecha genérica asociada al estado actual
   statusDate: z.date(),

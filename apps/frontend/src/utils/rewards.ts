@@ -12,11 +12,17 @@ import {
 
 import {
   formatCurrencyAmount,
+  formatPhaseContextLabel,
 } from "./formatters";
 
 export function getRewardPromotionSummary(reward: RewardEntity, phaseSummary?: string) {
   const promotionName = reward.promotionName ?? "Promoción";
-  const compactPhase = phaseSummary ?? reward.phaseName ?? undefined;
+  const compactPhase =
+    phaseSummary ??
+    formatPhaseContextLabel({
+      phaseName: reward.phaseName,
+      promotionName: reward.promotionName,
+    });
 
   return {
     primary: compactPhase ? `${promotionName} · ${compactPhase}` : promotionName,

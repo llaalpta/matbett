@@ -2,6 +2,7 @@ import {
   evaluateTimeframeState,
   getPhaseLifecyclePolicy,
   type AnchorOccurrences,
+  type LifecycleReason,
   TimeframeSchema,
 } from "@matbett/shared";
 import { useMemo } from "react";
@@ -49,12 +50,12 @@ export function usePhaseAccessLogic({
         ),
       })),
     });
+    const structureLockedReason = joinReasonMessages(lifecycle.structureReasons);
 
     return {
       isStructureEditable: lifecycle.canEditStructure,
-      structureLockedReason:
-        lifecycle.structureReasons.map((reason) => reason.message).join(" ") ||
-        undefined,
+      structureLockedReason,
+      structureReasons: lifecycle.structureReasons,
       statusOptions: lifecycle.statusOptions.map((option) => ({
         value: option.value,
         label: option.label,
@@ -65,6 +66,7 @@ export function usePhaseAccessLogic({
             : undefined,
       })),
       warnings: lifecycle.warnings.map((warning) => warning.message),
+      warningReasons: lifecycle.warnings,
     };
   }, [
     anchorOccurrences,
@@ -76,3 +78,6 @@ export function usePhaseAccessLogic({
     timeframe,
   ]);
 }
+
+const joinReasonMessages = (reasons: LifecycleReason[]) =>
+  reasons.map((reason) => reason.message).join(" ") || undefined;

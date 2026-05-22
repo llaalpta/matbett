@@ -44,6 +44,7 @@ interface InputFieldProps<
   
   // Configuración del Input
   type?: "text" | "email" | "number" | "password" | "url";
+  autoComplete?: string;
   variant?: "default" | "outline" | "ghost";
   size?: "sm" | "md";
   disabled?: boolean;
@@ -80,6 +81,7 @@ export function InputField<
   description,
   tooltip,
   type = "text",
+  autoComplete = "off",
   variant = "default",
   size = "md",
   className,
@@ -142,6 +144,7 @@ export function InputField<
                 <Input
                   {...field}
                   type={type}
+                  autoComplete={autoComplete}
                   placeholder={placeholder}
                   disabled={disabled}
                   readOnly={readOnly}

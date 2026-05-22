@@ -1,6 +1,7 @@
 import { createId } from '@paralleldrive/cuid2';
 import {
   BonusRolloverUsageConditionsSchema,
+  BoundedTimeframeSchema,
   BetListItemSchema,
   CasinoSpinsUsageConditionsSchema,
   DepositEntitySchema,
@@ -70,10 +71,10 @@ const registerAnchorRef = (
   }
 };
 
-const resolveTimeframeAnchors = <TTimeframe extends Timeframe>(
-  timeframe: TTimeframe,
+const resolveTimeframeAnchors = (
+  timeframe: Timeframe,
   refMap: Map<string, string>
-): TTimeframe => {
+): Timeframe => {
   if (timeframe.mode !== 'RELATIVE') {
     return timeframe;
   }
@@ -102,7 +103,7 @@ const resolveTimeframeAnchors = <TTimeframe extends Timeframe>(
       entityRefType: persistedRefType,
       entityRef: resolvedRef,
     },
-  } as TTimeframe;
+  };
 };
 
 const resolveUsageConditionsAnchors = (
@@ -110,7 +111,9 @@ const resolveUsageConditionsAnchors = (
   refMap: Map<string, string>
 ): UsageConditions => ({
   ...usageConditions,
-  timeframe: resolveTimeframeAnchors(usageConditions.timeframe, refMap),
+  timeframe: BoundedTimeframeSchema.parse(
+    resolveTimeframeAnchors(usageConditions.timeframe, refMap)
+  ),
 });
 
 const mapRewardStatusDates = (status: Reward['status'] | undefined, statusDate: Date | undefined) => {

@@ -11,6 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
 import { useBetNewFromRewardContext } from "@/hooks/domain/bets/useBetNewFromRewardContext";
 
 export default function NewBetFromRewardPage() {
@@ -20,26 +22,24 @@ export default function NewBetFromRewardPage() {
     useBetNewFromRewardContext(rewardId);
 
   if (isLoading) {
-    return <div className="container mx-auto p-6">Cargando contexto de recompensa...</div>;
+    return <LoadingState label="Cargando contexto de recompensa..." />;
   }
 
   if (isError) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="No se pudo cargar el contexto de la recompensa."
-          onRetry={retry}
-          backHref={`/rewards/${rewardId}`}
-          backLabel="Volver a la recompensa"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="No se pudo cargar el contexto de la recompensa."
+        onRetry={retry}
+        backHref={`/rewards/${rewardId}`}
+        backLabel="Volver a la recompensa"
+      />
     );
   }
 
   if (!initialContext) {
     return (
-      <div className="container mx-auto p-6">
+      <PageContent variant="form">
         <Card className="max-w-2xl">
           <CardHeader>
             <CardTitle>No se puede precargar esta recompensa</CardTitle>
@@ -50,7 +50,7 @@ export default function NewBetFromRewardPage() {
           </CardHeader>
           <CardContent />
         </Card>
-      </div>
+      </PageContent>
     );
   }
 

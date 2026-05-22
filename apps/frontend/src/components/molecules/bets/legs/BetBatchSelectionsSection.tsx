@@ -18,7 +18,6 @@ export function BetBatchSelectionsSection({
       control: form.control,
       name: `legs.${legIndex}.selections`,
     }) ?? [];
-  const strategy = useWatch({ control: form.control, name: "strategy" });
   const operation = useWatch({ control: form.control, name: "operation" });
   const events = useWatch({ control: form.control, name: "events" }) ?? [];
   const legRole = form.getValues(`legs.${legIndex}.legRole`);
@@ -32,7 +31,7 @@ export function BetBatchSelectionsSection({
         </p>
       </div>
 
-      <div className="grid min-w-[520px] gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-w-[520px] gap-2 md:grid-cols-2 xl:grid-cols-4">
         {selections.map((selection, selectionIndex) => {
           const showSelectionOdds =
             operation?.lineMode !== "SINGLE" &&

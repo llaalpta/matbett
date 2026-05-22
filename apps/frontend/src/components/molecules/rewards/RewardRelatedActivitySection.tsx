@@ -1,23 +1,27 @@
 "use client";
 
+import Link from "next/link";
+
 import { BetTrackingTable } from "@/components/molecules/bets/BetTrackingTable";
-import { DepositTrackingTable } from "@/components/molecules/deposits/DepositTrackingTable";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useRewardRelatedTracking } from "@/hooks/api/useRewards";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
-import {
-  getRewardRelatedBetContextSummary,
-  getRewardRelatedDepositContextSummary,
-} from "@/utils/rewards";
 
 type RewardRelatedActivitySectionProps = {
   rewardId: string;
+  canLaunchBetEntry: boolean;
+  betEntryHref?: string;
+  betEntryDisabledReason?: string;
 };
 
 export function RewardRelatedActivitySection({
   rewardId,
+  canLaunchBetEntry,
+  betEntryHref,
+  betEntryDisabledReason,
 }: RewardRelatedActivitySectionProps) {
   const relatedTrackingQuery = useRewardRelatedTracking(rewardId);
   const bookmakerAccountsQuery = useBookmakerAccounts({
@@ -31,88 +35,62 @@ export function RewardRelatedActivitySection({
       formatBookmakerAccountLabel(account),
     ])
   );
-  const relatedBets = relatedTrackingQuery.data?.relatedBets ?? [];
-  const relatedDeposits = relatedTrackingQuery.data?.relatedDeposits ?? [];
+  const usageBets =
+    relatedTrackingQuery.data?.relatedBets.filter(
+      (item) => item.context.role === "USAGE"
+    ) ?? [];
+  const canUseReward = canLaunchBetEntry && Boolean(betEntryHref);
   const isLoading =
     relatedTrackingQuery.isLoading || bookmakerAccountsQuery.isLoading;
 
   return (
     <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-base font-semibold">Actividad relacionada</h2>
-        <p className="text-muted-foreground text-sm">
-          Apuestas y depósitos registrados contra la calificación o uso de esta recompensa.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold">Tracking de uso</h2>
+          <p className="text-muted-foreground text-sm">
+            Apuestas registradas para utilizar esta recompensa. El tracking de calificación se revisa en cada condición.
+          </p>
+        </div>
+
+        {canUseReward && betEntryHref ? (
+          <Link href={betEntryHref}>
+            <Button type="button" size="sm">
+              Usar recompensa
+            </Button>
+          </Link>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          disabled
+            title={betEntryDisabledReason}
+        >
+          Usar recompensa
+        </Button>
+      )}
       </div>
 
       {isLoading ? (
-        <LoadingState label="Cargando actividad relacionada..." />
+        <LoadingState label="Cargando tracking de uso..." />
       ) : relatedTrackingQuery.error ? (
         <EmptyState
-          title="No se pudo cargar la actividad"
+          title="No se pudo cargar el tracking de uso"
           description="Reintenta más tarde o revisa el estado de la conexión."
           className="min-h-[120px]"
         />
-      ) : relatedBets.length === 0 && relatedDeposits.length === 0 ? (
+      ) : usageBets.length === 0 ? (
         <EmptyState
-          title="Sin actividad relacionada"
-          description="Las apuestas o depósitos aparecerán aquí cuando se registren desde esta recompensa o sus condiciones."
+          title="Sin tracking de uso"
+          description="Las apuestas de uso aparecerán aquí cuando se registren desde esta recompensa."
           className="min-h-[120px]"
         />
       ) : (
-        <div className="grid gap-4">
-          {relatedBets.length > 0 ? (
-            <div className="space-y-2">
-              <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-[0.06em]">
-                Apuestas relacionadas
-              </h3>
-              <div className="overflow-hidden rounded-md border bg-card">
-                <div className="overflow-x-auto">
-                  <BetTrackingTable
-                    bets={relatedBets.map((item) => item.bet)}
-                    bookmakerAccountLabelById={bookmakerAccountLabelById}
-                    contextColumn={{
-                      header: "Contexto",
-                      render: (bet) => {
-                        const item = relatedBets.find(
-                          (candidate) => candidate.bet.id === bet.id
-                        );
-                        return item
-                          ? getRewardRelatedBetContextSummary(item)
-                          : { primary: "Actividad relacionada" };
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {relatedDeposits.length > 0 ? (
-            <div className="space-y-2">
-              <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-[0.06em]">
-                Depósitos relacionados
-              </h3>
-              <div className="overflow-hidden rounded-md border bg-card">
-                <div className="overflow-x-auto">
-                  <DepositTrackingTable
-                    deposits={relatedDeposits.map((item) => item.deposit)}
-                    contextColumn={{
-                      header: "Contexto",
-                      render: (deposit) => {
-                        const item = relatedDeposits.find(
-                          (candidate) => candidate.deposit.id === deposit.id
-                        );
-                        return item
-                          ? getRewardRelatedDepositContextSummary(item)
-                          : { primary: "Condición · Depósito" };
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
+        <div className="overflow-hidden rounded-md border bg-card">
+          <BetTrackingTable
+            bets={usageBets.map((item) => item.bet)}
+            bookmakerAccountLabelById={bookmakerAccountLabelById}
+          />
         </div>
       )}
     </section>

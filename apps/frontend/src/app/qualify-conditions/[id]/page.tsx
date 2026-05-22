@@ -9,6 +9,8 @@ import { QualifyConditionRelatedRewardsTable } from "@/components/molecules/qual
 import { QualifyConditionTrackingSection } from "@/components/molecules/qualifyConditions/QualifyConditionTrackingSection";
 import { QualifyConditionStandaloneForm } from "@/components/organisms/QualifyConditionStandaloneForm";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { usePromotion } from "@/hooks/api/usePromotions";
 import {
@@ -47,31 +49,29 @@ export default function QualifyConditionDetailPage() {
   };
 
   if (isLoading) {
-    return <div className="container mx-auto p-6">Cargando condición...</div>;
+    return <LoadingState label="Cargando condición..." />;
   }
 
   if (isError || !qualifyCondition) {
     return (
-      <div className="container mx-auto p-6">
-        <CenteredErrorState
-          error={error}
-          fallbackMessage="No se pudo cargar la condición."
-          onRetry={() => {
-            void refetch();
-          }}
-          backHref="/qualify-conditions"
-          backLabel="Volver"
-        />
-      </div>
+      <CenteredErrorState
+        error={error}
+        fallbackMessage="No se pudo cargar la condición."
+        onRetry={() => {
+          void refetch();
+        }}
+        backHref="/qualify-conditions"
+        backLabel="Volver"
+      />
     );
   }
 
   return (
-    <div className="container mx-auto space-y-6 p-6">
+    <PageContent reserveActionBar spacing="compact">
       <PageHeader
         eyebrow="Condiciones de calificación"
         title="Editar condición de calificación"
-        description="Edita la definición y el estado de la condición. El tracking se registra de forma manual desde acciones contextuales."
+        description="Definición, estado y tracking manual de la condición."
         actions={
           <>
             <Link href="/qualify-conditions">
@@ -93,6 +93,7 @@ export default function QualifyConditionDetailPage() {
 
       <QualifyConditionRelatedRewardsTable
         rewards={qualifyCondition.linkedRewards}
+        promotionName={qualifyCondition.promotionName}
       />
 
       <QualifyConditionStandaloneForm
@@ -108,6 +109,6 @@ export default function QualifyConditionDetailPage() {
         canLaunchBetEntry={qualifyConditionAccess.canLaunchBetEntry}
         betEntryHref={`/bets/new/from-qualify-condition/${qualifyConditionId}`}
       />
-    </div>
+    </PageContent>
   );
 }

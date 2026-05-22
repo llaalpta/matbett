@@ -4,6 +4,7 @@ import { betStatusOptions } from "@matbett/shared";
 
 import { DateTimeField, InputField, SelectField } from "@/components/atoms";
 import { Badge } from "@/components/ui/badge";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
 
 import type { BatchEventFormValue } from "../types";
@@ -26,7 +27,7 @@ export function SingleMatchedLegConfiguration({
 }: SingleMatchedLegConfigurationProps) {
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <SelectField<BetBatchFormValues>
           name={`legs.${legIndex}.bookmakerAccountId`}
           label="Cuenta"
@@ -39,7 +40,7 @@ export function SingleMatchedLegConfiguration({
           type="number"
           step={0.01}
         />
-      </div>
+      </FormFieldGrid>
 
       <div className="rounded-md border bg-muted/10 p-3 text-sm">
         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -56,7 +57,7 @@ export function SingleMatchedLegConfiguration({
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         {isMainLeg ? (
           <InputField<BetBatchFormValues>
             name={`legs.${legIndex}.selections.0.selection`}
@@ -69,9 +70,9 @@ export function SingleMatchedLegConfiguration({
             value={derivedHedge1Selection || "Se deriva desde la apuesta principal"}
           />
         )}
-      </div>
+      </FormFieldGrid>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <InputField<BetBatchFormValues>
           name={`legs.${legIndex}.odds`}
           label="Cuota selección"
@@ -105,12 +106,12 @@ export function SingleMatchedLegConfiguration({
           inputClassName={
             isMainLeg
               ? undefined
-              : "border-sky-300 bg-white text-lg font-semibold text-sky-900 shadow-sm focus-visible:border-sky-400 focus-visible:ring-sky-200"
+            : "border-sky-300 bg-white text-lg font-semibold text-sky-900 shadow-sm focus-visible:border-sky-400 focus-visible:ring-sky-200"
           }
         />
-      </div>
+      </FormFieldGrid>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <DateTimeField<BetBatchFormValues>
           name={`legs.${legIndex}.placedAt`}
           label="Fecha de colocación"
@@ -120,7 +121,7 @@ export function SingleMatchedLegConfiguration({
           label="Estado"
           options={betStatusOptions}
         />
-      </div>
+      </FormFieldGrid>
     </div>
   );
 }

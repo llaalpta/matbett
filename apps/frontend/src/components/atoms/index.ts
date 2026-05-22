@@ -1,6 +1,8 @@
 // Componentes reestructurados siguiendo el patrón estándar de shadcn
 export { InputField } from "./InputField";
 export { SelectField } from "./SelectField";
+export { StatusSelectField } from "./StatusSelectField";
+export { BooleanSelectField } from "./BooleanSelectField";
 export { SwitchField } from "./SwitchField";
 export { TextareaField } from "./TextareaField";
 export { DateTimeField } from "./DateTimeField";

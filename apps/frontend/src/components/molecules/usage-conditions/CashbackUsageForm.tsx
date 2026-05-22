@@ -4,7 +4,7 @@ import type { AnchorCatalog, AnchorOccurrences } from "@matbett/shared";
 import { FieldValues, Path } from "react-hook-form";
 
 import {
-  BetLiveOddsCheckbox,
+  BetLiveOddsPolicySelect,
   BetMultipleBetsFields,
   BetOddsRestrictionFields,
   BetRequiredOutcomeField,
@@ -75,7 +75,7 @@ export function CashbackUsageForm<T extends FieldValues>({
       />
 
       <BetRequiredOutcomeField<T> path={paths.requiredBetOutcome} />
-      <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
+      <BetLiveOddsPolicySelect<T> path={paths.allowLiveOddsChanges} />
 
       <BetMultipleBetsFields<T>
         paths={{

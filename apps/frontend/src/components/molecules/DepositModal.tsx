@@ -42,7 +42,7 @@ interface DepositModalProps {
 export function DepositModal({
   isOpen,
   onClose,
-  title = "Registrar deposito",
+  title = "Registrar depósito",
   context,
   qualifyCondition,
   onSuccess,
@@ -100,11 +100,11 @@ export function DepositModal({
       } else {
         await createDeposit(createPayload);
       }
-      notifySuccess(isUpdate ? "Deposito actualizado." : "Deposito registrado.");
+      notifySuccess(isUpdate ? "Depósito actualizado." : "Depósito registrado.");
       onSuccess?.();
       onClose();
     } catch (error) {
-      setApiError(error, "No se pudo guardar el deposito.");
+      setApiError(error, "No se pudo guardar el depósito.");
     }
   };
 
@@ -137,6 +137,7 @@ export function DepositModal({
           apiErrorMessage={apiErrorMessage}
           onDismissApiError={clearApiError}
           showSubmitButton
+          submitLabel={isUpdate ? "Guardar depósito" : "Registrar depósito"}
         />
 
         <DialogFooter className="gap-2">

@@ -119,10 +119,10 @@ const registerAnchorRef = (
   }
 };
 
-const resolveTimeframeAnchors = <TTimeframe extends Timeframe>(
-  timeframe: TTimeframe,
+const resolveTimeframeAnchors = (
+  timeframe: Timeframe,
   refMap: Map<string, string>
-): TTimeframe => {
+): Timeframe => {
   if (timeframe.mode !== 'RELATIVE') {
     return timeframe;
   }
@@ -151,7 +151,7 @@ const resolveTimeframeAnchors = <TTimeframe extends Timeframe>(
       entityRefType: persistedRefType,
       entityRef: resolvedRef,
     },
-  } as TTimeframe;
+  };
 };
 
 const timeframeToInputJson = (timeframe: Timeframe): Prisma.InputJsonValue => {
@@ -171,7 +171,9 @@ const resolveUsageConditionsAnchors = (
 ): UsageConditions => {
   return {
     ...usageConditions,
-    timeframe: resolveTimeframeAnchors(usageConditions.timeframe, refMap),
+    timeframe: BoundedTimeframeSchema.parse(
+      resolveTimeframeAnchors(usageConditions.timeframe, refMap)
+    ),
   };
 };
 

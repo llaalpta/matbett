@@ -26,6 +26,7 @@ interface CheckboxFieldProps<
   tooltip?: string;
   bordered?: boolean;
   className?: string;
+  labelClassName?: string;
   disabled?: boolean;
   required?: boolean; // Activa lógica visual de warning
   onValueChange?: (value: boolean) => void;
@@ -43,6 +44,7 @@ export function CheckboxField<
   tooltip,
   bordered = false,
   className,
+  labelClassName,
   disabled = false,
   required = false,
   onValueChange,
@@ -93,6 +95,7 @@ export function CheckboxField<
                 label={label}
                 required={required}
                 tooltip={tooltip}
+                className={labelClassName}
               />
               {description && <FormDescription>{description}</FormDescription>}
             </div>

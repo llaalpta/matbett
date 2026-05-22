@@ -188,7 +188,7 @@ export class QualifyConditionService implements IQualifyConditionService {
     userId: string,
     input: QualifyConditionListInput
   ): Promise<PaginatedResponse<QualifyConditionEntity>> {
-    const { pageIndex, pageSize, status, type, promotionId, sorting, globalFilter } = input;
+    const { pageIndex, pageSize, status, type, promotionId, rewardId, sorting, globalFilter } = input;
 
     const where: Prisma.RewardQualifyConditionWhereInput = {};
 
@@ -200,6 +200,13 @@ export class QualifyConditionService implements IQualifyConditionService {
     }
     if (promotionId) {
       where.promotionId = promotionId;
+    }
+    if (rewardId) {
+      where.rewards = {
+        some: {
+          id: rewardId,
+        },
+      };
     }
     if (globalFilter && globalFilter.trim().length > 0) {
       const search = globalFilter.trim();

@@ -23,9 +23,18 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useAvailableBetPromotionContexts } from "@/hooks/api/useBets";
 import { useBetPromotionContextAssignment } from "@/hooks/domain/bets/useBetPromotionContextAssignment";
 import { cn } from "@/lib/utils";
+import { formatPhaseContextLabel } from "@/utils/formatters";
 
 type BetLegPromotionContextActionProps = {
   legIndex: number;
@@ -33,15 +42,27 @@ type BetLegPromotionContextActionProps = {
 };
 
 function formatRewardSummary(
-  rewards: Array<{ rewardType: string; phaseName: string }>
+  rewards: Array<{ rewardType: string; phaseName: string }>,
+  promotionName: string
 ) {
   return rewards
-    .map(
-      (reward) =>
-        `${getLabel(rewardTypeOptions, reward.rewardType)} · ${reward.phaseName}`
+    .map((reward) =>
+      [
+        getLabel(rewardTypeOptions, reward.rewardType),
+        formatPhaseContextLabel({
+          phaseName: reward.phaseName,
+          promotionName,
+        }),
+      ]
+        .filter(Boolean)
+        .join(" · ")
     )
     .join(", ");
 }
+
+const contextDialogHeadClassName =
+  "text-muted-foreground h-auto px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.04em]";
+const contextDialogCellClassName = "px-3 py-2 align-top";
 
 export function BetLegPromotionContextAction({
   legIndex,
@@ -189,33 +210,36 @@ export function BetLegPromotionContextAction({
               </DialogHeader>
 
               <div className="max-h-[560px] overflow-auto rounded-md border">
-                <table className="w-full min-w-[780px] text-sm">
-                  <thead className="bg-muted/50 text-xs uppercase tracking-[0.04em] text-muted-foreground">
-                    <tr>
-                      <th className="px-3 py-2 text-left">Contexto</th>
-                      <th className="px-3 py-2 text-left">Promoción</th>
-                      <th className="px-3 py-2 text-left">Recompensa</th>
-                      <th className="px-3 py-2 text-left">Detalle</th>
-                      <th className="px-3 py-2 text-right" />
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table
+                  containerClassName="overflow-visible"
+                  className="w-full min-w-[780px] text-sm"
+                >
+                  <TableHeader className="bg-muted/50">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className={contextDialogHeadClassName}>Contexto</TableHead>
+                      <TableHead className={contextDialogHeadClassName}>Promoción</TableHead>
+                      <TableHead className={contextDialogHeadClassName}>Recompensa</TableHead>
+                      <TableHead className={contextDialogHeadClassName}>Detalle</TableHead>
+                      <TableHead className={cn(contextDialogHeadClassName, "text-right")} />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {qualifyContexts.map((context) => {
                       const contextKey = getQualifyContextKey(context);
                       const isAlreadyLinked = hasContext(contextKey);
 
                       return (
-                        <tr key={context.qualifyConditionId} className="border-t">
-                          <td className="px-3 py-2">
+                        <TableRow key={context.qualifyConditionId} className="border-t">
+                          <TableCell className={contextDialogCellClassName}>
                             <Badge variant="outline">Condición de calificación</Badge>
-                          </td>
-                          <td className="px-3 py-2 font-medium">
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "font-medium")}>
                             {context.promotionName}
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {formatRewardSummary(context.rewards)}
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
+                            {formatRewardSummary(context.rewards, context.promotionName)}
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
                             <div className="font-medium text-foreground">
                               {getLabel(
                                 qualifyConditionTypeOptions,
@@ -225,8 +249,8 @@ export function BetLegPromotionContextAction({
                             <div>
                               {context.description || "Sin descripción registrada"}
                             </div>
-                          </td>
-                          <td className="px-3 py-2 text-right">
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "text-right")}>
                             <Button
                               type="button"
                               size="sm"
@@ -240,8 +264,8 @@ export function BetLegPromotionContextAction({
                               <Plus className="mr-1 h-3.5 w-3.5" />
                               {isAlreadyLinked ? "Vinculado" : "Vincular"}
                             </Button>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
 
@@ -250,24 +274,27 @@ export function BetLegPromotionContextAction({
                       const isAlreadyLinked = hasContext(contextKey);
 
                       return (
-                        <tr key={context.usageTrackingId} className="border-t">
-                          <td className="px-3 py-2">
+                        <TableRow key={context.usageTrackingId} className="border-t">
+                          <TableCell className={contextDialogCellClassName}>
                             <Badge variant="outline">Uso de recompensa</Badge>
-                          </td>
-                          <td className="px-3 py-2 font-medium">
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "font-medium")}>
                             {context.promotionName}
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
                             <div className="flex items-center gap-1.5">
                               <Gift className="h-3.5 w-3.5" />
                               {getLabel(rewardTypeOptions, context.rewardType)} ·{" "}
                               {context.rewardValue}
                             </div>
-                          </td>
-                          <td className="px-3 py-2 text-muted-foreground">
-                            {context.phaseName}
-                          </td>
-                          <td className="px-3 py-2 text-right">
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
+                            {formatPhaseContextLabel({
+                              phaseName: context.phaseName,
+                              promotionName: context.promotionName,
+                            }) ?? "Sin fase"}
+                          </TableCell>
+                          <TableCell className={cn(contextDialogCellClassName, "text-right")}>
                             <Button
                               type="button"
                               size="sm"
@@ -281,24 +308,24 @@ export function BetLegPromotionContextAction({
                               <Plus className="mr-1 h-3.5 w-3.5" />
                               {isAlreadyLinked ? "Vinculado" : "Vincular"}
                             </Button>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
 
                     {!hasAvailableContexts ? (
-                      <tr>
-                        <td
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell
                           className="px-3 py-8 text-center text-muted-foreground"
                           colSpan={5}
                         >
                           No hay condiciones ni recompensas disponibles para la cuenta
                           seleccionada en esta apuesta.
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : null}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </DialogContent>
           </Dialog>

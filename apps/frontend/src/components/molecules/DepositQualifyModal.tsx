@@ -84,7 +84,7 @@ export function DepositQualifyModal<T extends FieldValues = FieldValues>({
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Seguimiento de Deposito Calificatorio</DialogTitle>
+            <DialogTitle>Seguimiento de depósito calificatorio</DialogTitle>
           </DialogHeader>
 
           {/* Warnings based on condition requirements vs entered amount */}
@@ -105,7 +105,7 @@ export function DepositQualifyModal<T extends FieldValues = FieldValues>({
                 setIsRegisterModalOpen(true);
               }}
             >
-              Registrar deposito
+              Registrar depósito
             </Button>
             <Button onClick={onClose}>Listo</Button>
           </DialogFooter>

@@ -12,6 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LoadingState } from "@/components/ui/loading-state";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useCreatePromotion } from "@/hooks/api/usePromotions";
@@ -38,36 +40,30 @@ export default function NewPromotionPage() {
     clearApiError();
     try {
       const created = await createPromotion.mutateAsync(data);
-      notifySuccess("Promocion creada.");
+      notifySuccess("Promoción creada.");
       router.push(`/promotions/${created.id}`);
     } catch (error) {
-      setApiError(error, "No se pudo crear la promocion.");
+      setApiError(error, "No se pudo crear la promoción.");
     }
   };
 
   if (isLoadingAccounts) {
-    return (
-      <div className="container mx-auto p-6">
-        <div className="flex min-h-[400px] items-center justify-center">
-          <p>Cargando cuentas...</p>
-        </div>
-      </div>
-    );
+    return <LoadingState label="Cargando cuentas..." />;
   }
 
   if (bookmakerAccountsError) {
     return (
-      <div className="container mx-auto p-6">
+      <PageContent variant="form">
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
           No se pudieron cargar las cuentas necesarias para registrar promociones.
         </div>
-      </div>
+      </PageContent>
     );
   }
 
   if (bookmakerAccounts.length === 0) {
     return (
-      <div className="container mx-auto p-6">
+      <PageContent variant="form">
         <Card>
           <CardHeader>
             <CardTitle>Necesitas una cuenta</CardTitle>
@@ -85,12 +81,12 @@ export default function NewPromotionPage() {
             </Link>
           </CardContent>
         </Card>
-      </div>
+      </PageContent>
     );
   }
 
   return (
-    <div className="container mx-auto space-y-6 p-6">
+    <PageContent variant="form" spacing="loose" reserveActionBar>
       <PageHeader
         eyebrow="Promociones"
         title="Registrar promoción"
@@ -110,9 +106,9 @@ export default function NewPromotionPage() {
         onSubmit={handleSubmit}
         isLoading={createPromotion.isPending}
         showBackButton
-        backToLabel="Volver a Promociones"
+        backToLabel="Volver a promociones"
         backHref="/promotions"
       />
-    </div>
+    </PageContent>
   );
 }

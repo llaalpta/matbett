@@ -42,7 +42,7 @@ export const PhaseSchema = z.object({
   clientId: z.string().uuid().optional(),
   name: z.string().min(1, 'El nombre es requerido'),
   description: z.string().optional(),
-  status: PhaseStatusSchema.optional(),
+  status: PhaseStatusSchema,
   
   // Fecha genérica asociada al estado actual
   statusDate: z.date(),

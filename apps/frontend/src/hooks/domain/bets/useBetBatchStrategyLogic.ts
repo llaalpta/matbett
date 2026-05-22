@@ -390,8 +390,9 @@ export function useBetBatchStrategyLogic({
     control: form.control,
     name: "operation",
   });
+  const operationLineMode = watchedOperationContext?.lineMode ?? ("SINGLE" as const);
   const operationContext = {
-    lineMode: watchedOperationContext?.lineMode ?? ("SINGLE" as const),
+    lineMode: operationLineMode,
   };
   const watchedLegs = useWatch({ control: form.control, name: "legs" });
   const watchedEvents = useWatch({ control: form.control, name: "events" });
@@ -418,11 +419,11 @@ export function useBetBatchStrategyLogic({
       normalizeBetBatchStrategy(
         strategy,
         operation,
-        operationContext.lineMode,
+        operationLineMode,
         dutchingOptionsCountFromEvent,
         mode
       ),
-    [dutchingOptionsCountFromEvent, mode, operation, operationContext.lineMode, strategy]
+    [dutchingOptionsCountFromEvent, mode, operation, operationLineMode, strategy]
   );
 
   const availability = useMemo(
@@ -465,7 +466,7 @@ export function useBetBatchStrategyLogic({
   );
 
   useEffect(() => {
-    const eventCount = getExpectedEventCount(operationContext);
+    const eventCount = getExpectedEventCount({ lineMode: operationLineMode });
 
     if (strategy.kind === "NONE") {
       const nextEvents = buildExpectedBatchEvents(events, eventCount);
@@ -521,7 +522,7 @@ export function useBetBatchStrategyLogic({
     legsFieldArray,
     normalizedStrategy,
     operation,
-    operationContext.lineMode,
+    operationLineMode,
     strategy,
   ]);
 
@@ -538,7 +539,7 @@ export function useBetBatchStrategyLogic({
         )
       : [];
   const isSingleMultipleOptionsDutchingUnavailable =
-    operationContext.lineMode === "SINGLE" &&
+    operationLineMode === "SINGLE" &&
     dutchingOptionsCountFromEvent === undefined;
   const strategyTypeOptionsFiltered =
     strategy.kind === "HEDGE"

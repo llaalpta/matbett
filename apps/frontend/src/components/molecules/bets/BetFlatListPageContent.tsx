@@ -5,7 +5,12 @@ import {
   betStatusOptions,
   getLabel,
 } from "@matbett/shared";
-import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
+import type {
+  ColumnDef,
+  PaginationState,
+  Row,
+  SortingState,
+} from "@tanstack/react-table";
 import { Eye, Pencil, Plus, ReceiptText, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -16,6 +21,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   Select,
@@ -25,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { useFlatBets } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { cn } from "@/lib/utils";
@@ -82,7 +89,7 @@ function BetValue({
   return (
     <div
       className={cn(
-        "min-w-[96px] text-right font-medium tabular-nums whitespace-nowrap",
+        compactTableCellClassName("money"),
         tone === "positive" && "text-emerald-600 dark:text-emerald-400",
         tone === "negative" && "text-red-600 dark:text-red-400",
         tone === "neutral" && "text-foreground",
@@ -91,6 +98,118 @@ function BetValue({
     >
       {value}
     </div>
+  );
+}
+
+function BetMobileRow({
+  row,
+  bookmakerAccountLabelById,
+}: {
+  row: Row<BetListItem>;
+  bookmakerAccountLabelById: Map<string, string>;
+}) {
+  const bet = row.original;
+  const promotionSummary = getBetPromotionSummary(bet.promotionContext);
+
+  return (
+    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div
+            className="truncate font-medium"
+            title={`${getBetSelectionSummary(bet)} · ${getBetEventSummary(bet)}`}
+          >
+            {getBetSelectionSummary(bet)} · {getBetEventSummary(bet)}
+          </div>
+          <div
+            className="text-muted-foreground mt-0.5 truncate text-[11px]"
+            title={promotionSummary.primary}
+          >
+            {promotionSummary.primary}
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <Link href={`/bets/batches/${bet.batchId}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              title="Ver operación"
+              aria-label="Ver operación"
+            >
+              <Eye className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Link href={`/bets/${bet.batchId}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              title="Editar operación"
+              aria-label="Editar operación"
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <StatusBadge
+          status={bet.status}
+          label={getCompactStatusLabel(
+            bet.status,
+            getLabel(betStatusOptions, bet.status)
+          )}
+          title={getLabel(betStatusOptions, bet.status)}
+        />
+        <span className="text-muted-foreground text-[11px]">
+          {formatDate(bet.placedAt)} · {formatTime(bet.placedAt)}
+        </span>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Stake</div>
+          <BetValue
+            value={formatCurrencyAmount(bet.stake)}
+            className="min-w-0 text-left"
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Cuota</div>
+          <BetValue
+            value={formatFixedNumber(bet.odds)}
+            className="min-w-0 text-left"
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Balance</div>
+          <BetValue
+            value={
+              bet.balance === null || bet.balance === undefined
+                ? "-"
+                : formatSignedCurrencyAmount(bet.balance)
+            }
+            className="min-w-0 text-left"
+            tone={getBetBalanceTone(bet.balance)}
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Cuenta</div>
+          <div
+            className="truncate"
+            title={
+              bookmakerAccountLabelById.get(bet.bookmakerAccountId) ??
+              bet.bookmakerAccountId
+            }
+          >
+            {bookmakerAccountLabelById.get(bet.bookmakerAccountId) ??
+              bet.bookmakerAccountId}
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -146,7 +265,7 @@ export default function BetFlatListPageContent() {
         header: "Fecha",
         enableSorting: true,
         cell: ({ row }) => (
-          <div className="min-w-[104px] font-medium tabular-nums whitespace-nowrap">
+          <div className={compactTableCellClassName("date", "font-medium")} title={formatDate(row.original.placedAt)}>
             {formatDate(row.original.placedAt)}
           </div>
         ),
@@ -155,7 +274,7 @@ export default function BetFlatListPageContent() {
         id: "placedTime",
         header: "Hora",
         cell: ({ row }) => (
-          <div className="min-w-[78px] tabular-nums whitespace-nowrap">
+          <div className={compactTableCellClassName("time")}>
             {formatTime(row.original.placedAt)}
           </div>
         ),
@@ -220,13 +339,18 @@ export default function BetFlatListPageContent() {
         accessorKey: "stake",
         header: "Stake",
         enableSorting: true,
-        cell: ({ row }) => <BetValue value={formatCurrencyAmount(row.original.stake)} className="min-w-[112px]" />,
+        cell: ({ row }) => <BetValue value={formatCurrencyAmount(row.original.stake)} />,
       },
       {
         accessorKey: "odds",
         header: "Cuota",
         enableSorting: true,
-        cell: ({ row }) => <BetValue value={formatFixedNumber(row.original.odds)} className="min-w-[88px]" />,
+        cell: ({ row }) => (
+          <BetValue
+            value={formatFixedNumber(row.original.odds)}
+            className={compactTableCellClassName("odds")}
+          />
+        ),
       },
       {
         accessorKey: "balance",
@@ -239,7 +363,6 @@ export default function BetFlatListPageContent() {
                 ? "-"
                 : formatSignedCurrencyAmount(row.original.balance)
             }
-            className="min-w-[112px]"
             tone={getBetBalanceTone(row.original.balance)}
           />
         ),
@@ -293,7 +416,7 @@ export default function BetFlatListPageContent() {
   }
 
   return (
-    <div className="space-y-5">
+    <PageContent fitViewport>
       <PageHeader
         eyebrow="Operativa"
         title="Apuestas"
@@ -322,6 +445,7 @@ export default function BetFlatListPageContent() {
         }
       />
       <DataTable
+        fitViewport
         columns={columns}
         data={bets}
         sorting={sorting}
@@ -331,6 +455,12 @@ export default function BetFlatListPageContent() {
         rowCount={meta?.rowCount}
         pageCount={meta?.pageCount}
         isLoading={isLoading}
+        renderMobileRow={(row) => (
+          <BetMobileRow
+            row={row}
+            bookmakerAccountLabelById={bookmakerAccountLabelById}
+          />
+        )}
         toolbar={
           <FilterBar>
             <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
@@ -441,7 +571,7 @@ export default function BetFlatListPageContent() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-start sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
@@ -474,6 +604,6 @@ export default function BetFlatListPageContent() {
           />
         }
       />
-    </div>
+    </PageContent>
   );
 }

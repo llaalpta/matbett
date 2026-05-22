@@ -14,13 +14,14 @@ import {
 
 import { InputField, SelectField } from "@/components/atoms";
 import {
-  BetLiveOddsCheckbox,
+  BetLiveOddsPolicySelect,
   BetMultipleBetsFields,
   BetStakeRestrictionFields,
   BetTextRestrictionsFields,
   type BetRestrictionsPaths,
 } from "@/components/molecules/BetRestrictionsBlock";
 import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
+import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { toFiniteNumber } from "@/utils/numberHelpers";
 
 export interface EnhancedOddsUsageFormPaths<T extends FieldValues>
@@ -126,7 +127,7 @@ export function EnhancedOddsUsageForm<T extends FieldValues>({
         anchorOccurrences={anchorOccurrences}
       />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <SelectField<T>
           name={paths.enhancedOddsMode}
           label="Modo de cuota mejorada"
@@ -153,10 +154,10 @@ export function EnhancedOddsUsageForm<T extends FieldValues>({
         ) : (
           <div />
         )}
-      </div>
+      </FormFieldGrid>
 
       {/* Cuotas normales y mejoradas */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <FormFieldGrid>
         <InputField<T>
           name={paths.normalOdds}
           label="Cuota Normal"
@@ -177,7 +178,7 @@ export function EnhancedOddsUsageForm<T extends FieldValues>({
           disabled={modeValue === "PERCENTAGE"}
           required
         />
-      </div>
+      </FormFieldGrid>
 
       <BetStakeRestrictionFields<T>
         paths={{
@@ -186,7 +187,7 @@ export function EnhancedOddsUsageForm<T extends FieldValues>({
         }}
       />
 
-      <BetLiveOddsCheckbox<T> path={paths.allowLiveOddsChanges} />
+      <BetLiveOddsPolicySelect<T> path={paths.allowLiveOddsChanges} />
 
       <BetMultipleBetsFields<T>
         paths={{
