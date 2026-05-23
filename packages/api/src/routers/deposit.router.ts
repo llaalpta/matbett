@@ -37,7 +37,7 @@ export const depositRouter = router({
     .input(z.object({ id: z.string() }))
     .output(DepositEntitySchema.nullable())
     .query(async ({ ctx, input }) => {
-      const deposit = await ctx.depositService.getById(input.id);
+      const deposit = await ctx.depositService.getById(ctx.userId, input.id);
       return deposit;
     }),
 
@@ -59,7 +59,11 @@ export const depositRouter = router({
     .input(UpdateDepositInputSchema)
     .output(DepositEntitySchema)
     .mutation(async ({ ctx, input }) => {
-      const deposit = await ctx.depositService.update(input.id, input.data);
+      const deposit = await ctx.depositService.update(
+        ctx.userId,
+        input.id,
+        input.data,
+      );
       return deposit;
     }),
 
@@ -70,6 +74,6 @@ export const depositRouter = router({
     .input(z.object({ id: z.string() }))
     .output(DeleteDepositResultSchema)
     .mutation(async ({ ctx, input }) => {
-      return ctx.depositService.delete(input.id);
+      return ctx.depositService.delete(ctx.userId, input.id);
     }),
 });

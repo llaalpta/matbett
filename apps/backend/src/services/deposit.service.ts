@@ -122,8 +122,8 @@ export class DepositService implements IDepositService {
     };
   }
 
-  async getById(id: string): Promise<DepositEntity> {
-    const deposit = await this.repository.findById(id);
+  async getById(userId: string, id: string): Promise<DepositEntity> {
+    const deposit = await this.repository.findByIdForUser(userId, id);
     if (!deposit) {
       throw new AppError('Deposit not found', 404);
     }
@@ -142,7 +142,7 @@ export class DepositService implements IDepositService {
     return this.createIndependentDeposit(validatedData, userId);
   }
 
-  async update(id: string, data: Partial<Deposit>): Promise<DepositEntity> {
+  async update(userId: string, id: string, data: Partial<Deposit>): Promise<DepositEntity> {
     const validatedData = DepositSchema.partial().parse(data);
 
     if (validatedData.participations !== undefined) {
@@ -150,7 +150,7 @@ export class DepositService implements IDepositService {
     }
 
     return prisma.$transaction(async (tx) => {
-      const existing = await this.repository.findById(id, tx);
+      const existing = await this.repository.findByIdForUser(userId, id, tx);
       if (!existing) {
         throw new AppError('Deposit not found', 404);
       }
@@ -221,9 +221,9 @@ export class DepositService implements IDepositService {
     });
   }
 
-  async delete(id: string): Promise<DeleteDepositResult> {
+  async delete(userId: string, id: string): Promise<DeleteDepositResult> {
     return prisma.$transaction(async (tx) => {
-      const existing = await this.repository.findById(id, tx);
+      const existing = await this.repository.findByIdForUser(userId, id, tx);
       if (!existing) {
         throw new AppError('Deposit not found', 404);
       }

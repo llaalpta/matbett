@@ -11,8 +11,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
-import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDeposits } from "@/hooks/api/useDeposits";
+import { useDepositAccountOptions } from "@/hooks/domain/deposits/useDepositAccountOptions";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 import type { DepositFormData } from "@/types/hooks";
@@ -21,17 +21,14 @@ export default function NewDepositPage() {
   const router = useRouter();
   const { createDeposit, isCreating } = useDeposits();
   const {
-    data: bookmakerAccountsResponse,
+    accounts: bookmakerAccounts,
+    options: bookmakerAccountOptions,
+    defaultBookmakerAccountId,
     isLoading: isLoadingAccounts,
     error: bookmakerAccountsError,
-  } = useBookmakerAccounts({
-    pageIndex: 0,
-    pageSize: 100,
-  });
+  } = useDepositAccountOptions();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
-  const bookmakerAccounts = bookmakerAccountsResponse?.data ?? [];
-  const defaultBookmakerAccountId = bookmakerAccounts[0]?.id ?? "";
 
   const handleSubmit = async (data: DepositFormData) => {
     clearApiError();
@@ -100,7 +97,7 @@ export default function NewDepositPage() {
   }
 
   return (
-    <PageContent variant="form">
+    <PageContent variant="form" reserveActionBar>
       <PageHeader
         eyebrow="Depósitos"
         title="Nuevo depósito"
@@ -119,8 +116,12 @@ export default function NewDepositPage() {
         initialData={{ bookmakerAccountId: defaultBookmakerAccountId }}
         onSubmit={handleSubmit}
         isLoading={isCreating}
+        bookmakerAccountOptions={bookmakerAccountOptions}
+        isLoadingBookmakerAccounts={isLoadingAccounts}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}
+        actionsVariant="fixed"
+        onDiscard={() => router.push("/deposits")}
       />
     </PageContent>
   );

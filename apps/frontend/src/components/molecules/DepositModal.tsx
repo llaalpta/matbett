@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 
+import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,7 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { LoadingState } from "@/components/ui/loading-state";
 import { useDeposit, useDeposits } from "@/hooks/api/useDeposits";
+import { useDepositAccountOptions } from "@/hooks/domain/deposits/useDepositAccountOptions";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 import type { DepositFormData } from "@/types/hooks";
@@ -55,6 +58,11 @@ export function DepositModal({
   const { data: existingDeposit, isLoading: isFetchingDeposit } = useDeposit(
     depositId || ""
   );
+  const {
+    options: bookmakerAccountOptions,
+    isLoading: isLoadingAccounts,
+    error: bookmakerAccountsError,
+  } = useDepositAccountOptions();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
   const [depositAmount, setDepositAmount] = useState(0);
@@ -132,16 +140,27 @@ export function DepositModal({
           />
         ) : null}
 
-        <DepositForm
-          onSubmit={handleSubmit}
-          initialData={formInitialData}
-          isLoading={isLoading}
-          onValueChange={handleValueChange}
-          apiErrorMessage={apiErrorMessage}
-          onDismissApiError={clearApiError}
-          showSubmitButton
-          submitLabel={isUpdate ? "Guardar depósito" : "Registrar depósito"}
-        />
+        {bookmakerAccountsError ? (
+          <CenteredErrorState
+            error={bookmakerAccountsError}
+            fallbackMessage="No se pudieron cargar las cuentas necesarias para registrar depósitos."
+          />
+        ) : isFetchingDeposit ? (
+          <LoadingState label="Cargando depósito..." />
+        ) : (
+          <DepositForm
+            onSubmit={handleSubmit}
+            initialData={formInitialData}
+            isLoading={isLoading}
+            bookmakerAccountOptions={bookmakerAccountOptions}
+            isLoadingBookmakerAccounts={isLoadingAccounts}
+            onValueChange={handleValueChange}
+            apiErrorMessage={apiErrorMessage}
+            onDismissApiError={clearApiError}
+            actionsVariant="inline"
+            submitLabel={isUpdate ? "Guardar depósito" : "Registrar depósito"}
+          />
+        )}
 
         <DialogFooter className="gap-2">
           <Button

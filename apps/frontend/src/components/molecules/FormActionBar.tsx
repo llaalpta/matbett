@@ -9,6 +9,7 @@ interface FormActionBarProps {
   onSave?: () => void; // Opcional, si es type="submit" no se usa
   onDiscard: () => void;
   isLoading?: boolean;
+  isDisabled?: boolean;
 
   // Props para el botón de volver
   showBackButton?: boolean; // Determina si se muestra el botón
@@ -23,6 +24,7 @@ export function FormActionBar({
   onSave,
   onDiscard,
   isLoading = false,
+  isDisabled = false,
   showBackButton = false,
   backHref,
   backToLabel = "Volver", // Default más genérico
@@ -76,7 +78,7 @@ export function FormActionBar({
           <Button
             type={onSave ? "button" : "submit"}
             onClick={onSave}
-            disabled={isLoading}
+            disabled={isLoading || isDisabled}
             className="w-full min-w-0 overflow-hidden sm:w-auto sm:min-w-[120px]"
           >
             {isLoading ? "Guardando..." : saveLabel}

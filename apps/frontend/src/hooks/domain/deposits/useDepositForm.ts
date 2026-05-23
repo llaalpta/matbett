@@ -1,10 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { DepositSchema, type Deposit } from "@matbett/shared";
+import { DepositSchema } from "@matbett/shared";
 import { useEffect, useMemo } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
 
-// Tipo inferido del schema (cuando haya tRPC route, usar RouterInputs)
-type DepositFormData = Deposit;
+import type { DepositFormData } from "@/types/hooks";
 
 interface UseDepositFormOptions {
   initialData?: Partial<DepositFormData>;
@@ -13,7 +12,7 @@ interface UseDepositFormOptions {
 export const useDepositForm = ({ initialData }: UseDepositFormOptions = {}): {
   formMethods: UseFormReturn<DepositFormData>;
 } => {
-  const defaultValues = useMemo(
+  const defaultValues = useMemo<DepositFormData>(
     () => ({
       bookmakerAccountId: "",
       amount: 0,

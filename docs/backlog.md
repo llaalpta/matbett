@@ -124,21 +124,31 @@ internal width conflicts. `/bets`, `/bets/batches`, `/deposits`,
 `/bookmaker-accounts`, `/promotions`, `/rewards`, and `/qualify-conditions`
 use the shared foundation.
 
+The Deposits vertical review is documented in
+`docs/deposits-vertical-review.md`. The standalone create/edit flow now uses the
+shared fixed form action bar, deposit account option loading is centralized in a
+domain hook, locked contextual deposit editing avoids duplicate blocking copy,
+and direct deposit read/update/delete service methods validate user ownership
+internally. Runtime QA with Chrome DevTools MCP passed for list, standalone
+create/edit, account balance reflection, narrow viewport behavior, and blocked
+contextual edit messaging. Contextual deposit creation remains blocked by the
+current fixture state because no eligible pending/qualifying deposit condition was
+available.
+
 ## Next Milestone
 
-Start the Deposits vertical review from `docs/mvp-cleanup-strategy.md`.
+Plan the next MVP cleanup vertical from `docs/mvp-cleanup-strategy.md`.
 
 Recommended order:
 
-1. Inventory standalone deposit creation/editing, deposit participation in
-   qualification tracking, locked contextual editing, account balance effects,
-   and deposit list/detail presentation.
-2. Classify what to keep, extract, move, rewrite small, or defer across
-   frontend routes/components/hooks, shared schemas/domain helpers, and backend
-   router/service/repository/transformer files.
-3. Reuse the operation action, metric, disabled-state, and detail-section
-   patterns established in Bets where they fit naturally.
-4. Re-run the global quality gates after concrete Deposits cleanup changes.
+1. Choose the next vertical with the same inventory-first approach used for Bets
+   and Deposits.
+2. Classify keep/extract/move/rewrite/defer across frontend, shared contracts,
+   and backend service boundaries before editing.
+3. Reuse the form action bar, table foundation, disabled-state, domain hook, and
+   detail-section patterns already established.
+4. Keep contextual deposit creation as a runtime QA follow-up when a real
+   eligible deposit qualification condition exists.
 
 ## Active UI Follow-Ups
 
@@ -183,6 +193,9 @@ Recommended order:
   routes; the shell owns workspace padding, left alignment, viewport height,
   and the primary vertical scroll area. Forms with `FormActionBar` should use
   page-level `PageContent reserveActionBar`, not local `pb-*` padding.
+- Deposit forms: keep account option loading in the domain hook
+  `useDepositAccountOptions`, pass options into `DepositForm`, and use fixed
+  `FormActionBar` only for full-page deposit forms.
 - Detail forms: Promotion now uses phase blocks with reward tables; Reward uses
   promotional context, standalone editing, and conditions/usage tables;
   conditions use associated-reward context plus tracking sections. Continue

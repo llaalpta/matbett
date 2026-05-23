@@ -66,7 +66,7 @@ export function DepositCondition<T extends FieldValues>({
         disabled={readOnly}
         className={isCompact ? "space-y-3" : "space-y-4"}
       >
-        {/* Campos segun tipo de valor */}
+        {/* Campos según tipo de valor */}
         {!contributesToRewardValue ? (
           /* VALOR FIJO */
           <div className={isCompact ? "space-y-2" : "space-y-4"}>
@@ -80,7 +80,7 @@ export function DepositCondition<T extends FieldValues>({
               <InputField<T>
                 control={control}
                 name={paths.targetAmount}
-                label="Importe de deposito requerido (EUR)"
+                label="Importe de depósito requerido (€)"
                 labelClassName={labelClassName}
                 type="number"
                 step={0.01}
@@ -99,7 +99,7 @@ export function DepositCondition<T extends FieldValues>({
               Configuración de depósito (Valor calculado)
             </h4>
 
-            {/* Restricciones de deposito */}
+            {/* Restricciones de depósito */}
             <FormFieldGrid
               density={gridDensity}
               align={isCompact ? "end" : "start"}
@@ -107,7 +107,7 @@ export function DepositCondition<T extends FieldValues>({
               <InputField<T>
                 control={control}
                 name={paths.minAmount}
-                label="Importe mínimo de depósito (EUR)"
+                label="Importe mínimo de depósito (€)"
                 labelClassName={labelClassName}
                 type="number"
                 step={0.01}
@@ -120,7 +120,7 @@ export function DepositCondition<T extends FieldValues>({
               <InputField<T>
                 control={control}
                 name={paths.maxAmount}
-                label="Importe máximo de depósito (EUR)"
+                label="Importe máximo de depósito (€)"
                 labelClassName={labelClassName}
                 type="number"
                 step={0.01}
@@ -131,7 +131,7 @@ export function DepositCondition<T extends FieldValues>({
               />
             </FormFieldGrid>
 
-            {/* Calculo del bonus */}
+            {/* Cálculo del bonus */}
             <FormFieldGrid
               density={gridDensity}
               align={isCompact ? "end" : "start"}
@@ -139,21 +139,21 @@ export function DepositCondition<T extends FieldValues>({
               <InputField<T>
                 control={control}
                 name={paths.bonusPercentage}
-                label="Porcentaje de bonus sobre deposito (%)"
+                label="Porcentaje de bonus sobre depósito (%)"
                 labelClassName={labelClassName}
                 type="number"
                 step={0.01}
                 placeholder="100"
                 min={0}
                 max={500}
-                tooltip="% del deposito que se devuelve como bonus (ej: 100% = igual al deposito)"
+                tooltip="% del depósito que se devuelve como bonus (ej: 100% = igual al depósito)"
                 required
                 size={fieldSize}
               />
               <InputField<T>
                 control={control}
                 name={paths.maxBonusAmount}
-                label="Bonus máximo obtenible (EUR)"
+                label="Bonus máximo obtenible (€)"
                 labelClassName={labelClassName}
                 type="number"
                 step={0.01}
@@ -165,23 +165,23 @@ export function DepositCondition<T extends FieldValues>({
               />
             </FormFieldGrid>
 
-            {/* Warning de deposito optimo */}
+            {/* Aviso de depósito óptimo */}
             {bonusPercentage > 0 && maxBonusAmount > 0 && (
               <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs dark:bg-blue-950">
                 <p className="font-medium text-blue-900 dark:text-blue-100">
-                  Deposito optimo: EUR
+                  Depósito óptimo: €
                   {(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)}
                 </p>
                 <p className="mt-1 text-blue-700 dark:text-blue-300">
-                  Con {bonusPercentage}% de bonus y máximo de EUR
-                  {maxBonusAmount}, depositar mas de EUR
+                  Con {bonusPercentage}% de bonus y máximo de €{maxBonusAmount},
+                  depositar más de €
                   {(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)} no
-                  aumentara el bonus.
+                  aumentará el bonus.
                 </p>
                 {minAmount &&
                   minAmount > maxBonusAmount / (bonusPercentage / 100) && (
                     <p className="mt-2 font-medium text-amber-700 dark:text-amber-300">
-                      Advertencia: El depósito mínimo (EUR{minAmount}) es mayor
+                      Advertencia: El depósito mínimo (€{minAmount}) es mayor
                       que el depósito óptimo.
                     </p>
                   )}
@@ -231,7 +231,7 @@ export function DepositCondition<T extends FieldValues>({
           placeholder="Ej: Solo nuevos usuarios, excluir ciertos juegos, etc."
           rows={2}
           size={fieldSize}
-          tooltip="Restricciones adicionales no cubiertas por los campos especificos"
+          tooltip="Restricciones adicionales no cubiertas por los campos específicos"
         />
       </fieldset>
     </div>

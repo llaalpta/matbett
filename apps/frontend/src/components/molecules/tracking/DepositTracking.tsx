@@ -42,7 +42,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
     return (
       <Card className="border-muted-foreground/30 border-dashed">
         <CardContent className="text-muted-foreground py-6 text-center text-sm">
-          No hay datos de tracking disponibles. Los datos se mostraran cuando el
+          No hay datos de tracking disponibles. Los datos se mostrarán cuando el
           usuario complete la condición.
         </CardContent>
       </Card>
@@ -80,7 +80,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                   <span className="font-mono">
                     {conditions.minAmount !== undefined
                       ? formatCurrency(conditions.minAmount)
-                      : "N/A"}
+                      : "Sin importe"}
                   </span>
                 </div>
                 {conditions.maxAmount && (
@@ -100,7 +100,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                   <span className="font-mono">
                     {conditions.bonusPercentage !== undefined
                       ? formatPercentage(conditions.bonusPercentage, "es-ES", 0)
-                      : "N/A"}
+                      : "Sin porcentaje"}
                   </span>
                 </div>
               </>
@@ -112,7 +112,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                 <span className="font-mono">
                   {conditions.targetAmount !== undefined
                     ? formatCurrency(conditions.targetAmount)
-                    : "N/A"}
+                    : "Sin importe"}
                 </span>
               </div>
             )}
@@ -138,7 +138,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                   ID de depósito
                 </div>
                 <div className="font-mono text-sm">
-                  {tracking.qualifyingDepositId || "N/A"}
+                  {tracking.qualifyingDepositId || "Sin depósito"}
                 </div>
               </div>
               <div className="rounded-md border bg-white p-3">
@@ -148,7 +148,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                 <div className="font-mono text-sm font-semibold">
                   {tracking.totalDepositedAmount
                     ? formatCurrency(tracking.totalDepositedAmount)
-                    : "N/A"}
+                    : "Sin importe"}
                 </div>
               </div>
             </div>

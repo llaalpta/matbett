@@ -74,10 +74,14 @@ export interface IDepositService {
     userId: string,
     input: DepositListInput,
   ): Promise<PaginatedResponse<DepositEntity>>;
-  getById(id: string): Promise<DepositEntity>;
+  getById(userId: string, id: string): Promise<DepositEntity>;
   create(data: Deposit, userId: string): Promise<DepositEntity>;
-  update(id: string, data: Partial<Deposit>): Promise<DepositEntity>;
-  delete(id: string): Promise<DeleteDepositResult>;
+  update(
+    userId: string,
+    id: string,
+    data: Partial<Deposit>,
+  ): Promise<DepositEntity>;
+  delete(userId: string, id: string): Promise<DeleteDepositResult>;
 }
 
 export interface IRewardService {

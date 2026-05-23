@@ -1,6 +1,5 @@
 "use client";
 
-import type { Deposit } from "@matbett/shared";
 import React, { useCallback } from "react";
 import { FormProvider, type SubmitHandler } from "react-hook-form";
 
@@ -10,51 +9,57 @@ import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { FormSectionCard } from "@/components/ui/form-section-card";
-import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
-import { useDepositForm } from "@/hooks/useDepositForm";
+import { useDepositForm } from "@/hooks/domain/deposits/useDepositForm";
 import { useFormInvalidSubmitFocus } from "@/hooks/useFormInvalidSubmitFocus";
-import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
+import type { DepositFormData } from "@/types/hooks";
 
-type DepositFormData = Deposit;
+import { FormActionBar } from "./FormActionBar";
+
+type DepositAccountOption = {
+  value: string;
+  label: string;
+};
+
+type DepositFormActionsVariant = "fixed" | "inline" | "none";
 
 interface DepositFormProps {
   onSubmit: SubmitHandler<DepositFormData>;
   initialData?: Partial<DepositFormData>;
   isLoading?: boolean;
+  bookmakerAccountOptions: readonly DepositAccountOption[];
+  isLoadingBookmakerAccounts?: boolean;
   onValueChange?: (amount: number) => void;
   apiErrorMessage?: string | null;
   onDismissApiError?: () => void;
-  showSubmitButton?: boolean;
+  actionsVariant?: DepositFormActionsVariant;
   submitLabel?: string;
+  onDiscard?: () => void;
+  discardLabel?: string;
   readOnly?: boolean;
   readOnlyReason?: string;
+  readOnlySummaryOnly?: boolean;
 }
 
 export const DepositForm: React.FC<DepositFormProps> = ({
   onSubmit,
   initialData,
   isLoading = false,
+  bookmakerAccountOptions,
+  isLoadingBookmakerAccounts = false,
   onValueChange,
   apiErrorMessage,
   onDismissApiError,
-  showSubmitButton = true,
+  actionsVariant = "inline",
   submitLabel = "Registrar depósito",
+  onDiscard,
+  discardLabel = "Descartar",
   readOnly = false,
   readOnlyReason,
+  readOnlySummaryOnly = false,
 }) => {
   const { formMethods } = useDepositForm({
     initialData,
   });
-  const { data: bookmakerAccountsResponse, isLoading: isLoadingAccounts } =
-    useBookmakerAccounts({
-      pageIndex: 0,
-      pageSize: 100,
-    });
-  const bookmakerAccountOptions =
-    bookmakerAccountsResponse?.data.map((account) => ({
-      value: account.id,
-      label: formatBookmakerAccountLabel(account),
-    })) ?? [];
   const { formRef, validationBannerRef, focusFirstInvalidField } =
     useFormInvalidSubmitFocus();
 
@@ -75,6 +80,7 @@ export const DepositForm: React.FC<DepositFormProps> = ({
   const resolvedReadOnlyReason =
     readOnlyReason ??
     "No se puede modificar este depósito con el estado actual.";
+  const isSubmitDisabled = isLoading || readOnly;
 
   return (
     <FormProvider {...formMethods}>
@@ -99,6 +105,7 @@ export const DepositForm: React.FC<DepositFormProps> = ({
               ? {
                   label: "Bloqueada",
                   reason: resolvedReadOnlyReason,
+                  summaryOnly: readOnlySummaryOnly,
                 }
               : undefined
           }
@@ -124,13 +131,13 @@ export const DepositForm: React.FC<DepositFormProps> = ({
               label="Cuenta"
               options={bookmakerAccountOptions}
               placeholder={
-                isLoadingAccounts
+                isLoadingBookmakerAccounts
                   ? "Cargando cuentas..."
                   : "Selecciona una cuenta"
               }
               disabled={
                 readOnly ||
-                isLoadingAccounts ||
+                isLoadingBookmakerAccounts ||
                 bookmakerAccountOptions.length === 0
               }
               required
@@ -153,18 +160,29 @@ export const DepositForm: React.FC<DepositFormProps> = ({
             />
           </FormFieldGrid>
 
-          {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
+          {!isLoadingBookmakerAccounts &&
+          bookmakerAccountOptions.length === 0 ? (
             <p className="text-destructive text-sm">
               Necesitas crear una cuenta antes de registrar depósitos.
             </p>
           ) : null}
         </FormSectionCard>
 
-        {showSubmitButton ? (
+        {actionsVariant === "fixed" && onDiscard ? (
+          <FormActionBar
+            onDiscard={onDiscard}
+            isLoading={isLoading}
+            isDisabled={readOnly}
+            saveLabel={submitLabel}
+            discardLabel={discardLabel}
+          />
+        ) : null}
+
+        {actionsVariant === "inline" ? (
           <div className="flex justify-end">
             <Button
               type="submit"
-              disabled={isLoading || readOnly}
+              disabled={isSubmitDisabled}
               title={readOnly ? resolvedReadOnlyReason : undefined}
             >
               {isLoading ? "Guardando..." : submitLabel}

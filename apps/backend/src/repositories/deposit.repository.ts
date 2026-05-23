@@ -108,6 +108,17 @@ export class DepositRepository {
     });
   }
 
+  async findByIdForUser(
+    userId: string,
+    id: string,
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<DepositWithRelations | null> {
+    return tx.deposit.findFirst({
+      where: { id, userId },
+      include: depositInclude,
+    });
+  }
+
   async create(
     data: Prisma.DepositCreateInput,
     tx: Prisma.TransactionClient = prisma

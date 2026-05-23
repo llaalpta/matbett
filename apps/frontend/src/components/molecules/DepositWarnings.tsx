@@ -53,7 +53,7 @@ export function DepositWarnings({
       if (maxAmount && depositAmount > maxAmount) {
         warningsList.push({
           type: "warning",
-          message: `El depósito excede el máximo elegible de ${formatCurrency(maxAmount)}. Sólo se calculará bonus sobre ${formatCurrency(maxAmount)}.`,
+          message: `El depósito excede el máximo elegible de ${formatCurrency(maxAmount)}. Solo se calculará bonus sobre ${formatCurrency(maxAmount)}.`,
         });
       }
 
@@ -96,14 +96,14 @@ export function DepositWarnings({
       warningsList.push({
         type: "warning",
         message:
-          "Esta promoción sólo aplica para el primer depósito en la casa de apuestas.",
+          "Esta promoción solo aplica para el primer depósito en la casa de apuestas.",
       });
     }
 
     if (depositCode) {
       warningsList.push({
         type: "info",
-        message: `Asegurate de usar el código de depósito: ${depositCode}`,
+        message: `Asegúrate de usar el código de depósito: ${depositCode}`,
       });
     }
 

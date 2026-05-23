@@ -18,7 +18,7 @@ const DepositCoreSchema = z.object({
   bookmakerAccountId: z
     .string()
     .min(1, "Selecciona una cuenta para el depósito"),
-  amount: z.number().min(0.01, "El monto debe ser mayor a 0"),
+  amount: z.number().min(0.01, "El importe debe ser mayor que 0"),
   date: z.date(),
   code: z.string().nullish(),
 });

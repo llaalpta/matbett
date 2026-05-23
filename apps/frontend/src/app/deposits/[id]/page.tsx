@@ -6,7 +6,7 @@ import {
 } from "@matbett/shared";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import {
@@ -21,6 +21,7 @@ import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { useDeposit, useUpdateDeposit } from "@/hooks/api/useDeposits";
 import { useQualifyCondition } from "@/hooks/api/useQualifyConditions";
+import { useDepositAccountOptions } from "@/hooks/domain/deposits/useDepositAccountOptions";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 import {
@@ -49,9 +50,16 @@ function DetailItem({ label, value }: { label: string; value: string }) {
 
 export default function DepositDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const depositId = params.id;
   const { data: deposit, isLoading, error, refetch } = useDeposit(depositId);
   const updateDeposit = useUpdateDeposit();
+  const {
+    options: bookmakerAccountOptions,
+    isLoading: isLoadingAccounts,
+    error: bookmakerAccountsError,
+    refetch: refetchBookmakerAccounts,
+  } = useDepositAccountOptions();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
   const qualifyTrackingParticipation = deposit?.participations.find(
@@ -102,13 +110,20 @@ export default function DepositDetailPage() {
     return <LoadingState label="Cargando depósito..." />;
   }
 
-  if (error || !deposit) {
+  if (error || bookmakerAccountsError || !deposit) {
     return (
       <CenteredErrorState
-        error={error}
-        fallbackMessage="Depósito no encontrado."
+        error={error ?? bookmakerAccountsError}
+        fallbackMessage={
+          bookmakerAccountsError
+            ? "No se pudieron cargar las cuentas necesarias para editar el depósito."
+            : "Depósito no encontrado."
+        }
         onRetry={() => {
           void refetch();
+          if (bookmakerAccountsError) {
+            void refetchBookmakerAccounts();
+          }
         }}
         backHref="/deposits"
         backLabel="Volver a depósitos"
@@ -147,7 +162,7 @@ export default function DepositDetailPage() {
   };
 
   return (
-    <PageContent variant="form">
+    <PageContent variant="form" reserveActionBar>
       <PageHeader
         eyebrow="Depósitos"
         title={`Depósito ${formatCurrencyAmount(deposit.amount)}`}
@@ -199,11 +214,16 @@ export default function DepositDetailPage() {
         initialData={deposit}
         onSubmit={handleSubmit}
         isLoading={updateDeposit.isPending}
+        bookmakerAccountOptions={bookmakerAccountOptions}
+        isLoadingBookmakerAccounts={isLoadingAccounts}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}
+        actionsVariant="fixed"
         submitLabel="Guardar depósito"
+        onDiscard={() => router.push("/deposits")}
         readOnly={isDepositReadOnly}
         readOnlyReason={readOnlyReason}
+        readOnlySummaryOnly={Boolean(contextualDepositLock)}
       />
     </PageContent>
   );
