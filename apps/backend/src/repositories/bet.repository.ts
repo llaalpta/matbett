@@ -164,7 +164,7 @@ export type BetAvailableQualifyCondition = Prisma.RewardQualifyConditionGetPaylo
 export class BetRepository {
   async createBatch(
     data: Prisma.BetRegistrationBatchUncheckedCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetBatchWithRelations> {
     return tx.betRegistrationBatch.create({
       data,
@@ -175,7 +175,7 @@ export class BetRepository {
   async updateBatch(
     id: string,
     data: Prisma.BetRegistrationBatchUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetBatchWithRelations> {
     return tx.betRegistrationBatch.update({
       where: { id },
@@ -186,7 +186,7 @@ export class BetRepository {
 
   async deleteBatch(
     id: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetBatchWithRelations> {
     return tx.betRegistrationBatch.delete({
       where: { id },
@@ -197,7 +197,7 @@ export class BetRepository {
   async findBatchByIdForUser(
     id: string,
     userId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetBatchWithRelations | null> {
     return tx.betRegistrationBatch.findFirst({
       where: {
@@ -216,7 +216,7 @@ export class BetRepository {
       skip?: number;
       take?: number;
     } = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetBatchWithRelations[]> {
     return tx.betRegistrationBatch.findMany({
       where: {
@@ -233,7 +233,7 @@ export class BetRepository {
   async countBatchesForUser(
     userId: string,
     where: Prisma.BetRegistrationBatchWhereInput = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     return tx.betRegistrationBatch.count({
       where: {
@@ -245,7 +245,7 @@ export class BetRepository {
 
   async createBet(
     data: Prisma.BetUncheckedCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetWithRelations> {
     return tx.bet.create({
       data,
@@ -256,7 +256,7 @@ export class BetRepository {
   async updateBet(
     id: string,
     data: Prisma.BetUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetWithRelations> {
     return tx.bet.update({
       where: { id },
@@ -265,10 +265,7 @@ export class BetRepository {
     });
   }
 
-  async deleteBets(
-    ids: string[],
-    tx: Prisma.TransactionClient = prisma,
-  ): Promise<number> {
+  async deleteBets(ids: string[], tx: Prisma.TransactionClient = prisma): Promise<number> {
     if (ids.length === 0) {
       return 0;
     }
@@ -286,7 +283,7 @@ export class BetRepository {
 
   async createParticipation(
     data: Prisma.BetParticipationUncheckedCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.betParticipation.create({
       data,
@@ -296,7 +293,7 @@ export class BetRepository {
   async updateParticipation(
     id: string,
     data: Prisma.BetParticipationUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.betParticipation.update({
       where: { id },
@@ -306,7 +303,7 @@ export class BetRepository {
 
   async deleteParticipations(
     ids: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     if (ids.length === 0) {
       return 0;
@@ -331,7 +328,7 @@ export class BetRepository {
       skip?: number;
       take?: number;
     } = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetWithRelations[]> {
     return tx.bet.findMany({
       where: {
@@ -348,7 +345,7 @@ export class BetRepository {
   async countBetsForUser(
     userId: string,
     where: Prisma.BetWhereInput = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     return tx.bet.count({
       where: {
@@ -361,7 +358,7 @@ export class BetRepository {
   async findReferenceBookmakerAccountsForUser(
     userId: string,
     ids: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<Array<{ id: string }>> {
     if (ids.length === 0) {
       return [];
@@ -381,7 +378,7 @@ export class BetRepository {
   async findReferenceQualifyConditionsForUser(
     userId: string,
     ids: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetReferenceQualifyCondition[]> {
     if (ids.length === 0) {
       return [];
@@ -399,7 +396,7 @@ export class BetRepository {
   async findReferenceUsageTrackingsForUser(
     userId: string,
     ids: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<BetReferenceUsageTracking[]> {
     if (ids.length === 0) {
       return [];
@@ -417,7 +414,7 @@ export class BetRepository {
   async findBookmakerAccountForUser(
     userId: string,
     bookmakerAccountId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<{ id: string } | null> {
     return tx.bookmakerAccount.findFirst({
       where: {
@@ -432,7 +429,7 @@ export class BetRepository {
 
   async findAvailableRewardUsageTrackingsForBookmakerAccount(
     userId: string,
-    bookmakerAccountId: string,
+    bookmakerAccountId: string
   ): Promise<BetAvailableRewardUsageTracking[]> {
     return prisma.rewardUsageTracking.findMany({
       where: {
@@ -452,7 +449,7 @@ export class BetRepository {
 
   async findAvailableQualifyTrackingConditionsForBookmakerAccount(
     userId: string,
-    bookmakerAccountId: string,
+    bookmakerAccountId: string
   ): Promise<BetAvailableQualifyCondition[]> {
     return prisma.rewardQualifyCondition.findMany({
       where: {
@@ -475,53 +472,52 @@ export class BetRepository {
   }
 
   async getDashboardAggregatesForUser(userId: string) {
-    const [totalBatches, betAggregate, byStatus, byBookmaker] =
-      await prisma.$transaction([
-        prisma.betRegistrationBatch.count({
-          where: {
-            userId,
-          },
-        }),
-        prisma.bet.aggregate({
-          where: {
-            userId,
-          },
-          _count: {
-            id: true,
-          },
-          _sum: {
-            profit: true,
-            risk: true,
-          },
-          _avg: {
-            yield: true,
-          },
-        }),
-        prisma.bet.groupBy({
-          by: ['status'],
-          where: {
-            userId,
-          },
-          _count: {
-            _all: true,
-          },
-          orderBy: {
-            status: 'asc',
-          },
-        }),
-        prisma.bet.groupBy({
-          by: ['bookmakerAccountId'],
-          where: {
-            userId,
-          },
-          _count: {
-            _all: true,
-          },
-          orderBy: {
-            bookmakerAccountId: 'asc',
-          },
-        }),
-      ]);
+    const [totalBatches, betAggregate, byStatus, byBookmaker] = await prisma.$transaction([
+      prisma.betRegistrationBatch.count({
+        where: {
+          userId,
+        },
+      }),
+      prisma.bet.aggregate({
+        where: {
+          userId,
+        },
+        _count: {
+          id: true,
+        },
+        _sum: {
+          profit: true,
+          risk: true,
+        },
+        _avg: {
+          yield: true,
+        },
+      }),
+      prisma.bet.groupBy({
+        by: ['status'],
+        where: {
+          userId,
+        },
+        _count: {
+          _all: true,
+        },
+        orderBy: {
+          status: 'asc',
+        },
+      }),
+      prisma.bet.groupBy({
+        by: ['bookmakerAccountId'],
+        where: {
+          userId,
+        },
+        _count: {
+          _all: true,
+        },
+        orderBy: {
+          bookmakerAccountId: 'asc',
+        },
+      }),
+    ]);
 
     return {
       totalBatches,

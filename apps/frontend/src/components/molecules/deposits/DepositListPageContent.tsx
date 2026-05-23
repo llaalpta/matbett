@@ -31,7 +31,11 @@ import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDepositsList } from "@/hooks/api/useDeposits";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import { getDepositPromotionSummary } from "@/utils/deposits";
-import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+import {
+  formatCurrencyAmount,
+  formatDate,
+  formatTime,
+} from "@/utils/formatters";
 
 type DepositFilters = {
   bookmakerAccountId: string | "ALL";
@@ -47,7 +51,10 @@ function DepositContextCell({ deposit }: { deposit: DepositEntity }) {
   const summary = getDepositPromotionSummary(deposit);
 
   return (
-    <div className="min-w-[200px] max-w-[260px] truncate font-medium" title={summary.primary}>
+    <div
+      className="max-w-[260px] min-w-[200px] truncate font-medium"
+      title={summary.primary}
+    >
       {summary.primary}
     </div>
   );
@@ -67,7 +74,7 @@ function DepositMobileRow({
     `${deposit.bookmaker}${deposit.bookmakerAccountIdentifier ? ` · ${deposit.bookmakerAccountIdentifier}` : ""}`;
 
   return (
-    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <article className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="font-medium tabular-nums">
@@ -118,7 +125,9 @@ function DepositMobileRow({
 }
 
 export default function DepositListPageContent() {
-  const [sorting, setSorting] = useState<SortingState>([{ id: "date", desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "date", desc: true },
+  ]);
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 20,
@@ -135,11 +144,14 @@ export default function DepositListPageContent() {
     pageSize: pagination.pageSize,
     sorting,
     bookmakerAccountId:
-      filters.bookmakerAccountId === "ALL" ? undefined : filters.bookmakerAccountId,
+      filters.bookmakerAccountId === "ALL"
+        ? undefined
+        : filters.bookmakerAccountId,
     globalFilter: filters.globalFilter.trim() || undefined,
   };
 
-  const { data, isLoading, isError, error, isFetching, refetch } = useDepositsList(queryInput);
+  const { data, isLoading, isError, error, isFetching, refetch } =
+    useDepositsList(queryInput);
   const deposits = data?.data ?? [];
   const meta = data?.meta;
   const bookmakerAccounts = useMemo(
@@ -150,7 +162,10 @@ export default function DepositListPageContent() {
   const bookmakerAccountLabelById = useMemo(
     () =>
       new Map(
-        bookmakerAccounts.map((account) => [account.id, formatBookmakerAccountLabel(account)])
+        bookmakerAccounts.map((account) => [
+          account.id,
+          formatBookmakerAccountLabel(account),
+        ])
       ),
     [bookmakerAccounts]
   );
@@ -206,13 +221,17 @@ export default function DepositListPageContent() {
         header: "Casa / cuenta",
         cell: ({ row }) => (
           <div
-            className="min-w-[180px] max-w-[230px] truncate font-normal"
+            className="max-w-[230px] min-w-[180px] truncate font-normal"
             title={
-              bookmakerAccountLabelById.get(row.original.bookmakerAccountId ?? "") ??
+              bookmakerAccountLabelById.get(
+                row.original.bookmakerAccountId ?? ""
+              ) ??
               `${row.original.bookmaker}${row.original.bookmakerAccountIdentifier ? ` · ${row.original.bookmakerAccountIdentifier}` : ""}`
             }
           >
-            {bookmakerAccountLabelById.get(row.original.bookmakerAccountId ?? "") ??
+            {bookmakerAccountLabelById.get(
+              row.original.bookmakerAccountId ?? ""
+            ) ??
               `${row.original.bookmaker}${row.original.bookmakerAccountIdentifier ? ` · ${row.original.bookmakerAccountIdentifier}` : ""}`}
           </div>
         ),
@@ -269,7 +288,9 @@ export default function DepositListPageContent() {
         meta={
           <>
             <span>{meta?.rowCount ?? 0} depósitos</span>
-            <span>{isFetching ? "Actualizando datos..." : "Datos sincronizados"}</span>
+            <span>
+              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
+            </span>
           </>
         }
       />
@@ -297,7 +318,7 @@ export default function DepositListPageContent() {
               <div className="space-y-1 xl:col-span-2">
                 <label
                   htmlFor="depositSearch"
-                  className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
                 >
                   Buscar
                 </label>
@@ -317,7 +338,7 @@ export default function DepositListPageContent() {
               </div>
 
               <div className="space-y-1 xl:col-span-2">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Casa / cuenta
                 </div>
                 <Select
@@ -357,7 +378,10 @@ export default function DepositListPageContent() {
                 onClick={() => {
                   setFilters(defaultFilters);
                   setSorting([{ id: "date", desc: true }]);
-                  setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+                  setPagination({
+                    pageIndex: 0,
+                    pageSize: pagination.pageSize,
+                  });
                 }}
               >
                 Limpiar filtros

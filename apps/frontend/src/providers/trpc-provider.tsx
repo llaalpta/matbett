@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
 
-import { TRPCProvider, createApiClient } from '@/lib/trpc'; // Importamos la fábrica centralizada
+import { TRPCProvider, createApiClient } from "@/lib/trpc"; // Importamos la fábrica centralizada
 
 // =============================================
 // QUERY CLIENT FACTORY (SSR Friendly)
@@ -23,7 +23,7 @@ function makeQueryClient() {
 let browserQueryClient: QueryClient | undefined = undefined;
 
 function getQueryClient() {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     // Server: siempre crear nuevo cliente para evitar compartir caché entre usuarios
     return makeQueryClient();
   }

@@ -130,4 +130,3 @@ export function UsageConditionsForm<T extends FieldValues>({
     </div>
   );
 }
-

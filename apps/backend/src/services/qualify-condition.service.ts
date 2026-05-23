@@ -30,14 +30,14 @@ type AnchorEntityType = 'PROMOTION' | 'PHASE' | 'REWARD' | 'QUALIFY_CONDITION';
 const getAnchorRefKey = (
   entityType: AnchorEntityType,
   refType: AnchorRefType,
-  ref: string,
+  ref: string
 ): string => `${entityType}:${refType}:${ref}`;
 
 const registerAnchorRef = (
   refMap: Map<string, string>,
   entityType: AnchorEntityType,
   persistedId: string,
-  clientId?: string,
+  clientId?: string
 ): void => {
   refMap.set(getAnchorRefKey(entityType, 'persisted', persistedId), persistedId);
   if (clientId) {
@@ -45,10 +45,7 @@ const registerAnchorRef = (
   }
 };
 
-const resolveTimeframeAnchors = (
-  timeframe: Timeframe,
-  refMap: Map<string, string>,
-): Timeframe => {
+const resolveTimeframeAnchors = (timeframe: Timeframe, refMap: Map<string, string>): Timeframe => {
   if (timeframe.mode !== 'RELATIVE') {
     return timeframe;
   }
@@ -58,14 +55,11 @@ const resolveTimeframeAnchors = (
 
   const persistedKey = getAnchorRefKey(entityTypeKey, 'persisted', entityRef);
   const clientKey = getAnchorRefKey(entityTypeKey, 'client', entityRef);
-  const resolvedRef =
-    entityRefType === 'client'
-      ? refMap.get(clientKey)
-      : refMap.get(persistedKey);
+  const resolvedRef = entityRefType === 'client' ? refMap.get(clientKey) : refMap.get(persistedKey);
 
   if (!resolvedRef) {
     throw new BadRequestError(
-      `Invalid relative timeframe anchor: ${entityType}:${entityRefType}:${entityRef}`,
+      `Invalid relative timeframe anchor: ${entityType}:${entityRefType}:${entityRef}`
     );
   }
 
@@ -79,7 +73,10 @@ const resolveTimeframeAnchors = (
   };
 };
 
-function mapStatusDate(status: QualifyCondition['status'] | undefined, statusDate: Date | undefined) {
+function mapStatusDate(
+  status: QualifyCondition['status'] | undefined,
+  statusDate: Date | undefined
+) {
   const dates: {
     startedAt?: Date | null;
     qualifiedAt?: Date | null;
@@ -120,7 +117,7 @@ function mapStatusDate(status: QualifyCondition['status'] | undefined, statusDat
 }
 
 const normalizeQualifyConditionDefinition = (
-  condition: QualifyCondition | QualifyConditionEntity,
+  condition: QualifyCondition | QualifyConditionEntity
 ) => ({
   identity: 'id' in condition && condition.id ? `id:${condition.id}` : null,
   type: condition.type,
@@ -131,7 +128,7 @@ const normalizeQualifyConditionDefinition = (
 
 const hasQualifyConditionDefinitionChanges = (
   nextCondition: QualifyCondition,
-  existingCondition: QualifyConditionEntity,
+  existingCondition: QualifyConditionEntity
 ) =>
   JSON.stringify(normalizeQualifyConditionDefinition(nextCondition)) !==
   JSON.stringify(normalizeQualifyConditionDefinition(existingCondition));
@@ -141,7 +138,7 @@ const formatLifecycleReasons = (reasons: Array<{ message: string }>) =>
 
 const getDisabledStatusReasons = <TStatus extends string>(
   options: Array<{ value: TStatus; enabled: boolean; reasons: Array<{ message: string }> }>,
-  status: TStatus | undefined,
+  status: TStatus | undefined
 ) => {
   if (!status) {
     return [];
@@ -154,7 +151,7 @@ const getDisabledStatusReasons = <TStatus extends string>(
 function compareNullableDates(
   left: Date | null | undefined,
   right: Date | null | undefined,
-  direction: 'asc' | 'desc',
+  direction: 'asc' | 'desc'
 ) {
   if (!left && !right) {
     return 0;
@@ -168,9 +165,7 @@ function compareNullableDates(
     return -1;
   }
 
-  return direction === 'asc'
-    ? left.getTime() - right.getTime()
-    : right.getTime() - left.getTime();
+  return direction === 'asc' ? left.getTime() - right.getTime() : right.getTime() - left.getTime();
 }
 
 export class QualifyConditionService implements IQualifyConditionService {
@@ -188,7 +183,8 @@ export class QualifyConditionService implements IQualifyConditionService {
     userId: string,
     input: QualifyConditionListInput
   ): Promise<PaginatedResponse<QualifyConditionEntity>> {
-    const { pageIndex, pageSize, status, type, promotionId, rewardId, sorting, globalFilter } = input;
+    const { pageIndex, pageSize, status, type, promotionId, rewardId, sorting, globalFilter } =
+      input;
 
     const where: Prisma.RewardQualifyConditionWhereInput = {};
 
@@ -240,8 +236,7 @@ export class QualifyConditionService implements IQualifyConditionService {
 
     const sortId = sorting?.[0]?.id;
     const sortDirection = sorting?.[0]?.desc ? 'desc' : 'asc';
-    const requiresCustomTemporalSort =
-      sortId === 'timeframeStart' || sortId === 'timeframeEnd';
+    const requiresCustomTemporalSort = sortId === 'timeframeStart' || sortId === 'timeframeEnd';
 
     let orderBy: Prisma.RewardQualifyConditionOrderByWithRelationInput = {
       createdAt: 'desc',
@@ -289,7 +284,7 @@ export class QualifyConditionService implements IQualifyConditionService {
                   },
                 },
               },
-              tx,
+              tx
             )
           : [];
 
@@ -299,7 +294,7 @@ export class QualifyConditionService implements IQualifyConditionService {
     });
 
     const promotionById = new Map(
-      promotions.map((promotion) => [promotion.id, toPromotionEntity(promotion)]),
+      promotions.map((promotion) => [promotion.id, toPromotionEntity(promotion)])
     );
 
     let data = rows.map((row) => {
@@ -319,8 +314,8 @@ export class QualifyConditionService implements IQualifyConditionService {
         compareNullableDates(
           sortId === 'timeframeStart' ? left.timeframeStart : left.timeframeEnd,
           sortId === 'timeframeStart' ? right.timeframeStart : right.timeframeEnd,
-          sortDirection,
-        ),
+          sortDirection
+        )
       );
     }
 
@@ -350,14 +345,10 @@ export class QualifyConditionService implements IQualifyConditionService {
   async createForReward(
     userId: string,
     rewardId: string,
-    data: QualifyCondition,
+    data: QualifyCondition
   ): Promise<QualifyConditionEntity> {
     return prisma.$transaction(async (tx) => {
-      const reward = await this.rewardRepository.findByIdForUser(
-        userId,
-        rewardId,
-        tx,
-      );
+      const reward = await this.rewardRepository.findByIdForUser(userId, rewardId, tx);
 
       if (!reward) {
         throw new AppError('Reward not found', 404);
@@ -368,7 +359,7 @@ export class QualifyConditionService implements IQualifyConditionService {
 
       if (conditionStatus !== 'PENDING' && conditionStatus !== 'QUALIFYING') {
         throw new BadRequestError(
-          'A contextually created qualify condition must start in PENDING or QUALIFYING status.',
+          'A contextually created qualify condition must start in PENDING or QUALIFYING status.'
         );
       }
 
@@ -386,14 +377,12 @@ export class QualifyConditionService implements IQualifyConditionService {
       });
 
       if (!lifecyclePolicy.canEditStructure) {
-        throw new BadRequestError(
-          formatLifecycleReasons(lifecyclePolicy.structureReasons),
-        );
+        throw new BadRequestError(formatLifecycleReasons(lifecyclePolicy.structureReasons));
       }
 
       const statusDisabledReasons = getDisabledStatusReasons(
         lifecyclePolicy.statusOptions,
-        conditionStatus,
+        conditionStatus
       );
 
       if (statusDisabledReasons.length > 0) {
@@ -405,12 +394,7 @@ export class QualifyConditionService implements IQualifyConditionService {
       registerAnchorRef(anchorRefMap, 'PROMOTION', reward.promotionId);
       registerAnchorRef(anchorRefMap, 'PHASE', reward.phaseId);
       registerAnchorRef(anchorRefMap, 'REWARD', reward.id);
-      registerAnchorRef(
-        anchorRefMap,
-        'QUALIFY_CONDITION',
-        conditionId,
-        validated.clientId,
-      );
+      registerAnchorRef(anchorRefMap, 'QUALIFY_CONDITION', conditionId, validated.clientId);
 
       const created = await this.repository.create(
         {
@@ -418,9 +402,7 @@ export class QualifyConditionService implements IQualifyConditionService {
           type: validated.type,
           description: validated.description ?? null,
           status: conditionStatus,
-          timeframe: toInputJson(
-            resolveTimeframeAnchors(validated.timeframe, anchorRefMap),
-          ),
+          timeframe: toInputJson(resolveTimeframeAnchors(validated.timeframe, anchorRefMap)),
           conditions: extractQualifyConditions(validated),
           promotion: {
             connect: {
@@ -434,14 +416,18 @@ export class QualifyConditionService implements IQualifyConditionService {
           },
           ...mapStatusDate(conditionStatus, validated.statusDate),
         },
-        tx,
+        tx
       );
 
       return toQualifyConditionEntity(created);
     });
   }
 
-  async update(id: string, data: QualifyCondition, userId: string): Promise<QualifyConditionEntity> {
+  async update(
+    id: string,
+    data: QualifyCondition,
+    userId: string
+  ): Promise<QualifyConditionEntity> {
     const existing = await this.repository.findByIdForUser(id, userId);
     if (!existing) {
       throw new AppError('Qualify condition not found', 404);
@@ -460,7 +446,7 @@ export class QualifyConditionService implements IQualifyConditionService {
     });
     const statusDisabledReasons = getDisabledStatusReasons(
       lifecyclePolicy.statusOptions,
-      validated.status,
+      validated.status
     );
 
     if (statusDisabledReasons.length > 0) {
@@ -469,14 +455,9 @@ export class QualifyConditionService implements IQualifyConditionService {
 
     if (
       !lifecyclePolicy.canEditStructure &&
-      hasQualifyConditionDefinitionChanges(
-        validated,
-        toQualifyConditionEntity(existing),
-      )
+      hasQualifyConditionDefinitionChanges(validated, toQualifyConditionEntity(existing))
     ) {
-      throw new BadRequestError(
-        formatLifecycleReasons(lifecyclePolicy.structureReasons),
-      );
+      throw new BadRequestError(formatLifecycleReasons(lifecyclePolicy.structureReasons));
     }
 
     const statusDates = mapStatusDate(validated.status, validated.statusDate);

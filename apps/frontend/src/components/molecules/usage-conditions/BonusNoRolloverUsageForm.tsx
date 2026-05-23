@@ -72,8 +72,8 @@ export function BonusNoRolloverUsageForm<T extends FieldValues>({
         anchorOccurrences={anchorOccurrences}
       />
 
-      <div className="space-y-4 rounded-md border border-border/40 bg-muted/20 p-4">
-        <h4 className="text-sm font-medium text-muted-foreground">
+      <div className="border-border/40 bg-muted/20 space-y-4 rounded-md border p-4">
+        <h4 className="text-muted-foreground text-sm font-medium">
           Reglas de cómputo y operativa
         </h4>
 
@@ -97,7 +97,6 @@ export function BonusNoRolloverUsageForm<T extends FieldValues>({
           <BetOnlyFirstBetPolicySelect<T> path={paths.onlyFirstBetCounts} />
           <BetLiveOddsPolicySelect<T> path={paths.allowLiveOddsChanges} />
         </FormFieldGrid>
-
       </div>
 
       <FormFieldGrid>

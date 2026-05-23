@@ -53,10 +53,10 @@ const desktopHeadClassName =
   "text-muted-foreground h-8 px-2 py-1.5 text-left text-[11px] font-semibold";
 const desktopNumericHeadClassName = cn(desktopHeadClassName, "text-right");
 const responsiveCellClassName =
-  "grid grid-cols-[112px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 align-top whitespace-normal xl:table-cell xl:px-2 xl:py-1.5";
+  "grid grid-cols-[112px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 align-top whitespace-normal 2xl:table-cell 2xl:px-2 2xl:py-1.5";
 const responsiveNumericCellClassName = cn(
   responsiveCellClassName,
-  "xl:w-[72px] xl:text-right"
+  "2xl:w-[72px] 2xl:text-right"
 );
 
 export function BetBatchLegsTable({
@@ -80,8 +80,8 @@ export function BetBatchLegsTable({
   };
 
   return (
-    <section className="min-w-0 max-w-full overflow-hidden rounded-lg border bg-card">
-      <div className="flex items-center justify-between gap-3 border-b bg-muted/20 px-3 py-2">
+    <section className="bg-card max-w-full min-w-0 overflow-hidden rounded-lg border">
+      <div className="bg-muted/20 flex items-center justify-between gap-3 border-b px-3 py-2">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">Apuestas de la operación</h3>
         </div>
@@ -91,31 +91,37 @@ export function BetBatchLegsTable({
       </div>
 
       <div className="px-3 py-2">
-        <Table className="border-separate border-spacing-0 text-xs xl:min-w-[1220px] xl:table-fixed">
+        <Table className="border-separate border-spacing-0 text-xs 2xl:min-w-[1220px] 2xl:table-fixed">
           <colgroup>
-            <col className="xl:w-[116px]" />
-            <col className="xl:w-[136px]" />
-            <col className="xl:w-[200px]" />
-            <col className="xl:w-[64px]" />
-            <col className="xl:w-[72px]" />
-            <col className="xl:w-[62px]" />
-            <col className="xl:w-[72px]" />
-            <col className="xl:w-[72px]" />
-            <col className="xl:w-[62px]" />
-            <col className="xl:w-[132px]" />
-            <col className="xl:w-[158px]" />
-            <col className="xl:w-[74px]" />
+            <col className="2xl:w-[116px]" />
+            <col className="2xl:w-[136px]" />
+            <col className="2xl:w-[200px]" />
+            <col className="2xl:w-[64px]" />
+            <col className="2xl:w-[72px]" />
+            <col className="2xl:w-[62px]" />
+            <col className="2xl:w-[72px]" />
+            <col className="2xl:w-[72px]" />
+            <col className="2xl:w-[62px]" />
+            <col className="2xl:w-[132px]" />
+            <col className="2xl:w-[158px]" />
+            <col className="2xl:w-[74px]" />
           </colgroup>
-          <TableHeader className="hidden xl:table-header-group">
+          <TableHeader className="hidden 2xl:table-header-group">
             <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">
               <TableHead className={desktopHeadClassName}>Apuesta</TableHead>
               <TableHead className={desktopHeadClassName}>Cuenta</TableHead>
               <TableHead className={desktopHeadClassName}>Selección</TableHead>
-              <TableHead className={desktopNumericHeadClassName}>Cuota</TableHead>
-              <TableHead className={desktopNumericHeadClassName}>Stake</TableHead>
-              <TableHead className={desktopNumericHeadClassName}>Com.</TableHead>
               <TableHead className={desktopNumericHeadClassName}>
-                Profit est.
+                Cuota
+              </TableHead>
+              <TableHead className={desktopNumericHeadClassName}>
+                Stake
+              </TableHead>
+              <TableHead className={desktopNumericHeadClassName}>
+                Com.
+              </TableHead>
+              <TableHead className={desktopNumericHeadClassName}>
+                Beneficio est.
               </TableHead>
               <TableHead className={desktopNumericHeadClassName}>
                 Riesgo est.
@@ -130,7 +136,7 @@ export function BetBatchLegsTable({
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="block space-y-2 xl:table-row-group xl:space-y-0">
+          <TableBody className="block space-y-2 2xl:table-row-group 2xl:space-y-0">
             {legs.map((leg, legIndex) => (
               <BetBatchLegRow
                 key={`${leg.betId ?? "new"}-${legIndex}`}
@@ -205,18 +211,22 @@ function BetBatchLegRow({
       return;
     }
 
-    form.setValue(`legs.${legIndex}.bookmakerAccountId`, leg.bookmakerAccountId, {
-      shouldDirty: false,
-    });
+    form.setValue(
+      `legs.${legIndex}.bookmakerAccountId`,
+      leg.bookmakerAccountId,
+      {
+        shouldDirty: false,
+      }
+    );
   };
 
   return (
     <>
-      <TableRow className="block rounded-md border bg-background py-2 hover:bg-background xl:table-row xl:rounded-none xl:border-x-0 xl:border-t-0 xl:py-0 xl:hover:bg-muted/20">
+      <TableRow className="bg-background hover:bg-background 2xl:hover:bg-muted/20 block rounded-md border py-2 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0 2xl:py-0">
         <TableCell className={responsiveCellClassName}>
           <MobileCellLabel>Apuesta</MobileCellLabel>
           <div className="min-w-0">
-            <Badge variant="outline" className="whitespace-nowrap leading-none">
+            <Badge variant="outline" className="leading-none whitespace-nowrap">
               {roleSummary.label}
             </Badge>
             <div
@@ -237,12 +247,15 @@ function BetBatchLegRow({
             options={bookmakerOptions}
             size="sm"
             required
-            containerClassName={cn(compactSelectClassName, hideFieldLabelClassName)}
+            containerClassName={cn(
+              compactSelectClassName,
+              hideFieldLabelClassName
+            )}
             onValueChange={handleAccountChange}
           />
         </TableCell>
 
-        <TableCell className={cn(responsiveCellClassName, "xl:w-[200px]")}>
+        <TableCell className={cn(responsiveCellClassName, "2xl:w-[200px]")}>
           <MobileCellLabel>Selección</MobileCellLabel>
           <SelectionCell
             legIndex={legIndex}
@@ -268,7 +281,10 @@ function BetBatchLegRow({
             size="sm"
             required
             treatZeroAsEmpty
-            containerClassName={cn(compactNumberClassName, hideFieldLabelClassName)}
+            containerClassName={cn(
+              compactNumberClassName,
+              hideFieldLabelClassName
+            )}
             inputClassName="text-right"
           />
         </TableCell>
@@ -277,7 +293,9 @@ function BetBatchLegRow({
           <MobileCellLabel>Stake</MobileCellLabel>
           <InputField<BetBatchFormValues>
             name={`legs.${legIndex}.stake`}
-            label={isSingleMatchedLayout && !isMainLeg ? "Stake prop." : "Stake"}
+            label={
+              isSingleMatchedLayout && !isMainLeg ? "Stake prop." : "Stake"
+            }
             labelClassName={compactLegLabelClassName}
             type="number"
             min={0}
@@ -309,13 +327,16 @@ function BetBatchLegRow({
             min={0}
             step={0.01}
             size="sm"
-            containerClassName={cn(compactNumberClassName, hideFieldLabelClassName)}
+            containerClassName={cn(
+              compactNumberClassName,
+              hideFieldLabelClassName
+            )}
             inputClassName="text-right"
           />
         </TableCell>
 
         <TableCell className={responsiveNumericCellClassName}>
-          <MobileCellLabel>Profit estimado</MobileCellLabel>
+          <MobileCellLabel>Beneficio estimado</MobileCellLabel>
           <MetricCell value={leg.profit} format="number" />
         </TableCell>
 
@@ -354,7 +375,7 @@ function BetBatchLegRow({
 
         <TableCell className={responsiveCellClassName}>
           <MobileCellLabel>Contexto</MobileCellLabel>
-          <div className="flex items-center gap-1 xl:justify-center">
+          <div className="flex items-center gap-1 2xl:justify-center">
             <BetLegPromotionContextAction
               legIndex={legIndex}
               bookmakerAccountId={leg.bookmakerAccountId}
@@ -381,10 +402,10 @@ function BetBatchLegRow({
       </TableRow>
 
       {hasExpandedDetails && isExpanded ? (
-        <TableRow className="block rounded-md border bg-muted/15 xl:table-row xl:rounded-none xl:border-x-0 xl:border-t-0">
+        <TableRow className="bg-muted/15 block rounded-md border 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0">
           <TableCell
             colSpan={12}
-            className="block px-3 py-3 xl:table-cell xl:px-2 xl:py-2"
+            className="block px-3 py-3 2xl:table-cell 2xl:px-2 2xl:py-2"
           >
             <div className="flex justify-end">
               {shouldRenderAdjustmentSection ? (
@@ -425,8 +446,10 @@ function SelectionCell({
     return (
       <div className="min-w-0">
         <div
-          className="flex h-8 items-center truncate rounded-md border bg-muted/25 px-2 text-xs"
-          title={derivedHedge1Selection || "Se deriva desde la apuesta principal"}
+          className="bg-muted/25 flex h-8 items-center truncate rounded-md border px-2 text-xs"
+          title={
+            derivedHedge1Selection || "Se deriva desde la apuesta principal"
+          }
         >
           {derivedHedge1Selection || "Se deriva desde la apuesta principal"}
         </div>
@@ -451,7 +474,7 @@ function SelectionCell({
               className="grid min-w-0 grid-cols-[58px_minmax(0,1fr)_48px] items-start gap-1"
             >
               <div
-                className="flex h-8 items-center truncate rounded-md border bg-muted/25 px-2 text-[11px] font-medium text-muted-foreground"
+                className="bg-muted/25 text-muted-foreground flex h-8 items-center truncate rounded-md border px-2 text-[11px] font-medium"
                 title={eventName}
               >
                 {eventName}
@@ -530,7 +553,7 @@ function MetricCell({
 
 function MobileCellLabel({ children }: { children: string }) {
   return (
-    <span className="pt-2 text-[11px] font-medium text-muted-foreground xl:sr-only">
+    <span className="text-muted-foreground pt-2 text-[11px] font-medium 2xl:sr-only">
       {children}
     </span>
   );

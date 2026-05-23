@@ -8,17 +8,17 @@
  * retentionRate pertenece a cálculos de matched betting, no al modelado de la promo.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { BoundedTimeframeSchema } from './timeframe.schema';
-import { requiredNumber } from './utils';
+import { BoundedTimeframeSchema } from "./timeframe.schema";
+import { requiredNumber } from "./utils";
 import {
   OddsRestrictionSchema,
   StakeRestrictionSchema,
   MultipleBetConditionSchema,
   RequiredBetOutcomeSchema,
   BetTextRestrictionsSchema,
-} from './bet-conditions.schema';
+} from "./bet-conditions.schema";
 
 // =============================================
 // FREEBET USAGE CONDITIONS
@@ -26,7 +26,7 @@ import {
 // =============================================
 
 export const FreeBetUsageConditionsSchema = z.object({
-  type: z.literal('FREEBET'),
+  type: z.literal("FREEBET"),
   timeframe: BoundedTimeframeSchema,
 
   // Comportamiento de uso
@@ -50,7 +50,7 @@ export const FreeBetUsageConditionsSchema = z.object({
 
 export const BonusRolloverUsageConditionsSchema = z
   .object({
-    type: z.literal('BET_BONUS_ROLLOVER'),
+    type: z.literal("BET_BONUS_ROLLOVER"),
     timeframe: BoundedTimeframeSchema,
 
     // Configuracion del rollover
@@ -58,14 +58,14 @@ export const BonusRolloverUsageConditionsSchema = z
     maxConversionMultiplier: z.number().min(0).optional(),
     expectedLossPercentage: requiredNumber(0).refine(
       (value) => value !== undefined && value <= 100,
-      { message: 'Debe ser menor o igual a 100' }
+      { message: "Debe ser menor o igual a 100" },
     ),
     bonusCanBeUsedForBetting: z.boolean().optional(),
     minBetsRequired: z.number().min(1).optional(),
 
     // Restricciones de dinero/retiro
     rolloverContributionWallet: z
-      .enum(['BONUS_ONLY', 'REAL_ONLY', 'MIXED'])
+      .enum(["BONUS_ONLY", "REAL_ONLY", "MIXED"])
       .optional(),
     realMoneyUsageRatio: z.number().min(0).max(100).optional(),
     noWithdrawalsAllowedDuringRollover: z.boolean().optional(),
@@ -90,13 +90,13 @@ export const BonusRolloverUsageConditionsSchema = z
     if (data.bonusCanBeUsedForBetting === false) {
       if (
         data.rolloverContributionWallet !== undefined &&
-        data.rolloverContributionWallet !== 'REAL_ONLY'
+        data.rolloverContributionWallet !== "REAL_ONLY"
       ) {
         ctx.addIssue({
-          code: 'custom',
-          path: ['rolloverContributionWallet'],
+          code: "custom",
+          path: ["rolloverContributionWallet"],
           message:
-            'Cuando el bono no se puede usar para apostar, el saldo que cuenta para rollover debe ser REAL_ONLY.',
+            "Cuando el bono no se puede usar para apostar, el saldo que cuenta para rollover debe ser REAL_ONLY.",
         });
       }
       if (
@@ -104,10 +104,10 @@ export const BonusRolloverUsageConditionsSchema = z
         data.realMoneyUsageRatio !== 100
       ) {
         ctx.addIssue({
-          code: 'custom',
-          path: ['realMoneyUsageRatio'],
+          code: "custom",
+          path: ["realMoneyUsageRatio"],
           message:
-            'Cuando el bono no se puede usar para apostar, la proporcion de saldo real debe ser 100%.',
+            "Cuando el bono no se puede usar para apostar, la proporcion de saldo real debe ser 100%.",
         });
       }
     }
@@ -118,7 +118,7 @@ export const BonusRolloverUsageConditionsSchema = z
 // =============================================
 
 export const BonusNoRolloverUsageConditionsSchema = z.object({
-  type: z.literal('BET_BONUS_NO_ROLLOVER'),
+  type: z.literal("BET_BONUS_NO_ROLLOVER"),
   timeframe: BoundedTimeframeSchema,
   maxConversionMultiplier: z.number().min(0).optional(),
   maxConvertibleAmount: z.number().min(0).optional(),
@@ -145,7 +145,7 @@ export const BonusNoRolloverUsageConditionsSchema = z.object({
 // =============================================
 
 export const CashbackUsageConditionsSchema = z.object({
-  type: z.literal('CASHBACK_FREEBET'),
+  type: z.literal("CASHBACK_FREEBET"),
   timeframe: BoundedTimeframeSchema,
 
   // Restricciones de apuesta (con stake y outcome)
@@ -164,11 +164,11 @@ export const CashbackUsageConditionsSchema = z.object({
 
 export const EnhancedOddsUsageConditionsSchema = z
   .object({
-    type: z.literal('ENHANCED_ODDS'),
+    type: z.literal("ENHANCED_ODDS"),
     timeframe: BoundedTimeframeSchema,
     normalOdds: requiredNumber(0),
     enhancedOdds: requiredNumber(0),
-    enhancedOddsMode: z.enum(['FIXED', 'PERCENTAGE']).optional(),
+    enhancedOddsMode: z.enum(["FIXED", "PERCENTAGE"]).optional(),
     enhancementPercentage: z.number().min(0).optional(),
 
     // Restricciones de apuesta (con stake)
@@ -180,14 +180,14 @@ export const EnhancedOddsUsageConditionsSchema = z
   })
   .superRefine((data, ctx) => {
     if (
-      data.enhancedOddsMode === 'PERCENTAGE' &&
+      data.enhancedOddsMode === "PERCENTAGE" &&
       data.enhancementPercentage === undefined
     ) {
       ctx.addIssue({
-        code: 'custom',
-        path: ['enhancementPercentage'],
+        code: "custom",
+        path: ["enhancementPercentage"],
         message:
-          'Cuando la cuota mejorada se calcula por porcentaje, este campo es obligatorio.',
+          "Cuando la cuota mejorada se calcula por porcentaje, este campo es obligatorio.",
       });
     }
   });
@@ -198,7 +198,7 @@ export const EnhancedOddsUsageConditionsSchema = z
 // =============================================
 
 export const CasinoSpinsUsageConditionsSchema = z.object({
-  type: z.literal('CASINO_SPINS'),
+  type: z.literal("CASINO_SPINS"),
   timeframe: BoundedTimeframeSchema,
   spinsCount: requiredNumber(1),
   gameTitle: z.string().optional(),
@@ -208,7 +208,7 @@ export const CasinoSpinsUsageConditionsSchema = z.object({
 // USAGE CONDITIONS (DISCRIMINATED UNION)
 // =============================================
 
-export const UsageConditionsSchema = z.discriminatedUnion('type', [
+export const UsageConditionsSchema = z.discriminatedUnion("type", [
   FreeBetUsageConditionsSchema,
   BonusRolloverUsageConditionsSchema,
   BonusNoRolloverUsageConditionsSchema,
@@ -221,10 +221,22 @@ export const UsageConditionsSchema = z.discriminatedUnion('type', [
 // INFERRED TYPES
 // =============================================
 
-export type FreeBetUsageConditions = z.infer<typeof FreeBetUsageConditionsSchema>;
-export type BonusRolloverUsageConditions = z.infer<typeof BonusRolloverUsageConditionsSchema>;
-export type BonusNoRolloverUsageConditions = z.infer<typeof BonusNoRolloverUsageConditionsSchema>;
-export type CashbackUsageConditions = z.infer<typeof CashbackUsageConditionsSchema>;
-export type EnhancedOddsUsageConditions = z.infer<typeof EnhancedOddsUsageConditionsSchema>;
-export type CasinoSpinsUsageConditions = z.infer<typeof CasinoSpinsUsageConditionsSchema>;
+export type FreeBetUsageConditions = z.infer<
+  typeof FreeBetUsageConditionsSchema
+>;
+export type BonusRolloverUsageConditions = z.infer<
+  typeof BonusRolloverUsageConditionsSchema
+>;
+export type BonusNoRolloverUsageConditions = z.infer<
+  typeof BonusNoRolloverUsageConditionsSchema
+>;
+export type CashbackUsageConditions = z.infer<
+  typeof CashbackUsageConditionsSchema
+>;
+export type EnhancedOddsUsageConditions = z.infer<
+  typeof EnhancedOddsUsageConditionsSchema
+>;
+export type CasinoSpinsUsageConditions = z.infer<
+  typeof CasinoSpinsUsageConditionsSchema
+>;
 export type UsageConditions = z.infer<typeof UsageConditionsSchema>;

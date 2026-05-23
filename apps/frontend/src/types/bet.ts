@@ -54,7 +54,7 @@
 
 // export interface BetRecord {
 //   id: string;
-//   createdAt: Date; // 
+//   createdAt: Date; //
 //   updatedAt: Date; //
 //   bookmaker: Bookmaker;
 //   bookmakerComission: number;

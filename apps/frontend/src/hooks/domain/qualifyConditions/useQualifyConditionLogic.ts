@@ -1,11 +1,6 @@
 import type { QualifyConditionType } from "@matbett/shared";
 import { useCallback } from "react";
-import {
-  FieldValues,
-  Path,
-  useFormContext,
-  useWatch,
-} from "react-hook-form";
+import { FieldValues, Path, useFormContext, useWatch } from "react-hook-form";
 
 import { getFilteredQualifyConditionOptions } from "@/utils/rewardUtils";
 
@@ -31,15 +26,12 @@ export function useQualifyConditionLogic<T extends FieldValues>(
     paths.rewardType
   );
 
-  const getValidConditionType = useCallback(
-    (newType: string) => {
-      if (!isQualifyConditionType(newType)) {
-        return undefined;
-      }
-      return newType;
-    },
-    []
-  );
+  const getValidConditionType = useCallback((newType: string) => {
+    if (!isQualifyConditionType(newType)) {
+      return undefined;
+    }
+    return newType;
+  }, []);
 
   return {
     conditionType,

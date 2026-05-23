@@ -69,7 +69,8 @@ export function BetLegPromotionContextAction({
   bookmakerAccountId,
 }: BetLegPromotionContextActionProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const availableContexts = useAvailableBetPromotionContexts(bookmakerAccountId);
+  const availableContexts =
+    useAvailableBetPromotionContexts(bookmakerAccountId);
   const qualifyContexts = availableContexts.data?.qualifyTrackingContexts ?? [];
   const rewardUsageContexts = availableContexts.data?.rewardUsageContexts ?? [];
   const {
@@ -114,7 +115,7 @@ export function BetLegPromotionContextAction({
         >
           <Link2 className="h-3.5 w-3.5" />
           {hasLinkedContexts ? (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-700 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-background">
+            <span className="ring-background absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-700 px-1 text-[10px] leading-none font-semibold text-white ring-2">
               {linkedContexts.length}
             </span>
           ) : null}
@@ -139,7 +140,7 @@ export function BetLegPromotionContextAction({
                 return (
                   <div
                     key={summary.key}
-                    className="rounded-md border bg-muted/20 p-2"
+                    className="bg-muted/20 rounded-md border p-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -165,7 +166,9 @@ export function BetLegPromotionContextAction({
                           size="sm"
                           className="h-7 px-2 text-xs"
                           disabled={isCalculationTarget}
-                          onClick={() => markSummaryAsCalculationTarget(summary)}
+                          onClick={() =>
+                            markSummaryAsCalculationTarget(summary)
+                          }
                         >
                           <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
                           Usar por cálculo
@@ -188,14 +191,19 @@ export function BetLegPromotionContextAction({
               })}
             </div>
           ) : (
-            <div className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+            <div className="text-muted-foreground rounded-md border border-dashed px-3 py-2 text-xs">
               Sin contexto promocional.
             </div>
           )}
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button type="button" variant="outline" size="sm" className="w-full">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+              >
                 <Plus className="mr-1 h-3.5 w-3.5" />
                 Vincular contexto
               </Button>
@@ -204,8 +212,8 @@ export function BetLegPromotionContextAction({
               <DialogHeader>
                 <DialogTitle>Vincular contexto promocional</DialogTitle>
                 <DialogDescription>
-                  Elige una condición de calificación o un uso de recompensa compatible
-                  con la cuenta de esta apuesta.
+                  Elige una condición de calificación o un uso de recompensa
+                  compatible con la cuenta de esta apuesta.
                 </DialogDescription>
               </DialogHeader>
 
@@ -216,11 +224,21 @@ export function BetLegPromotionContextAction({
                 >
                   <TableHeader className="bg-muted/50">
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className={contextDialogHeadClassName}>Contexto</TableHead>
-                      <TableHead className={contextDialogHeadClassName}>Promoción</TableHead>
-                      <TableHead className={contextDialogHeadClassName}>Recompensa</TableHead>
-                      <TableHead className={contextDialogHeadClassName}>Detalle</TableHead>
-                      <TableHead className={cn(contextDialogHeadClassName, "text-right")} />
+                      <TableHead className={contextDialogHeadClassName}>
+                        Contexto
+                      </TableHead>
+                      <TableHead className={contextDialogHeadClassName}>
+                        Promoción
+                      </TableHead>
+                      <TableHead className={contextDialogHeadClassName}>
+                        Recompensa
+                      </TableHead>
+                      <TableHead className={contextDialogHeadClassName}>
+                        Detalle
+                      </TableHead>
+                      <TableHead
+                        className={cn(contextDialogHeadClassName, "text-right")}
+                      />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -229,28 +247,57 @@ export function BetLegPromotionContextAction({
                       const isAlreadyLinked = hasContext(contextKey);
 
                       return (
-                        <TableRow key={context.qualifyConditionId} className="border-t">
+                        <TableRow
+                          key={context.qualifyConditionId}
+                          className="border-t"
+                        >
                           <TableCell className={contextDialogCellClassName}>
-                            <Badge variant="outline">Condición de calificación</Badge>
+                            <Badge variant="outline">
+                              Condición de calificación
+                            </Badge>
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "font-medium")}>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "font-medium"
+                            )}
+                          >
                             {context.promotionName}
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
-                            {formatRewardSummary(context.rewards, context.promotionName)}
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-muted-foreground"
+                            )}
+                          >
+                            {formatRewardSummary(
+                              context.rewards,
+                              context.promotionName
+                            )}
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
-                            <div className="font-medium text-foreground">
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-muted-foreground"
+                            )}
+                          >
+                            <div className="text-foreground font-medium">
                               {getLabel(
                                 qualifyConditionTypeOptions,
                                 context.qualifyConditionType
                               )}
                             </div>
                             <div>
-                              {context.description || "Sin descripción registrada"}
+                              {context.description ||
+                                "Sin descripción registrada"}
                             </div>
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "text-right")}>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-right"
+                            )}
+                          >
                             <Button
                               type="button"
                               size="sm"
@@ -274,27 +321,53 @@ export function BetLegPromotionContextAction({
                       const isAlreadyLinked = hasContext(contextKey);
 
                       return (
-                        <TableRow key={context.usageTrackingId} className="border-t">
+                        <TableRow
+                          key={context.usageTrackingId}
+                          className="border-t"
+                        >
                           <TableCell className={contextDialogCellClassName}>
                             <Badge variant="outline">Uso de recompensa</Badge>
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "font-medium")}>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "font-medium"
+                            )}
+                          >
                             {context.promotionName}
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-muted-foreground"
+                            )}
+                          >
                             <div className="flex items-center gap-1.5">
                               <Gift className="h-3.5 w-3.5" />
-                              {getLabel(rewardTypeOptions, context.rewardType)} ·{" "}
-                              {context.rewardValue}
+                              {getLabel(
+                                rewardTypeOptions,
+                                context.rewardType
+                              )}{" "}
+                              · {context.rewardValue}
                             </div>
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "text-muted-foreground")}>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-muted-foreground"
+                            )}
+                          >
                             {formatPhaseContextLabel({
                               phaseName: context.phaseName,
                               promotionName: context.promotionName,
                             }) ?? "Sin fase"}
                           </TableCell>
-                          <TableCell className={cn(contextDialogCellClassName, "text-right")}>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-right"
+                            )}
+                          >
                             <Button
                               type="button"
                               size="sm"
@@ -316,11 +389,11 @@ export function BetLegPromotionContextAction({
                     {!hasAvailableContexts ? (
                       <TableRow className="hover:bg-transparent">
                         <TableCell
-                          className="px-3 py-8 text-center text-muted-foreground"
+                          className="text-muted-foreground px-3 py-8 text-center"
                           colSpan={5}
                         >
-                          No hay condiciones ni recompensas disponibles para la cuenta
-                          seleccionada en esta apuesta.
+                          No hay condiciones ni recompensas disponibles para la
+                          cuenta seleccionada en esta apuesta.
                         </TableCell>
                       </TableRow>
                     ) : null}

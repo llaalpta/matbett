@@ -88,7 +88,7 @@ function buildItems({
         label: getWarningLabel(warning),
         message: warning.message,
         tone: "warning",
-      }),
+      })
     ),
     ...(locks ?? [])
       .filter((lock) => lock.message?.trim())
@@ -99,7 +99,7 @@ function buildItems({
           message: lock.message?.trim() ?? "",
           tone: "locked",
           affectedAreas: lock.affectedAreas,
-        }),
+        })
       ),
   ]);
 }
@@ -124,7 +124,7 @@ function LifecycleFeedbackChip({ item }: { item: LifecycleFeedbackItem }) {
         {item.affectedAreas?.length ? (
           <div className="space-y-1">
             <div className="font-medium">Afecta a</div>
-            <ul className="list-inside list-disc text-muted-foreground">
+            <ul className="text-muted-foreground list-inside list-disc">
               {item.affectedAreas.map((area) => (
                 <li key={area}>{area}</li>
               ))}
@@ -150,11 +150,11 @@ export function EntityLifecycleSummary({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-lg border bg-muted/20 px-3 py-2",
-        className,
+        "bg-muted/20 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2",
+        className
       )}
     >
-      <span className="text-xs font-medium text-muted-foreground">
+      <span className="text-muted-foreground text-xs font-medium">
         Estado operativo
       </span>
       <div className="flex min-w-0 flex-wrap items-center gap-2">

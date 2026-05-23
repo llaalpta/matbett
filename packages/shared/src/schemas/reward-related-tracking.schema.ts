@@ -1,10 +1,13 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { DepositEntitySchema } from './deposit.schema';
-import { QualifyConditionTypeSchema } from './enums';
-import { BetListItemSchema } from './bet.schema';
+import { DepositEntitySchema } from "./deposit.schema";
+import { QualifyConditionTypeSchema } from "./enums";
+import { BetListItemSchema } from "./bet.schema";
 
-export const RewardRelatedTrackingRoleSchema = z.enum(['USAGE', 'QUALIFY_TRACKING']);
+export const RewardRelatedTrackingRoleSchema = z.enum([
+  "USAGE",
+  "QUALIFY_TRACKING",
+]);
 
 export const RewardRelatedBetContextSchema = z.object({
   role: RewardRelatedTrackingRoleSchema,
@@ -21,7 +24,7 @@ export const RewardRelatedBetSchema = z.object({
 export const RewardRelatedDepositContextSchema = z.object({
   qualifyConditionId: z.string(),
   qualifyConditionIndex: z.number().int().positive(),
-  qualifyConditionType: z.literal('DEPOSIT'),
+  qualifyConditionType: z.literal("DEPOSIT"),
 });
 
 export const RewardRelatedDepositSchema = z.object({
@@ -35,9 +38,15 @@ export const RewardRelatedTrackingSchema = z.object({
   relatedDeposits: z.array(RewardRelatedDepositSchema),
 });
 
-export type RewardRelatedTrackingRole = z.infer<typeof RewardRelatedTrackingRoleSchema>;
-export type RewardRelatedBetContext = z.infer<typeof RewardRelatedBetContextSchema>;
+export type RewardRelatedTrackingRole = z.infer<
+  typeof RewardRelatedTrackingRoleSchema
+>;
+export type RewardRelatedBetContext = z.infer<
+  typeof RewardRelatedBetContextSchema
+>;
 export type RewardRelatedBet = z.infer<typeof RewardRelatedBetSchema>;
-export type RewardRelatedDepositContext = z.infer<typeof RewardRelatedDepositContextSchema>;
+export type RewardRelatedDepositContext = z.infer<
+  typeof RewardRelatedDepositContextSchema
+>;
 export type RewardRelatedDeposit = z.infer<typeof RewardRelatedDepositSchema>;
 export type RewardRelatedTracking = z.infer<typeof RewardRelatedTrackingSchema>;

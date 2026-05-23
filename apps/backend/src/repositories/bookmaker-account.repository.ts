@@ -16,7 +16,7 @@ export class BookmakerAccountRepository {
       skip?: number;
       take?: number;
     },
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     const where: Prisma.BookmakerAccountWhereInput = {
       userId,
@@ -34,7 +34,7 @@ export class BookmakerAccountRepository {
   async count(
     userId: string,
     where: Prisma.BookmakerAccountWhereInput = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     const resolvedWhere: Prisma.BookmakerAccountWhereInput = {
       userId,
@@ -47,7 +47,7 @@ export class BookmakerAccountRepository {
   async countPromotionsByAccount(
     userId: string,
     accountIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     if (accountIds.length === 0) {
       return [];
@@ -66,7 +66,7 @@ export class BookmakerAccountRepository {
   async countDepositsByAccount(
     userId: string,
     accountIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     if (accountIds.length === 0) {
       return [];
@@ -85,7 +85,7 @@ export class BookmakerAccountRepository {
   async countBetsByAccount(
     userId: string,
     accountIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     if (accountIds.length === 0) {
       return [];
@@ -104,7 +104,7 @@ export class BookmakerAccountRepository {
   async findDistinctBetBatchesByAccount(
     userId: string,
     accountIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     if (accountIds.length === 0) {
       return [];
@@ -123,10 +123,7 @@ export class BookmakerAccountRepository {
     });
   }
 
-  async findById(
-    id: string,
-    tx: Prisma.TransactionClient = prisma,
-  ) {
+  async findById(id: string, tx: Prisma.TransactionClient = prisma) {
     return tx.bookmakerAccount.findUnique({
       where: { id },
     });
@@ -136,7 +133,7 @@ export class BookmakerAccountRepository {
     userId: string,
     bookmaker: string,
     accountIdentifier: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.bookmakerAccount.findFirst({
       where: {
@@ -147,10 +144,7 @@ export class BookmakerAccountRepository {
     });
   }
 
-  async create(
-    data: Prisma.BookmakerAccountCreateInput,
-    tx: Prisma.TransactionClient = prisma,
-  ) {
+  async create(data: Prisma.BookmakerAccountCreateInput, tx: Prisma.TransactionClient = prisma) {
     return tx.bookmakerAccount.create({
       data,
     });
@@ -159,7 +153,7 @@ export class BookmakerAccountRepository {
   async update(
     id: string,
     data: Prisma.BookmakerAccountUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.bookmakerAccount.update({
       where: { id },
@@ -167,10 +161,7 @@ export class BookmakerAccountRepository {
     });
   }
 
-  async delete(
-    id: string,
-    tx: Prisma.TransactionClient = prisma,
-  ) {
+  async delete(id: string, tx: Prisma.TransactionClient = prisma) {
     return tx.bookmakerAccount.delete({
       where: { id },
     });

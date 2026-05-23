@@ -26,8 +26,7 @@ function isSingleMatchedBettingLayout(
   );
 }
 
-export function useSingleMatchedBettingSelectionSync(
-) {
+export function useSingleMatchedBettingSelectionSync() {
   const form = useFormContext<BetBatchFormValues>();
   const operation = useWatch({ control: form.control, name: "operation" });
   const strategy = useWatch({ control: form.control, name: "strategy" });
@@ -36,7 +35,10 @@ export function useSingleMatchedBettingSelectionSync(
   const mainSelection =
     legs.find((candidate) => candidate.legRole === "MAIN")?.selections?.[0]
       ?.selection ?? "";
-  const isSingleMatchedLayout = isSingleMatchedBettingLayout(operation, strategy);
+  const isSingleMatchedLayout = isSingleMatchedBettingLayout(
+    operation,
+    strategy
+  );
   const derivedHedge1Selection = deriveOpposedSelectionLabel(mainSelection);
 
   useEffect(() => {

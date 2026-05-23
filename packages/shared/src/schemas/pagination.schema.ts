@@ -3,7 +3,7 @@
  * https://tanstack.com/table/latest/docs/api/features/pagination
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 // =============================================
 // PRIMITIVES & UTILS
@@ -32,8 +32,8 @@ export const FilterValueSchema = z.union([
  * Compatible con TanStack Table ColumnSort
  */
 export const ColumnSortSchema = z.object({
-  id: z.string(),        // ID de la columna
-  desc: z.boolean(),     // true = descendente, false = ascendente
+  id: z.string(), // ID de la columna
+  desc: z.boolean(), // true = descendente, false = ascendente
 });
 
 /**
@@ -91,10 +91,10 @@ export const PaginationInputSchema = z.object({
  * Compatible con TanStack Table
  */
 export const PaginationMetaSchema = z.object({
-  pageCount: z.number(),   // Total de páginas (usado por TanStack Table)
-  rowCount: z.number(),    // Total de filas (usado por TanStack Table)
-  pageIndex: z.number(),   // Página actual (0-based)
-  pageSize: z.number(),    // Tamaño de página usado
+  pageCount: z.number(), // Total de páginas (usado por TanStack Table)
+  rowCount: z.number(), // Total de filas (usado por TanStack Table)
+  pageIndex: z.number(), // Página actual (0-based)
+  pageSize: z.number(), // Tamaño de página usado
 });
 
 /**
@@ -104,7 +104,9 @@ export const PaginationMetaSchema = z.object({
  * @example
  * const PaginatedPromotionsSchema = createPaginatedResponseSchema(PromotionEntitySchema);
  */
-export function createPaginatedResponseSchema<T extends z.ZodTypeAny>(dataSchema: T) {
+export function createPaginatedResponseSchema<T extends z.ZodTypeAny>(
+  dataSchema: T,
+) {
   return z.object({
     data: z.array(dataSchema),
     meta: PaginationMetaSchema,

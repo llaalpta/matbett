@@ -32,7 +32,8 @@ export function DepositWarnings({
     const { firstDepositOnly, depositCode } = conditions;
 
     if (conditions.contributesToRewardValue) {
-      const { minAmount, maxAmount, bonusPercentage, maxBonusAmount } = conditions;
+      const { minAmount, maxAmount, bonusPercentage, maxBonusAmount } =
+        conditions;
 
       if (
         minAmount === undefined ||

@@ -3,23 +3,26 @@
  * Arquitectura modular: Base + Conditions específicas por tipo
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { QualifyConditionStatusSchema, CashbackCalculationMethodSchema } from './enums';
-import { requiredInteger, requiredNumber } from './utils';
-import { BoundedTimeframeSchema } from './timeframe.schema';
-import { PaginationInputSchema } from './pagination.schema';
+import {
+  QualifyConditionStatusSchema,
+  CashbackCalculationMethodSchema,
+} from "./enums";
+import { requiredInteger, requiredNumber } from "./utils";
+import { BoundedTimeframeSchema } from "./timeframe.schema";
+import { PaginationInputSchema } from "./pagination.schema";
 import {
   OddsRestrictionSchema,
   StakeRestrictionSchema,
   MultipleBetConditionSchema,
   RequiredBetOutcomeSchema,
-} from './bet-conditions.schema';
+} from "./bet-conditions.schema";
 import {
   DepositQualifyTrackingSchema,
   BetQualifyTrackingSchema,
   LossesCashbackQualifyTrackingSchema,
-} from './qualify-tracking.schema';
+} from "./qualify-tracking.schema";
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS
@@ -60,27 +63,27 @@ const QualifyConditionEntityCommonFieldsSchema = z.object({
 const QualifyConditionLinkedRewardSchema = z.object({
   id: z.string(),
   type: z.enum([
-    'FREEBET',
-    'CASHBACK_FREEBET',
-    'BET_BONUS_ROLLOVER',
-    'BET_BONUS_NO_ROLLOVER',
-    'ENHANCED_ODDS',
-    'CASINO_SPINS',
+    "FREEBET",
+    "CASHBACK_FREEBET",
+    "BET_BONUS_ROLLOVER",
+    "BET_BONUS_NO_ROLLOVER",
+    "ENHANCED_ODDS",
+    "CASINO_SPINS",
   ]),
   status: z.enum([
-    'QUALIFYING',
-    'PENDING_TO_CLAIM',
-    'CLAIMED',
-    'RECEIVED',
-    'IN_USE',
-    'USED',
-    'EXPIRED',
+    "QUALIFYING",
+    "PENDING_TO_CLAIM",
+    "CLAIMED",
+    "RECEIVED",
+    "IN_USE",
+    "USED",
+    "EXPIRED",
   ]),
   phaseId: z.string(),
   phaseIndex: z.number().int().min(0).optional(),
   phaseName: z.string().optional(),
-  phaseStatus: z.enum(['NOT_STARTED', 'ACTIVE', 'COMPLETED', 'EXPIRED']),
-  promotionStatus: z.enum(['NOT_STARTED', 'ACTIVE', 'COMPLETED', 'EXPIRED']),
+  phaseStatus: z.enum(["NOT_STARTED", "ACTIVE", "COMPLETED", "EXPIRED"]),
+  promotionStatus: z.enum(["NOT_STARTED", "ACTIVE", "COMPLETED", "EXPIRED"]),
 });
 
 const QualifyConditionTrackingStatsSchema = z.object({
@@ -106,17 +109,19 @@ const QualifyConditionTrackingSummarySchema = z.object({
  *
  * NOTA: contributesToRewardValue NO está aquí - solo existe dentro de conditions como discriminador
  */
-const BaseQualifyConditionSchema = z.object({
-  id: z.string().optional(),
-  clientId: z.string().uuid().optional(),
-  description: z.string().nullish(),
-  status: QualifyConditionStatusSchema,
-  statusDate: z.date(), // Nueva propiedad para tracking histórico
-  timeframe: BoundedTimeframeSchema,
-}).refine((value) => Boolean(value.id || value.clientId), {
-  message: 'QualifyCondition requires id or clientId',
-  path: ['id'],
-});
+const BaseQualifyConditionSchema = z
+  .object({
+    id: z.string().optional(),
+    clientId: z.string().uuid().optional(),
+    description: z.string().nullish(),
+    status: QualifyConditionStatusSchema,
+    statusDate: z.date(), // Nueva propiedad para tracking histórico
+    timeframe: BoundedTimeframeSchema,
+  })
+  .refine((value) => Boolean(value.id || value.clientId), {
+    message: "QualifyCondition requires id or clientId",
+    path: ["id"],
+  });
 
 // =============================================
 // CONDITIONS SCHEMAS - Campos específicos por tipo
@@ -136,31 +141,33 @@ const BaseDepositConditionsSchema = z.object({
  * DEPOSIT Qualify Condition - Valor FIXED
  * Ejemplo: "Deposita 50€ exactos y recibe una freebet de 10€"
  */
-export const DepositConditionsFixedValueSchema = BaseDepositConditionsSchema.extend({
-  contributesToRewardValue: z.literal(false),
-  targetAmount: requiredNumber(0), // Depósito exacto requerido
-});
+export const DepositConditionsFixedValueSchema =
+  BaseDepositConditionsSchema.extend({
+    contributesToRewardValue: z.literal(false),
+    targetAmount: requiredNumber(0), // Depósito exacto requerido
+  });
 
 /**
  * DEPOSIT Qualify Condition - Valor CALCULATED
  * Ejemplo: "Deposita mínimo 20€, recibe 100% de bonus, máximo 50€"
  */
-export const DepositConditionsCalculatedValueSchema = BaseDepositConditionsSchema.extend({
-  contributesToRewardValue: z.literal(true),
-  minAmount: requiredNumber(0),
-  maxAmount: z.number().min(0).optional(),
-  bonusPercentage: requiredNumber(0),
-  maxBonusAmount: requiredNumber(0),
-});
+export const DepositConditionsCalculatedValueSchema =
+  BaseDepositConditionsSchema.extend({
+    contributesToRewardValue: z.literal(true),
+    minAmount: requiredNumber(0),
+    maxAmount: z.number().min(0).optional(),
+    bonusPercentage: requiredNumber(0),
+    maxBonusAmount: requiredNumber(0),
+  });
 
 /**
  * Campos específicos de DEPOSIT (van dentro de campo JSON "conditions" en Prisma)
  * DISCRIMINATED UNION: Diferentes campos según si contribuye al valor de la reward
  */
-export const DepositConditionsSchema = z.discriminatedUnion('contributesToRewardValue', [
-  DepositConditionsFixedValueSchema,
-  DepositConditionsCalculatedValueSchema,
-]);
+export const DepositConditionsSchema = z.discriminatedUnion(
+  "contributesToRewardValue",
+  [DepositConditionsFixedValueSchema, DepositConditionsCalculatedValueSchema],
+);
 
 /**
  * Schema BASE para BET Qualify Conditions
@@ -204,32 +211,33 @@ export const BetConditionsFixedValueSchema = BaseBetConditionsSchema.extend({
  * BET Qualify Condition - Valor CALCULATED
  * Ejemplo: "Apuesta mínimo 10€, recibe 50% de cashback si pierdes, máximo 50€"
  */
-export const BetConditionsCalculatedValueSchema = BaseBetConditionsSchema.extend({
-  contributesToRewardValue: z.literal(true),
+export const BetConditionsCalculatedValueSchema =
+  BaseBetConditionsSchema.extend({
+    contributesToRewardValue: z.literal(true),
 
-  // Restricciones de stake (rango)
-  stakeRestriction: z.object({
-    minStake: requiredInteger(0),
-    maxStake: z
-      .number()
-      .int('El stake máximo debe ser un número entero')
-      .min(0)
-      .optional(),
-  }),
+    // Restricciones de stake (rango)
+    stakeRestriction: z.object({
+      minStake: requiredInteger(0),
+      maxStake: z
+        .number()
+        .int("El stake máximo debe ser un número entero")
+        .min(0)
+        .optional(),
+    }),
 
-  // Cálculo del valor de la reward
-  returnPercentage: requiredNumber(0),
-  maxRewardAmount: requiredNumber(0),
-});
+    // Cálculo del valor de la reward
+    returnPercentage: requiredNumber(0),
+    maxRewardAmount: requiredNumber(0),
+  });
 
 /**
  * Campos específicos de BET (van dentro de campo JSON "conditions" en Prisma)
  * DISCRIMINATED UNION: Diferentes campos según si contribuye al valor de la reward
  */
-export const BetConditionsSpecificSchema = z.discriminatedUnion('contributesToRewardValue', [
-  BetConditionsFixedValueSchema,
-  BetConditionsCalculatedValueSchema,
-]);
+export const BetConditionsSpecificSchema = z.discriminatedUnion(
+  "contributesToRewardValue",
+  [BetConditionsFixedValueSchema, BetConditionsCalculatedValueSchema],
+);
 
 /**
  * Campos específicos de LOSSES_CASHBACK (van dentro de campo JSON "conditions" en Prisma)
@@ -238,12 +246,12 @@ export const BetConditionsSpecificSchema = z.discriminatedUnion('contributesToRe
 export const LossesCashbackConditionsSchema = z.object({
   cashbackPercentage: z
     .number()
-    .int('El porcentaje de cashback debe ser un numero entero')
-    .min(0, 'El porcentaje de cashback no puede ser menor que 0')
-    .max(100, 'El porcentaje de cashback no puede ser mayor que 100')
+    .int("El porcentaje de cashback debe ser un numero entero")
+    .min(0, "El porcentaje de cashback no puede ser menor que 0")
+    .max(100, "El porcentaje de cashback no puede ser mayor que 100")
     .optional()
     .refine((val): val is number => val !== undefined, {
-      message: 'Este campo es obligatorio',
+      message: "Este campo es obligatorio",
     })
     .transform((val) => val),
   maxCashbackAmount: requiredNumber(0),
@@ -273,26 +281,28 @@ export const LossesCashbackConditionsSchema = z.object({
 /**
  * Schema de INPUT - Sin tracking (calculado por backend)
  */
-export const DepositQualifyConditionSchema = BaseQualifyConditionSchema.safeExtend({
-  type: z.literal('DEPOSIT'),
-  conditions: DepositConditionsSchema,
-});
+export const DepositQualifyConditionSchema =
+  BaseQualifyConditionSchema.safeExtend({
+    type: z.literal("DEPOSIT"),
+    conditions: DepositConditionsSchema,
+  });
 
 /**
  * Schema de INPUT - Sin tracking (calculado por backend)
  */
 export const BetQualifyConditionSchema = BaseQualifyConditionSchema.safeExtend({
-  type: z.literal('BET'),
+  type: z.literal("BET"),
   conditions: BetConditionsSpecificSchema,
 });
 
 /**
  * Schema de INPUT - Sin tracking (calculado por backend)
  */
-export const LossesCashbackQualifyConditionSchema = BaseQualifyConditionSchema.safeExtend({
-  type: z.literal('LOSSES_CASHBACK'),
-  conditions: LossesCashbackConditionsSchema,
-});
+export const LossesCashbackQualifyConditionSchema =
+  BaseQualifyConditionSchema.safeExtend({
+    type: z.literal("LOSSES_CASHBACK"),
+    conditions: LossesCashbackConditionsSchema,
+  });
 
 // =============================================
 // ENTITY SCHEMAS (OUTPUT) - Para outputs de API con tracking calculado por backend
@@ -301,50 +311,53 @@ export const LossesCashbackQualifyConditionSchema = BaseQualifyConditionSchema.s
 /**
  * Schema de OUTPUT - Con tracking calculado por backend
  */
-export const DepositQualifyConditionEntitySchema = DepositQualifyConditionSchema.safeExtend({
-  tracking: DepositQualifyTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  linkedRewards: z.array(QualifyConditionLinkedRewardSchema).default([]),
-  trackingStats: QualifyConditionTrackingStatsSchema,
-  promotionName: z.string().min(1).optional(),
-  trackingSummary: QualifyConditionTrackingSummarySchema.optional(),
-  ...QualifyConditionEntityCommonFieldsSchema.shape,
-  ...QualifyConditionStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-});
+export const DepositQualifyConditionEntitySchema =
+  DepositQualifyConditionSchema.safeExtend({
+    tracking: DepositQualifyTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    linkedRewards: z.array(QualifyConditionLinkedRewardSchema).default([]),
+    trackingStats: QualifyConditionTrackingStatsSchema,
+    promotionName: z.string().min(1).optional(),
+    trackingSummary: QualifyConditionTrackingSummarySchema.optional(),
+    ...QualifyConditionEntityCommonFieldsSchema.shape,
+    ...QualifyConditionStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  });
 
 /**
  * Schema de OUTPUT - Con tracking calculado por backend
  */
-export const BetQualifyConditionEntitySchema = BetQualifyConditionSchema.safeExtend({
-  tracking: BetQualifyTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  linkedRewards: z.array(QualifyConditionLinkedRewardSchema).default([]),
-  trackingStats: QualifyConditionTrackingStatsSchema,
-  promotionName: z.string().min(1).optional(),
-  trackingSummary: QualifyConditionTrackingSummarySchema.optional(),
-  ...QualifyConditionEntityCommonFieldsSchema.shape,
-  ...QualifyConditionStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-});
+export const BetQualifyConditionEntitySchema =
+  BetQualifyConditionSchema.safeExtend({
+    tracking: BetQualifyTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    linkedRewards: z.array(QualifyConditionLinkedRewardSchema).default([]),
+    trackingStats: QualifyConditionTrackingStatsSchema,
+    promotionName: z.string().min(1).optional(),
+    trackingSummary: QualifyConditionTrackingSummarySchema.optional(),
+    ...QualifyConditionEntityCommonFieldsSchema.shape,
+    ...QualifyConditionStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  });
 
 /**
  * Schema de OUTPUT - Con tracking calculado por backend
  */
-export const LossesCashbackQualifyConditionEntitySchema = LossesCashbackQualifyConditionSchema.safeExtend({
-  tracking: LossesCashbackQualifyTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  linkedRewards: z.array(QualifyConditionLinkedRewardSchema).default([]),
-  trackingStats: QualifyConditionTrackingStatsSchema,
-  promotionName: z.string().min(1).optional(),
-  trackingSummary: QualifyConditionTrackingSummarySchema.optional(),
-  ...QualifyConditionEntityCommonFieldsSchema.shape,
-  ...QualifyConditionStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-});
+export const LossesCashbackQualifyConditionEntitySchema =
+  LossesCashbackQualifyConditionSchema.safeExtend({
+    tracking: LossesCashbackQualifyTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    linkedRewards: z.array(QualifyConditionLinkedRewardSchema).default([]),
+    trackingStats: QualifyConditionTrackingStatsSchema,
+    promotionName: z.string().min(1).optional(),
+    trackingSummary: QualifyConditionTrackingSummarySchema.optional(),
+    ...QualifyConditionEntityCommonFieldsSchema.shape,
+    ...QualifyConditionStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  });
 
 // =============================================
 // DISCRIMINATED UNIONS
 // =============================================
 
-export const QualifyConditionSchema = z.discriminatedUnion('type', [
+export const QualifyConditionSchema = z.discriminatedUnion("type", [
   DepositQualifyConditionSchema,
   BetQualifyConditionSchema,
   LossesCashbackQualifyConditionSchema,
@@ -368,7 +381,7 @@ export const CreateQualifyConditionForRewardInputSchema = z.object({
 
 export const QualifyConditionListInputSchema = PaginationInputSchema.extend({
   status: QualifyConditionStatusSchema.optional(),
-  type: z.enum(['DEPOSIT', 'BET', 'LOSSES_CASHBACK']).optional(),
+  type: z.enum(["DEPOSIT", "BET", "LOSSES_CASHBACK"]).optional(),
   promotionId: z.string().optional(),
   rewardId: z.string().optional(),
 });
@@ -378,32 +391,59 @@ export const QualifyConditionListInputSchema = PaginationInputSchema.extend({
 // =============================================
 
 // DEPOSIT Qualify Condition - Tipos discriminados
-export type DepositConditionsFixedValue = z.infer<typeof DepositConditionsFixedValueSchema>;
-export type DepositConditionsCalculatedValue = z.infer<typeof DepositConditionsCalculatedValueSchema>;
+export type DepositConditionsFixedValue = z.infer<
+  typeof DepositConditionsFixedValueSchema
+>;
+export type DepositConditionsCalculatedValue = z.infer<
+  typeof DepositConditionsCalculatedValueSchema
+>;
 export type DepositConditionsSpecific = z.infer<typeof DepositConditionsSchema>;
-export type DepositQualifyCondition = z.infer<typeof DepositQualifyConditionSchema>;
+export type DepositQualifyCondition = z.infer<
+  typeof DepositQualifyConditionSchema
+>;
 
 // BET Qualify Condition - Tipos discriminados
-export type BetConditionsFixedValue = z.infer<typeof BetConditionsFixedValueSchema>;
-export type BetConditionsCalculatedValue = z.infer<typeof BetConditionsCalculatedValueSchema>;
+export type BetConditionsFixedValue = z.infer<
+  typeof BetConditionsFixedValueSchema
+>;
+export type BetConditionsCalculatedValue = z.infer<
+  typeof BetConditionsCalculatedValueSchema
+>;
 export type BetConditionsSpecific = z.infer<typeof BetConditionsSpecificSchema>;
 export type BetQualifyCondition = z.infer<typeof BetQualifyConditionSchema>;
 
-export type LossesCashbackQualifyCondition = z.infer<typeof LossesCashbackQualifyConditionSchema>;
+export type LossesCashbackQualifyCondition = z.infer<
+  typeof LossesCashbackQualifyConditionSchema
+>;
 export type QualifyCondition = z.infer<typeof QualifyConditionSchema>;
 
-export type DepositQualifyConditionEntity = z.infer<typeof DepositQualifyConditionEntitySchema>;
-export type BetQualifyConditionEntity = z.infer<typeof BetQualifyConditionEntitySchema>;
-export type LossesCashbackQualifyConditionEntity = z.infer<typeof LossesCashbackQualifyConditionEntitySchema>;
-export type QualifyConditionEntity = z.infer<typeof QualifyConditionEntitySchema>;
-export type QualifyConditionLinkedReward = z.infer<typeof QualifyConditionLinkedRewardSchema>;
-export type QualifyConditionTrackingStats = z.infer<typeof QualifyConditionTrackingStatsSchema>;
+export type DepositQualifyConditionEntity = z.infer<
+  typeof DepositQualifyConditionEntitySchema
+>;
+export type BetQualifyConditionEntity = z.infer<
+  typeof BetQualifyConditionEntitySchema
+>;
+export type LossesCashbackQualifyConditionEntity = z.infer<
+  typeof LossesCashbackQualifyConditionEntitySchema
+>;
+export type QualifyConditionEntity = z.infer<
+  typeof QualifyConditionEntitySchema
+>;
+export type QualifyConditionLinkedReward = z.infer<
+  typeof QualifyConditionLinkedRewardSchema
+>;
+export type QualifyConditionTrackingStats = z.infer<
+  typeof QualifyConditionTrackingStatsSchema
+>;
 export type QualifyConditionTrackingSummary = z.infer<
   typeof QualifyConditionTrackingSummarySchema
 >;
 export type CreateQualifyConditionForRewardInput = z.infer<
   typeof CreateQualifyConditionForRewardInputSchema
 >;
-export type UpdateQualifyConditionInput = z.infer<typeof UpdateQualifyConditionInputSchema>;
-export type QualifyConditionListInput = z.infer<typeof QualifyConditionListInputSchema>;
-
+export type UpdateQualifyConditionInput = z.infer<
+  typeof UpdateQualifyConditionInputSchema
+>;
+export type QualifyConditionListInput = z.infer<
+  typeof QualifyConditionListInputSchema
+>;

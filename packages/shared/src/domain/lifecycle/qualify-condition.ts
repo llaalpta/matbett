@@ -5,15 +5,15 @@ import {
   type QualifyConditionStatus,
   type QualifyConditionType,
   type RewardStatus,
-} from '../../options';
+} from "../../options";
 
 import type {
   LifecycleActionPolicy,
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from './types';
-import type { TimeframeEvaluation } from './timeframe';
+} from "./types";
+import type { TimeframeEvaluation } from "./timeframe";
 
 export type QualifyConditionParentContext = {
   rewardStatus?: RewardStatus | string;
@@ -45,8 +45,8 @@ export type QualifyConditionLifecyclePolicy = {
   depositEntry: LifecycleActionPolicy;
 };
 
-const qcTrackableStatuses = new Set<QualifyConditionStatus>(['PENDING', 'QUALIFYING']);
-type ParentConsistencyReasonTarget = 'structure' | 'status';
+const qcTrackableStatuses = new Set<string>(["PENDING", "QUALIFYING"]);
+type ParentConsistencyReasonTarget = "structure" | "status";
 
 function dedupeReasons(reasons: LifecycleReason[]): LifecycleReason[] {
   const seen = new Set<string>();
@@ -60,20 +60,28 @@ function dedupeReasons(reasons: LifecycleReason[]): LifecycleReason[] {
   });
 }
 
-function isStructureOpenPromotionStatus(status: PromotionStatus | string | undefined) {
-  return status === undefined || status === 'NOT_STARTED' || status === 'ACTIVE';
+function isStructureOpenPromotionStatus(
+  status: PromotionStatus | string | undefined,
+) {
+  return (
+    status === undefined || status === "NOT_STARTED" || status === "ACTIVE"
+  );
 }
 
 function isStructureOpenPhaseStatus(status: PhaseStatus | string | undefined) {
-  return status === undefined || status === 'NOT_STARTED' || status === 'ACTIVE';
+  return (
+    status === undefined || status === "NOT_STARTED" || status === "ACTIVE"
+  );
 }
 
-function isRuntimeOpenPromotionStatus(status: PromotionStatus | string | undefined) {
-  return status === undefined || status === 'ACTIVE';
+function isRuntimeOpenPromotionStatus(
+  status: PromotionStatus | string | undefined,
+) {
+  return status === undefined || status === "ACTIVE";
 }
 
 function isRuntimeOpenPhaseStatus(status: PhaseStatus | string | undefined) {
-  return status === undefined || status === 'ACTIVE';
+  return status === undefined || status === "ACTIVE";
 }
 
 function resolveParents(input: QualifyConditionLifecyclePolicyInput) {
@@ -85,31 +93,30 @@ function getParentConsistencyReasons(
   target: ParentConsistencyReasonTarget,
 ): LifecycleReason[] {
   const reasons: LifecycleReason[] = [];
-  const blockedTarget =
-    target === 'status' ? 'el estado' : 'la definición';
+  const blockedTarget = target === "status" ? "el estado" : "la definición";
 
   for (const parent of parents) {
     if (!isStructureOpenPromotionStatus(parent.promotionStatus)) {
       reasons.push({
-        code: 'promotion_not_open',
-        message:
-          `La promoción padre ya no está en un estado abierto; ${blockedTarget} de la condición no se puede modificar.`,
+        code: "promotion_not_open",
+        message: `La promoción padre ya no está en un estado abierto; ${blockedTarget} de la condición no se puede modificar.`,
       });
     }
 
     if (!isStructureOpenPhaseStatus(parent.phaseStatus)) {
       reasons.push({
-        code: 'phase_not_open',
-        message:
-          `La fase padre ya no está en un estado abierto; ${blockedTarget} de la condición no se puede modificar.`,
+        code: "phase_not_open",
+        message: `La fase padre ya no está en un estado abierto; ${blockedTarget} de la condición no se puede modificar.`,
       });
     }
 
-    if (parent.rewardStatus !== undefined && parent.rewardStatus !== 'QUALIFYING') {
+    if (
+      parent.rewardStatus !== undefined &&
+      parent.rewardStatus !== "QUALIFYING"
+    ) {
       reasons.push({
-        code: 'reward_not_qualifying',
-        message:
-          `La recompensa asociada ya no está calificando; ${blockedTarget} de la condición no se puede modificar.`,
+        code: "reward_not_qualifying",
+        message: `La recompensa asociada ya no está calificando; ${blockedTarget} de la condición no se puede modificar.`,
       });
     }
   }
@@ -125,50 +132,52 @@ function getTrackingActionReasons(
 
   if (!input.isPersisted) {
     reasons.push({
-      code: 'condition_not_persisted',
+      code: "condition_not_persisted",
       message:
-        'Guarda la condición de calificación primero para poder registrar acciones de tracking desde su contexto.',
+        "Guarda la condición de calificación primero para poder registrar acciones de tracking desde su contexto.",
     });
   }
 
-  if (!qcTrackableStatuses.has((input.conditionStatus ?? '') as QualifyConditionStatus)) {
+  if (!qcTrackableStatuses.has(input.conditionStatus ?? "")) {
     reasons.push({
-      code: 'condition_not_trackable',
+      code: "condition_not_trackable",
       message:
-        'Solo se pueden registrar acciones de tracking cuando la condición de calificación está Pendiente o Calificando.',
+        "Solo se pueden registrar acciones de tracking cuando la condición de calificación está Pendiente o Calificando.",
     });
   }
 
   if (parents.length === 0) {
     reasons.push({
-      code: 'missing_parent_context',
+      code: "missing_parent_context",
       message:
-        'No hay una recompensa activa asociada a esta condición de calificación para registrar tracking contextual.',
+        "No hay una recompensa activa asociada a esta condición de calificación para registrar tracking contextual.",
     });
   }
 
   for (const parent of parents) {
-    if (parent.rewardStatus !== undefined && parent.rewardStatus !== 'QUALIFYING') {
+    if (
+      parent.rewardStatus !== undefined &&
+      parent.rewardStatus !== "QUALIFYING"
+    ) {
       reasons.push({
-        code: 'reward_not_qualifying',
-        message:
-          'La recompensa asociada ya no está en fase de calificación.',
+        code: "reward_not_qualifying",
+        message: "La recompensa asociada ya no está en fase de calificación.",
       });
     }
 
     if (!isRuntimeOpenPromotionStatus(parent.promotionStatus)) {
       reasons.push({
-        code: 'promotion_not_active',
+        code: "promotion_not_active",
         message:
-          'La promoción debe estar activa para registrar tracking sobre esta condición de calificación.',
+          "La promoción debe estar activa para registrar tracking sobre esta condición de calificación.",
       });
     }
 
     if (!isRuntimeOpenPhaseStatus(parent.phaseStatus)) {
       reasons.push({
-        code: 'phase_not_active',
+        code: "phase_not_active",
         message:
-          'La fase debe estar activa para registrar tracking sobre esta condición de calificación.',
+          "La fase debe estar activa para registrar tracking sobre esta condición de calificación.",
       });
     }
   }
@@ -180,34 +189,36 @@ function buildQualifyConditionWarnings(
   input: QualifyConditionLifecyclePolicyInput,
 ): LifecycleWarning[] {
   const warnings: LifecycleWarning[] = [];
-  const isTerminal = input.isTerminalForWarnings ??
-    (
-      input.conditionStatus === 'FULFILLED' ||
-      input.conditionStatus === 'FAILED' ||
-      input.conditionStatus === 'EXPIRED'
-    );
+  const isTerminal =
+    input.isTerminalForWarnings ??
+    (input.conditionStatus === "FULFILLED" ||
+      input.conditionStatus === "FAILED" ||
+      input.conditionStatus === "EXPIRED");
 
   if (input.noRetriesRemaining && !isTerminal) {
     warnings.push({
-      code: 'no_retries_remaining',
+      code: "no_retries_remaining",
       message:
-        'La condición de calificación ya no tiene reintentos disponibles, pero su estado sigue abierto.',
+        "La condición de calificación ya no tiene reintentos disponibles, pero su estado sigue abierto.",
     });
   }
 
-  if (input.timeframeState?.state === 'after_end' && !isTerminal) {
+  if (input.timeframeState?.state === "after_end" && !isTerminal) {
     warnings.push({
-      code: 'outside_qualification_timeframe',
+      code: "outside_qualification_timeframe",
       message:
-        'La condición de calificación está fuera de su periodo de calificación, pero su estado sigue abierto.',
+        "La condición de calificación está fuera de su periodo de calificación, pero su estado sigue abierto.",
     });
   }
 
-  if (input.timeframeState?.state === 'before_start' && input.conditionStatus === 'QUALIFYING') {
+  if (
+    input.timeframeState?.state === "before_start" &&
+    input.conditionStatus === "QUALIFYING"
+  ) {
     warnings.push({
-      code: 'qualification_before_start',
+      code: "qualification_before_start",
       message:
-        'La condición de calificación figura Calificando antes del inicio de su periodo de calificación.',
+        "La condición de calificación figura Calificando antes del inicio de su periodo de calificación.",
     });
   }
 
@@ -219,21 +230,21 @@ export function getQualifyConditionLifecyclePolicy(
 ): QualifyConditionLifecyclePolicy {
   const parents = resolveParents(input);
   const statusReasons = input.isPersisted
-    ? getParentConsistencyReasons(parents, 'status')
+    ? getParentConsistencyReasons(parents, "status")
     : [];
   const structureReasons: LifecycleReason[] = input.isPersisted
-    ? getParentConsistencyReasons(parents, 'structure')
+    ? getParentConsistencyReasons(parents, "structure")
     : [];
 
   if (
     input.isPersisted &&
     input.conditionStatus !== undefined &&
-    !qcTrackableStatuses.has(input.conditionStatus as QualifyConditionStatus)
+    !qcTrackableStatuses.has(input.conditionStatus)
   ) {
     structureReasons.push({
-      code: 'condition_not_open',
+      code: "condition_not_open",
       message:
-        'La definición solo se puede modificar mientras la condición está Pendiente o Calificando.',
+        "La definición solo se puede modificar mientras la condición está Pendiente o Calificando.",
     });
   }
 
@@ -251,8 +262,8 @@ export function getQualifyConditionLifecyclePolicy(
 
   const trackingReasons = getTrackingActionReasons(input, parents);
   const supportsBetRegistration =
-    input.conditionType === 'BET' || input.conditionType === 'LOSSES_CASHBACK';
-  const supportsDepositRegistration = input.conditionType === 'DEPOSIT';
+    input.conditionType === "BET" || input.conditionType === "LOSSES_CASHBACK";
+  const supportsDepositRegistration = input.conditionType === "DEPOSIT";
 
   return {
     canEditStructure: mergedStructureReasons.length === 0,

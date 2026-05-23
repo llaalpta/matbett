@@ -4,18 +4,20 @@ import {
   type PromotionStatus,
   type QualifyConditionStatus,
   type RewardStatus,
-} from '../../options';
+} from "../../options";
 
 import type {
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from './types';
-import type { TimeframeEvaluation } from './timeframe';
+} from "./types";
+import type { TimeframeEvaluation } from "./timeframe";
 
 export type PhaseLifecycleRewardContext = {
   rewardStatus?: RewardStatus | string;
-  qualifyConditionStatuses?: Array<QualifyConditionStatus | string | null | undefined>;
+  qualifyConditionStatuses?: Array<
+    QualifyConditionStatus | string | null | undefined
+  >;
 };
 
 export type PhaseLifecyclePolicyInput = {
@@ -35,13 +37,13 @@ export type PhaseLifecyclePolicy = {
   warnings: LifecycleWarning[];
 };
 
-const promotionOpenStatuses = new Set<PromotionStatus>(['NOT_STARTED', 'ACTIVE']);
-const rewardOpenStatuses = new Set<RewardStatus>([
-  'QUALIFYING',
-  'PENDING_TO_CLAIM',
-  'CLAIMED',
-  'RECEIVED',
-  'IN_USE',
+const promotionOpenStatuses = new Set<string>(["NOT_STARTED", "ACTIVE"]);
+const rewardOpenStatuses = new Set<string>([
+  "QUALIFYING",
+  "PENDING_TO_CLAIM",
+  "CLAIMED",
+  "RECEIVED",
+  "IN_USE",
 ]);
 
 function dedupeReasons(reasons: LifecycleReason[]) {
@@ -56,25 +58,29 @@ function dedupeReasons(reasons: LifecycleReason[]) {
   });
 }
 
-function isPromotionStructurallyOpen(status: PromotionStatus | string | undefined) {
-  return status === undefined || promotionOpenStatuses.has(status as PromotionStatus);
+function isPromotionStructurallyOpen(
+  status: PromotionStatus | string | undefined,
+) {
+  return status === undefined || promotionOpenStatuses.has(status);
 }
 
-function hasOpenRewards(rewards: PhaseLifecyclePolicyInput['rewards']) {
+function hasOpenRewards(rewards: PhaseLifecyclePolicyInput["rewards"]) {
   return (rewards ?? []).some((reward) =>
-    rewardOpenStatuses.has((reward.rewardStatus ?? '') as RewardStatus),
+    rewardOpenStatuses.has(reward.rewardStatus ?? ""),
   );
 }
 
-function hasAnyReward(rewards: PhaseLifecyclePolicyInput['rewards']) {
+function hasAnyReward(rewards: PhaseLifecyclePolicyInput["rewards"]) {
   return (rewards ?? []).length > 0;
 }
 
-function areRewardsInitial(rewards: PhaseLifecyclePolicyInput['rewards']) {
+function areRewardsInitial(rewards: PhaseLifecyclePolicyInput["rewards"]) {
   return (rewards ?? []).every(
     (reward) =>
-      reward.rewardStatus === 'QUALIFYING' &&
-      (reward.qualifyConditionStatuses ?? []).every((status) => status === 'PENDING'),
+      reward.rewardStatus === "QUALIFYING" &&
+      (reward.qualifyConditionStatuses ?? []).every(
+        (status) => status === "PENDING",
+      ),
   );
 }
 
@@ -85,53 +91,54 @@ function buildPhaseStatusOptionReasons(
   const reasons: LifecycleReason[] = [];
   const hasRewards = hasAnyReward(input.rewards);
 
-  if (status !== 'NOT_STARTED' && !hasRewards) {
+  if (status !== "NOT_STARTED" && !hasRewards) {
     reasons.push({
-      code: 'no_rewards',
+      code: "no_rewards",
       message:
-        'La fase sin recompensas solo puede permanecer en estado No iniciada.',
+        "La fase sin recompensas solo puede permanecer en estado No iniciada.",
     });
   }
 
   switch (status) {
-    case 'NOT_STARTED':
+    case "NOT_STARTED":
       if (!isPromotionStructurallyOpen(input.promotionStatus)) {
         reasons.push({
-          code: 'promotion_not_open',
+          code: "promotion_not_open",
           message:
-            'La promoción padre debe estar abierta para volver la fase a No iniciada.',
+            "La promoción padre debe estar abierta para volver la fase a No iniciada.",
         });
       }
       if (!areRewardsInitial(input.rewards)) {
         reasons.push({
-          code: 'reward_tree_not_initial',
+          code: "reward_tree_not_initial",
           message:
-            'Todas las recompensas deben estar en Calificando y sus condiciones de calificación en Pendiente para volver la fase a No iniciada.',
+            "Todas las recompensas deben estar en Calificando y sus condiciones de calificación en Pendiente para volver la fase a No iniciada.",
         });
       }
       break;
-    case 'ACTIVE':
-      if (input.promotionStatus !== 'ACTIVE') {
+    case "ACTIVE":
+      if (input.promotionStatus !== "ACTIVE") {
         reasons.push({
-          code: 'promotion_not_active',
-          message: 'La promoción padre debe estar Activa para activar esta fase.',
+          code: "promotion_not_active",
+          message:
+            "La promoción padre debe estar Activa para activar esta fase.",
         });
       }
       if (!hasOpenRewards(input.rewards)) {
         reasons.push({
-          code: 'no_open_rewards',
+          code: "no_open_rewards",
           message:
-            'La fase solo puede estar Activa si al menos una recompensa hija sigue abierta.',
+            "La fase solo puede estar Activa si al menos una recompensa hija sigue abierta.",
         });
       }
       break;
-    case 'COMPLETED':
-    case 'EXPIRED':
+    case "COMPLETED":
+    case "EXPIRED":
       if (hasOpenRewards(input.rewards)) {
         reasons.push({
-          code: 'open_rewards_present',
+          code: "open_rewards_present",
           message:
-            'La fase no puede cerrarse mientras tenga recompensas en estados abiertos.',
+            "La fase no puede cerrarse mientras tenga recompensas en estados abiertos.",
         });
       }
       break;
@@ -142,25 +149,30 @@ function buildPhaseStatusOptionReasons(
   return dedupeReasons(reasons);
 }
 
-function buildPhaseWarnings(input: PhaseLifecyclePolicyInput): LifecycleWarning[] {
+function buildPhaseWarnings(
+  input: PhaseLifecyclePolicyInput,
+): LifecycleWarning[] {
   const warnings: LifecycleWarning[] = [];
   const isTerminal =
     input.isTerminalForWarnings ??
-    (input.phaseStatus === 'COMPLETED' || input.phaseStatus === 'EXPIRED');
+    (input.phaseStatus === "COMPLETED" || input.phaseStatus === "EXPIRED");
 
-  if (input.timeframeState?.state === 'after_end' && !isTerminal) {
+  if (input.timeframeState?.state === "after_end" && !isTerminal) {
     warnings.push({
-      code: 'outside_phase_timeframe',
+      code: "outside_phase_timeframe",
       message:
-        'La fase está fuera de su periodo configurado, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.',
+        "La fase está fuera de su periodo configurado, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.",
     });
   }
 
-  if (input.timeframeState?.state === 'before_start' && input.phaseStatus === 'ACTIVE') {
+  if (
+    input.timeframeState?.state === "before_start" &&
+    input.phaseStatus === "ACTIVE"
+  ) {
     warnings.push({
-      code: 'phase_active_before_start',
+      code: "phase_active_before_start",
       message:
-        'La fase figura Activa antes del inicio de su periodo configurado. Revisa si debes actualizar manualmente el estado.',
+        "La fase figura Activa antes del inicio de su periodo configurado. Revisa si debes actualizar manualmente el estado.",
     });
   }
 
@@ -175,17 +187,17 @@ export function getPhaseLifecyclePolicy(
   if (input.isPersisted) {
     if (!isPromotionStructurallyOpen(input.promotionStatus)) {
       structureReasons.push({
-        code: 'promotion_not_open',
+        code: "promotion_not_open",
         message:
-          'La promoción ya no está en una fase editable; la configuración de la fase no se puede modificar.',
+          "La promoción ya no está en una fase editable; la configuración de la fase no se puede modificar.",
       });
     }
 
-    if (input.phaseStatus !== 'NOT_STARTED' && input.phaseStatus !== 'ACTIVE') {
+    if (input.phaseStatus !== "NOT_STARTED" && input.phaseStatus !== "ACTIVE") {
       structureReasons.push({
-        code: 'phase_not_open',
+        code: "phase_not_open",
         message:
-          'La configuración solo se puede editar mientras la fase está No iniciada o Activa.',
+          "La configuración solo se puede editar mientras la fase está No iniciada o Activa.",
       });
     }
   }

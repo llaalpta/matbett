@@ -20,10 +20,7 @@ export const useReward = (id: string | undefined) => {
   const trpc = useTRPC();
 
   return useQuery({
-    ...trpc.reward.getById.queryOptions(
-      { id: id! },
-      { enabled: Boolean(id) }
-    ),
+    ...trpc.reward.getById.queryOptions({ id: id! }, { enabled: Boolean(id) }),
   });
 };
 
@@ -89,7 +86,9 @@ export const useUpdateReward = () => {
           queryKey: trpc.reward.getById.queryKey({ id: variables.id }),
         });
         queryClient.invalidateQueries({
-          queryKey: trpc.reward.getRelatedTracking.queryKey({ id: variables.id }),
+          queryKey: trpc.reward.getRelatedTracking.queryKey({
+            id: variables.id,
+          }),
         });
         queryClient.setQueryData(
           trpc.reward.getById.queryKey({ id: variables.id }),

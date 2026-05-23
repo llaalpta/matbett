@@ -55,11 +55,11 @@ function SinglePhaseRewardsSection({
     rewards: phaseRewards,
   });
   const canAddReward =
-    Boolean(promotionId && phaseServerData?.id) && phaseAccess.isStructureEditable;
-  const addRewardDisabledReason =
-    !phaseServerData?.id
-      ? "Guarda la promoción primero para añadir recompensas."
-      : phaseAccess.structureLockedReason;
+    Boolean(promotionId && phaseServerData?.id) &&
+    phaseAccess.isStructureEditable;
+  const addRewardDisabledReason = !phaseServerData?.id
+    ? "Guarda la promoción primero para añadir recompensas."
+    : phaseAccess.structureLockedReason;
 
   return (
     <div className="space-y-3">
@@ -123,15 +123,13 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
     PromotionFormData["cardinality"] | null
   >(null);
 
-  const handleSinglePhaseChange = (
-    value: PromotionFormData["cardinality"]
-  ) => {
-      if (value === "SINGLE" && !isSinglePhase && hasDataInAdditionalPhases()) {
-        pendingSinglePhaseValueRef.current = value;
-        setShowConfirmDialog(true);
-        return;
-      }
-      handleCardinalityChange(value);
+  const handleSinglePhaseChange = (value: PromotionFormData["cardinality"]) => {
+    if (value === "SINGLE" && !isSinglePhase && hasDataInAdditionalPhases()) {
+      pendingSinglePhaseValueRef.current = value;
+      setShowConfirmDialog(true);
+      return;
+    }
+    handleCardinalityChange(value);
   };
 
   const handleConfirmToggle = () => {
@@ -205,7 +203,12 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <TypographyH2>Fases de la promoción</TypographyH2>
-            <Button type="button" variant="outline" size="sm" onClick={addPhase}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addPhase}
+            >
               + Añadir fase
             </Button>
           </div>
@@ -216,9 +219,7 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
                 <PhaseForm
                   phaseIndex={index}
                   onRemove={
-                    canRemovePhase(index)
-                      ? () => removePhase(index)
-                      : undefined
+                    canRemovePhase(index) ? () => removePhase(index) : undefined
                   }
                   removeDisabledReason={getPhaseRemoveDisabledReason(index)}
                   anchorCatalog={anchorCatalog}
@@ -251,7 +252,6 @@ const PromotionFormContent: React.FC<PromotionFormProps> = ({
         cancelText="Cancelar"
         onConfirm={handleConfirmToggle}
       />
-
     </form>
   );
 };

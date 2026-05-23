@@ -3,11 +3,11 @@
  * Configura tRPC y exporta helpers para crear routers y procedures
  */
 
-import { initTRPC } from '@trpc/server';
-import { ZodError } from 'zod';
-import superjson from 'superjson';
+import { initTRPC } from "@trpc/server";
+import { ZodError } from "zod";
+import superjson from "superjson";
 
-import { Context } from './context';
+import { Context } from "./context";
 
 /**
  * Inicializa tRPC con el contexto
@@ -22,7 +22,8 @@ const t = initTRPC.context<Context>().create({
       ...shape,
       data: {
         ...shape.data,
-        zodError: error.cause instanceof ZodError ? error.cause.flatten() : null,
+        zodError:
+          error.cause instanceof ZodError ? error.cause.flatten() : null,
       },
     };
   },
@@ -48,9 +49,9 @@ export const loggerMiddleware = middleware(async (opts) => {
 
   if (result.ok) {
     // eslint-disable-next-line no-console
-    console.log('✅ tRPC OK', meta);
+    console.log("✅ tRPC OK", meta);
   } else {
-    console.error('❌ tRPC ERROR', meta, result.error);
+    console.error("❌ tRPC ERROR", meta, result.error);
   }
 
   return result;

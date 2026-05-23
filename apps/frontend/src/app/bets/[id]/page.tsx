@@ -91,7 +91,7 @@ export default function EditBetPage() {
   }
 
   return (
-    <PageContent>
+    <PageContent reserveActionBar>
       <PageHeader
         eyebrow="Operaciones de apuestas"
         title="Editar operación de apuestas"
@@ -110,6 +110,7 @@ export default function EditBetPage() {
         mode="edit"
         initialData={batch}
         onSubmit={handleSubmit}
+        onDiscard={() => router.push(`/bets/batches/${batchId}`)}
         isLoading={updateBetBatch.isPending}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}

@@ -63,7 +63,9 @@ export default function RewardDetailPage() {
 
       <section className="space-y-3">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold">Definición y condiciones de uso</h2>
+          <h2 className="text-base font-semibold">
+            Definición y condiciones de uso
+          </h2>
         </div>
         <RewardStandaloneForm rewardId={rewardId} />
       </section>

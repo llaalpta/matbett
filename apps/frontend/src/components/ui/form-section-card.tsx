@@ -37,10 +37,11 @@ type FormAccessNoticeProps = {
 };
 
 const isFormAccessNoticeItem = (
-  item: FormAccessNoticeItem | null | undefined | false,
+  item: FormAccessNoticeItem | null | undefined | false
 ): item is FormAccessNoticeItem => Boolean(item);
 
-const missingAccessReasonFallback = "No se puede modificar con el estado actual.";
+const missingAccessReasonFallback =
+  "No se puede modificar con el estado actual.";
 
 function resolveAccessReason(reason: string | undefined) {
   if (reason?.trim()) {
@@ -74,7 +75,7 @@ function SectionAccessBadge({ accessState }: { accessState: FormAccessState }) {
         <button
           type="button"
           aria-label={label}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 w-7 items-center justify-center rounded-md"
         >
           <LockKeyhole className="h-3.5 w-3.5" />
         </button>
@@ -102,7 +103,7 @@ export function FormAccessNotice({ items, className }: FormAccessNoticeProps) {
     <div
       className={cn(
         "border-warning bg-warning/10 text-warning-foreground flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2 text-xs",
-        className,
+        className
       )}
     >
       {visibleItems.map((item) => {
@@ -140,12 +141,16 @@ export function FormSectionCard({
     ) : null;
 
   return (
-    <section className={cn("overflow-hidden rounded-lg border bg-card", className)}>
-      <div className="flex flex-col gap-2 border-b bg-muted/20 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+    <section
+      className={cn("bg-card overflow-hidden rounded-lg border", className)}
+    >
+      <div className="bg-muted/20 flex flex-col gap-2 border-b px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold">{title}</h3>
           {description ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+            <p className="text-muted-foreground mt-0.5 text-xs">
+              {description}
+            </p>
           ) : null}
         </div>
         {headerAction}

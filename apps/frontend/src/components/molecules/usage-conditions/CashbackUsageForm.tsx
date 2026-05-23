@@ -12,7 +12,10 @@ import {
   BetTextRestrictionsFields,
   type BetRestrictionsPaths,
 } from "@/components/molecules/BetRestrictionsBlock";
-import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
+import {
+  TimeframeForm,
+  type TimeframePaths,
+} from "@/components/molecules/TimeframeForm";
 
 export interface CashbackUsageFormPaths<T extends FieldValues>
   extends BetRestrictionsPaths<T> {
@@ -97,4 +100,3 @@ export function CashbackUsageForm<T extends FieldValues>({
     </div>
   );
 }
-

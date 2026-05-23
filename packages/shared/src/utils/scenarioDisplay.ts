@@ -5,12 +5,21 @@ import {
   hedgeAdjustmentTypeOptions,
   hedgeModeOptions,
   strategyTypeOptions,
-  getLabel,
 } from "../options";
 
-export function getScenarioNaturalLabel(
-  scenarioId: ScenarioId
-): {
+type LabelOption = {
+  label: string;
+  value: string;
+};
+
+function getStringLabel(
+  options: readonly LabelOption[],
+  value: string,
+): string {
+  return options.find((option) => option.value === value)?.label ?? value;
+}
+
+export function getScenarioNaturalLabel(scenarioId: ScenarioId): {
   primary: string;
   secondary: string;
 } {
@@ -19,22 +28,19 @@ export function getScenarioNaturalLabel(
   const lineModeLabel =
     descriptor.lineMode === "SINGLE"
       ? "Apuesta simple"
-      : getLabel(
-          betLineModeOptions,
-          descriptor.lineMode as (typeof betLineModeOptions)[number]["value"]
-        );
-  const strategyLabel = getLabel(
+      : getStringLabel(betLineModeOptions, descriptor.lineMode);
+  const strategyLabel = getStringLabel(
     strategyTypeOptions,
-    descriptor.strategyType as (typeof strategyTypeOptions)[number]["value"]
+    descriptor.strategyType,
   ).toLowerCase();
-  const modeLabel = getLabel(
+  const modeLabel = getStringLabel(
     hedgeModeOptions,
-    descriptor.mode as (typeof hedgeModeOptions)[number]["value"]
+    descriptor.mode,
   ).toLowerCase();
   const adjustmentLabel = descriptor.hedgeAdjustmentType
-    ? ` · ${getLabel(
+    ? ` · ${getStringLabel(
         hedgeAdjustmentTypeOptions,
-        descriptor.hedgeAdjustmentType as (typeof hedgeAdjustmentTypeOptions)[number]["value"]
+        descriptor.hedgeAdjustmentType,
       ).toLowerCase()}`
     : "";
 
@@ -43,7 +49,7 @@ export function getScenarioNaturalLabel(
       ? "Generar freebet"
       : descriptor.promoAction === "USE_FREEBET"
         ? "Usar freebet"
-        : "Sin promo";
+        : "Sin promoción";
 
   return {
     primary: `${lineModeLabel} · ${strategyLabel} ${modeLabel}${adjustmentLabel}`,

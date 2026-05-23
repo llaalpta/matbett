@@ -2,21 +2,23 @@
  * Deposit Schema
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 import {
   BookmakerAccountTypeSchema,
   DepositParticipationRoleSchema,
   RewardTypeSchema,
-} from './enums';
-import { PaginationInputSchema, FilterValueSchema } from './pagination.schema';
+} from "./enums";
+import { PaginationInputSchema, FilterValueSchema } from "./pagination.schema";
 
 // =============================================
 // BASE SCHEMA
 // =============================================
 
 const DepositCoreSchema = z.object({
-  bookmakerAccountId: z.string().min(1, 'Selecciona una cuenta para el depósito'),
-  amount: z.number().min(0.01, 'El monto debe ser mayor a 0'),
+  bookmakerAccountId: z
+    .string()
+    .min(1, "Selecciona una cuenta para el depósito"),
+  amount: z.number().min(0.01, "El monto debe ser mayor a 0"),
   date: z.date(),
   code: z.string().nullish(),
 });
@@ -69,7 +71,9 @@ export const DepositListInputSchema = PaginationInputSchema.extend({
   bookmakerAccountId: z.string().optional(),
   qualifyConditionId: z.string().optional(),
   // Filtros genéricos de columna (para compatibilidad con TanStack Table)
-  columnFilters: z.array(z.object({ id: z.string(), value: FilterValueSchema })).optional(),
+  columnFilters: z
+    .array(z.object({ id: z.string(), value: FilterValueSchema }))
+    .optional(),
   sorting: z.array(z.object({ id: z.string(), desc: z.boolean() })).optional(),
 });
 

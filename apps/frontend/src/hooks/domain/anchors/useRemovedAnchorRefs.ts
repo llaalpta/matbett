@@ -8,7 +8,10 @@ export function useRemovedAnchorRefs() {
   );
 
   const markRemoved = useCallback(
-    (entityType: "PROMOTION" | "PHASE" | "REWARD" | "QUALIFY_CONDITION", id?: string) => {
+    (
+      entityType: "PROMOTION" | "PHASE" | "REWARD" | "QUALIFY_CONDITION",
+      id?: string
+    ) => {
       if (!id) {
         return;
       }
@@ -22,7 +25,10 @@ export function useRemovedAnchorRefs() {
   );
 
   const unmarkRemoved = useCallback(
-    (entityType: "PROMOTION" | "PHASE" | "REWARD" | "QUALIFY_CONDITION", id?: string) => {
+    (
+      entityType: "PROMOTION" | "PHASE" | "REWARD" | "QUALIFY_CONDITION",
+      id?: string
+    ) => {
       if (!id) {
         return;
       }

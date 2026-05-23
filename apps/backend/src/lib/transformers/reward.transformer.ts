@@ -1,9 +1,5 @@
 import { Prisma } from '@prisma/client';
-import type {
-  Reward,
-  RewardEntity,
-  QualifyConditionEntity,
-} from '@matbett/shared';
+import type { Reward, RewardEntity, QualifyConditionEntity } from '@matbett/shared';
 import {
   RewardStatusSchema,
   RewardTypeSchema,
@@ -65,48 +61,54 @@ type PrismaQualifyConditionWithCounts = PrismaRewardQualifyCondition & {
   };
 };
 
-function getRewardStatusDate(status: string, dates: {
-  qualifyConditionsFulfilledAt?: Date | null;
-  claimedAt?: Date | null;
-  receivedAt?: Date | null;
-  useStartedAt?: Date | null;
-  useCompletedAt?: Date | null;
-  expiredAt?: Date | null;
-  createdAt: Date;
-}): Date {
+function getRewardStatusDate(
+  status: string,
+  dates: {
+    qualifyConditionsFulfilledAt?: Date | null;
+    claimedAt?: Date | null;
+    receivedAt?: Date | null;
+    useStartedAt?: Date | null;
+    useCompletedAt?: Date | null;
+    expiredAt?: Date | null;
+    createdAt: Date;
+  }
+): Date {
   switch (status) {
-    case "PENDING_TO_CLAIM":
+    case 'PENDING_TO_CLAIM':
       return dates.qualifyConditionsFulfilledAt ?? dates.createdAt;
-    case "CLAIMED":
+    case 'CLAIMED':
       return dates.claimedAt ?? dates.createdAt;
-    case "RECEIVED":
+    case 'RECEIVED':
       return dates.receivedAt ?? dates.createdAt;
-    case "IN_USE":
+    case 'IN_USE':
       return dates.useStartedAt ?? dates.createdAt;
-    case "USED":
+    case 'USED':
       return dates.useCompletedAt ?? dates.createdAt;
-    case "EXPIRED":
+    case 'EXPIRED':
       return dates.expiredAt ?? dates.createdAt;
     default:
       return dates.createdAt;
   }
 }
 
-function getQualifyConditionStatusDate(status: string, dates: {
-  startedAt?: Date | null;
-  qualifiedAt?: Date | null;
-  failedAt?: Date | null;
-  expiredAt?: Date | null;
-  createdAt: Date;
-}): Date {
+function getQualifyConditionStatusDate(
+  status: string,
+  dates: {
+    startedAt?: Date | null;
+    qualifiedAt?: Date | null;
+    failedAt?: Date | null;
+    expiredAt?: Date | null;
+    createdAt: Date;
+  }
+): Date {
   switch (status) {
-    case "QUALIFYING":
+    case 'QUALIFYING':
       return dates.startedAt ?? dates.createdAt;
-    case "FULFILLED":
+    case 'FULFILLED':
       return dates.qualifiedAt ?? dates.createdAt;
-    case "FAILED":
+    case 'FAILED':
       return dates.failedAt ?? dates.createdAt;
-    case "EXPIRED":
+    case 'EXPIRED':
       return dates.expiredAt ?? dates.createdAt;
     default:
       return dates.createdAt;
@@ -121,11 +123,13 @@ function buildTrackingSummary(condition: {
     depositParticipations?: number;
   };
   conditions: Prisma.JsonValue;
-}): {
-  current?: number;
-  target?: number;
-  label?: string;
-} | undefined {
+}):
+  | {
+      current?: number;
+      target?: number;
+      label?: string;
+    }
+  | undefined {
   const totalParticipations =
     (condition.trackingCounts?.betParticipations ?? 0) +
     (condition.trackingCounts?.depositParticipations ?? 0);
@@ -143,11 +147,12 @@ function buildTrackingSummary(condition: {
       ? BetQualifyTrackingSchema.safeParse(condition.trackingData)
       : null;
     const parsedConditions = BetConditionsSpecificSchema.safeParse(condition.conditions);
-    const target = parsedConditions.success && parsedConditions.data.allowRetries
-      ? parsedConditions.data.maxAttempts ?? undefined
-      : totalParticipations > 0
-        ? totalParticipations
-        : 1;
+    const target =
+      parsedConditions.success && parsedConditions.data.allowRetries
+        ? (parsedConditions.data.maxAttempts ?? undefined)
+        : totalParticipations > 0
+          ? totalParticipations
+          : 1;
 
     return {
       current: tracking?.success ? tracking.data.currentAttempts : totalParticipations,
@@ -162,8 +167,7 @@ function buildTrackingSummary(condition: {
   if (condition.type === 'LOSSES_CASHBACK') {
     return {
       current: totalParticipations,
-      label:
-        totalParticipations === 1 ? '1 apuesta' : `${totalParticipations} apuestas`,
+      label: totalParticipations === 1 ? '1 apuesta' : `${totalParticipations} apuestas`,
     };
   }
 
@@ -174,22 +178,32 @@ function buildTrackingSummary(condition: {
 function extractUsageConditions(
   usageConditions: Reward['usageConditions'] | null | undefined
 ): Prisma.InputJsonValue | Prisma.NullTypes.DbNull {
-  if (!usageConditions) {return Prisma.DbNull;}
+  if (!usageConditions) {
+    return Prisma.DbNull;
+  }
 
   switch (usageConditions.type) {
-    case 'FREEBET': return toInputJson(usageConditions);
-    case 'BET_BONUS_ROLLOVER': return toInputJson(usageConditions);
-    case 'BET_BONUS_NO_ROLLOVER': return toInputJson(usageConditions);
-    case 'CASHBACK_FREEBET': return toInputJson(usageConditions);
-    case 'ENHANCED_ODDS': return toInputJson(usageConditions);
-    case 'CASINO_SPINS': return toInputJson(usageConditions);
+    case 'FREEBET':
+      return toInputJson(usageConditions);
+    case 'BET_BONUS_ROLLOVER':
+      return toInputJson(usageConditions);
+    case 'BET_BONUS_NO_ROLLOVER':
+      return toInputJson(usageConditions);
+    case 'CASHBACK_FREEBET':
+      return toInputJson(usageConditions);
+    case 'ENHANCED_ODDS':
+      return toInputJson(usageConditions);
+    case 'CASINO_SPINS':
+      return toInputJson(usageConditions);
     default:
       throw new Error('[Transformer Error] Usage Condition Type not handled');
   }
 }
 
 // Helper para reconstruir entidad de condicion de calificacion
-export function toQualifyConditionEntity(prismaCondition: PrismaQualifyConditionWithCounts): QualifyConditionEntity {
+export function toQualifyConditionEntity(
+  prismaCondition: PrismaQualifyConditionWithCounts
+): QualifyConditionEntity {
   const timeframe = BoundedTimeframeSchema.parse(prismaCondition.timeframe);
   const hasRewards = (prismaCondition._count?.rewards ?? 0) > 0;
   const hasDeposits = (prismaCondition._count?.depositParticipations ?? 0) > 0;
@@ -198,7 +212,7 @@ export function toQualifyConditionEntity(prismaCondition: PrismaQualifyCondition
 
   const linkedRewards = (prismaCondition.rewards ?? []).map((reward) => {
     const phaseIndex = reward.phase.promotion.phases?.findIndex(
-      (phase) => phase.id === reward.phase.id,
+      (phase) => phase.id === reward.phase.id
     );
 
     return {
@@ -364,14 +378,12 @@ export function toRewardEntity(
           prismaReward.typeSpecificFields
         ),
         usageConditions: parseUsageConditionsByRewardType('FREEBET', usageConditionsData),
-        usageTracking
+        usageTracking,
       };
     }
     case 'BET_BONUS_ROLLOVER': {
       const usageTracking = prismaReward.usageTracking
-        ? BonusRolloverUsageTrackingSchema.parse(
-            prismaReward.usageTracking.usageData,
-          )
+        ? BonusRolloverUsageTrackingSchema.parse(prismaReward.usageTracking.usageData)
         : null;
       return {
         ...baseFields,
@@ -380,15 +392,16 @@ export function toRewardEntity(
           'BET_BONUS_ROLLOVER',
           prismaReward.typeSpecificFields
         ),
-        usageConditions: parseUsageConditionsByRewardType('BET_BONUS_ROLLOVER', usageConditionsData),
-        usageTracking
+        usageConditions: parseUsageConditionsByRewardType(
+          'BET_BONUS_ROLLOVER',
+          usageConditionsData
+        ),
+        usageTracking,
       };
     }
     case 'BET_BONUS_NO_ROLLOVER': {
       const usageTracking = prismaReward.usageTracking
-        ? BonusNoRolloverUsageTrackingSchema.parse(
-            prismaReward.usageTracking.usageData,
-          )
+        ? BonusNoRolloverUsageTrackingSchema.parse(prismaReward.usageTracking.usageData)
         : null;
       return {
         ...baseFields,
@@ -397,15 +410,16 @@ export function toRewardEntity(
           'BET_BONUS_NO_ROLLOVER',
           prismaReward.typeSpecificFields
         ),
-        usageConditions: parseUsageConditionsByRewardType('BET_BONUS_NO_ROLLOVER', usageConditionsData),
-        usageTracking
+        usageConditions: parseUsageConditionsByRewardType(
+          'BET_BONUS_NO_ROLLOVER',
+          usageConditionsData
+        ),
+        usageTracking,
       };
     }
     case 'CASHBACK_FREEBET': {
       const usageTracking = prismaReward.usageTracking
-        ? CashbackUsageTrackingSchema.parse(
-            prismaReward.usageTracking.usageData,
-          )
+        ? CashbackUsageTrackingSchema.parse(prismaReward.usageTracking.usageData)
         : null;
       return {
         ...baseFields,
@@ -415,14 +429,12 @@ export function toRewardEntity(
           prismaReward.typeSpecificFields
         ),
         usageConditions: parseUsageConditionsByRewardType('CASHBACK_FREEBET', usageConditionsData),
-        usageTracking
+        usageTracking,
       };
     }
     case 'ENHANCED_ODDS': {
       const usageTracking = prismaReward.usageTracking
-        ? EnhancedOddsUsageTrackingSchema.parse(
-            prismaReward.usageTracking.usageData,
-          )
+        ? EnhancedOddsUsageTrackingSchema.parse(prismaReward.usageTracking.usageData)
         : null;
       return {
         ...baseFields,
@@ -432,14 +444,12 @@ export function toRewardEntity(
           prismaReward.typeSpecificFields
         ),
         usageConditions: parseUsageConditionsByRewardType('ENHANCED_ODDS', usageConditionsData),
-        usageTracking
+        usageTracking,
       };
     }
     case 'CASINO_SPINS': {
       const usageTracking = prismaReward.usageTracking
-        ? CasinoSpinsUsageTrackingSchema.parse(
-            prismaReward.usageTracking.usageData,
-          )
+        ? CasinoSpinsUsageTrackingSchema.parse(prismaReward.usageTracking.usageData)
         : null;
       return {
         ...baseFields,
@@ -449,7 +459,7 @@ export function toRewardEntity(
           prismaReward.typeSpecificFields
         ),
         usageConditions: parseUsageConditionsByRewardType('CASINO_SPINS', usageConditionsData),
-        usageTracking
+        usageTracking,
       };
     }
     default:
@@ -460,15 +470,33 @@ export function toRewardEntity(
 export function toRewardUpdateInput(reward: Partial<Reward>): Prisma.RewardUpdateInput {
   const updateInput: Prisma.RewardUpdateInput = {};
 
-  if (reward.type !== undefined) {updateInput.type = reward.type;}
-  if (reward.value !== undefined) {updateInput.value = reward.value;}
-  if (reward.valueType !== undefined) {updateInput.valueType = reward.valueType;}
-  if (reward.activationMethod !== undefined) {updateInput.activationMethod = reward.activationMethod;}
-  if (reward.claimMethod !== undefined) {updateInput.claimMethod = reward.claimMethod;}
-  if (reward.activationRestrictions !== undefined) {updateInput.activationRestrictions = reward.activationRestrictions;}
-  if (reward.claimRestrictions !== undefined) {updateInput.claimRestrictions = reward.claimRestrictions;}
-  if (reward.withdrawalRestrictions !== undefined) {updateInput.withdrawalRestrictions = reward.withdrawalRestrictions;}
-  if (reward.status !== undefined) {updateInput.status = reward.status;}
+  if (reward.type !== undefined) {
+    updateInput.type = reward.type;
+  }
+  if (reward.value !== undefined) {
+    updateInput.value = reward.value;
+  }
+  if (reward.valueType !== undefined) {
+    updateInput.valueType = reward.valueType;
+  }
+  if (reward.activationMethod !== undefined) {
+    updateInput.activationMethod = reward.activationMethod;
+  }
+  if (reward.claimMethod !== undefined) {
+    updateInput.claimMethod = reward.claimMethod;
+  }
+  if (reward.activationRestrictions !== undefined) {
+    updateInput.activationRestrictions = reward.activationRestrictions;
+  }
+  if (reward.claimRestrictions !== undefined) {
+    updateInput.claimRestrictions = reward.claimRestrictions;
+  }
+  if (reward.withdrawalRestrictions !== undefined) {
+    updateInput.withdrawalRestrictions = reward.withdrawalRestrictions;
+  }
+  if (reward.status !== undefined) {
+    updateInput.status = reward.status;
+  }
 
   // typeSpecificFields
   if ('typeSpecificFields' in reward) {

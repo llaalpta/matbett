@@ -109,7 +109,9 @@ export function DateTimeField<
           );
 
           return (
-            <FormItem className={cn(className, disabled && "opacity-50")}>
+            <FormItem
+              className={cn("min-w-0", className, disabled && "opacity-50")}
+            >
               {label && (
                 <FormFieldLabel
                   label={label}
@@ -126,20 +128,22 @@ export function DateTimeField<
                       disabled={disabled}
                       data-visual-state={visualState}
                       className={cn(
-                        "w-full text-left font-normal transition-colors",
+                        "w-full max-w-full min-w-0 justify-start overflow-hidden text-left font-normal transition-colors",
                         size === "sm" ? "h-8 px-2 text-xs" : "pl-3 text-sm",
                         !validFieldDate && "text-muted-foreground/50",
                         // Aplicar estilos warning/error al botón trigger
-                        visualState === "warning" && "border-warning bg-warning/20 hover:bg-warning/30",
-                        visualState === "error" && "border-destructive bg-destructive/20 hover:bg-destructive/30"
+                        visualState === "warning" &&
+                          "border-warning bg-warning/20 hover:bg-warning/30",
+                        visualState === "error" &&
+                          "border-destructive bg-destructive/20 hover:bg-destructive/30"
                       )}
                     >
-                      {validFieldDate ? (
-                        format(validFieldDate, "MM/dd/yyyy HH:mm")
-                      ) : (
-                        <span>MM/DD/AAAA HH:mm</span>
-                      )}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      <span className="min-w-0 flex-1 truncate">
+                        {validFieldDate
+                          ? format(validFieldDate, "MM/dd/yyyy HH:mm")
+                          : "MM/DD/AAAA HH:mm"}
+                      </span>
+                      <CalendarIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
@@ -151,9 +155,9 @@ export function DateTimeField<
                       onSelect={handleDateSelect}
                       autoFocus
                     />
-                    <div className="flex flex-col sm:flex-row sm:h-[300px] divide-y sm:divide-y-0 sm:divide-x">
+                    <div className="flex flex-col divide-y sm:h-[300px] sm:flex-row sm:divide-x sm:divide-y-0">
                       <ScrollArea className="w-64 sm:w-auto">
-                        <div className="flex sm:flex-col p-2">
+                        <div className="flex p-2 sm:flex-col">
                           {Array.from({ length: 24 }, (_, i) => i)
                             .reverse()
                             .map((hour) => (
@@ -161,11 +165,12 @@ export function DateTimeField<
                                 key={hour}
                                 size="icon"
                                 variant={
-                                  validFieldDate && validFieldDate.getHours() === hour
+                                  validFieldDate &&
+                                  validFieldDate.getHours() === hour
                                     ? "default"
                                     : "ghost"
                                 }
-                                className="sm:w-full shrink-0 aspect-square"
+                                className="aspect-square shrink-0 sm:w-full"
                                 onClick={() =>
                                   handleTimeChange("hour", hour.toString())
                                 }
@@ -174,10 +179,13 @@ export function DateTimeField<
                               </Button>
                             ))}
                         </div>
-                        <ScrollBar orientation="horizontal" className="sm:hidden" />
+                        <ScrollBar
+                          orientation="horizontal"
+                          className="sm:hidden"
+                        />
                       </ScrollArea>
                       <ScrollArea className="w-64 sm:w-auto">
-                        <div className="flex sm:flex-col p-2">
+                        <div className="flex p-2 sm:flex-col">
                           {Array.from({ length: 12 }, (_, i) => i * 5).map(
                             (minute) => (
                               <Button
@@ -189,17 +197,20 @@ export function DateTimeField<
                                     ? "default"
                                     : "ghost"
                                 }
-                                className="sm:w-full shrink-0 aspect-square"
+                                className="aspect-square shrink-0 sm:w-full"
                                 onClick={() =>
                                   handleTimeChange("minute", minute.toString())
                                 }
                               >
-                                {minute.toString().padStart(2, '0')}
+                                {minute.toString().padStart(2, "0")}
                               </Button>
                             )
                           )}
                         </div>
-                        <ScrollBar orientation="horizontal" className="sm:hidden" />
+                        <ScrollBar
+                          orientation="horizontal"
+                          className="sm:hidden"
+                        />
                       </ScrollArea>
                     </div>
                   </div>

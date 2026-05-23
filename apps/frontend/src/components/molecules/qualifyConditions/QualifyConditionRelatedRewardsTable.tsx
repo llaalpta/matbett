@@ -53,13 +53,13 @@ export function QualifyConditionRelatedRewardsTable({
           const rewardLabel = getLabel(rewardTypeOptions, row.original.type);
 
           return (
-            <div className="min-w-[140px] max-w-[220px]">
+            <div className="max-w-[220px] min-w-[140px]">
               <div className="truncate font-medium" title={rewardLabel}>
                 {rewardLabel}
               </div>
               {promotionName ? (
                 <div
-                  className="truncate text-[11px] text-muted-foreground"
+                  className="text-muted-foreground truncate text-[11px]"
                   title={promotionName}
                 >
                   {promotionName}
@@ -77,7 +77,7 @@ export function QualifyConditionRelatedRewardsTable({
 
           return (
             <div
-              className="min-w-[70px] max-w-[140px] truncate tabular-nums"
+              className="max-w-[140px] min-w-[70px] truncate tabular-nums"
               title={phaseLabel}
             >
               {phaseLabel}
@@ -123,7 +123,10 @@ export function QualifyConditionRelatedRewardsTable({
               row.original.promotionStatus,
               getLabel(promotionStatusOptions, row.original.promotionStatus)
             )}
-            title={getLabel(promotionStatusOptions, row.original.promotionStatus)}
+            title={getLabel(
+              promotionStatusOptions,
+              row.original.promotionStatus
+            )}
           />
         ),
       },
@@ -155,8 +158,9 @@ export function QualifyConditionRelatedRewardsTable({
     <section className="space-y-3">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">Recompensas asociadas</h2>
-        <p className="text-sm text-muted-foreground">
-          Recompensas y estados padre que condicionan la edición o el tracking de esta condición.
+        <p className="text-muted-foreground text-sm">
+          Recompensas y estados padre que condicionan la edición o el tracking
+          de esta condición.
         </p>
       </div>
 

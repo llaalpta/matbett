@@ -99,7 +99,7 @@ export function SelectField<
           );
 
           return (
-            <FormItem className={className}>
+            <FormItem className={cn("min-w-0", className)}>
               {label && (
                 <FormFieldLabel
                   label={label}

@@ -84,7 +84,7 @@ export function RewardPromotionContextTable({
         header: "Promoción",
         cell: ({ row }) => (
           <div
-            className="min-w-[180px] max-w-[300px] truncate font-medium"
+            className="max-w-[300px] min-w-[180px] truncate font-medium"
             title={row.original.promotionName}
           >
             {row.original.promotionName}
@@ -96,7 +96,7 @@ export function RewardPromotionContextTable({
         header: "Fase",
         cell: ({ row }) => (
           <div
-            className="min-w-[70px] max-w-[150px] truncate tabular-nums"
+            className="max-w-[150px] min-w-[70px] truncate tabular-nums"
             title={row.original.phaseLabel}
           >
             {row.original.phaseLabel}
@@ -108,7 +108,7 @@ export function RewardPromotionContextTable({
         header: "Casa / cuenta",
         cell: ({ row }) => (
           <div
-            className="min-w-[150px] max-w-[240px] truncate"
+            className="max-w-[240px] min-w-[150px] truncate"
             title={row.original.accountLabel}
           >
             {row.original.accountLabel}
@@ -182,7 +182,7 @@ export function RewardPromotionContextTable({
     <section className="space-y-3">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">Contexto promocional</h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Promoción, fase y cuenta desde las que se gestiona esta recompensa.
         </p>
       </div>

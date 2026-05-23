@@ -46,17 +46,13 @@ export function ConfirmDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {description}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={handleCancel}>
             {cancelText}
           </Button>
-          <Button onClick={handleConfirm}>
-            {confirmText}
-          </Button>
+          <Button onClick={handleConfirm}>{confirmText}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

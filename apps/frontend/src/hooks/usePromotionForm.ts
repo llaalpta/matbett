@@ -4,7 +4,10 @@ import { useEffect, useMemo } from "react";
 import { useForm, UseFormReturn } from "react-hook-form";
 
 import type { PromotionFormData, PromotionServerModel } from "@/types/hooks";
-import { buildBoundedTimeframe, buildDefaultPromotion } from "@/utils/formDefaults";
+import {
+  buildBoundedTimeframe,
+  buildDefaultPromotion,
+} from "@/utils/formDefaults";
 
 export const normalizePromotionSubmitData = (
   data: PromotionFormData

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   BetLineModeSchema,
   BetParticipationKindSchema,
@@ -12,25 +12,25 @@ import {
   ScenarioIdSchema,
   StrategyKindSchema,
   StrategyTypeSchema,
-} from './enums';
+} from "./enums";
 import {
   getScenarioId,
   type ScenarioId as ScenarioIdValue,
   type ScenarioPromoAction,
   validateLegShapeByScenario,
-} from './bet-scenarios';
+} from "./bet-scenarios";
 import {
   PaginationInputSchema,
   createPaginatedResponseSchema,
-} from './pagination.schema';
+} from "./pagination.schema";
 
 const EntityIdSchema = z.string().min(1);
 const DutchingOptionsCountSchema = z.union([z.literal(2), z.literal(3)]);
-const DefaultLegRoleOrder = ['MAIN', 'HEDGE1', 'HEDGE2', 'HEDGE3'] as const;
+const DefaultLegRoleOrder = ["MAIN", "HEDGE1", "HEDGE2", "HEDGE3"] as const;
 const SupportedPromoActions: readonly ScenarioPromoAction[] = [
-  'NO_PROMO',
-  'GENERATE_FREEBET',
-  'USE_FREEBET',
+  "NO_PROMO",
+  "GENERATE_FREEBET",
+  "USE_FREEBET",
 ];
 
 // =============================================
@@ -59,11 +59,11 @@ export const EnhancedOddsSchema = z.object({
 // =============================================
 
 const NoStrategyContextSchema = z.object({
-  kind: z.literal('NONE'),
+  kind: z.literal("NONE"),
 });
 
 const HedgeStrategyContextSchemaBase = z.object({
-  kind: z.literal('HEDGE'),
+  kind: z.literal("HEDGE"),
   strategyType: StrategyTypeSchema,
   lineMode: BetLineModeSchema,
   mode: HedgeModeSchema,
@@ -72,15 +72,17 @@ const HedgeStrategyContextSchemaBase = z.object({
 });
 
 export const BetOperationContextSchema = z.object({
-  lineMode: BetLineModeSchema.default('SINGLE'),
+  lineMode: BetLineModeSchema.default("SINGLE"),
 });
 
-export const HedgeStrategyContextSchema = HedgeStrategyContextSchemaBase.superRefine(
-  validateStrategyContext,
-);
+export const HedgeStrategyContextSchema =
+  HedgeStrategyContextSchemaBase.superRefine(validateStrategyContext);
 
 export const StrategyContextSchema = z
-  .discriminatedUnion('kind', [NoStrategyContextSchema, HedgeStrategyContextSchemaBase])
+  .discriminatedUnion("kind", [
+    NoStrategyContextSchema,
+    HedgeStrategyContextSchemaBase,
+  ])
   .superRefine(validateStrategyContext);
 
 export const CreateCalculationTargetSchema = z.object({
@@ -117,7 +119,7 @@ const PromotionParticipationInputCommonSchema = z.object({
 
 const QualifyTrackingParticipationInputSchemaBase =
   PromotionParticipationInputCommonSchema.extend({
-    kind: z.literal('QUALIFY_TRACKING'),
+    kind: z.literal("QUALIFY_TRACKING"),
     qualifyConditionId: EntityIdSchema,
     rewardIds: z.array(EntityIdSchema).min(1),
     calculationRewardId: EntityIdSchema,
@@ -125,19 +127,23 @@ const QualifyTrackingParticipationInputSchemaBase =
 
 const RewardUsageParticipationInputSchemaBase =
   PromotionParticipationInputCommonSchema.extend({
-    kind: z.literal('REWARD_USAGE'),
+    kind: z.literal("REWARD_USAGE"),
     usageTrackingId: EntityIdSchema,
     rewardId: EntityIdSchema,
   });
 
 export const QualifyTrackingParticipationInputSchema =
-  QualifyTrackingParticipationInputSchemaBase.superRefine(validatePromotionParticipation);
+  QualifyTrackingParticipationInputSchemaBase.superRefine(
+    validatePromotionParticipation,
+  );
 
 export const RewardUsageParticipationInputSchema =
-  RewardUsageParticipationInputSchemaBase.superRefine(validatePromotionParticipation);
+  RewardUsageParticipationInputSchemaBase.superRefine(
+    validatePromotionParticipation,
+  );
 
 export const PromotionParticipationInputSchema = z
-  .discriminatedUnion('kind', [
+  .discriminatedUnion("kind", [
     QualifyTrackingParticipationInputSchemaBase,
     RewardUsageParticipationInputSchemaBase,
   ])
@@ -159,24 +165,26 @@ const PromotionParticipationEntityCommonSchema = z.object({
   contributesToTracking: z.boolean(),
 });
 
-export const QualifyTrackingParticipationSchema = BetParticipationEntityBaseSchema.extend({
-  ...PromotionParticipationEntityCommonSchema.shape,
-  kind: z.literal('QUALIFY_TRACKING'),
-  qualifyConditionId: EntityIdSchema,
-  rewardIds: z.array(EntityIdSchema).min(1),
-  calculationRewardId: EntityIdSchema,
-});
+export const QualifyTrackingParticipationSchema =
+  BetParticipationEntityBaseSchema.extend({
+    ...PromotionParticipationEntityCommonSchema.shape,
+    kind: z.literal("QUALIFY_TRACKING"),
+    qualifyConditionId: EntityIdSchema,
+    rewardIds: z.array(EntityIdSchema).min(1),
+    calculationRewardId: EntityIdSchema,
+  });
 
-export const RewardUsageParticipationSchema = BetParticipationEntityBaseSchema.extend({
-  ...PromotionParticipationEntityCommonSchema.shape,
-  kind: z.literal('REWARD_USAGE'),
-  usageTrackingId: EntityIdSchema,
-  rewardId: EntityIdSchema,
-  stakeAmount: z.number().optional(),
-  rolloverContribution: z.number().optional(),
-});
+export const RewardUsageParticipationSchema =
+  BetParticipationEntityBaseSchema.extend({
+    ...PromotionParticipationEntityCommonSchema.shape,
+    kind: z.literal("REWARD_USAGE"),
+    usageTrackingId: EntityIdSchema,
+    rewardId: EntityIdSchema,
+    stakeAmount: z.number().optional(),
+    rolloverContribution: z.number().optional(),
+  });
 
-export const BetParticipationSchema = z.discriminatedUnion('kind', [
+export const BetParticipationSchema = z.discriminatedUnion("kind", [
   QualifyTrackingParticipationSchema,
   RewardUsageParticipationSchema,
 ]);
@@ -196,7 +204,7 @@ export const BetLegInputSchema = z.object({
   profit: z.number(),
   risk: z.number(),
   yield: z.number(),
-  status: BetStatusSchema.default('PENDING'),
+  status: BetStatusSchema.default("PENDING"),
   placedAt: z.date().optional(),
   settledAt: z.date().nullable().optional(),
   enhancedOdds: EnhancedOddsSchema.optional(),
@@ -243,12 +251,12 @@ const UpdateBetsBatchSchemaBase = z.object({
   yield: z.number(),
 });
 
-export const RegisterBetsBatchSchema = RegisterBetsBatchSchemaBase.superRefine((value, ctx) =>
-  validateBatch(value, ctx, 'create'),
+export const RegisterBetsBatchSchema = RegisterBetsBatchSchemaBase.superRefine(
+  (value, ctx) => validateBatch(value, ctx, "create"),
 );
 
-export const UpdateBetsBatchSchema = UpdateBetsBatchSchemaBase.superRefine((value, ctx) =>
-  validateBatch(value, ctx, 'update'),
+export const UpdateBetsBatchSchema = UpdateBetsBatchSchemaBase.superRefine(
+  (value, ctx) => validateBatch(value, ctx, "update"),
 );
 
 export const BetRegistrationBatchSchema = z.object({
@@ -289,7 +297,7 @@ export const BetPromotionContextSchema = z.object({
   rewardType: RewardTypeSchema.optional(),
   phaseId: EntityIdSchema.optional(),
   phaseName: z.string().min(1).optional(),
-  role: z.enum(['QUALIFICATION', 'USAGE']),
+  role: z.enum(["QUALIFICATION", "USAGE"]),
 });
 
 export const BetBatchListInputSchema = PaginationInputSchema.extend({
@@ -367,8 +375,9 @@ export const DeleteBetBatchResultSchema = z.object({
   success: z.boolean(),
 });
 
-export const PaginatedBetBatchResponseSchema =
-  createPaginatedResponseSchema(BetBatchSummarySchema);
+export const PaginatedBetBatchResponseSchema = createPaginatedResponseSchema(
+  BetBatchSummarySchema,
+);
 
 export const PaginatedBetListResponseSchema =
   createPaginatedResponseSchema(BetListItemSchema);
@@ -405,10 +414,18 @@ export type HedgeStrategyContext = z.infer<typeof HedgeStrategyContextSchema>;
 export type StrategyContext = z.infer<typeof StrategyContextSchema>;
 export type BetOperationContext = z.infer<typeof BetOperationContextSchema>;
 
-export type CreateCalculationTarget = z.infer<typeof CreateCalculationTargetSchema>;
-export type CreateCalculationContext = z.infer<typeof CreateCalculationContextSchema>;
-export type UpdateCalculationTarget = z.infer<typeof UpdateCalculationTargetSchema>;
-export type UpdateCalculationContext = z.infer<typeof UpdateCalculationContextSchema>;
+export type CreateCalculationTarget = z.infer<
+  typeof CreateCalculationTargetSchema
+>;
+export type CreateCalculationContext = z.infer<
+  typeof CreateCalculationContextSchema
+>;
+export type UpdateCalculationTarget = z.infer<
+  typeof UpdateCalculationTargetSchema
+>;
+export type UpdateCalculationContext = z.infer<
+  typeof UpdateCalculationContextSchema
+>;
 
 export type QualifyTrackingParticipationInput = z.infer<
   typeof QualifyTrackingParticipationInputSchema
@@ -416,10 +433,16 @@ export type QualifyTrackingParticipationInput = z.infer<
 export type RewardUsageParticipationInput = z.infer<
   typeof RewardUsageParticipationInputSchema
 >;
-export type PromotionParticipationInput = z.infer<typeof PromotionParticipationInputSchema>;
+export type PromotionParticipationInput = z.infer<
+  typeof PromotionParticipationInputSchema
+>;
 
-export type QualifyTrackingParticipation = z.infer<typeof QualifyTrackingParticipationSchema>;
-export type RewardUsageParticipation = z.infer<typeof RewardUsageParticipationSchema>;
+export type QualifyTrackingParticipation = z.infer<
+  typeof QualifyTrackingParticipationSchema
+>;
+export type RewardUsageParticipation = z.infer<
+  typeof RewardUsageParticipationSchema
+>;
 export type BetParticipation = z.infer<typeof BetParticipationSchema>;
 
 export type BetLegInput = z.infer<typeof BetLegInputSchema>;
@@ -433,12 +456,18 @@ export type BetPromotionContext = z.infer<typeof BetPromotionContextSchema>;
 export type BetBatchListInput = z.infer<typeof BetBatchListInputSchema>;
 export type BetListItem = z.infer<typeof BetListItemSchema>;
 export type BetListInput = z.infer<typeof BetListInputSchema>;
-export type AvailableRewardUsageContext = z.infer<typeof AvailableRewardUsageContextSchema>;
-export type AvailableQualifyRewardOption = z.infer<typeof AvailableQualifyRewardOptionSchema>;
+export type AvailableRewardUsageContext = z.infer<
+  typeof AvailableRewardUsageContextSchema
+>;
+export type AvailableQualifyRewardOption = z.infer<
+  typeof AvailableQualifyRewardOptionSchema
+>;
 export type AvailableQualifyTrackingContext = z.infer<
   typeof AvailableQualifyTrackingContextSchema
 >;
-export type AvailablePromotionContexts = z.infer<typeof AvailablePromotionContextsSchema>;
+export type AvailablePromotionContexts = z.infer<
+  typeof AvailablePromotionContextsSchema
+>;
 export type BetDashboardTotals = z.infer<typeof BetDashboardTotalsSchema>;
 export type DeleteBetBatchResult = z.infer<typeof DeleteBetBatchResultSchema>;
 
@@ -450,58 +479,74 @@ export type BetListResponse = z.infer<typeof BetListResponseSchema>;
 // =============================================
 
 function validateStrategyContext(
-  value: z.infer<typeof NoStrategyContextSchema> | z.infer<typeof HedgeStrategyContextSchemaBase>,
+  value:
+    | z.infer<typeof NoStrategyContextSchema>
+    | z.infer<typeof HedgeStrategyContextSchemaBase>,
   ctx: z.RefinementCtx,
 ) {
-  if (value.kind !== 'HEDGE') {
+  if (value.kind !== "HEDGE") {
     return;
   }
 
-  if (value.lineMode !== 'SINGLE' && value.mode !== 'STANDARD') {
+  if (value.lineMode !== "SINGLE" && value.mode !== "STANDARD") {
     ctx.addIssue({
-      code: 'custom',
-      message: 'Las combinadas solo admiten mode=STANDARD.',
-      path: ['mode'],
+      code: "custom",
+      message: "Las combinadas solo admiten mode=STANDARD.",
+      path: ["mode"],
     });
   }
 
-  if (value.strategyType === 'MATCHED_BETTING' && value.dutchingOptionsCount !== undefined) {
+  if (
+    value.strategyType === "MATCHED_BETTING" &&
+    value.dutchingOptionsCount !== undefined
+  ) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'dutchingOptionsCount solo aplica a DUTCHING + SINGLE.',
-      path: ['dutchingOptionsCount'],
+      code: "custom",
+      message: "dutchingOptionsCount solo aplica a DUTCHING + SINGLE.",
+      path: ["dutchingOptionsCount"],
     });
   }
 
-  if (value.strategyType === 'DUTCHING' && value.lineMode === 'SINGLE' && !value.dutchingOptionsCount) {
+  if (
+    value.strategyType === "DUTCHING" &&
+    value.lineMode === "SINGLE" &&
+    !value.dutchingOptionsCount
+  ) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'DUTCHING + SINGLE requiere dutchingOptionsCount (2 o 3).',
-      path: ['dutchingOptionsCount'],
+      code: "custom",
+      message: "DUTCHING + SINGLE requiere dutchingOptionsCount (2 o 3).",
+      path: ["dutchingOptionsCount"],
     });
   }
 
-  if (value.strategyType === 'DUTCHING' && value.lineMode !== 'SINGLE' && value.dutchingOptionsCount) {
+  if (
+    value.strategyType === "DUTCHING" &&
+    value.lineMode !== "SINGLE" &&
+    value.dutchingOptionsCount
+  ) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'dutchingOptionsCount no aplica a combinadas.',
-      path: ['dutchingOptionsCount'],
+      code: "custom",
+      message: "dutchingOptionsCount no aplica a combinadas.",
+      path: ["dutchingOptionsCount"],
     });
   }
 
-  if (value.hedgeAdjustmentType && value.lineMode !== 'SINGLE') {
+  if (value.hedgeAdjustmentType && value.lineMode !== "SINGLE") {
     ctx.addIssue({
-      code: 'custom',
-      message: 'hedgeAdjustmentType solo aplica a apuestas simples.',
-      path: ['hedgeAdjustmentType'],
+      code: "custom",
+      message: "hedgeAdjustmentType solo aplica a apuestas simples.",
+      path: ["hedgeAdjustmentType"],
     });
   }
 
-  if (value.hedgeAdjustmentType === 'UNMATCHED' && value.strategyType !== 'MATCHED_BETTING') {
+  if (
+    value.hedgeAdjustmentType === "UNMATCHED" &&
+    value.strategyType !== "MATCHED_BETTING"
+  ) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'UNMATCHED solo aplica a MATCHED_BETTING.',
-      path: ['hedgeAdjustmentType'],
+      code: "custom",
+      message: "UNMATCHED solo aplica a MATCHED_BETTING.",
+      path: ["hedgeAdjustmentType"],
     });
   }
 }
@@ -511,12 +556,14 @@ function validateUpdateCalculationTarget(
   ctx: z.RefinementCtx,
 ) {
   const populatedFields =
-    Number(value.participationId !== undefined) + Number(value.participationKey !== undefined);
+    Number(value.participationId !== undefined) +
+    Number(value.participationKey !== undefined);
 
   if (populatedFields !== 1) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'UpdateCalculationTarget requiere exactamente uno de participationId o participationKey.',
+      code: "custom",
+      message:
+        "UpdateCalculationTarget requiere exactamente uno de participationId o participationKey.",
       path: [],
     });
   }
@@ -528,49 +575,56 @@ function validatePromotionParticipation(
     | z.infer<typeof RewardUsageParticipationInputSchemaBase>,
   ctx: z.RefinementCtx,
 ) {
-  if (value.kind === 'QUALIFY_TRACKING' && !value.rewardIds.includes(value.calculationRewardId)) {
+  if (
+    value.kind === "QUALIFY_TRACKING" &&
+    !value.rewardIds.includes(value.calculationRewardId)
+  ) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'calculationRewardId debe pertenecer a rewardIds.',
-      path: ['calculationRewardId'],
+      code: "custom",
+      message: "calculationRewardId debe pertenecer a rewardIds.",
+      path: ["calculationRewardId"],
     });
   }
 
-  if (value.kind === 'REWARD_USAGE' && value.rewardType === 'CASINO_SPINS') {
+  if (value.kind === "REWARD_USAGE" && value.rewardType === "CASINO_SPINS") {
     ctx.addIssue({
-      code: 'custom',
-      message: 'CASINO_SPINS no es un rewardType valido para REWARD_USAGE en bets.',
-      path: ['rewardType'],
+      code: "custom",
+      message:
+        "CASINO_SPINS no es un rewardType valido para REWARD_USAGE en bets.",
+      path: ["rewardType"],
     });
   }
 }
 
 export function deriveScenarioPromoAction(
-  participation?: Pick<PromotionParticipationInput, 'kind' | 'rewardType'>,
+  participation?: Pick<PromotionParticipationInput, "kind" | "rewardType">,
 ): ScenarioPromoAction {
   if (!participation) {
-    return 'NO_PROMO';
-  }
-
-  if (participation.kind === 'QUALIFY_TRACKING' && participation.rewardType === 'FREEBET') {
-    return 'GENERATE_FREEBET';
+    return "NO_PROMO";
   }
 
   if (
-    participation.kind === 'REWARD_USAGE' &&
-    (participation.rewardType === 'FREEBET' ||
-      participation.rewardType === 'CASHBACK_FREEBET')
+    participation.kind === "QUALIFY_TRACKING" &&
+    participation.rewardType === "FREEBET"
   ) {
-    return 'USE_FREEBET';
+    return "GENERATE_FREEBET";
   }
 
-  return 'NO_PROMO';
+  if (
+    participation.kind === "REWARD_USAGE" &&
+    (participation.rewardType === "FREEBET" ||
+      participation.rewardType === "CASHBACK_FREEBET")
+  ) {
+    return "USE_FREEBET";
+  }
+
+  return "NO_PROMO";
 }
 
 function validateBatch(
   batch: RegisterBetsBatch | UpdateBetsBatch,
   ctx: z.RefinementCtx,
-  mode: 'create' | 'update',
+  mode: "create" | "update",
 ) {
   validateOperationStrategyCoherence(batch, ctx);
   validateEventCardinality(batch, ctx);
@@ -579,42 +633,46 @@ function validateBatch(
   validateTrackingContributionUniqueness(batch.legs, ctx);
   validateSelections(batch, ctx);
 
-  const hasParticipations = batch.legs.some((leg) => leg.participations.length > 0);
+  const hasParticipations = batch.legs.some(
+    (leg) => leg.participations.length > 0,
+  );
 
-  if (batch.strategy.kind === 'NONE') {
+  if (batch.strategy.kind === "NONE") {
     validateNoneStrategyBatch(batch, ctx);
     return;
   }
 
-  if (mode === 'create' && batch.strategy.hedgeAdjustmentType) {
+  if (mode === "create" && batch.strategy.hedgeAdjustmentType) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'hedgeAdjustmentType solo se admite en updateBatch.',
-      path: ['strategy', 'hedgeAdjustmentType'],
+      code: "custom",
+      message: "hedgeAdjustmentType solo se admite en updateBatch.",
+      path: ["strategy", "hedgeAdjustmentType"],
     });
   }
 
   if (!batch.calculation.scenarioId) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'scenarioId es obligatorio cuando strategy.kind=HEDGE.',
-      path: ['calculation', 'scenarioId'],
+      code: "custom",
+      message: "scenarioId es obligatorio cuando strategy.kind=HEDGE.",
+      path: ["calculation", "scenarioId"],
     });
   }
 
   if (hasParticipations && !batch.calculation.target) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'Con participaciones promocionales se requiere calculation.target.',
-      path: ['calculation', 'target'],
+      code: "custom",
+      message:
+        "Con participaciones promocionales se requiere calculation.target.",
+      path: ["calculation", "target"],
     });
   }
 
   if (!hasParticipations && batch.calculation.target) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'No puede existir calculation.target si el batch no tiene participaciones.',
-      path: ['calculation', 'target'],
+      code: "custom",
+      message:
+        "No puede existir calculation.target si el batch no tiene participaciones.",
+      path: ["calculation", "target"],
     });
   }
 
@@ -630,38 +688,43 @@ function validateEventCardinality(
 
   if (batch.events.length !== expectedEvents) {
     ctx.addIssue({
-      code: 'custom',
+      code: "custom",
       message: `events debe contener exactamente ${expectedEvents} elemento(s) para la estrategia actual.`,
-      path: ['events'],
+      path: ["events"],
     });
   }
 
   if (
-    batch.strategy.kind === 'HEDGE' &&
-    batch.strategy.strategyType === 'DUTCHING' &&
-    batch.strategy.lineMode === 'SINGLE'
+    batch.strategy.kind === "HEDGE" &&
+    batch.strategy.strategyType === "DUTCHING" &&
+    batch.strategy.lineMode === "SINGLE"
   ) {
     const eventOptions = batch.events[0]?.eventOptions;
 
-    if (eventOptions === 'MULTIPLE_OPTIONS') {
+    if (eventOptions === "MULTIPLE_OPTIONS") {
       ctx.addIssue({
-        code: 'custom',
-        message: 'DUTCHING + SINGLE no soporta MULTIPLE_OPTIONS.',
-        path: ['events', 0, 'eventOptions'],
+        code: "custom",
+        message: "DUTCHING + SINGLE no soporta MULTIPLE_OPTIONS.",
+        path: ["events", 0, "eventOptions"],
       });
     }
 
     const derivedOptionsCount =
-      eventOptions === 'TWO_OPTIONS' ? 2 : eventOptions === 'THREE_OPTIONS' ? 3 : undefined;
+      eventOptions === "TWO_OPTIONS"
+        ? 2
+        : eventOptions === "THREE_OPTIONS"
+          ? 3
+          : undefined;
 
     if (
       derivedOptionsCount !== undefined &&
       batch.strategy.dutchingOptionsCount !== derivedOptionsCount
     ) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'dutchingOptionsCount debe coincidir con eventOptions del evento.',
-        path: ['strategy', 'dutchingOptionsCount'],
+        code: "custom",
+        message:
+          "dutchingOptionsCount debe coincidir con eventOptions del evento.",
+        path: ["strategy", "dutchingOptionsCount"],
       });
     }
   }
@@ -678,9 +741,9 @@ function validateLegOrders(
 
     if (previousIndex !== undefined) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'No se puede repetir legOrder dentro del mismo batch.',
-        path: ['legs', legIndex, 'legOrder'],
+        code: "custom",
+        message: "No se puede repetir legOrder dentro del mismo batch.",
+        path: ["legs", legIndex, "legOrder"],
       });
     } else {
       seenLegOrders.set(leg.legOrder, legIndex);
@@ -692,7 +755,10 @@ function validateParticipationKeys(
   legs: ReadonlyArray<BetLegInput | UpdateBetLegInput>,
   ctx: z.RefinementCtx,
 ) {
-  const seenKeys = new Map<string, { legIndex: number; participationIndex: number }>();
+  const seenKeys = new Map<
+    string,
+    { legIndex: number; participationIndex: number }
+  >();
 
   legs.forEach((leg, legIndex) => {
     leg.participations.forEach((participation, participationIndex) => {
@@ -700,12 +766,21 @@ function validateParticipationKeys(
 
       if (previous) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'participationKey debe ser unico dentro del batch.',
-          path: ['legs', legIndex, 'participations', participationIndex, 'participationKey'],
+          code: "custom",
+          message: "participationKey debe ser unico dentro del batch.",
+          path: [
+            "legs",
+            legIndex,
+            "participations",
+            participationIndex,
+            "participationKey",
+          ],
         });
       } else {
-        seenKeys.set(participation.participationKey, { legIndex, participationIndex });
+        seenKeys.set(participation.participationKey, {
+          legIndex,
+          participationIndex,
+        });
       }
     });
   });
@@ -723,7 +798,7 @@ function validateTrackingContributionUniqueness(
   legs.forEach((leg, legIndex) => {
     leg.participations.forEach((participation, participationIndex) => {
       const objectiveKey =
-        participation.kind === 'QUALIFY_TRACKING'
+        participation.kind === "QUALIFY_TRACKING"
           ? `QUALIFY_TRACKING:${participation.qualifyConditionId}`
           : `REWARD_USAGE:${participation.usageTrackingId}`;
 
@@ -734,17 +809,24 @@ function validateTrackingContributionUniqueness(
       objectiveMap.set(objectiveKey, {
         totalCount: previous.totalCount + 1,
         contributingCount:
-          previous.contributingCount + (participation.contributesToTracking ? 1 : 0),
+          previous.contributingCount +
+          (participation.contributesToTracking ? 1 : 0),
       });
 
       if (
-        participation.kind === 'QUALIFY_TRACKING' &&
+        participation.kind === "QUALIFY_TRACKING" &&
         !participation.rewardIds.includes(participation.calculationRewardId)
       ) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'calculationRewardId debe pertenecer a rewardIds.',
-          path: ['legs', legIndex, 'participations', participationIndex, 'calculationRewardId'],
+          code: "custom",
+          message: "calculationRewardId debe pertenecer a rewardIds.",
+          path: [
+            "legs",
+            legIndex,
+            "participations",
+            participationIndex,
+            "calculationRewardId",
+          ],
         });
       }
     });
@@ -753,17 +835,17 @@ function validateTrackingContributionUniqueness(
   objectiveMap.forEach(({ totalCount, contributingCount }, objectiveKey) => {
     if (totalCount !== 1) {
       ctx.addIssue({
-        code: 'custom',
+        code: "custom",
         message: `Cada objetivo promocional debe aparecer una sola vez dentro del batch. Objetivo afectado: ${objectiveKey}.`,
-        path: ['legs'],
+        path: ["legs"],
       });
     }
 
     if (contributingCount !== 1) {
       ctx.addIssue({
-        code: 'custom',
+        code: "custom",
         message: `Cada objetivo de tracking debe tener exactamente una participacion con contributesToTracking=true. Objetivo afectado: ${objectiveKey}.`,
-        path: ['legs'],
+        path: ["legs"],
       });
     }
   });
@@ -773,7 +855,7 @@ function validateSelections(
   batch: RegisterBetsBatch | UpdateBetsBatch,
   ctx: z.RefinementCtx,
 ) {
-  const isCombined = batch.operation.lineMode !== 'SINGLE';
+  const isCombined = batch.operation.lineMode !== "SINGLE";
 
   batch.legs.forEach((leg, legIndex) => {
     const eventIndexes = new Set<number>();
@@ -781,17 +863,17 @@ function validateSelections(
     leg.selections.forEach((selection, selectionIndex) => {
       if (selection.eventIndex >= batch.events.length) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'eventIndex fuera de rango para events[].',
-          path: ['legs', legIndex, 'selections', selectionIndex, 'eventIndex'],
+          code: "custom",
+          message: "eventIndex fuera de rango para events[].",
+          path: ["legs", legIndex, "selections", selectionIndex, "eventIndex"],
         });
       }
 
       if (eventIndexes.has(selection.eventIndex)) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'No se puede repetir eventIndex dentro de la misma leg.',
-          path: ['legs', legIndex, 'selections', selectionIndex, 'eventIndex'],
+          code: "custom",
+          message: "No se puede repetir eventIndex dentro de la misma leg.",
+          path: ["legs", legIndex, "selections", selectionIndex, "eventIndex"],
         });
       } else {
         eventIndexes.add(selection.eventIndex);
@@ -801,18 +883,20 @@ function validateSelections(
     if (!isCombined) {
       if (leg.selections.length !== 1) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'Las apuestas SINGLE o strategy.kind=NONE deben tener exactamente una seleccion.',
-          path: ['legs', legIndex, 'selections'],
+          code: "custom",
+          message:
+            "Las apuestas SINGLE o strategy.kind=NONE deben tener exactamente una seleccion.",
+          path: ["legs", legIndex, "selections"],
         });
       }
 
       leg.selections.forEach((selection, selectionIndex) => {
         if (selection.odds !== undefined) {
           ctx.addIssue({
-            code: 'custom',
-            message: 'odds por seleccion solo aplica a la MAIN leg de combinadas.',
-            path: ['legs', legIndex, 'selections', selectionIndex, 'odds'],
+            code: "custom",
+            message:
+              "odds por seleccion solo aplica a la MAIN leg de combinadas.",
+            path: ["legs", legIndex, "selections", selectionIndex, "odds"],
           });
         }
       });
@@ -820,60 +904,66 @@ function validateSelections(
       return;
     }
 
-    if (batch.strategy.kind === 'NONE') {
+    if (batch.strategy.kind === "NONE") {
       if (leg.selections.length !== batch.events.length) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'Una combinada sin cobertura debe incluir una seleccion por cada evento del batch.',
-          path: ['legs', legIndex, 'selections'],
+          code: "custom",
+          message:
+            "Una combinada sin cobertura debe incluir una seleccion por cada evento del batch.",
+          path: ["legs", legIndex, "selections"],
         });
       }
 
       leg.selections.forEach((selection, selectionIndex) => {
         if (selection.odds === undefined) {
           ctx.addIssue({
-            code: 'custom',
-            message: 'Cada seleccion de una combinada sin cobertura requiere odds individual.',
-            path: ['legs', legIndex, 'selections', selectionIndex, 'odds'],
+            code: "custom",
+            message:
+              "Cada seleccion de una combinada sin cobertura requiere odds individual.",
+            path: ["legs", legIndex, "selections", selectionIndex, "odds"],
           });
         }
       });
       return;
     }
 
-    if (leg.legRole === 'MAIN') {
+    if (leg.legRole === "MAIN") {
       if (leg.selections.length !== batch.events.length) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'La MAIN leg de una combinada debe cubrir todos los eventos del batch.',
-          path: ['legs', legIndex, 'selections'],
+          code: "custom",
+          message:
+            "La MAIN leg de una combinada debe cubrir todos los eventos del batch.",
+          path: ["legs", legIndex, "selections"],
         });
       }
 
       leg.selections.forEach((selection, selectionIndex) => {
         if (selection.odds === undefined) {
           ctx.addIssue({
-            code: 'custom',
-            message: 'Cada seleccion de la MAIN leg combinada requiere odds individual.',
-            path: ['legs', legIndex, 'selections', selectionIndex, 'odds'],
+            code: "custom",
+            message:
+              "Cada seleccion de la MAIN leg combinada requiere odds individual.",
+            path: ["legs", legIndex, "selections", selectionIndex, "odds"],
           });
         }
       });
     } else {
       if (leg.selections.length !== 1) {
         ctx.addIssue({
-          code: 'custom',
-          message: 'Las hedge legs de una combinada deben tener exactamente una seleccion.',
-          path: ['legs', legIndex, 'selections'],
+          code: "custom",
+          message:
+            "Las hedge legs de una combinada deben tener exactamente una seleccion.",
+          path: ["legs", legIndex, "selections"],
         });
       }
 
       leg.selections.forEach((selection, selectionIndex) => {
         if (selection.odds !== undefined) {
           ctx.addIssue({
-            code: 'custom',
-            message: 'Las hedge legs no deben repetir odds individual por seleccion.',
-            path: ['legs', legIndex, 'selections', selectionIndex, 'odds'],
+            code: "custom",
+            message:
+              "Las hedge legs no deben repetir odds individual por seleccion.",
+            path: ["legs", legIndex, "selections", selectionIndex, "odds"],
           });
         }
       });
@@ -887,35 +977,35 @@ function validateNoneStrategyBatch(
 ) {
   if (batch.legs.length !== 1) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'strategy.kind=NONE solo admite una leg.',
-      path: ['legs'],
+      code: "custom",
+      message: "strategy.kind=NONE solo admite una leg.",
+      path: ["legs"],
     });
   }
 
   batch.legs.forEach((leg, legIndex) => {
     if (leg.legRole !== undefined) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'strategy.kind=NONE no admite legRole.',
-        path: ['legs', legIndex, 'legRole'],
+        code: "custom",
+        message: "strategy.kind=NONE no admite legRole.",
+        path: ["legs", legIndex, "legRole"],
       });
     }
   });
 
   if (batch.calculation.scenarioId !== undefined) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'strategy.kind=NONE no usa scenarioId.',
-      path: ['calculation', 'scenarioId'],
+      code: "custom",
+      message: "strategy.kind=NONE no usa scenarioId.",
+      path: ["calculation", "scenarioId"],
     });
   }
 
   if (batch.calculation.target !== undefined) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'strategy.kind=NONE no usa calculation.target.',
-      path: ['calculation', 'target'],
+      code: "custom",
+      message: "strategy.kind=NONE no usa calculation.target.",
+      path: ["calculation", "target"],
     });
   }
 }
@@ -924,15 +1014,15 @@ function validateOperationStrategyCoherence(
   batch: RegisterBetsBatch | UpdateBetsBatch,
   ctx: z.RefinementCtx,
 ) {
-  if (batch.strategy.kind !== 'HEDGE') {
+  if (batch.strategy.kind !== "HEDGE") {
     return;
   }
 
   if (batch.strategy.lineMode !== batch.operation.lineMode) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'strategy.lineMode debe coincidir con operation.lineMode.',
-      path: ['strategy', 'lineMode'],
+      code: "custom",
+      message: "strategy.lineMode debe coincidir con operation.lineMode.",
+      path: ["strategy", "lineMode"],
     });
   }
 }
@@ -940,18 +1030,18 @@ function validateOperationStrategyCoherence(
 function validateHedgeLegShape(
   batch: RegisterBetsBatch | UpdateBetsBatch,
   ctx: z.RefinementCtx,
-  mode: 'create' | 'update',
+  mode: "create" | "update",
 ) {
-  if (batch.strategy.kind !== 'HEDGE') {
+  if (batch.strategy.kind !== "HEDGE") {
     return;
   }
 
   batch.legs.forEach((leg, legIndex) => {
     if (!leg.legRole) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'Con strategy.kind=HEDGE cada leg debe informar legRole.',
-        path: ['legs', legIndex, 'legRole'],
+        code: "custom",
+        message: "Con strategy.kind=HEDGE cada leg debe informar legRole.",
+        path: ["legs", legIndex, "legRole"],
       });
     }
   });
@@ -964,23 +1054,26 @@ function validateHedgeLegShape(
 
   if (batch.legs.length !== expectedLegRoles.length) {
     ctx.addIssue({
-      code: 'custom',
-      message: `La estrategia actual requiere ${expectedLegRoles.length} legs (${expectedLegRoles.join(', ')}).`,
-      path: ['legs'],
+      code: "custom",
+      message: `La estrategia actual requiere ${expectedLegRoles.length} legs (${expectedLegRoles.join(", ")}).`,
+      path: ["legs"],
     });
   }
 
   const actualLegRoles = batch.legs
     .map((leg) => leg.legRole)
-    .filter((legRole): legRole is z.infer<typeof LegRoleSchema> => legRole !== undefined)
+    .filter(
+      (legRole): legRole is z.infer<typeof LegRoleSchema> =>
+        legRole !== undefined,
+    )
     .sort();
   const normalizedExpectedLegRoles = [...expectedLegRoles].sort();
 
-  if (normalizedExpectedLegRoles.join('|') !== actualLegRoles.join('|')) {
+  if (normalizedExpectedLegRoles.join("|") !== actualLegRoles.join("|")) {
     ctx.addIssue({
-      code: 'custom',
-      message: `Las legs deben usar exactamente los roles ${expectedLegRoles.join(', ')}.`,
-      path: ['legs'],
+      code: "custom",
+      message: `Las legs deben usar exactamente los roles ${expectedLegRoles.join(", ")}.`,
+      path: ["legs"],
     });
   }
 }
@@ -989,7 +1082,7 @@ function validateScenarioCoherence(
   batch: RegisterBetsBatch | UpdateBetsBatch,
   ctx: z.RefinementCtx,
 ) {
-  if (batch.strategy.kind !== 'HEDGE' || !batch.calculation.scenarioId) {
+  if (batch.strategy.kind !== "HEDGE" || !batch.calculation.scenarioId) {
     return;
   }
 
@@ -997,16 +1090,18 @@ function validateScenarioCoherence(
 
   if (!compatibleScenarioExists) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'La combinacion actual de estrategia no corresponde a ningun scenarioId soportado por el motor.',
-      path: ['calculation', 'scenarioId'],
+      code: "custom",
+      message:
+        "La combinacion actual de estrategia no corresponde a ningun scenarioId soportado por el motor.",
+      path: ["calculation", "scenarioId"],
     });
     return;
   }
 
   const targetParticipation = resolveTargetParticipation(batch);
   const promoAction =
-    targetParticipation || !batch.legs.some((leg) => leg.participations.length > 0)
+    targetParticipation ||
+    !batch.legs.some((leg) => leg.participations.length > 0)
       ? deriveScenarioPromoAction(targetParticipation)
       : undefined;
 
@@ -1024,26 +1119,33 @@ function validateScenarioCoherence(
 
   if (promoAction !== undefined && !exactScenarioId) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'La configuracion actual no tiene una formula de calculo soportada en el catalogo de 41 escenarios.',
-      path: ['calculation', 'scenarioId'],
+      code: "custom",
+      message:
+        "La configuracion actual no tiene una formula de calculo soportada en el catalogo de 41 escenarios.",
+      path: ["calculation", "scenarioId"],
     });
     return;
   }
 
   if (exactScenarioId && batch.calculation.scenarioId !== exactScenarioId) {
     ctx.addIssue({
-      code: 'custom',
+      code: "custom",
       message: `scenarioId incoherente. Se esperaba ${exactScenarioId} para la estrategia/target actual.`,
-      path: ['calculation', 'scenarioId'],
+      path: ["calculation", "scenarioId"],
     });
   }
 
-  if (!isScenarioCompatibleWithStrategy(batch.calculation.scenarioId, batch.strategy, promoAction)) {
+  if (
+    !isScenarioCompatibleWithStrategy(
+      batch.calculation.scenarioId,
+      batch.strategy,
+      promoAction,
+    )
+  ) {
     ctx.addIssue({
-      code: 'custom',
-      message: 'scenarioId no es compatible con la configuracion de strategy.',
-      path: ['calculation', 'scenarioId'],
+      code: "custom",
+      message: "scenarioId no es compatible con la configuracion de strategy.",
+      path: ["calculation", "scenarioId"],
     });
   }
 
@@ -1052,21 +1154,25 @@ function validateScenarioCoherence(
 
     if (!targetFound) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'calculation.target.participationKey no resuelve a ninguna participacion del payload.',
-        path: ['calculation', 'target', 'participationKey'],
+        code: "custom",
+        message:
+          "calculation.target.participationKey no resuelve a ninguna participacion del payload.",
+        path: ["calculation", "target", "participationKey"],
       });
     }
   }
 
   if (exactScenarioId) {
-    const legShapeValidation = validateLegShapeByScenario(exactScenarioId, batch.legs);
+    const legShapeValidation = validateLegShapeByScenario(
+      exactScenarioId,
+      batch.legs,
+    );
 
     legShapeValidation.issues.forEach((issue) => {
       ctx.addIssue({
-        code: 'custom',
+        code: "custom",
         message: issue,
-        path: ['legs'],
+        path: ["legs"],
       });
     });
   }
@@ -1077,18 +1183,21 @@ function resolveTargetParticipation(
 ): PromotionParticipationInput | undefined {
   const target = batch.calculation.target;
 
-  if (!target || !('participationKey' in target) || !target.participationKey) {
+  if (!target || !("participationKey" in target) || !target.participationKey) {
     return undefined;
   }
 
   return batch.legs
     .flatMap((leg) => leg.participations)
-    .find((participation) => participation.participationKey === target.participationKey);
+    .find(
+      (participation) =>
+        participation.participationKey === target.participationKey,
+    );
 }
 
 function getExpectedLegRoles(
   strategy: HedgeStrategyContext,
-  mode: 'create' | 'update',
+  mode: "create" | "update",
 ): readonly (typeof DefaultLegRoleOrder)[number][] | undefined {
   const baseLegCount = getBaseLegCount(strategy);
 
@@ -1096,37 +1205,38 @@ function getExpectedLegRoles(
     return undefined;
   }
 
-  const totalLegCount = baseLegCount + (mode === 'update' && strategy.hedgeAdjustmentType ? 1 : 0);
+  const totalLegCount =
+    baseLegCount + (mode === "update" && strategy.hedgeAdjustmentType ? 1 : 0);
   return DefaultLegRoleOrder.slice(0, totalLegCount);
 }
 
 function getBaseLegCount(strategy: HedgeStrategyContext): number | undefined {
-  if (strategy.strategyType === 'MATCHED_BETTING') {
-    return strategy.lineMode === 'SINGLE'
+  if (strategy.strategyType === "MATCHED_BETTING") {
+    return strategy.lineMode === "SINGLE"
       ? 2
-      : strategy.lineMode === 'COMBINED_2'
+      : strategy.lineMode === "COMBINED_2"
         ? 3
         : 4;
   }
 
-  if (strategy.lineMode === 'SINGLE') {
+  if (strategy.lineMode === "SINGLE") {
     return strategy.dutchingOptionsCount;
   }
 
-  return strategy.lineMode === 'COMBINED_2' ? 3 : 4;
+  return strategy.lineMode === "COMBINED_2" ? 3 : 4;
 }
 
 export function getExpectedEventCount(operation: BetOperationContext): number {
-  if (operation.lineMode === 'SINGLE') {
+  if (operation.lineMode === "SINGLE") {
     return 1;
   }
 
-  return operation.lineMode === 'COMBINED_2' ? 2 : 3;
+  return operation.lineMode === "COMBINED_2" ? 2 : 3;
 }
 
 export function getExpectedLegRolesForStrategy(
   strategy: HedgeStrategyContext,
-  operation: 'create' | 'update' = 'create',
+  operation: "create" | "update" = "create",
 ): readonly (typeof DefaultLegRoleOrder)[number][] {
   return getExpectedLegRoles(strategy, operation) ?? [];
 }
@@ -1155,7 +1265,7 @@ function isScenarioCompatibleWithStrategy(
     strategyType: strategy.strategyType,
     lineMode: strategy.lineMode,
     mode: strategy.mode,
-    promoAction: promoAction ?? 'NO_PROMO',
+    promoAction: promoAction ?? "NO_PROMO",
     dutchingOptionsCount: strategy.dutchingOptionsCount,
     hedgeAdjustmentType: strategy.hedgeAdjustmentType,
   });
@@ -1164,15 +1274,16 @@ function isScenarioCompatibleWithStrategy(
     return descriptor === scenarioId;
   }
 
-  const expectedScenarioForAnyPromo = SupportedPromoActions.map((candidatePromoAction) =>
-    getScenarioId({
-      strategyType: strategy.strategyType,
-      lineMode: strategy.lineMode,
-      mode: strategy.mode,
-      promoAction: candidatePromoAction,
-      dutchingOptionsCount: strategy.dutchingOptionsCount,
-      hedgeAdjustmentType: strategy.hedgeAdjustmentType,
-    }),
+  const expectedScenarioForAnyPromo = SupportedPromoActions.map(
+    (candidatePromoAction) =>
+      getScenarioId({
+        strategyType: strategy.strategyType,
+        lineMode: strategy.lineMode,
+        mode: strategy.mode,
+        promoAction: candidatePromoAction,
+        dutchingOptionsCount: strategy.dutchingOptionsCount,
+        hedgeAdjustmentType: strategy.hedgeAdjustmentType,
+      }),
   );
 
   return expectedScenarioForAnyPromo.includes(scenarioId);

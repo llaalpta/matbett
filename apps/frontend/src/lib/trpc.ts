@@ -5,20 +5,20 @@
  * Referencia: https://trpc.io/docs/client/react/tanstack-react-query
  */
 
-import type { AppRouter } from '@matbett/api';
-import { createTRPCClient, httpBatchLink } from '@trpc/client';
-import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
-import { createTRPCContext } from '@trpc/tanstack-react-query';
-import superjson from 'superjson';
+import type { AppRouter } from "@matbett/api";
+import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
+import { createTRPCContext } from "@trpc/tanstack-react-query";
+import superjson from "superjson";
 
 // =============================================
 // 1. URL HELPER
 // =============================================
 
 function getBaseUrl() {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     // Browser: usa path relativo
-    return '';
+    return "";
   }
 
   if (process.env.VERCEL_URL) {
@@ -41,7 +41,8 @@ function getBaseUrl() {
  * @export useTRPC - El hook principal. Devuelve el objeto 'trpc' para generar queryOptions.
  * @export useTRPCClient - Hook para acceder al cliente tRPC raw si es necesario.
  */
-export const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<AppRouter>();
+export const { TRPCProvider, useTRPC, useTRPCClient } =
+  createTRPCContext<AppRouter>();
 
 // =============================================
 // 3. CLIENT FACTORY
@@ -55,7 +56,7 @@ export const createApiClient = () =>
   createTRPCClient<AppRouter>({
     links: [
       httpBatchLink({
-        url: getBaseUrl() + '/trpc',
+        url: getBaseUrl() + "/trpc",
         transformer: superjson, // Vital para manejo de Fechas
         async headers() {
           return {

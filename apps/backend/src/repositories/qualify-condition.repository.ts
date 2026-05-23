@@ -59,7 +59,7 @@ export class QualifyConditionRepository {
       skip?: number;
       take?: number;
     },
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<QualifyConditionWithPromotion[]> {
     const { where, orderBy, skip, take } = options;
 
@@ -80,7 +80,7 @@ export class QualifyConditionRepository {
   async countForUser(
     userId: string,
     where?: Prisma.RewardQualifyConditionWhereInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     return tx.rewardQualifyCondition.count({
       where: {
@@ -95,7 +95,7 @@ export class QualifyConditionRepository {
   async findByIdForUser(
     id: string,
     userId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<QualifyConditionWithPromotion | null> {
     return tx.rewardQualifyCondition.findFirst({
       where: {
@@ -111,7 +111,7 @@ export class QualifyConditionRepository {
   async update(
     id: string,
     data: Prisma.RewardQualifyConditionUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<QualifyConditionWithPromotion> {
     return tx.rewardQualifyCondition.update({
       where: { id },
@@ -122,7 +122,7 @@ export class QualifyConditionRepository {
 
   async create(
     data: Prisma.RewardQualifyConditionCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<QualifyConditionWithPromotion> {
     return tx.rewardQualifyCondition.create({
       data,
@@ -130,10 +130,7 @@ export class QualifyConditionRepository {
     });
   }
 
-  async delete(
-    id: string,
-    tx: Prisma.TransactionClient = prisma,
-  ): Promise<void> {
+  async delete(id: string, tx: Prisma.TransactionClient = prisma): Promise<void> {
     await tx.rewardQualifyCondition.delete({
       where: { id },
     });

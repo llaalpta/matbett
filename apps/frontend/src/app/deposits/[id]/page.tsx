@@ -1,12 +1,18 @@
 "use client";
 
-import { getQualifyConditionLifecyclePolicy, type Deposit } from "@matbett/shared";
+import {
+  getQualifyConditionLifecyclePolicy,
+  type Deposit,
+} from "@matbett/shared";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 
-import { CenteredErrorState, EntityLifecycleSummary } from "@/components/feedback";
+import {
+  CenteredErrorState,
+  EntityLifecycleSummary,
+} from "@/components/feedback";
 import { DepositForm } from "@/components/molecules/DepositForm";
 import { Button } from "@/components/ui/button";
 import { FormSectionCard } from "@/components/ui/form-section-card";
@@ -17,20 +23,21 @@ import { useDeposit, useUpdateDeposit } from "@/hooks/api/useDeposits";
 import { useQualifyCondition } from "@/hooks/api/useQualifyConditions";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
-import { formatBookmakerAccountLabel, getBookmakerAccountTypeLabel } from "@/utils/bookmakerAccounts";
+import {
+  formatBookmakerAccountLabel,
+  getBookmakerAccountTypeLabel,
+} from "@/utils/bookmakerAccounts";
 import { getDepositPromotionSummary } from "@/utils/deposits";
-import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+import {
+  formatCurrencyAmount,
+  formatDate,
+  formatTime,
+} from "@/utils/formatters";
 
-function DetailItem({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-muted-foreground text-[11px] font-medium uppercase tracking-[0.06em]">
+      <div className="text-muted-foreground text-[11px] font-medium tracking-[0.06em] uppercase">
         {label}
       </div>
       <div className="mt-1 truncate text-sm" title={value}>
@@ -76,7 +83,9 @@ export default function DepositDetailPage() {
       code: "contextual_deposit_tracking_locked",
       label: "Tracking bloqueado",
       message:
-        lifecycle.depositEntry.reasons.map((reason) => reason.message).join(" ") ||
+        lifecycle.depositEntry.reasons
+          .map((reason) => reason.message)
+          .join(" ") ||
         "No se puede modificar este depósito porque el tracking contextual está bloqueado.",
       affectedAreas: ["Depósito", "Tracking de calificación"],
     };

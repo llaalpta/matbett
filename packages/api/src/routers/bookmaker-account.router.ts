@@ -3,16 +3,16 @@
  * Defines procedures for CRUD operations on bookmaker accounts
  */
 
-import { z } from 'zod';
-import { 
-  BookmakerAccountSchema, 
-  BookmakerAccountEntitySchema, 
+import { z } from "zod";
+import {
+  BookmakerAccountSchema,
+  BookmakerAccountEntitySchema,
   UpdateBookmakerAccountInputSchema,
   BookmakerAccountListInputSchema,
-  createPaginatedResponseSchema 
-} from '@matbett/shared';
+  createPaginatedResponseSchema,
+} from "@matbett/shared";
 
-import { publicProcedure, router } from '../trpc';
+import { publicProcedure, router } from "../trpc";
 
 /**
  * tRPC router for bookmaker accounts with typed procedures
@@ -47,7 +47,10 @@ export const bookmakerAccountRouter = router({
     .input(BookmakerAccountSchema)
     .output(BookmakerAccountEntitySchema)
     .mutation(async ({ ctx, input }) => {
-      const account = await ctx.bookmakerAccountService.create(input, ctx.userId);
+      const account = await ctx.bookmakerAccountService.create(
+        input,
+        ctx.userId,
+      );
       return account;
     }),
 
@@ -58,15 +61,20 @@ export const bookmakerAccountRouter = router({
     .input(UpdateBookmakerAccountInputSchema)
     .output(BookmakerAccountEntitySchema)
     .mutation(async ({ ctx, input }) => {
-      const account = await ctx.bookmakerAccountService.update(input.id, input.data);
+      const account = await ctx.bookmakerAccountService.update(
+        input.id,
+        input.data,
+      );
       return account;
     }),
 
   /**
    * Delete a bookmaker account
    */
-  delete: publicProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
-    await ctx.bookmakerAccountService.delete(input.id);
-    return { success: true };
-  }),
+  delete: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.bookmakerAccountService.delete(input.id);
+      return { success: true };
+    }),
 });

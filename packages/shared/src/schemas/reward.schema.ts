@@ -2,17 +2,20 @@
  * Reward Schemas
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 import {
   ActivationMethodSchema,
   ClaimMethodSchema,
   RewardStatusSchema,
   RewardValueTypeSchema,
-} from './enums';
-import { requiredNumber } from './utils';
-import { QualifyConditionSchema, QualifyConditionEntitySchema } from './qualify-condition.schema';
-import { PaginationInputSchema } from './pagination.schema';
+} from "./enums";
+import { requiredNumber } from "./utils";
+import {
+  QualifyConditionSchema,
+  QualifyConditionEntitySchema,
+} from "./qualify-condition.schema";
+import { PaginationInputSchema } from "./pagination.schema";
 import {
   FreeBetUsageConditionsSchema,
   BonusRolloverUsageConditionsSchema,
@@ -20,7 +23,7 @@ import {
   CashbackUsageConditionsSchema,
   EnhancedOddsUsageConditionsSchema,
   CasinoSpinsUsageConditionsSchema,
-} from './usage-conditions.schema';
+} from "./usage-conditions.schema";
 import {
   FreeBetUsageTrackingSchema,
   BonusRolloverUsageTrackingSchema,
@@ -28,8 +31,8 @@ import {
   CashbackUsageTrackingSchema,
   EnhancedOddsUsageTrackingSchema,
   CasinoSpinsUsageTrackingSchema,
-} from './usage-tracking.schema';
-import { FreeBetTypeSpecificFieldsSchema } from './type-specific-fields.schema';
+} from "./usage-tracking.schema";
+import { FreeBetTypeSpecificFieldsSchema } from "./type-specific-fields.schema";
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS
@@ -69,23 +72,25 @@ const RewardStateTimestampsSchema = z.object({
  * - Si NO tiene qualifyConditions: hereda implícitamente el timeframe de PROMOTION/PHASE
  * - En ambos casos: usageConditions.timeframe determina el periodo de uso
  */
-const BaseRewardSchema = z.object({
-  id: z.string().optional(),
-  clientId: z.string().uuid().optional(),
-  value: requiredNumber(0),
-  valueType: RewardValueTypeSchema,
-  activationMethod: ActivationMethodSchema,
-  claimMethod: ClaimMethodSchema,
-  activationRestrictions: z.string().nullish(),
-  claimRestrictions: z.string().nullish(),
-  withdrawalRestrictions: z.string().nullish(),
-  status: RewardStatusSchema,
-  statusDate: z.date(), // Nueva propiedad para tracking histórico
-  qualifyConditions: z.array(QualifyConditionSchema).min(0),
-}).refine((value) => Boolean(value.id || value.clientId), {
-  message: 'Reward requires id or clientId',
-  path: ['id'],
-});
+const BaseRewardSchema = z
+  .object({
+    id: z.string().optional(),
+    clientId: z.string().uuid().optional(),
+    value: requiredNumber(0),
+    valueType: RewardValueTypeSchema,
+    activationMethod: ActivationMethodSchema,
+    claimMethod: ClaimMethodSchema,
+    activationRestrictions: z.string().nullish(),
+    claimRestrictions: z.string().nullish(),
+    withdrawalRestrictions: z.string().nullish(),
+    status: RewardStatusSchema,
+    statusDate: z.date(), // Nueva propiedad para tracking histórico
+    qualifyConditions: z.array(QualifyConditionSchema).min(0),
+  })
+  .refine((value) => Boolean(value.id || value.clientId), {
+    message: "Reward requires id or clientId",
+    path: ["id"],
+  });
 
 /**
  * Campos comunes de BD para TODAS las Reward entities
@@ -123,45 +128,49 @@ function validateRewardValueTypeCoherence(
     valueType: RewardValueType;
     qualifyConditions: QualifyConditionInput[];
   },
-  ctx: z.RefinementCtx
+  ctx: z.RefinementCtx,
 ) {
   const calculatingConditions = data.qualifyConditions.filter(
-    qc => (qc.type === 'DEPOSIT' || qc.type === 'BET') &&
-          qc.conditions.contributesToRewardValue === true
+    (qc) =>
+      (qc.type === "DEPOSIT" || qc.type === "BET") &&
+      qc.conditions.contributesToRewardValue === true,
   );
 
-  if (data.valueType === 'FIXED') {
-    if (typeof data.value === 'number' && !Number.isInteger(data.value)) {
+  if (data.valueType === "FIXED") {
+    if (typeof data.value === "number" && !Number.isInteger(data.value)) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'Para valor fijo, la recompensa debe ser un número entero',
-        path: ['value'],
+        code: "custom",
+        message: "Para valor fijo, la recompensa debe ser un número entero",
+        path: ["value"],
       });
     }
 
     // FIXED: ninguna condition debe tener contributesToRewardValue: true
     if (calculatingConditions.length > 0) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'Las rewards de valor FIJO no pueden tener condiciones que calculen el valor',
-        path: ['qualifyConditions'],
+        code: "custom",
+        message:
+          "Las rewards de valor FIJO no pueden tener condiciones que calculen el valor",
+        path: ["qualifyConditions"],
       });
     }
   }
 
-  if (data.valueType === 'CALCULATED_FROM_CONDITIONS') {
+  if (data.valueType === "CALCULATED_FROM_CONDITIONS") {
     // CALCULATED: exactamente 1 condition debe tener contributesToRewardValue: true
     if (calculatingConditions.length === 0) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'Las rewards CALCULADAS deben tener exactamente una condición que defina el cálculo',
-        path: ['qualifyConditions'],
+        code: "custom",
+        message:
+          "Las rewards CALCULADAS deben tener exactamente una condición que defina el cálculo",
+        path: ["qualifyConditions"],
       });
     } else if (calculatingConditions.length > 1) {
       ctx.addIssue({
-        code: 'custom',
-        message: 'Las rewards CALCULADAS solo pueden tener UNA condición que defina el cálculo',
-        path: ['qualifyConditions'],
+        code: "custom",
+        message:
+          "Las rewards CALCULADAS solo pueden tener UNA condición que defina el cálculo",
+        path: ["qualifyConditions"],
       });
     }
   }
@@ -176,7 +185,7 @@ function validateRewardValueTypeCoherence(
  * NOTA: No aplicamos .superRefine() aquí porque estos schemas se extienden para crear EntitySchemas
  */
 const FreeBetRewardSchemaBase = BaseRewardSchema.safeExtend({
-  type: z.literal('FREEBET'),
+  type: z.literal("FREEBET"),
   typeSpecificFields: FreeBetTypeSpecificFieldsSchema, // SNR movido aquí
   usageConditions: FreeBetUsageConditionsSchema,
 });
@@ -185,7 +194,7 @@ const FreeBetRewardSchemaBase = BaseRewardSchema.safeExtend({
  * Schema de INPUT - Sin usageTracking (calculado por backend)
  */
 const CashbackFreeBetRewardSchemaBase = BaseRewardSchema.safeExtend({
-  type: z.literal('CASHBACK_FREEBET'),
+  type: z.literal("CASHBACK_FREEBET"),
   typeSpecificFields: z.null().optional(), // Sin campos específicos
   usageConditions: CashbackUsageConditionsSchema,
 });
@@ -194,7 +203,7 @@ const CashbackFreeBetRewardSchemaBase = BaseRewardSchema.safeExtend({
  * Schema de INPUT - Sin usageTracking (calculado por backend)
  */
 const BonusRolloverRewardSchemaBase = BaseRewardSchema.safeExtend({
-  type: z.literal('BET_BONUS_ROLLOVER'),
+  type: z.literal("BET_BONUS_ROLLOVER"),
   typeSpecificFields: z.null().optional(), // Sin campos específicos
   usageConditions: BonusRolloverUsageConditionsSchema,
 });
@@ -203,7 +212,7 @@ const BonusRolloverRewardSchemaBase = BaseRewardSchema.safeExtend({
  * Schema de INPUT - Sin usageTracking (calculado por backend)
  */
 const BonusNoRolloverRewardSchemaBase = BaseRewardSchema.safeExtend({
-  type: z.literal('BET_BONUS_NO_ROLLOVER'),
+  type: z.literal("BET_BONUS_NO_ROLLOVER"),
   typeSpecificFields: z.null().optional(), // Sin campos específicos
   usageConditions: BonusNoRolloverUsageConditionsSchema,
 });
@@ -212,7 +221,7 @@ const BonusNoRolloverRewardSchemaBase = BaseRewardSchema.safeExtend({
  * Schema de INPUT - Sin usageTracking (calculado por backend)
  */
 const EnhancedOddsRewardSchemaBase = BaseRewardSchema.safeExtend({
-  type: z.literal('ENHANCED_ODDS'),
+  type: z.literal("ENHANCED_ODDS"),
   typeSpecificFields: z.null().optional(), // Sin campos específicos
   usageConditions: EnhancedOddsUsageConditionsSchema,
 });
@@ -221,18 +230,26 @@ const EnhancedOddsRewardSchemaBase = BaseRewardSchema.safeExtend({
  * Schema de INPUT - Sin usageTracking (calculado por backend)
  */
 const CasinoSpinsRewardSchemaBase = BaseRewardSchema.safeExtend({
-  type: z.literal('CASINO_SPINS'),
+  type: z.literal("CASINO_SPINS"),
   typeSpecificFields: z.null().optional(), // Sin campos específicos
   usageConditions: CasinoSpinsUsageConditionsSchema,
 });
 
 // Aplicar validación a los schemas INPUT (con .superRefine())
-export const FreeBetRewardSchema = FreeBetRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
-export const CashbackFreeBetRewardSchema = CashbackFreeBetRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
-export const BonusRolloverRewardSchema = BonusRolloverRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
-export const BonusNoRolloverRewardSchema = BonusNoRolloverRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
-export const EnhancedOddsRewardSchema = EnhancedOddsRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
-export const CasinoSpinsRewardSchema = CasinoSpinsRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
+export const FreeBetRewardSchema = FreeBetRewardSchemaBase.superRefine(
+  validateRewardValueTypeCoherence,
+);
+export const CashbackFreeBetRewardSchema =
+  CashbackFreeBetRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
+export const BonusRolloverRewardSchema =
+  BonusRolloverRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
+export const BonusNoRolloverRewardSchema =
+  BonusNoRolloverRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
+export const EnhancedOddsRewardSchema =
+  EnhancedOddsRewardSchemaBase.superRefine(validateRewardValueTypeCoherence);
+export const CasinoSpinsRewardSchema = CasinoSpinsRewardSchemaBase.superRefine(
+  validateRewardValueTypeCoherence,
+);
 
 // =============================================
 // REWARD ENTITY SCHEMAS (OUTPUT) - Para outputs de API con usageTracking calculado
@@ -252,63 +269,68 @@ export const FreeBetRewardEntitySchema = FreeBetRewardSchemaBase.safeExtend({
 /**
  * Schema de OUTPUT - Con usageTracking calculado por backend
  */
-export const CashbackFreeBetRewardEntitySchema = CashbackFreeBetRewardSchemaBase.safeExtend({
-  qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
-  usageTracking: CashbackUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  ...RewardEntityCommonFieldsSchema.shape,
-  ...RewardStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-}).superRefine(validateRewardValueTypeCoherence);
+export const CashbackFreeBetRewardEntitySchema =
+  CashbackFreeBetRewardSchemaBase.safeExtend({
+    qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
+    usageTracking: CashbackUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    ...RewardEntityCommonFieldsSchema.shape,
+    ...RewardStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  }).superRefine(validateRewardValueTypeCoherence);
 
 /**
  * Schema de OUTPUT - Con usageTracking calculado por backend
  */
-export const BonusRolloverRewardEntitySchema = BonusRolloverRewardSchemaBase.safeExtend({
-  qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
-  usageTracking: BonusRolloverUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  ...RewardEntityCommonFieldsSchema.shape,
-  ...RewardStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-}).superRefine(validateRewardValueTypeCoherence);
+export const BonusRolloverRewardEntitySchema =
+  BonusRolloverRewardSchemaBase.safeExtend({
+    qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
+    usageTracking: BonusRolloverUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    ...RewardEntityCommonFieldsSchema.shape,
+    ...RewardStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  }).superRefine(validateRewardValueTypeCoherence);
 
 /**
  * Schema de OUTPUT - Con usageTracking calculado por backend
  */
-export const BonusNoRolloverRewardEntitySchema = BonusNoRolloverRewardSchemaBase.safeExtend({
-  qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
-  usageTracking: BonusNoRolloverUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  ...RewardEntityCommonFieldsSchema.shape,
-  ...RewardStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-}).superRefine(validateRewardValueTypeCoherence);
+export const BonusNoRolloverRewardEntitySchema =
+  BonusNoRolloverRewardSchemaBase.safeExtend({
+    qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
+    usageTracking: BonusNoRolloverUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    ...RewardEntityCommonFieldsSchema.shape,
+    ...RewardStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  }).superRefine(validateRewardValueTypeCoherence);
 
 /**
  * Schema de OUTPUT - Con usageTracking calculado por backend
  */
-export const EnhancedOddsRewardEntitySchema = EnhancedOddsRewardSchemaBase.safeExtend({
-  qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
-  usageTracking: EnhancedOddsUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  ...RewardEntityCommonFieldsSchema.shape,
-  ...RewardStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-}).superRefine(validateRewardValueTypeCoherence);
+export const EnhancedOddsRewardEntitySchema =
+  EnhancedOddsRewardSchemaBase.safeExtend({
+    qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
+    usageTracking: EnhancedOddsUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    ...RewardEntityCommonFieldsSchema.shape,
+    ...RewardStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  }).superRefine(validateRewardValueTypeCoherence);
 
 /**
  * Schema de OUTPUT - Con usageTracking calculado por backend
  */
-export const CasinoSpinsRewardEntitySchema = CasinoSpinsRewardSchemaBase.safeExtend({
-  qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
-  usageTracking: CasinoSpinsUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
-  ...RewardEntityCommonFieldsSchema.shape,
-  ...RewardStateTimestampsSchema.shape,
-  ...AuditTimestampsSchema.shape,
-}).superRefine(validateRewardValueTypeCoherence);
+export const CasinoSpinsRewardEntitySchema =
+  CasinoSpinsRewardSchemaBase.safeExtend({
+    qualifyConditions: z.array(QualifyConditionEntitySchema).min(0), // ✅ Sobrescribir con EntitySchema (incluye tracking)
+    usageTracking: CasinoSpinsUsageTrackingSchema.nullable(), // ✅ Tracking solo en OUTPUT
+    ...RewardEntityCommonFieldsSchema.shape,
+    ...RewardStateTimestampsSchema.shape,
+    ...AuditTimestampsSchema.shape,
+  }).superRefine(validateRewardValueTypeCoherence);
 
 // =============================================
 // REWARD (DISCRIMINATED UNION)
 // =============================================
 
-export const RewardSchema = z.discriminatedUnion('type', [
+export const RewardSchema = z.discriminatedUnion("type", [
   FreeBetRewardSchema,
   CashbackFreeBetRewardSchema,
   BonusRolloverRewardSchema,
@@ -348,12 +370,12 @@ export const RewardListInputSchema = PaginationInputSchema.extend({
   status: RewardStatusSchema.optional(),
   type: z
     .enum([
-      'FREEBET',
-      'CASHBACK_FREEBET',
-      'BET_BONUS_ROLLOVER',
-      'BET_BONUS_NO_ROLLOVER',
-      'ENHANCED_ODDS',
-      'CASINO_SPINS',
+      "FREEBET",
+      "CASHBACK_FREEBET",
+      "BET_BONUS_ROLLOVER",
+      "BET_BONUS_NO_ROLLOVER",
+      "ENHANCED_ODDS",
+      "CASINO_SPINS",
     ])
     .optional(),
   promotionId: z.string().optional(),
@@ -372,11 +394,21 @@ export type CasinoSpinsReward = z.infer<typeof CasinoSpinsRewardSchema>;
 export type Reward = z.infer<typeof RewardSchema>;
 
 export type FreeBetRewardEntity = z.infer<typeof FreeBetRewardEntitySchema>;
-export type CashbackFreeBetRewardEntity = z.infer<typeof CashbackFreeBetRewardEntitySchema>;
-export type BonusRolloverRewardEntity = z.infer<typeof BonusRolloverRewardEntitySchema>;
-export type BonusNoRolloverRewardEntity = z.infer<typeof BonusNoRolloverRewardEntitySchema>;
-export type EnhancedOddsRewardEntity = z.infer<typeof EnhancedOddsRewardEntitySchema>;
-export type CasinoSpinsRewardEntity = z.infer<typeof CasinoSpinsRewardEntitySchema>;
+export type CashbackFreeBetRewardEntity = z.infer<
+  typeof CashbackFreeBetRewardEntitySchema
+>;
+export type BonusRolloverRewardEntity = z.infer<
+  typeof BonusRolloverRewardEntitySchema
+>;
+export type BonusNoRolloverRewardEntity = z.infer<
+  typeof BonusNoRolloverRewardEntitySchema
+>;
+export type EnhancedOddsRewardEntity = z.infer<
+  typeof EnhancedOddsRewardEntitySchema
+>;
+export type CasinoSpinsRewardEntity = z.infer<
+  typeof CasinoSpinsRewardEntitySchema
+>;
 export type RewardEntity = z.infer<typeof RewardEntitySchema>;
 export type CreateRewardInput = z.infer<typeof CreateRewardInputSchema>;
 export type UpdateRewardInput = z.infer<typeof UpdateRewardInputSchema>;

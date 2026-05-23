@@ -3,15 +3,15 @@
  * Usa el nuevo patrón @trpc/tanstack-react-query
  */
 
-import type { PromotionListInput } from '@matbett/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PromotionListInput } from "@matbett/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC } from "@/lib/trpc";
 
 const invalidatePromotionDerivedQueries = (
   queryClient: ReturnType<typeof useQueryClient>,
   trpc: ReturnType<typeof useTRPC>,
-  promotionId: string | undefined,
+  promotionId: string | undefined
 ) => {
   if (!promotionId) {
     return;
@@ -27,7 +27,9 @@ const invalidatePromotionDerivedQueries = (
     queryKey: trpc.promotion.getAnchorOccurrences.queryKey({ promotionId }),
   });
   queryClient.invalidateQueries({
-    queryKey: trpc.promotion.getAvailableQualifyConditions.queryKey({ promotionId }),
+    queryKey: trpc.promotion.getAvailableQualifyConditions.queryKey({
+      promotionId,
+    }),
   });
 };
 
@@ -96,7 +98,6 @@ export const useAnchorOccurrences = (promotionId: string | undefined) => {
     ),
   });
 };
-
 
 /**
  * Hook para obtener el pool de qualify conditions de una promoción
@@ -206,5 +207,3 @@ export const useDeletePromotion = () => {
     }),
   });
 };
-
-

@@ -86,12 +86,12 @@ export default function NewDepositPage() {
           description="El registro de depósitos utiliza cuentas reales del usuario. Crea una cuenta antes de continuar."
           action={
             <>
-            <Link href="/bookmaker-accounts/new">
-              <Button>Crear cuenta</Button>
-            </Link>
-            <Link href="/bookmaker-accounts">
-              <Button variant="outline">Ver cuentas</Button>
-            </Link>
+              <Link href="/bookmaker-accounts/new">
+                <Button>Crear cuenta</Button>
+              </Link>
+              <Link href="/bookmaker-accounts">
+                <Button variant="outline">Ver cuentas</Button>
+              </Link>
             </>
           }
         />

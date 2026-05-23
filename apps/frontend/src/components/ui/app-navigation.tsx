@@ -122,16 +122,14 @@ function NavigationLink({
       data-active={isActive ? "true" : undefined}
       className={cn(
         "flex items-center gap-2 rounded-md border text-sm transition-colors",
-        mobile
-          ? "h-9 shrink-0 px-3"
-          : "px-3 py-2",
+        mobile ? "h-9 shrink-0 px-3" : "px-3 py-2",
         isActive
           ? "border-primary/20 bg-primary/10 text-primary font-semibold"
-          : "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
+          : "text-muted-foreground hover:bg-accent hover:text-foreground border-transparent"
       )}
     >
       <Icon className="h-4 w-4 shrink-0" />
-      <span>{mobile ? item.shortLabel ?? item.label : item.label}</span>
+      <span>{mobile ? (item.shortLabel ?? item.label) : item.label}</span>
     </Link>
   );
 }
@@ -156,7 +154,10 @@ export function AppNavigation() {
     <>
       <header className="bg-background/95 z-30 shrink-0 border-b backdrop-blur lg:hidden">
         <div className="flex h-14 items-center justify-between px-4">
-          <Link href="/" className="text-sm font-semibold tracking-[0.06em] uppercase">
+          <Link
+            href="/"
+            className="text-sm font-semibold tracking-[0.06em] uppercase"
+          >
             MatBett
           </Link>
           <span className="text-muted-foreground text-xs font-medium">
@@ -185,7 +186,7 @@ export function AppNavigation() {
       <aside className="bg-sidebar hidden min-h-0 border-r lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto">
         <div className="border-b px-5 py-5">
           <Link href="/" className="block">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="text-muted-foreground text-[11px] font-semibold tracking-[0.12em] uppercase">
               MatBett
             </div>
             <div className="mt-1 text-lg font-semibold tracking-tight">
@@ -197,7 +198,7 @@ export function AppNavigation() {
         <nav className="flex-1 space-y-6 px-4 py-5">
           {navigationGroups.map((group) => (
             <div key={group.label} className="space-y-2">
-              <p className="text-muted-foreground px-2 text-[11px] font-semibold uppercase tracking-[0.08em]">
+              <p className="text-muted-foreground px-2 text-[11px] font-semibold tracking-[0.08em] uppercase">
                 {group.label}
               </p>
               <div className="space-y-1">

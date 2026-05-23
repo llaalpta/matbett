@@ -1,7 +1,10 @@
 import type { AnchorCatalog } from "@matbett/shared";
 import { useMemo } from "react";
 
-import { useAnchorCatalog, useAnchorOccurrences } from "@/hooks/api/usePromotions";
+import {
+  useAnchorCatalog,
+  useAnchorOccurrences,
+} from "@/hooks/api/usePromotions";
 import { mergeAnchorCatalogs } from "@/utils/anchorCatalog";
 
 interface UseAnchorContextArgs {

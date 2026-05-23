@@ -39,7 +39,8 @@ export function useCombinedMainOddsSync() {
 
     const mainIndex = resolveMainCombinedLegIndex(legs);
     const mainLeg = legs[mainIndex];
-    const selectionOdds = mainLeg?.selections?.map((selection) => selection.odds) ?? [];
+    const selectionOdds =
+      mainLeg?.selections?.map((selection) => selection.odds) ?? [];
     const nextSignature = buildSelectionOddsSignature(selectionOdds);
     const hasSelectionOddsChanged =
       lastSelectionOddsSignatureRef.current !== undefined &&

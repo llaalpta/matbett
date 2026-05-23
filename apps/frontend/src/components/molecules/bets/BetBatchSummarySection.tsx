@@ -22,10 +22,10 @@ export function BetBatchSummarySection() {
   const scenarioLabel = getBetScenarioLabel(scenarioId);
 
   return (
-    <Card className="min-w-0 max-w-full gap-0 overflow-hidden rounded-lg py-0 shadow-none">
-      <CardHeader className="border-b bg-muted/20 px-3 py-2">
+    <Card className="max-w-full min-w-0 gap-0 overflow-hidden rounded-lg py-0 shadow-none">
+      <CardHeader className="bg-muted/20 border-b px-3 py-2">
         <CardTitle className="text-sm">Cálculo estimado</CardTitle>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+        <p className="text-muted-foreground mt-0.5 truncate text-xs">
           {scenarioLabel}
         </p>
       </CardHeader>

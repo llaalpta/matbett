@@ -66,9 +66,15 @@ export function toDepositCreateInput(
 export function toDepositUpdateInput(data: Partial<Deposit>): Prisma.DepositUpdateInput {
   const updateInput: Prisma.DepositUpdateInput = {};
 
-  if (data.amount !== undefined) {updateInput.amount = data.amount;}
-  if (data.date !== undefined) {updateInput.date = data.date;}
-  if (data.code !== undefined) {updateInput.code = data.code;}
+  if (data.amount !== undefined) {
+    updateInput.amount = data.amount;
+  }
+  if (data.date !== undefined) {
+    updateInput.date = data.date;
+  }
+  if (data.code !== undefined) {
+    updateInput.code = data.code;
+  }
 
   return updateInput;
 }

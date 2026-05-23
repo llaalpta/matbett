@@ -1,4 +1,7 @@
-export function getCompactStatusLabel(status?: string | null, fallbackLabel?: string) {
+export function getCompactStatusLabel(
+  status?: string | null,
+  fallbackLabel?: string
+) {
   if (!status) {
     return fallbackLabel ?? "Sin estado";
   }

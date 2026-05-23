@@ -77,7 +77,7 @@ export function QualifyConditionTrackingSection({
         <LoadingState label="Cargando tracking..." />
       ) : condition.type === "DEPOSIT" ? (
         deposits.length > 0 ? (
-          <div className="overflow-hidden rounded-md border bg-card">
+          <div className="bg-card overflow-hidden rounded-md border">
             <div className="overflow-x-auto">
               <DepositTrackingTable deposits={deposits} />
             </div>
@@ -90,7 +90,7 @@ export function QualifyConditionTrackingSection({
           />
         )
       ) : bets.length > 0 ? (
-        <div className="overflow-hidden rounded-md border bg-card">
+        <div className="bg-card overflow-hidden rounded-md border">
           <div className="overflow-x-auto">
             <BetTrackingTable
               bets={bets}

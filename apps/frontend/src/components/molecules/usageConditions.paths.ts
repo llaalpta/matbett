@@ -41,10 +41,18 @@ export const buildPromotionRewardUsagePaths = (
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
       otherRestrictions: p(`${usageBase}.otherRestrictions`),
       allowMultipleBets: p(`${usageBase}.allowMultipleBets`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
     },
     rollover: {
       timeframe: usageTimeframePaths,
@@ -56,12 +64,22 @@ export const buildPromotionRewardUsagePaths = (
       bonusCanBeUsedForBetting: p(`${usageBase}.bonusCanBeUsedForBetting`),
       rolloverContributionWallet: p(`${usageBase}.rolloverContributionWallet`),
       realMoneyUsageRatio: p(`${usageBase}.realMoneyUsageRatio`),
-      noWithdrawalsAllowedDuringRollover: p(`${usageBase}.noWithdrawalsAllowedDuringRollover`),
+      noWithdrawalsAllowedDuringRollover: p(
+        `${usageBase}.noWithdrawalsAllowedDuringRollover`
+      ),
       bonusCancelledOnWithdrawal: p(`${usageBase}.bonusCancelledOnWithdrawal`),
-      allowDepositsAfterActivation: p(`${usageBase}.allowDepositsAfterActivation`),
-      returnedBetsCountForRollover: p(`${usageBase}.returnedBetsCountForRollover`),
-      cashoutBetsCountForRollover: p(`${usageBase}.cashoutBetsCountForRollover`),
-      requireResolvedWithinTimeframe: p(`${usageBase}.requireResolvedWithinTimeframe`),
+      allowDepositsAfterActivation: p(
+        `${usageBase}.allowDepositsAfterActivation`
+      ),
+      returnedBetsCountForRollover: p(
+        `${usageBase}.returnedBetsCountForRollover`
+      ),
+      cashoutBetsCountForRollover: p(
+        `${usageBase}.cashoutBetsCountForRollover`
+      ),
+      requireResolvedWithinTimeframe: p(
+        `${usageBase}.requireResolvedWithinTimeframe`
+      ),
       countOnlySettledBets: p(`${usageBase}.countOnlySettledBets`),
       maxConvertibleAmount: p(`${usageBase}.maxConvertibleAmount`),
       oddsMin: p(`${usageBase}.oddsRestriction.minOdds`),
@@ -69,10 +87,18 @@ export const buildPromotionRewardUsagePaths = (
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
       requiredBetOutcome: p(`${usageBase}.requiredBetOutcome`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -86,10 +112,18 @@ export const buildPromotionRewardUsagePaths = (
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
       requiredBetOutcome: p(`${usageBase}.requiredBetOutcome`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -102,7 +136,9 @@ export const buildPromotionRewardUsagePaths = (
       maxConvertibleAmount: p(`${usageBase}.maxConvertibleAmount`),
       returnedBetsCountForUsage: p(`${usageBase}.returnedBetsCountForUsage`),
       cashoutBetsCountForUsage: p(`${usageBase}.cashoutBetsCountForUsage`),
-      requireResolvedWithinTimeframe: p(`${usageBase}.requireResolvedWithinTimeframe`),
+      requireResolvedWithinTimeframe: p(
+        `${usageBase}.requireResolvedWithinTimeframe`
+      ),
       countOnlySettledBets: p(`${usageBase}.countOnlySettledBets`),
       onlyFirstBetCounts: p(`${usageBase}.onlyFirstBetCounts`),
       oddsMin: p(`${usageBase}.oddsRestriction.minOdds`),
@@ -110,10 +146,18 @@ export const buildPromotionRewardUsagePaths = (
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
       requiredBetOutcome: p(`${usageBase}.requiredBetOutcome`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -128,10 +172,18 @@ export const buildPromotionRewardUsagePaths = (
       enhancementPercentage: p(`${usageBase}.enhancementPercentage`),
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -177,10 +229,18 @@ export const buildRewardStandaloneUsagePaths = (
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
       otherRestrictions: p(`${usageBase}.otherRestrictions`),
       allowMultipleBets: p(`${usageBase}.allowMultipleBets`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
     },
     rollover: {
       timeframe: usageTimeframePaths,
@@ -192,12 +252,22 @@ export const buildRewardStandaloneUsagePaths = (
       bonusCanBeUsedForBetting: p(`${usageBase}.bonusCanBeUsedForBetting`),
       rolloverContributionWallet: p(`${usageBase}.rolloverContributionWallet`),
       realMoneyUsageRatio: p(`${usageBase}.realMoneyUsageRatio`),
-      noWithdrawalsAllowedDuringRollover: p(`${usageBase}.noWithdrawalsAllowedDuringRollover`),
+      noWithdrawalsAllowedDuringRollover: p(
+        `${usageBase}.noWithdrawalsAllowedDuringRollover`
+      ),
       bonusCancelledOnWithdrawal: p(`${usageBase}.bonusCancelledOnWithdrawal`),
-      allowDepositsAfterActivation: p(`${usageBase}.allowDepositsAfterActivation`),
-      returnedBetsCountForRollover: p(`${usageBase}.returnedBetsCountForRollover`),
-      cashoutBetsCountForRollover: p(`${usageBase}.cashoutBetsCountForRollover`),
-      requireResolvedWithinTimeframe: p(`${usageBase}.requireResolvedWithinTimeframe`),
+      allowDepositsAfterActivation: p(
+        `${usageBase}.allowDepositsAfterActivation`
+      ),
+      returnedBetsCountForRollover: p(
+        `${usageBase}.returnedBetsCountForRollover`
+      ),
+      cashoutBetsCountForRollover: p(
+        `${usageBase}.cashoutBetsCountForRollover`
+      ),
+      requireResolvedWithinTimeframe: p(
+        `${usageBase}.requireResolvedWithinTimeframe`
+      ),
       countOnlySettledBets: p(`${usageBase}.countOnlySettledBets`),
       maxConvertibleAmount: p(`${usageBase}.maxConvertibleAmount`),
       oddsMin: p(`${usageBase}.oddsRestriction.minOdds`),
@@ -205,10 +275,18 @@ export const buildRewardStandaloneUsagePaths = (
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
       requiredBetOutcome: p(`${usageBase}.requiredBetOutcome`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -222,10 +300,18 @@ export const buildRewardStandaloneUsagePaths = (
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
       requiredBetOutcome: p(`${usageBase}.requiredBetOutcome`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -238,7 +324,9 @@ export const buildRewardStandaloneUsagePaths = (
       maxConvertibleAmount: p(`${usageBase}.maxConvertibleAmount`),
       returnedBetsCountForUsage: p(`${usageBase}.returnedBetsCountForUsage`),
       cashoutBetsCountForUsage: p(`${usageBase}.cashoutBetsCountForUsage`),
-      requireResolvedWithinTimeframe: p(`${usageBase}.requireResolvedWithinTimeframe`),
+      requireResolvedWithinTimeframe: p(
+        `${usageBase}.requireResolvedWithinTimeframe`
+      ),
       countOnlySettledBets: p(`${usageBase}.countOnlySettledBets`),
       onlyFirstBetCounts: p(`${usageBase}.onlyFirstBetCounts`),
       oddsMin: p(`${usageBase}.oddsRestriction.minOdds`),
@@ -246,10 +334,18 @@ export const buildRewardStandaloneUsagePaths = (
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
       requiredBetOutcome: p(`${usageBase}.requiredBetOutcome`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),
@@ -264,10 +360,18 @@ export const buildRewardStandaloneUsagePaths = (
       enhancementPercentage: p(`${usageBase}.enhancementPercentage`),
       stakeMin: p(`${usageBase}.stakeRestriction.minStake`),
       stakeMax: p(`${usageBase}.stakeRestriction.maxStake`),
-      multipleMinSelections: p(`${usageBase}.multipleBetCondition.minSelections`),
-      multipleMaxSelections: p(`${usageBase}.multipleBetCondition.maxSelections`),
-      multipleMinOddsPerSelection: p(`${usageBase}.multipleBetCondition.minOddsPerSelection`),
-      multipleMaxOddsPerSelection: p(`${usageBase}.multipleBetCondition.maxOddsPerSelection`),
+      multipleMinSelections: p(
+        `${usageBase}.multipleBetCondition.minSelections`
+      ),
+      multipleMaxSelections: p(
+        `${usageBase}.multipleBetCondition.maxSelections`
+      ),
+      multipleMinOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.minOddsPerSelection`
+      ),
+      multipleMaxOddsPerSelection: p(
+        `${usageBase}.multipleBetCondition.maxOddsPerSelection`
+      ),
       allowLiveOddsChanges: p(`${usageBase}.allowLiveOddsChanges`),
       betTypeRestrictions: p(`${usageBase}.betTypeRestrictions`),
       selectionRestrictions: p(`${usageBase}.selectionRestrictions`),

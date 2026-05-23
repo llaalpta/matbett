@@ -15,7 +15,8 @@ export function useBetNewFromQualifyConditionContext(
   const qualifyConditionQuery = useQualifyCondition(qualifyConditionId);
   const promotionQuery = usePromotion(qualifyConditionQuery.data?.promotionId);
   const bookmakerAccountId = promotionQuery.data?.bookmakerAccountId;
-  const availableContextsQuery = useAvailableBetPromotionContexts(bookmakerAccountId);
+  const availableContextsQuery =
+    useAvailableBetPromotionContexts(bookmakerAccountId);
 
   const initialContext = useMemo<BetBatchInitialContext | undefined>(() => {
     const qualifyCondition = qualifyConditionQuery.data;
@@ -23,9 +24,10 @@ export function useBetNewFromQualifyConditionContext(
       return undefined;
     }
 
-    const matchingContext = availableContextsQuery.data?.qualifyTrackingContexts.find(
-      (context) => context.qualifyConditionId === qualifyCondition.id
-    );
+    const matchingContext =
+      availableContextsQuery.data?.qualifyTrackingContexts.find(
+        (context) => context.qualifyConditionId === qualifyCondition.id
+      );
     const firstReward = matchingContext?.rewards[0];
 
     if (!matchingContext || !firstReward) {
@@ -47,7 +49,11 @@ export function useBetNewFromQualifyConditionContext(
         calculationRewardId: firstReward.rewardId,
       },
     };
-  }, [availableContextsQuery.data?.qualifyTrackingContexts, bookmakerAccountId, qualifyConditionQuery.data]);
+  }, [
+    availableContextsQuery.data?.qualifyTrackingContexts,
+    bookmakerAccountId,
+    qualifyConditionQuery.data,
+  ]);
 
   const unavailableReason = useMemo(() => {
     const qualifyCondition = qualifyConditionQuery.data;

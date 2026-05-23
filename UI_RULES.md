@@ -73,8 +73,9 @@ This is a finance/ops tool. It is not a marketing product.
 
 ## Page Layout Rules
 
-- The app shell owns viewport height, horizontal page padding, and the broad
-  content limit.
+- The app shell owns viewport height, horizontal page padding, and the primary
+  `main` scroll area. Width limits belong to `PageContent` variants, not to the
+  shell wrapper.
 - The document body should not be the primary operational scroll container.
   Keep the shell fixed to the viewport and scroll inside `main`.
 - The main scroll container should reset to top when the route pathname changes.
@@ -83,7 +84,10 @@ This is a finance/ops tool. It is not a marketing product.
 - Use `PageContent` as the canonical page wrapper for route-level content.
 - `PageContent` must stay left-aligned. Do not center operational pages inside
   the available workspace.
-- Use `PageContent` default/full width for list, table, and detail/review pages.
+- Use `PageContent fitViewport` for primary index/table workspaces that should
+  use the full available `main` width.
+- Use default `PageContent` for detail/review pages that should keep a broad
+  readable maximum width.
 - Use `PageContent variant="form"` for focused create/edit forms that do not
   need the full table workspace.
 - Use `PageContent reserveActionBar` when a fixed bottom action bar is present
@@ -113,6 +117,10 @@ This is a finance/ops tool. It is not a marketing product.
 ## Tables
 
 - Tables are the default pattern for operational lists.
+- `DataTable` is the reusable base for operational index tables. Views should
+  configure column intent through TanStack `ColumnDef.meta.table` instead of
+  reimplementing sizing, truncation, alignment, or responsive mechanics in each
+  table.
 - Use card grids only when the primary job is browsing a small set of records,
   not comparing dense values.
 - Prefer compact row density over spacious rows once readability is preserved.
@@ -124,10 +132,14 @@ This is a finance/ops tool. It is not a marketing product.
   - progress
   - available actions
 - Numeric values should be right-aligned.
+- Descriptive columns should be fluid: they receive a minimum, can absorb extra
+  workspace width, and truncate long content with ellipsis inside the cell.
+- Compact numeric/date/status/action columns should stay comparable and avoid
+  expanding just because the viewport is wide.
 - Compact comparable columns such as `Fecha`, `Hora`, `Stake`, `Cuota`,
   `Balance`, `Valor`, `Importe`, and `Yield` should use the shared
   `compactTableCellClassName` helper instead of ad hoc `min-w-*` classes.
-  Target widths are intentionally tight: dates and monetary amounts around
+  Target minimums are intentionally tight: dates and monetary amounts around
   `80px`, time around `72px`, odds around `64px`, and percentages around
   `72px`.
 - Date and time should be separated when the time is operationally relevant.

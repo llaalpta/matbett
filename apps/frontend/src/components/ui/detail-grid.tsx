@@ -37,7 +37,7 @@ export function DetailRow({
 }: DetailRowProps) {
   return (
     <div className={cn("grid gap-1", className)}>
-      <dt className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+      <dt className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
         {label}
       </dt>
       <dd className={cn("text-sm font-medium", valueClassName)}>{value}</dd>

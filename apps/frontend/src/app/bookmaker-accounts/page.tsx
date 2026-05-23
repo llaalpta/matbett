@@ -1,7 +1,15 @@
 "use client";
 
-import type { BookmakerAccountEntity, BookmakerAccountListInput } from "@matbett/shared";
-import type { ColumnDef, PaginationState, Row, SortingState } from "@tanstack/react-table";
+import type {
+  BookmakerAccountEntity,
+  BookmakerAccountListInput,
+} from "@matbett/shared";
+import type {
+  ColumnDef,
+  PaginationState,
+  Row,
+  SortingState,
+} from "@tanstack/react-table";
 import { Landmark, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -34,7 +42,11 @@ import {
   formatBookmakerAccountLabel,
   getBookmakerAccountTypeLabel,
 } from "@/utils/bookmakerAccounts";
-import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+import {
+  formatCurrencyAmount,
+  formatDate,
+  formatTime,
+} from "@/utils/formatters";
 
 type AccountFilters = {
   globalFilter: string;
@@ -60,16 +72,12 @@ function getAccountStats(account: BookmakerAccountEntity) {
 }
 
 function NumericCell({ value }: { value: string }) {
-  return (
-    <div className={compactTableCellClassName("money")}>
-      {value}
-    </div>
-  );
+  return <div className={compactTableCellClassName("money")}>{value}</div>;
 }
 
 function CountCell({ value }: { value: number }) {
   return (
-    <div className="min-w-[72px] text-right tabular-nums whitespace-nowrap">
+    <div className="min-w-[72px] text-right whitespace-nowrap tabular-nums">
       {value}
     </div>
   );
@@ -82,7 +90,7 @@ function AccountMobileRow({ row }: { row: Row<BookmakerAccountEntity> }) {
   const stats = getAccountStats(account);
 
   return (
-    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <article className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate font-medium" title={accountLabel}>
@@ -115,11 +123,15 @@ function AccountMobileRow({ row }: { row: Row<BookmakerAccountEntity> }) {
         </div>
         <div>
           <div className="text-muted-foreground">Bono</div>
-          <div className="tabular-nums">{formatCurrencyAmount(account.bonusBalance)}</div>
+          <div className="tabular-nums">
+            {formatCurrencyAmount(account.bonusBalance)}
+          </div>
         </div>
         <div>
           <div className="text-muted-foreground">Freebet</div>
-          <div className="tabular-nums">{formatCurrencyAmount(account.freebetBalance)}</div>
+          <div className="tabular-nums">
+            {formatCurrencyAmount(account.freebetBalance)}
+          </div>
         </div>
         <div>
           <div className="text-muted-foreground">Total</div>
@@ -208,7 +220,7 @@ export default function BookmakerAccountsPage() {
           const accountLabel = formatBookmakerAccountLabel(row.original);
 
           return (
-            <div className="min-w-[190px] max-w-[260px]">
+            <div className="max-w-[260px] min-w-[190px]">
               <div className="truncate font-medium" title={accountLabel}>
                 {row.original.bookmaker}
               </div>
@@ -245,7 +257,9 @@ export default function BookmakerAccountsPage() {
         header: "Saldo bono",
         enableSorting: true,
         cell: ({ row }) => (
-          <NumericCell value={formatCurrencyAmount(row.original.bonusBalance)} />
+          <NumericCell
+            value={formatCurrencyAmount(row.original.bonusBalance)}
+          />
         ),
       },
       {
@@ -253,7 +267,9 @@ export default function BookmakerAccountsPage() {
         header: "Saldo freebet",
         enableSorting: true,
         cell: ({ row }) => (
-          <NumericCell value={formatCurrencyAmount(row.original.freebetBalance)} />
+          <NumericCell
+            value={formatCurrencyAmount(row.original.freebetBalance)}
+          />
         ),
       },
       {
@@ -286,7 +302,9 @@ export default function BookmakerAccountsPage() {
         id: "betCount",
         header: "Apuestas",
         enableSorting: false,
-        cell: ({ row }) => <CountCell value={getAccountStats(row.original).betCount} />,
+        cell: ({ row }) => (
+          <CountCell value={getAccountStats(row.original).betCount} />
+        ),
       },
       {
         id: "depositCount",
@@ -303,7 +321,9 @@ export default function BookmakerAccountsPage() {
         cell: ({ row }) => (
           <div className={compactTableCellClassName("date", "text-xs")}>
             <div>{formatDate(row.original.updatedAt)}</div>
-            <div className="text-muted-foreground">{formatTime(row.original.updatedAt)}</div>
+            <div className="text-muted-foreground">
+              {formatTime(row.original.updatedAt)}
+            </div>
           </div>
         ),
       },
@@ -327,7 +347,7 @@ export default function BookmakerAccountsPage() {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+              className="text-destructive hover:text-destructive h-7 w-7 p-0"
               title="Eliminar cuenta"
               aria-label="Eliminar cuenta"
               onClick={() => setPendingDeleteAccount(row.original)}
@@ -373,7 +393,9 @@ export default function BookmakerAccountsPage() {
         meta={
           <>
             <span>{meta?.rowCount ?? 0} cuentas</span>
-            <span>{isFetching ? "Actualizando datos..." : "Datos sincronizados"}</span>
+            <span>
+              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
+            </span>
           </>
         }
       />
@@ -401,7 +423,7 @@ export default function BookmakerAccountsPage() {
               <div className="space-y-1 xl:col-span-2">
                 <label
                   htmlFor="accountSearch"
-                  className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
                 >
                   Buscar
                 </label>
@@ -421,7 +443,7 @@ export default function BookmakerAccountsPage() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Tipo
                 </div>
                 <Select
@@ -458,7 +480,10 @@ export default function BookmakerAccountsPage() {
                 onClick={() => {
                   setFilters(defaultFilters);
                   setSorting([{ id: "bookmaker", desc: false }]);
-                  setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+                  setPagination({
+                    pageIndex: 0,
+                    pageSize: pagination.pageSize,
+                  });
                 }}
               >
                 Limpiar filtros

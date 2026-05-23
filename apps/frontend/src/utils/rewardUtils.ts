@@ -1,8 +1,14 @@
-﻿import { qualifyConditionTypeOptions, rewardTypeOptions } from "@matbett/shared";
+﻿import {
+  qualifyConditionTypeOptions,
+  rewardTypeOptions,
+} from "@matbett/shared";
 import type { QualifyConditionType, SelectOption } from "@matbett/shared";
 
 // Mapeo de tipos de recompensa a condiciones de calificacion permitidas
-const REWARD_TYPE_TO_QUALIFY_CONDITIONS: Record<string, QualifyConditionType[]> = {
+const REWARD_TYPE_TO_QUALIFY_CONDITIONS: Record<
+  string,
+  QualifyConditionType[]
+> = {
   FREEBET: ["DEPOSIT", "BET"],
   CASHBACK_FREEBET: ["LOSSES_CASHBACK"],
   BET_BONUS_ROLLOVER: ["DEPOSIT", "BET"],

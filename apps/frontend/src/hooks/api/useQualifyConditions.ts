@@ -78,7 +78,9 @@ export const useUpdateQualifyCondition = () => {
     ...trpc.qualifyCondition.update.mutationOptions({
       onSuccess: (result, variables) => {
         queryClient.invalidateQueries({
-          queryKey: trpc.qualifyCondition.getById.queryKey({ id: variables.id }),
+          queryKey: trpc.qualifyCondition.getById.queryKey({
+            id: variables.id,
+          }),
         });
         queryClient.invalidateQueries({
           queryKey: trpc.qualifyCondition.list.queryKey(),

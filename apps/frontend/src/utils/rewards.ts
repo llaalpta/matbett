@@ -10,12 +10,12 @@ import {
   rewardTypeOptions,
 } from "@matbett/shared";
 
-import {
-  formatCurrencyAmount,
-  formatPhaseContextLabel,
-} from "./formatters";
+import { formatCurrencyAmount, formatPhaseContextLabel } from "./formatters";
 
-export function getRewardPromotionSummary(reward: RewardEntity, phaseSummary?: string) {
+export function getRewardPromotionSummary(
+  reward: RewardEntity,
+  phaseSummary?: string
+) {
   const promotionName = reward.promotionName ?? "Promoción";
   const compactPhase =
     phaseSummary ??
@@ -25,7 +25,9 @@ export function getRewardPromotionSummary(reward: RewardEntity, phaseSummary?: s
     });
 
   return {
-    primary: compactPhase ? `${promotionName} · ${compactPhase}` : promotionName,
+    primary: compactPhase
+      ? `${promotionName} · ${compactPhase}`
+      : promotionName,
     secondary: undefined,
   };
 }
@@ -64,15 +66,21 @@ export function getRewardUsageSummary(reward: RewardEntity): {
   switch (reward.usageTracking.type) {
     case "FREEBET": {
       const hasUsage = reward.usageTracking.totalUsed > 0;
-      const isCompleted = hasUsage && reward.usageTracking.remainingBalance <= 0;
+      const isCompleted =
+        hasUsage && reward.usageTracking.remainingBalance <= 0;
 
       return {
-        primary: isCompleted ? "Uso completo" : hasUsage ? "Uso parcial" : "Sin uso",
+        primary: isCompleted
+          ? "Uso completo"
+          : hasUsage
+            ? "Uso parcial"
+            : "Sin uso",
       };
     }
     case "BET_BONUS_ROLLOVER": {
       const hasProgress = reward.usageTracking.rolloverProgress > 0;
-      const isCompleted = hasProgress && reward.usageTracking.remainingRollover <= 0;
+      const isCompleted =
+        hasProgress && reward.usageTracking.remainingRollover <= 0;
 
       return {
         primary: isCompleted
@@ -88,7 +96,10 @@ export function getRewardUsageSummary(reward: RewardEntity): {
       };
     case "CASHBACK_FREEBET":
       return {
-        primary: reward.usageTracking.totalCashback > 0 ? "Cashback generado" : "Sin uso",
+        primary:
+          reward.usageTracking.totalCashback > 0
+            ? "Cashback generado"
+            : "Sin uso",
       };
     case "ENHANCED_ODDS":
       return {
@@ -99,7 +110,11 @@ export function getRewardUsageSummary(reward: RewardEntity): {
       const isCompleted = hasUsage && reward.usageTracking.remainingSpins <= 0;
 
       return {
-        primary: isCompleted ? "Uso completo" : hasUsage ? "Uso parcial" : "Sin uso",
+        primary: isCompleted
+          ? "Uso completo"
+          : hasUsage
+            ? "Uso parcial"
+            : "Sin uso",
       };
     }
     default:
@@ -109,7 +124,9 @@ export function getRewardUsageSummary(reward: RewardEntity): {
   }
 }
 
-function getRelatedQualifyConditionTypeLabel(type: RewardRelatedBet["context"]["qualifyConditionType"]) {
+function getRelatedQualifyConditionTypeLabel(
+  type: RewardRelatedBet["context"]["qualifyConditionType"]
+) {
   if (!type) {
     return "Calificación";
   }
@@ -126,7 +143,9 @@ function getRelatedQualifyConditionTypeLabel(type: RewardRelatedBet["context"]["
   }
 }
 
-export function getNestedRewardQualifyConditionStatusLabel(status: RewardEntity["qualifyConditions"][number]["status"]) {
+export function getNestedRewardQualifyConditionStatusLabel(
+  status: RewardEntity["qualifyConditions"][number]["status"]
+) {
   return getLabel(qualifyConditionStatusOptions, status);
 }
 
@@ -149,7 +168,9 @@ export function getRewardRelatedBetContextSummary(item: RewardRelatedBet) {
   };
 }
 
-export function getRewardRelatedDepositContextSummary(item: RewardRelatedDeposit) {
+export function getRewardRelatedDepositContextSummary(
+  item: RewardRelatedDeposit
+) {
   return {
     primary: `Condición ${item.context.qualifyConditionIndex} · Depósito`,
     secondary: undefined,

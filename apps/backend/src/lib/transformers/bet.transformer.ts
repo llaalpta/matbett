@@ -27,10 +27,7 @@ import {
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
 
-import type {
-  BetBatchWithRelations,
-  BetWithRelations,
-} from '@/repositories/bet.repository';
+import type { BetBatchWithRelations, BetWithRelations } from '@/repositories/bet.repository';
 import { toInputJson } from '@/utils/prisma-json';
 
 type ExistingParticipation = BetBatchWithRelations['bets'][number]['participations'][number];
@@ -62,7 +59,7 @@ export type BetBatchUpdateDiff = {
 
 export function toBetBatchCreateInput(
   input: RegisterBetsBatch,
-  userId: string,
+  userId: string
 ): Prisma.BetRegistrationBatchUncheckedCreateInput {
   return {
     userId,
@@ -71,9 +68,9 @@ export function toBetBatchCreateInput(
     lineMode: input.operation.lineMode,
     mode: input.strategy.kind === 'HEDGE' ? input.strategy.mode : null,
     dutchingOptionsCount:
-      input.strategy.kind === 'HEDGE' ? input.strategy.dutchingOptionsCount ?? null : null,
+      input.strategy.kind === 'HEDGE' ? (input.strategy.dutchingOptionsCount ?? null) : null,
     hedgeAdjustmentType:
-      input.strategy.kind === 'HEDGE' ? input.strategy.hedgeAdjustmentType ?? null : null,
+      input.strategy.kind === 'HEDGE' ? (input.strategy.hedgeAdjustmentType ?? null) : null,
     scenarioId: input.calculation.scenarioId ?? null,
     events: toInputJson(input.events),
     profit: input.profit,
@@ -84,7 +81,7 @@ export function toBetBatchCreateInput(
 
 export function toBetBatchUpdateInput(
   input: UpdateBetsBatch,
-  calculationParticipationId: string | null,
+  calculationParticipationId: string | null
 ): Prisma.BetRegistrationBatchUncheckedUpdateInput {
   return {
     strategyKind: input.strategy.kind,
@@ -92,9 +89,9 @@ export function toBetBatchUpdateInput(
     lineMode: input.operation.lineMode,
     mode: input.strategy.kind === 'HEDGE' ? input.strategy.mode : null,
     dutchingOptionsCount:
-      input.strategy.kind === 'HEDGE' ? input.strategy.dutchingOptionsCount ?? null : null,
+      input.strategy.kind === 'HEDGE' ? (input.strategy.dutchingOptionsCount ?? null) : null,
     hedgeAdjustmentType:
-      input.strategy.kind === 'HEDGE' ? input.strategy.hedgeAdjustmentType ?? null : null,
+      input.strategy.kind === 'HEDGE' ? (input.strategy.hedgeAdjustmentType ?? null) : null,
     scenarioId: input.calculation.scenarioId ?? null,
     calculationParticipationId,
     events: toInputJson(input.events),
@@ -107,7 +104,7 @@ export function toBetBatchUpdateInput(
 export function toBetCreateInput(
   input: BetLegInput | UpdateBetLegInput,
   userId: string,
-  batchId: string,
+  batchId: string
 ): Prisma.BetUncheckedCreateInput {
   return {
     batchId,
@@ -129,9 +126,7 @@ export function toBetCreateInput(
   };
 }
 
-export function toBetUpdateInput(
-  input: UpdateBetLegInput,
-): Prisma.BetUncheckedUpdateInput {
+export function toBetUpdateInput(input: UpdateBetLegInput): Prisma.BetUncheckedUpdateInput {
   return {
     bookmakerAccountId: input.bookmakerAccountId,
     legRole: input.legRole ?? null,
@@ -157,7 +152,7 @@ export function toBetParticipationCreateInput(
     batchId: string;
     promotionId: string;
     phaseId?: string;
-  },
+  }
 ): Prisma.BetParticipationUncheckedCreateInput {
   return {
     betId: resolved.betId,
@@ -167,11 +162,9 @@ export function toBetParticipationCreateInput(
     phaseId: resolved.phaseId ?? null,
     rewardId: input.kind === 'REWARD_USAGE' ? input.rewardId : null,
     rewardIds: input.kind === 'QUALIFY_TRACKING' ? [...input.rewardIds] : [],
-    calculationRewardId:
-      input.kind === 'QUALIFY_TRACKING' ? input.calculationRewardId : null,
+    calculationRewardId: input.kind === 'QUALIFY_TRACKING' ? input.calculationRewardId : null,
     rewardType: input.rewardType,
-    qualifyConditionId:
-      input.kind === 'QUALIFY_TRACKING' ? input.qualifyConditionId : null,
+    qualifyConditionId: input.kind === 'QUALIFY_TRACKING' ? input.qualifyConditionId : null,
     usageTrackingId: input.kind === 'REWARD_USAGE' ? input.usageTrackingId : null,
     contributesToTracking: input.contributesToTracking,
   };
@@ -186,7 +179,7 @@ export function toBetParticipationUpdateInput(
   snapshots?: {
     stakeAmount?: number;
     rolloverContribution?: number;
-  },
+  }
 ): Prisma.BetParticipationUncheckedUpdateInput {
   return {
     kind: input.kind,
@@ -194,11 +187,9 @@ export function toBetParticipationUpdateInput(
     phaseId: resolved.phaseId ?? null,
     rewardId: input.kind === 'REWARD_USAGE' ? input.rewardId : null,
     rewardIds: input.kind === 'QUALIFY_TRACKING' ? [...input.rewardIds] : [],
-    calculationRewardId:
-      input.kind === 'QUALIFY_TRACKING' ? input.calculationRewardId : null,
+    calculationRewardId: input.kind === 'QUALIFY_TRACKING' ? input.calculationRewardId : null,
     rewardType: input.rewardType,
-    qualifyConditionId:
-      input.kind === 'QUALIFY_TRACKING' ? input.qualifyConditionId : null,
+    qualifyConditionId: input.kind === 'QUALIFY_TRACKING' ? input.qualifyConditionId : null,
     usageTrackingId: input.kind === 'REWARD_USAGE' ? input.usageTrackingId : null,
     contributesToTracking: input.contributesToTracking,
     stakeAmount: snapshots?.stakeAmount ?? null,
@@ -208,7 +199,7 @@ export function toBetParticipationUpdateInput(
 
 export function toBetBatchUpdateDiff(
   existing: BetBatchWithRelations,
-  input: UpdateBetsBatch,
+  input: UpdateBetsBatch
 ): BetBatchUpdateDiff {
   const existingBetsById = new Map(existing.bets.map((bet) => [bet.id, bet]));
   const seenBetIds = new Set<string>();
@@ -235,9 +226,7 @@ export function toBetBatchUpdateDiff(
     });
   }
 
-  const deletes = existing.bets
-    .filter((bet) => !seenBetIds.has(bet.id))
-    .map((bet) => bet.id);
+  const deletes = existing.bets.filter((bet) => !seenBetIds.has(bet.id)).map((bet) => bet.id);
 
   return {
     creates,
@@ -298,29 +287,27 @@ export function toBetListItem(bet: BetWithRelations): BetListItem {
   };
 }
 
-function toBetEntity(
-  bet: {
-    id: string;
-    batchId: string;
-    bookmakerAccountId: string;
-    legRole: string | null;
-    legOrder: number;
-    selections: Prisma.JsonValue;
-    stake: number;
-    odds: number;
-    commission: number;
-    profit: number;
-    risk: number;
-    yield: number;
-    status: string;
-    placedAt: Date;
-    settledAt: Date | null;
-    enhancedOdds: Prisma.JsonValue | null;
-    createdAt: Date;
-    updatedAt: Date;
-    participations: ExistingParticipation[] | BetListParticipation[];
-  },
-) {
+function toBetEntity(bet: {
+  id: string;
+  batchId: string;
+  bookmakerAccountId: string;
+  legRole: string | null;
+  legOrder: number;
+  selections: Prisma.JsonValue;
+  stake: number;
+  odds: number;
+  commission: number;
+  profit: number;
+  risk: number;
+  yield: number;
+  status: string;
+  placedAt: Date;
+  settledAt: Date | null;
+  enhancedOdds: Prisma.JsonValue | null;
+  createdAt: Date;
+  updatedAt: Date;
+  participations: ExistingParticipation[] | BetListParticipation[];
+}) {
   return BetSchema.parse({
     id: bet.id,
     batchId: bet.batchId,
@@ -344,9 +331,7 @@ function toBetEntity(
   });
 }
 
-function toBetParticipationEntity(
-  participation: ExistingParticipation,
-): BetParticipation {
+function toBetParticipationEntity(participation: ExistingParticipation): BetParticipation {
   return BetParticipationSchema.parse({
     id: participation.id,
     batchId: participation.batchId,
@@ -369,7 +354,7 @@ function toBetParticipationEntity(
 }
 
 function resolveBetPromotionContext(
-  participations: BetListParticipation[],
+  participations: BetListParticipation[]
 ): BetPromotionContext | undefined {
   const primaryParticipation =
     participations.find((participation) => participation.contributesToTracking) ??
@@ -391,18 +376,11 @@ function resolveBetPromotionContext(
     rewardType: reward?.type ? RewardTypeSchema.parse(reward.type) : undefined,
     phaseId: primaryParticipation.phaseId ?? undefined,
     phaseName: primaryParticipation.phase?.name ?? undefined,
-    role:
-      primaryParticipation.kind === 'QUALIFY_TRACKING'
-        ? 'QUALIFICATION'
-        : 'USAGE',
+    role: primaryParticipation.kind === 'QUALIFY_TRACKING' ? 'QUALIFICATION' : 'USAGE',
   };
 }
 
-function resolveBetBalance(
-  status: string,
-  profit: number,
-  risk: number,
-): number | null {
+function resolveBetBalance(status: string, profit: number, risk: number): number | null {
   switch (status) {
     case 'WON':
     case 'CASHOUT':
@@ -418,7 +396,7 @@ function resolveBetBalance(
 
 function diffParticipations(
   existing: ExistingParticipation[],
-  incoming: PromotionParticipationInput[],
+  incoming: PromotionParticipationInput[]
 ): BetLegUpdateDiff['participationUpdates'] {
   const existingById = new Map(existing.map((item) => [item.id, item]));
   const seenIds = new Set<string>();
@@ -453,15 +431,13 @@ function diffParticipations(
 
 function resolveExistingParticipation(
   existingById: ReadonlyMap<string, ExistingParticipation>,
-  participation: PromotionParticipationInput,
+  participation: PromotionParticipationInput
 ) {
   if (!isPersistedParticipationKey(participation.participationKey)) {
     return undefined;
   }
 
-  return existingById.get(
-    extractPersistedParticipationId(participation.participationKey),
-  );
+  return existingById.get(extractPersistedParticipationId(participation.participationKey));
 }
 
 function isPersistedParticipationKey(participationKey: string) {
@@ -481,7 +457,7 @@ function toStrategyContext(
     | 'mode'
     | 'dutchingOptionsCount'
     | 'hedgeAdjustmentType'
-  >,
+  >
 ): StrategyContext {
   if (batch.strategyKind === 'NONE') {
     return { kind: 'NONE' };
@@ -502,9 +478,7 @@ function toStrategyContext(
   };
 }
 
-function toOperationContext(
-  batch: Pick<BetBatchWithRelations, 'lineMode'>,
-) {
+function toOperationContext(batch: Pick<BetBatchWithRelations, 'lineMode'>) {
   return {
     lineMode: batch.lineMode ? BetLineModeSchema.parse(batch.lineMode) : 'SINGLE',
   };

@@ -13,6 +13,7 @@ export function BetBatchForm({
   initialData,
   initialContext,
   onSubmit,
+  onDiscard,
   isLoading = false,
   apiErrorMessage,
   onDismissApiError,
@@ -24,7 +25,8 @@ export function BetBatchForm({
   const bookmakerAccounts = bookmakerAccountsResponse?.data ?? [];
   const hasBookmakerAccountsLoaded = bookmakerAccountsResponse !== undefined;
   const contextualBookmakerAccountId = bookmakerAccounts.find(
-    (bookmakerAccount) => bookmakerAccount.id === initialContext?.bookmakerAccountId
+    (bookmakerAccount) =>
+      bookmakerAccount.id === initialContext?.bookmakerAccountId
   )?.id;
   const defaultBookmakerAccountId =
     contextualBookmakerAccountId ?? bookmakerAccounts[0]?.id ?? "";
@@ -40,6 +42,7 @@ export function BetBatchForm({
         mode={mode}
         initialContext={initialContext}
         onSubmit={onSubmit}
+        onDiscard={onDiscard}
         isLoading={isLoading}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={onDismissApiError}

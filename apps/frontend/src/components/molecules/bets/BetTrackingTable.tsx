@@ -31,39 +31,22 @@ import {
 } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
-function TrackingValue({
-  value,
-  tone = "neutral",
-  className,
-}: {
-  value: string;
-  tone?: "positive" | "negative" | "neutral";
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "text-right font-medium tabular-nums whitespace-nowrap",
-        tone === "positive" && "text-emerald-600 dark:text-emerald-400",
-        tone === "negative" && "text-red-600 dark:text-red-400",
-        className
-      )}
-    >
-      {value}
-    </div>
-  );
-}
+import { BetMetricValue } from "./BetMetricValue";
 
 function getAccountLabel(
   bet: BetListItem,
   bookmakerAccountLabelById?: Map<string, string>
 ) {
-  return bookmakerAccountLabelById?.get(bet.bookmakerAccountId) ?? bet.bookmakerAccountId;
+  return (
+    bookmakerAccountLabelById?.get(bet.bookmakerAccountId) ??
+    bet.bookmakerAccountId
+  );
 }
 
 const headerClassName =
   "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
-const cellClassName = "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
+const cellClassName =
+  "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
 
 function BetTrackingMobileCard({
   bet,
@@ -83,7 +66,7 @@ function BetTrackingMobileCard({
   const contextSummary = contextColumn?.render(bet);
 
   return (
-    <div className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <div className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div
@@ -123,11 +106,15 @@ function BetTrackingMobileCard({
         </div>
         <div>
           <div className="text-muted-foreground">Stake</div>
-          <TrackingValue value={formatCurrencyAmount(bet.stake)} className="text-left" />
+          <BetMetricValue
+            value={formatCurrencyAmount(bet.stake)}
+            className="text-left"
+            compact={false}
+          />
         </div>
         <div>
           <div className="text-muted-foreground">Balance</div>
-          <TrackingValue
+          <BetMetricValue
             value={
               bet.balance === null || bet.balance === undefined
                 ? "-"
@@ -135,6 +122,7 @@ function BetTrackingMobileCard({
             }
             className="text-left"
             tone={getBetBalanceTone(bet.balance)}
+            compact={false}
           />
         </div>
       </div>
@@ -142,7 +130,10 @@ function BetTrackingMobileCard({
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <StatusBadge
           status={bet.status}
-          label={getCompactStatusLabel(bet.status, getLabel(betStatusOptions, bet.status))}
+          label={getCompactStatusLabel(
+            bet.status,
+            getLabel(betStatusOptions, bet.status)
+          )}
           title={getLabel(betStatusOptions, bet.status)}
         />
         <span className="text-muted-foreground text-[11px]">
@@ -187,29 +178,22 @@ export function BetTrackingTable({
         ))}
       </div>
 
-      <Table containerClassName="hidden xl:block" className="min-w-full text-xs">
+      <Table
+        containerClassName="hidden xl:block"
+        className="min-w-full text-xs"
+      >
         <TableHeader className="bg-muted/25">
           <TableRow className="border-b hover:bg-transparent">
-            <TableHead className={headerClassName}>
-              Fecha
-            </TableHead>
-            <TableHead className={headerClassName}>
-              Hora
-            </TableHead>
-            <TableHead className={headerClassName}>
-              Apuesta
-            </TableHead>
+            <TableHead className={headerClassName}>Fecha</TableHead>
+            <TableHead className={headerClassName}>Hora</TableHead>
+            <TableHead className={headerClassName}>Apuesta</TableHead>
             {contextColumn ? (
               <TableHead className={headerClassName}>
                 {contextColumn.header}
               </TableHead>
             ) : null}
-            <TableHead className={headerClassName}>
-              Cuenta
-            </TableHead>
-            <TableHead className={headerClassName}>
-              Estado
-            </TableHead>
+            <TableHead className={headerClassName}>Cuenta</TableHead>
+            <TableHead className={headerClassName}>Estado</TableHead>
             <TableHead className={cn(headerClassName, "text-right")}>
               Stake
             </TableHead>
@@ -229,7 +213,7 @@ export function BetTrackingTable({
             return (
               <TableRow
                 key={bet.id}
-                className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+                className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
               >
                 <TableCell className={cellClassName}>
                   <div className={compactTableCellClassName("date")}>
@@ -243,7 +227,7 @@ export function BetTrackingTable({
                 </TableCell>
                 <TableCell className={cellClassName}>
                   <div
-                    className="min-w-[190px] max-w-[260px] truncate"
+                    className="max-w-[260px] min-w-[190px] truncate"
                     title={`${getBetSelectionSummary(bet)} · ${getBetEventSummary(bet)}`}
                   >
                     {getBetSelectionSummary(bet)} · {getBetEventSummary(bet)}
@@ -251,12 +235,15 @@ export function BetTrackingTable({
                 </TableCell>
                 {contextSummary ? (
                   <TableCell className={cellClassName}>
-                    <div className="min-w-[118px] max-w-[150px]">
+                    <div className="max-w-[150px] min-w-[118px]">
                       <div className="truncate" title={contextSummary.primary}>
                         {contextSummary.primary}
                       </div>
                       {contextSummary.secondary ? (
-                        <div className="text-muted-foreground truncate text-[11px]" title={contextSummary.secondary}>
+                        <div
+                          className="text-muted-foreground truncate text-[11px]"
+                          title={contextSummary.secondary}
+                        >
                           {contextSummary.secondary}
                         </div>
                       ) : null}
@@ -265,7 +252,7 @@ export function BetTrackingTable({
                 ) : null}
                 <TableCell className={cn(cellClassName, "font-normal")}>
                   <div
-                    className="min-w-[140px] max-w-[200px] truncate"
+                    className="max-w-[200px] min-w-[140px] truncate"
                     title={getAccountLabel(bet, bookmakerAccountLabelById)}
                   >
                     {getAccountLabel(bet, bookmakerAccountLabelById)}
@@ -274,24 +261,29 @@ export function BetTrackingTable({
                 <TableCell className={cellClassName}>
                   <StatusBadge
                     status={bet.status}
-                    label={getCompactStatusLabel(bet.status, getLabel(betStatusOptions, bet.status))}
+                    label={getCompactStatusLabel(
+                      bet.status,
+                      getLabel(betStatusOptions, bet.status)
+                    )}
                     title={getLabel(betStatusOptions, bet.status)}
                   />
                 </TableCell>
                 <TableCell className={cellClassName}>
-                  <TrackingValue
+                  <BetMetricValue
                     value={formatCurrencyAmount(bet.stake)}
                     className={compactTableCellClassName("money")}
+                    compact={false}
                   />
                 </TableCell>
                 <TableCell className={cellClassName}>
-                  <TrackingValue
+                  <BetMetricValue
                     value={formatFixedNumber(bet.odds)}
                     className={compactTableCellClassName("odds")}
+                    compact={false}
                   />
                 </TableCell>
                 <TableCell className={cellClassName}>
-                  <TrackingValue
+                  <BetMetricValue
                     value={
                       bet.balance === null || bet.balance === undefined
                         ? "-"
@@ -299,6 +291,7 @@ export function BetTrackingTable({
                     }
                     className={compactTableCellClassName("money")}
                     tone={getBetBalanceTone(bet.balance)}
+                    compact={false}
                   />
                 </TableCell>
                 <TableCell className={cellClassName}>

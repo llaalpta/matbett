@@ -25,8 +25,11 @@ function UsageMetricGrid({ metrics }: { metrics: UsageMetric[] }) {
   return (
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {metrics.map((metric) => (
-        <div key={metric.label} className="rounded-md border bg-background px-3 py-2">
-          <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.05em]">
+        <div
+          key={metric.label}
+          className="bg-background rounded-md border px-3 py-2"
+        >
+          <div className="text-muted-foreground text-xs font-medium tracking-[0.05em] uppercase">
             {metric.label}
           </div>
           <div
@@ -45,7 +48,7 @@ export function RewardUsageTrackingSummary({
 }: RewardUsageTrackingSummaryProps) {
   if (!rewardServerData?.usageTracking) {
     return (
-      <div className="rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground">
+      <div className="text-muted-foreground rounded-md border border-dashed px-3 py-3 text-sm">
         No hay datos de uso todavía. Los datos aparecerán cuando se registre el
         primer uso de esta recompensa.
       </div>
@@ -148,7 +151,10 @@ export function RewardUsageTrackingSummary({
     );
   }
 
-  if (rewardType === "ENHANCED_ODDS" && usageTracking.type === "ENHANCED_ODDS") {
+  if (
+    rewardType === "ENHANCED_ODDS" &&
+    usageTracking.type === "ENHANCED_ODDS"
+  ) {
     return (
       <UsageMetricGrid
         metrics={[
@@ -181,7 +187,7 @@ export function RewardUsageTrackingSummary({
   }
 
   return (
-    <div className="rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground">
+    <div className="text-muted-foreground rounded-md border border-dashed px-3 py-3 text-sm">
       El tracking de uso no coincide con el tipo actual de recompensa.
     </div>
   );

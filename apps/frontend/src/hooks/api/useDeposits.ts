@@ -3,12 +3,14 @@
  * Reemplaza al antiguo servicio REST
  */
 
-import type { DepositEntity, DepositListInput } from '@matbett/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { DepositEntity, DepositListInput } from "@matbett/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC } from "@/lib/trpc";
 
-const collectDepositRelatedIds = (deposit: DepositEntity | null | undefined) => {
+const collectDepositRelatedIds = (
+  deposit: DepositEntity | null | undefined
+) => {
   const bookmakerAccountIds = new Set<string>();
   const promotionIds = new Set<string>();
   const qualifyConditionIds = new Set<string>();
@@ -40,16 +42,14 @@ const invalidateDepositDerivedQueries = (
   trpc: ReturnType<typeof useTRPC>,
   deposit: DepositEntity | null | undefined
 ) => {
-  const {
-    bookmakerAccountIds,
-    promotionIds,
-    qualifyConditionIds,
-    rewardIds,
-  } = collectDepositRelatedIds(deposit);
+  const { bookmakerAccountIds, promotionIds, qualifyConditionIds, rewardIds } =
+    collectDepositRelatedIds(deposit);
 
   for (const bookmakerAccountId of bookmakerAccountIds) {
     queryClient.invalidateQueries({
-      queryKey: trpc.bookmakerAccount.getById.queryKey({ id: bookmakerAccountId }),
+      queryKey: trpc.bookmakerAccount.getById.queryKey({
+        id: bookmakerAccountId,
+      }),
     });
   }
 
@@ -64,13 +64,17 @@ const invalidateDepositDerivedQueries = (
       queryKey: trpc.promotion.getAnchorOccurrences.queryKey({ promotionId }),
     });
     queryClient.invalidateQueries({
-      queryKey: trpc.promotion.getAvailableQualifyConditions.queryKey({ promotionId }),
+      queryKey: trpc.promotion.getAvailableQualifyConditions.queryKey({
+        promotionId,
+      }),
     });
   }
 
   for (const qualifyConditionId of qualifyConditionIds) {
     queryClient.invalidateQueries({
-      queryKey: trpc.qualifyCondition.getById.queryKey({ id: qualifyConditionId }),
+      queryKey: trpc.qualifyCondition.getById.queryKey({
+        id: qualifyConditionId,
+      }),
     });
   }
 
@@ -113,10 +117,7 @@ export const useDeposit = (id: string | undefined) => {
   const trpc = useTRPC();
 
   return useQuery({
-    ...trpc.deposit.getById.queryOptions(
-      { id: id! },
-      { enabled: !!id }
-    ),
+    ...trpc.deposit.getById.queryOptions({ id: id! }, { enabled: !!id }),
   });
 };
 
@@ -189,9 +190,9 @@ export const useUpdateDeposit = () => {
   return useMutation({
     ...trpc.deposit.update.mutationOptions({
       onSuccess: (result, variables) => {
-        const cachedDeposit = queryClient.getQueryData<DepositEntity | undefined>(
-          trpc.deposit.getById.queryKey({ id: variables.id })
-        );
+        const cachedDeposit = queryClient.getQueryData<
+          DepositEntity | undefined
+        >(trpc.deposit.getById.queryKey({ id: variables.id }));
 
         invalidateDepositListQueries(queryClient, trpc);
         invalidateDepositDerivedQueries(queryClient, trpc, cachedDeposit);
@@ -215,9 +216,9 @@ export const useDeleteDeposit = () => {
   return useMutation({
     ...trpc.deposit.delete.mutationOptions({
       onSuccess: (result, variables) => {
-        const cachedDeposit = queryClient.getQueryData<DepositEntity | undefined>(
-          trpc.deposit.getById.queryKey({ id: variables.id })
-        );
+        const cachedDeposit = queryClient.getQueryData<
+          DepositEntity | undefined
+        >(trpc.deposit.getById.queryKey({ id: variables.id }));
 
         invalidateDepositListQueries(queryClient, trpc);
         invalidateDepositDerivedQueries(queryClient, trpc, cachedDeposit);
@@ -228,7 +229,9 @@ export const useDeleteDeposit = () => {
 
         if (result.promotionId) {
           queryClient.invalidateQueries({
-            queryKey: trpc.promotion.getById.queryKey({ id: result.promotionId }),
+            queryKey: trpc.promotion.getById.queryKey({
+              id: result.promotionId,
+            }),
           });
           queryClient.invalidateQueries({
             queryKey: trpc.promotion.getAnchorCatalog.queryKey({
@@ -264,7 +267,7 @@ export const useDeposits = () => {
   const createMutation = useCreateDeposit();
   const updateMutation = useUpdateDeposit();
   const deleteMutation = useDeleteDeposit();
-  
+
   // Nota: Los hooks de query (list/get) deben llamarse en el componente, no aquí dentro
   // si queremos respetar las reglas de hooks y reactividad de params.
   // Exponemos las mutaciones directamente.
@@ -274,12 +277,12 @@ export const useDeposits = () => {
     createDeposit: createMutation.mutateAsync,
     updateDeposit: updateMutation.mutateAsync,
     deleteDeposit: deleteMutation.mutateAsync,
-    
+
     // Estados
     isCreating: createMutation.isPending,
     isUpdating: updateMutation.isPending,
     isDeleting: deleteMutation.isPending,
-    
+
     // Errores
     createError: createMutation.error,
     updateError: updateMutation.error,

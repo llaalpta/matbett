@@ -56,9 +56,9 @@ export default function RootLayout({
         <Providers>
           <div className="flex h-dvh min-h-0 flex-col overflow-hidden lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
             <AppNavigation />
-            <main className="min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/20">
+            <main className="bg-muted/20 min-h-0 min-w-0 flex-1 overflow-hidden">
               <AppMainScrollArea>
-                <div className="flex h-full min-h-0 w-full min-w-0 max-w-[1600px] flex-col px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+                <div className="flex h-full min-h-0 w-full min-w-0 flex-col px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
                   {children}
                 </div>
               </AppMainScrollArea>

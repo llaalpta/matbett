@@ -93,13 +93,18 @@ export function CheckboxGroup<
               <div
                 data-visual-state={visualState}
                 className={cn(
-                  "grid grid-cols-2 gap-2 p-3 rounded-md transition-colors",
-                  visualState === "warning" && "border border-warning bg-warning/10",
-                  visualState === "error" && "border border-destructive bg-destructive/10"
+                  "grid grid-cols-2 gap-2 rounded-md p-3 transition-colors",
+                  visualState === "warning" &&
+                    "border-warning bg-warning/10 border",
+                  visualState === "error" &&
+                    "border-destructive bg-destructive/10 border"
                 )}
               >
                 {options.map((option) => (
-                  <div key={option.value} className="flex flex-row items-center space-x-2">
+                  <div
+                    key={option.value}
+                    className="flex flex-row items-center space-x-2"
+                  >
                     <FormControl>
                       <Checkbox
                         checked={value.includes(option.value)}
@@ -110,8 +115,13 @@ export function CheckboxGroup<
                       />
                     </FormControl>
                     <label
-                      className="text-sm cursor-pointer"
-                      onClick={() => handleChange(option.value, !value.includes(option.value))}
+                      className="cursor-pointer text-sm"
+                      onClick={() =>
+                        handleChange(
+                          option.value,
+                          !value.includes(option.value)
+                        )
+                      }
                     >
                       {option.label}
                     </label>

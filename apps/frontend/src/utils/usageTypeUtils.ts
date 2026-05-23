@@ -3,8 +3,13 @@
  */
 
 // Helper para obtener el estilo del badge según el tipo de condición de uso
-export const getUsageTypeBadgeVariant = (type: string): "default" | "secondary" | "destructive" | "outline" => {
-  const variants: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+export const getUsageTypeBadgeVariant = (
+  type: string
+): "default" | "secondary" | "destructive" | "outline" => {
+  const variants: Record<
+    string,
+    "default" | "secondary" | "destructive" | "outline"
+  > = {
     FREEBET: "default",
     BET_BONUS_ROLLOVER: "secondary",
     BET_BONUS_NO_ROLLOVER: "outline",

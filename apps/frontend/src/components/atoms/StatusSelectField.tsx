@@ -62,11 +62,7 @@ function getStatusTooltip(
 export function StatusSelectField<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
->({
-  options,
-  tooltip,
-  ...props
-}: StatusSelectFieldProps<TFieldValues, TName>) {
+>({ options, tooltip, ...props }: StatusSelectFieldProps<TFieldValues, TName>) {
   const blockedStatusTooltip = getBlockedStatusTooltip(options);
 
   return (

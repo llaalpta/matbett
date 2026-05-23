@@ -34,29 +34,46 @@ import type {
   RewardListInput,
   RewardRelatedTracking,
   UpdateBetsBatch,
-} from '@matbett/shared';
+} from "@matbett/shared";
 
 export interface IBookmakerAccountService {
-  list(userId: string, input: BookmakerAccountListInput): Promise<PaginatedResponse<BookmakerAccountEntity>>;
+  list(
+    userId: string,
+    input: BookmakerAccountListInput,
+  ): Promise<PaginatedResponse<BookmakerAccountEntity>>;
   getById(id: string): Promise<BookmakerAccountEntity>;
-  create(data: BookmakerAccount, userId: string): Promise<BookmakerAccountEntity>;
-  update(id: string, data: Partial<BookmakerAccount>): Promise<BookmakerAccountEntity>;
+  create(
+    data: BookmakerAccount,
+    userId: string,
+  ): Promise<BookmakerAccountEntity>;
+  update(
+    id: string,
+    data: Partial<BookmakerAccount>,
+  ): Promise<BookmakerAccountEntity>;
   delete(id: string): Promise<void>;
 }
 
 export interface IPromotionService {
-  list(userId: string, input: PromotionListInput): Promise<PaginatedResponse<PromotionEntity>>;
+  list(
+    userId: string,
+    input: PromotionListInput,
+  ): Promise<PaginatedResponse<PromotionEntity>>;
   getById(id: string): Promise<PromotionEntity | null>;
   create(data: Promotion, userId: string): Promise<PromotionEntity>;
   update(id: string, data: Promotion): Promise<PromotionEntity>;
   delete(id: string): Promise<void>;
   getAnchorCatalog(promotionId: string): Promise<AnchorCatalog>;
   getAnchorOccurrences(promotionId: string): Promise<AnchorOccurrences>;
-  getAvailableQualifyConditions(promotionId: string): Promise<QualifyConditionEntity[]>;
+  getAvailableQualifyConditions(
+    promotionId: string,
+  ): Promise<QualifyConditionEntity[]>;
 }
 
 export interface IDepositService {
-  list(userId: string, input: DepositListInput): Promise<PaginatedResponse<DepositEntity>>;
+  list(
+    userId: string,
+    input: DepositListInput,
+  ): Promise<PaginatedResponse<DepositEntity>>;
   getById(id: string): Promise<DepositEntity>;
   create(data: Deposit, userId: string): Promise<DepositEntity>;
   update(id: string, data: Partial<Deposit>): Promise<DepositEntity>;
@@ -64,29 +81,62 @@ export interface IDepositService {
 }
 
 export interface IRewardService {
-  list(userId: string, input: RewardListInput): Promise<PaginatedResponse<RewardEntity>>;
+  list(
+    userId: string,
+    input: RewardListInput,
+  ): Promise<PaginatedResponse<RewardEntity>>;
   getById(id: string): Promise<RewardEntity | null>;
-  getRelatedTracking(userId: string, id: string): Promise<RewardRelatedTracking>;
+  getRelatedTracking(
+    userId: string,
+    id: string,
+  ): Promise<RewardRelatedTracking>;
   create(userId: string, input: CreateRewardInput): Promise<RewardEntity>;
   update(id: string, data: Reward): Promise<RewardEntity>;
   delete(id: string): Promise<void>;
 }
 
 export interface IQualifyConditionService {
-  list(userId: string, input: QualifyConditionListInput): Promise<PaginatedResponse<QualifyConditionEntity>>;
+  list(
+    userId: string,
+    input: QualifyConditionListInput,
+  ): Promise<PaginatedResponse<QualifyConditionEntity>>;
   getById(id: string, userId: string): Promise<QualifyConditionEntity | null>;
-  createForReward(userId: string, rewardId: string, data: QualifyCondition): Promise<QualifyConditionEntity>;
-  update(id: string, data: QualifyCondition, userId: string): Promise<QualifyConditionEntity>;
+  createForReward(
+    userId: string,
+    rewardId: string,
+    data: QualifyCondition,
+  ): Promise<QualifyConditionEntity>;
+  update(
+    id: string,
+    data: QualifyCondition,
+    userId: string,
+  ): Promise<QualifyConditionEntity>;
   delete(id: string, userId: string): Promise<void>;
 }
 
 export interface IBetService {
-  registerBetsBatch(userId: string, input: RegisterBetsBatch): Promise<BetRegistrationBatch>;
-  updateBatch(userId: string, batchId: string, input: UpdateBetsBatch): Promise<BetRegistrationBatch>;
+  registerBetsBatch(
+    userId: string,
+    input: RegisterBetsBatch,
+  ): Promise<BetRegistrationBatch>;
+  updateBatch(
+    userId: string,
+    batchId: string,
+    input: UpdateBetsBatch,
+  ): Promise<BetRegistrationBatch>;
   deleteBatch(userId: string, batchId: string): Promise<DeleteBetBatchResult>;
-  getBatch(userId: string, batchId: string): Promise<BetRegistrationBatch | null>;
-  listBatches(userId: string, input: BetBatchListInput): Promise<PaginatedResponse<BetBatchSummary>>;
-  listBets(userId: string, input: BetListInput): Promise<PaginatedResponse<BetListItem>>;
+  getBatch(
+    userId: string,
+    batchId: string,
+  ): Promise<BetRegistrationBatch | null>;
+  listBatches(
+    userId: string,
+    input: BetBatchListInput,
+  ): Promise<PaginatedResponse<BetBatchSummary>>;
+  listBets(
+    userId: string,
+    input: BetListInput,
+  ): Promise<PaginatedResponse<BetListItem>>;
   listBetsByPromotion(
     userId: string,
     promotionId: string,

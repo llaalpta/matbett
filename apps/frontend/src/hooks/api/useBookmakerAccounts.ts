@@ -76,7 +76,9 @@ export const useDeleteBookmakerAccount = () => {
           queryKey: trpc.bookmakerAccount.list.queryKey(),
         });
         queryClient.removeQueries({
-          queryKey: trpc.bookmakerAccount.getById.queryKey({ id: variables.id }),
+          queryKey: trpc.bookmakerAccount.getById.queryKey({
+            id: variables.id,
+          }),
         });
       },
     }),

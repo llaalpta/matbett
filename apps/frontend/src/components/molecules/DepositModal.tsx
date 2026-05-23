@@ -50,7 +50,8 @@ export function DepositModal({
   initialData,
   depositId,
 }: DepositModalProps) {
-  const { createDeposit, updateDeposit, isCreating, isUpdating } = useDeposits();
+  const { createDeposit, updateDeposit, isCreating, isUpdating } =
+    useDeposits();
   const { data: existingDeposit, isLoading: isFetchingDeposit } = useDeposit(
     depositId || ""
   );
@@ -100,7 +101,9 @@ export function DepositModal({
       } else {
         await createDeposit(createPayload);
       }
-      notifySuccess(isUpdate ? "Depósito actualizado." : "Depósito registrado.");
+      notifySuccess(
+        isUpdate ? "Depósito actualizado." : "Depósito registrado."
+      );
       onSuccess?.();
       onClose();
     } catch (error) {

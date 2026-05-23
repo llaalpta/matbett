@@ -42,7 +42,7 @@ export function SingleMatchedLegConfiguration({
         />
       </FormFieldGrid>
 
-      <div className="rounded-md border bg-muted/10 p-3 text-sm">
+      <div className="bg-muted/10 rounded-md border p-3 text-sm">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <Badge variant="outline">E1</Badge>
           <span className="font-medium">
@@ -67,7 +67,9 @@ export function SingleMatchedLegConfiguration({
         ) : (
           <StaticSummaryField
             label="Selección"
-            value={derivedHedge1Selection || "Se deriva desde la apuesta principal"}
+            value={
+              derivedHedge1Selection || "Se deriva desde la apuesta principal"
+            }
           />
         )}
       </FormFieldGrid>
@@ -106,7 +108,7 @@ export function SingleMatchedLegConfiguration({
           inputClassName={
             isMainLeg
               ? undefined
-            : "border-sky-300 bg-white text-lg font-semibold text-sky-900 shadow-sm focus-visible:border-sky-400 focus-visible:ring-sky-200"
+              : "border-sky-300 bg-white text-lg font-semibold text-sky-900 shadow-sm focus-visible:border-sky-400 focus-visible:ring-sky-200"
           }
         />
       </FormFieldGrid>
@@ -136,7 +138,7 @@ function StaticSummaryField({
   return (
     <div className="space-y-2">
       <div className="text-sm font-medium">{label}</div>
-      <div className="text-muted-foreground rounded-md border bg-muted/20 px-3 py-2 text-sm">
+      <div className="text-muted-foreground bg-muted/20 rounded-md border px-3 py-2 text-sm">
         {value}
       </div>
     </div>

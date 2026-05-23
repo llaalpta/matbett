@@ -13,8 +13,9 @@ import {
 } from "@/utils/numberHelpers";
 
 type BatchLeg = BetBatchFormValues["legs"][number];
-type CalculationTargetParticipation =
-  NonNullable<BatchLeg["participations"]>[number];
+type CalculationTargetParticipation = NonNullable<
+  BatchLeg["participations"]
+>[number];
 
 export type BetBatchCalculationTargetOption = {
   value: string;
@@ -258,8 +259,9 @@ function calculateSuggestedHedgeStake(args: {
       return mainProfit / (hedge1Odds - (1 - hedge1CommissionRate));
     case "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET":
       return (
-        mainOdds * mainStake - (retentionRate / 100) * rewardValue
-      ) / (hedge1Odds - (1 - hedge1CommissionRate));
+        (mainOdds * mainStake - (retentionRate / 100) * rewardValue) /
+        (hedge1Odds - (1 - hedge1CommissionRate))
+      );
     case "SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO":
       return mainOdds < hedge1Odds
         ? ((mainOdds - 1) * mainStake) / (hedge1Odds - 1)
@@ -271,9 +273,11 @@ function calculateSuggestedHedgeStake(args: {
   }
 }
 
-function calculateSingleMatchedBettingScenario(args: {
-  scenarioId: SingleMatchedBettingScenarioId;
-} & SingleMatchedBettingScenarioInput): SingleMatchedBettingScenarioResult {
+function calculateSingleMatchedBettingScenario(
+  args: {
+    scenarioId: SingleMatchedBettingScenarioId;
+  } & SingleMatchedBettingScenarioInput
+): SingleMatchedBettingScenarioResult {
   const {
     scenarioId,
     mainStake,
@@ -363,7 +367,7 @@ function calculateSingleMatchedBettingScenario(args: {
   const hedgeStake =
     typeof hedge1Stake === "number" && hedge1Stake > 0
       ? hedge1Stake
-        : calculateSuggestedHedgeStake({
+      : calculateSuggestedHedgeStake({
           scenarioId,
           mainStake,
           mainOdds,
@@ -594,7 +598,13 @@ export function useBetBatchSummaryLogic() {
       ? targetReward.typeSpecificFields.retentionRate
       : undefined;
   const nextScenarioId = useMemo(
-    () => resolveBetBatchScenarioId(operation, strategy, targetOption, targetOptions),
+    () =>
+      resolveBetBatchScenarioId(
+        operation,
+        strategy,
+        targetOption,
+        targetOptions
+      ),
     [operation, strategy, targetOption, targetOptions]
   );
   const calculationContext = useMemo(
@@ -628,7 +638,10 @@ export function useBetBatchSummaryLogic() {
     const currentTargetValue = form.getValues("calculation.target");
     const shouldUseCalculationTarget = strategy.kind === "HEDGE";
 
-    if ((!shouldUseCalculationTarget || !nextTargetValue) && currentTargetValue) {
+    if (
+      (!shouldUseCalculationTarget || !nextTargetValue) &&
+      currentTargetValue
+    ) {
       form.setValue("calculation.target", undefined);
     } else if (
       shouldUseCalculationTarget &&

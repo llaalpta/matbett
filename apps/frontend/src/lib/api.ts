@@ -7,25 +7,36 @@ import axios, {
 // Endpoints centralizados
 export const ENDPOINTS = {
   DEPOSITS: {
-    LIST: '/deposits',
+    LIST: "/deposits",
     BY_ID: (id: string) => `/deposits/${id}`,
-    CREATE: '/deposits',
+    CREATE: "/deposits",
     UPDATE: (id: string) => `/deposits/${id}`,
     DELETE: (id: string) => `/deposits/${id}`,
     // Endpoints REST jerárquicos para tracking
-    ADD_TO_QUALIFY_TRACKING: (promotionId: string, phaseId: string, rewardId: string, qualifyConditionId: string) => 
+    ADD_TO_QUALIFY_TRACKING: (
+      promotionId: string,
+      phaseId: string,
+      rewardId: string,
+      qualifyConditionId: string
+    ) =>
       `/promotions/${promotionId}/phases/${phaseId}/rewards/${rewardId}/qualify-conditions/${qualifyConditionId}/deposits`,
-    UPDATE_IN_QUALIFY_TRACKING: (promotionId: string, phaseId: string, rewardId: string, qualifyConditionId: string, depositId: string) => 
+    UPDATE_IN_QUALIFY_TRACKING: (
+      promotionId: string,
+      phaseId: string,
+      rewardId: string,
+      qualifyConditionId: string,
+      depositId: string
+    ) =>
       `/promotions/${promotionId}/phases/${phaseId}/rewards/${rewardId}/qualify-conditions/${qualifyConditionId}/deposits/${depositId}`,
   },
   PROMOTIONS: {
-    LIST: '/promotions',
+    LIST: "/promotions",
     BY_ID: (id: string) => `/promotions/${id}`,
-    CREATE: '/promotions',
+    CREATE: "/promotions",
     UPDATE: (id: string) => `/promotions/${id}`,
     DELETE: (id: string) => `/promotions/${id}`,
     UPDATE_STATUS: (id: string) => `/promotions/${id}/status`,
-  }
+  },
 } as const;
 
 // Cliente HTTP configurado

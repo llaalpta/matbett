@@ -26,8 +26,12 @@ export default function EditBookmakerAccountPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const accountId = params.id;
-  const { data: account, isLoading, error, refetch } =
-    useBookmakerAccount(accountId);
+  const {
+    data: account,
+    isLoading,
+    error,
+    refetch,
+  } = useBookmakerAccount(accountId);
   const updateBookmakerAccount = useUpdateBookmakerAccount();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();

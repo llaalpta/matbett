@@ -28,10 +28,7 @@ import {
   buildRewardStandalonePaths,
   type PromotionRewardPath,
 } from "./reward.paths";
-import {
-  RewardFormBase,
-  type RewardFormSharedProps,
-} from "./RewardFormBase";
+import { RewardFormBase, type RewardFormSharedProps } from "./RewardFormBase";
 
 const getDepositRequiredForAnalysis = (
   conditions: RewardQualifyConditionServerModel[] | undefined
@@ -63,8 +60,11 @@ export function RewardForm({
   const { control, setValue } = useFormContext<PromotionFormData>();
   const p = (value: Path<PromotionFormData>) => value;
 
-  const { paths, qualifyConditionsPath: _qualifyConditionsPath, usagePaths } =
-    buildPromotionRewardPaths(fieldPath, p);
+  const {
+    paths,
+    qualifyConditionsPath: _qualifyConditionsPath,
+    usagePaths,
+  } = buildPromotionRewardPaths(fieldPath, p);
 
   const usageTypeRaw = useWatch({
     control,
@@ -203,8 +203,11 @@ export function StandaloneRewardFormFields({
 }) {
   const { control, setValue } = useFormContext<RewardFormData>();
   const p = (value: Path<RewardFormData>) => value;
-  const { paths, qualifyConditionsPath: _qualifyConditionsPath, usagePaths } =
-    buildRewardStandalonePaths(p);
+  const {
+    paths,
+    qualifyConditionsPath: _qualifyConditionsPath,
+    usagePaths,
+  } = buildRewardStandalonePaths(p);
 
   const currentReward = useWatch({
     control,
@@ -297,11 +300,7 @@ export function StandaloneRewardFormFields({
   });
 
   return (
-    <RewardFormBase<
-      RewardFormData,
-      typeof _qualifyConditionsPath,
-      typeof paths
-    >
+    <RewardFormBase<RewardFormData, typeof _qualifyConditionsPath, typeof paths>
       paths={paths}
       usagePaths={usagePaths}
       rewardType={typeof rewardType === "string" ? rewardType : undefined}

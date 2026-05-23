@@ -2,7 +2,7 @@
  * Utilidades para schemas Zod
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Campo numérico requerido que permite undefined en el formulario
@@ -20,7 +20,7 @@ import { z } from 'zod';
  */
 export const requiredNumber = (
   min?: number,
-  message = "Este campo es obligatorio"
+  message = "Este campo es obligatorio",
 ) => {
   let schema = z.number();
 
@@ -40,7 +40,7 @@ export const requiredNumber = (
  */
 export const requiredInteger = (
   min?: number,
-  message = "Este campo es obligatorio"
+  message = "Este campo es obligatorio",
 ) => {
   let schema = z.number().int("Debe ser un número entero");
 

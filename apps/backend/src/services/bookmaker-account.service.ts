@@ -1,18 +1,18 @@
-import { 
-  type BookmakerAccount, 
-  type BookmakerAccountEntity, 
+import {
+  type BookmakerAccount,
+  type BookmakerAccountEntity,
   BookmakerAccountSchema,
   type BookmakerAccountListInput,
-  type PaginatedResponse 
+  type PaginatedResponse,
 } from '@matbett/shared';
 import { AppError, BadRequestError } from '@/utils/errors';
 import type { IBookmakerAccountService } from '@matbett/api';
 
 import { BookmakerAccountRepository } from '@/repositories/bookmaker-account.repository';
-import { 
-  toBookmakerAccountCreateInput, 
-  toBookmakerAccountUpdateInput, 
-  toBookmakerAccountEntity 
+import {
+  toBookmakerAccountCreateInput,
+  toBookmakerAccountUpdateInput,
+  toBookmakerAccountEntity,
 } from '@/lib/transformers/bookmaker-account.transformer';
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '@prisma/client';
@@ -30,7 +30,10 @@ export class BookmakerAccountService implements IBookmakerAccountService {
   /**
    * Lists bookmaker accounts for a user with pagination
    */
-  async list(userId: string, input: BookmakerAccountListInput): Promise<PaginatedResponse<BookmakerAccountEntity>> {
+  async list(
+    userId: string,
+    input: BookmakerAccountListInput
+  ): Promise<PaginatedResponse<BookmakerAccountEntity>> {
     const { pageIndex, pageSize, sorting, globalFilter, columnFilters } = input;
     const where: Prisma.BookmakerAccountWhereInput = {};
 
@@ -49,12 +52,22 @@ export class BookmakerAccountService implements IBookmakerAccountService {
 
     // Default sorting by operator name asc
     let orderBy: Prisma.BookmakerAccountOrderByWithRelationInput = { bookmaker: 'asc' };
-    
+
     if (sorting && sorting.length > 0 && sorting[0]) {
       const { id, desc } = sorting[0];
       const direction = desc ? 'desc' : 'asc';
       // Allow sorting by valid fields
-      if (['bookmaker', 'accountType', 'accountIdentifier', 'realBalance', 'bonusBalance', 'freebetBalance', 'updatedAt'].includes(id)) {
+      if (
+        [
+          'bookmaker',
+          'accountType',
+          'accountIdentifier',
+          'realBalance',
+          'bonusBalance',
+          'freebetBalance',
+          'updatedAt',
+        ].includes(id)
+      ) {
         orderBy = { [id]: direction };
       }
     }
@@ -77,19 +90,15 @@ export class BookmakerAccountService implements IBookmakerAccountService {
     });
 
     const accountIds = accounts.map((account) => account.id);
-    const [
-      promotionCounts,
-      depositCounts,
-      betCounts,
-      distinctBetBatches,
-    ] = await prisma.$transaction(async (tx) =>
-      Promise.all([
-        this.repository.countPromotionsByAccount(userId, accountIds, tx),
-        this.repository.countDepositsByAccount(userId, accountIds, tx),
-        this.repository.countBetsByAccount(userId, accountIds, tx),
-        this.repository.findDistinctBetBatchesByAccount(userId, accountIds, tx),
-      ])
-    );
+    const [promotionCounts, depositCounts, betCounts, distinctBetBatches] =
+      await prisma.$transaction(async (tx) =>
+        Promise.all([
+          this.repository.countPromotionsByAccount(userId, accountIds, tx),
+          this.repository.countDepositsByAccount(userId, accountIds, tx),
+          this.repository.countBetsByAccount(userId, accountIds, tx),
+          this.repository.findDistinctBetBatchesByAccount(userId, accountIds, tx),
+        ])
+      );
 
     const promotionCountByAccount = new Map(
       promotionCounts.map((entry) => [entry.bookmakerAccountId, entry._count._all])
@@ -105,7 +114,7 @@ export class BookmakerAccountService implements IBookmakerAccountService {
     for (const batch of distinctBetBatches) {
       betBatchCountByAccount.set(
         batch.bookmakerAccountId,
-        (betBatchCountByAccount.get(batch.bookmakerAccountId) ?? 0) + 1,
+        (betBatchCountByAccount.get(batch.bookmakerAccountId) ?? 0) + 1
       );
     }
 
@@ -153,7 +162,7 @@ export class BookmakerAccountService implements IBookmakerAccountService {
       data.bookmaker,
       data.accountIdentifier
     );
-    
+
     if (existing) {
       throw new BadRequestError(
         `Account ${data.bookmaker} (${data.accountIdentifier}) already exists for this user.`
@@ -180,8 +189,7 @@ export class BookmakerAccountService implements IBookmakerAccountService {
     const validatedData = BookmakerAccountSchema.partial().parse(data);
 
     const nextBookmaker = validatedData.bookmaker ?? existing.bookmaker;
-    const nextAccountIdentifier =
-      validatedData.accountIdentifier ?? existing.accountIdentifier;
+    const nextAccountIdentifier = validatedData.accountIdentifier ?? existing.accountIdentifier;
 
     if (
       nextBookmaker !== existing.bookmaker ||

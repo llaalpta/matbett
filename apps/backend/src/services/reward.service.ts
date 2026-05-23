@@ -71,10 +71,7 @@ const registerAnchorRef = (
   }
 };
 
-const resolveTimeframeAnchors = (
-  timeframe: Timeframe,
-  refMap: Map<string, string>
-): Timeframe => {
+const resolveTimeframeAnchors = (timeframe: Timeframe, refMap: Map<string, string>): Timeframe => {
   if (timeframe.mode !== 'RELATIVE') {
     return timeframe;
   }
@@ -85,10 +82,7 @@ const resolveTimeframeAnchors = (
   const persistedKey = getAnchorRefKey(entityTypeKey, 'persisted', entityRef);
   const clientKey = getAnchorRefKey(entityTypeKey, 'client', entityRef);
 
-  const resolvedRef =
-    entityRefType === 'client'
-      ? refMap.get(clientKey)
-      : refMap.get(persistedKey);
+  const resolvedRef = entityRefType === 'client' ? refMap.get(clientKey) : refMap.get(persistedKey);
 
   if (!resolvedRef) {
     throw new BadRequestError(
@@ -116,7 +110,10 @@ const resolveUsageConditionsAnchors = (
   ),
 });
 
-const mapRewardStatusDates = (status: Reward['status'] | undefined, statusDate: Date | undefined) => {
+const mapRewardStatusDates = (
+  status: Reward['status'] | undefined,
+  statusDate: Date | undefined
+) => {
   const dates: {
     qualifyConditionsFulfilledAt?: Date | null;
     claimedAt?: Date | null;
@@ -126,7 +123,9 @@ const mapRewardStatusDates = (status: Reward['status'] | undefined, statusDate: 
     expiredAt?: Date | null;
   } = {};
 
-  if (!status) {return dates;}
+  if (!status) {
+    return dates;
+  }
 
   switch (status) {
     case 'PENDING_TO_CLAIM':
@@ -183,7 +182,9 @@ const mapQualifyConditionStatusDates = (
     expiredAt?: Date | null;
   } = {};
 
-  if (!status) {return dates;}
+  if (!status) {
+    return dates;
+  }
 
   switch (status) {
     case 'QUALIFYING':
@@ -218,13 +219,17 @@ const mapQualifyConditionStatusDates = (
 };
 
 const getConditionIdentityKey = (condition: QualifyCondition): string => {
-  if (condition.id) {return `id:${condition.id}`;}
-  if (condition.clientId) {return `client:${condition.clientId}`;}
+  if (condition.id) {
+    return `id:${condition.id}`;
+  }
+  if (condition.clientId) {
+    return `client:${condition.clientId}`;
+  }
   throw new Error('QualifyCondition requires id or clientId');
 };
 
 const normalizeQualifyConditionDefinition = (
-  condition: QualifyCondition | QualifyConditionEntity,
+  condition: QualifyCondition | QualifyConditionEntity
 ) => ({
   identity: 'id' in condition && condition.id ? `id:${condition.id}` : null,
   type: condition.type,
@@ -233,9 +238,7 @@ const normalizeQualifyConditionDefinition = (
   conditions: condition.conditions,
 });
 
-const normalizeRewardDefinition = (
-  reward: Reward | RewardEntity,
-) => ({
+const normalizeRewardDefinition = (reward: Reward | RewardEntity) => ({
   type: reward.type,
   valueType: reward.valueType,
   value: reward.value,
@@ -249,23 +252,19 @@ const normalizeRewardDefinition = (
   qualifyConditions: reward.qualifyConditions.map(normalizeQualifyConditionDefinition),
 });
 
-const hasRewardDefinitionChanges = (
-  nextReward: Reward,
-  existingReward: RewardEntity,
-) =>
+const hasRewardDefinitionChanges = (nextReward: Reward, existingReward: RewardEntity) =>
   JSON.stringify(normalizeRewardDefinition(nextReward)) !==
   JSON.stringify(normalizeRewardDefinition(existingReward));
 
 const hasQualifyConditionDefinitionChanges = (
   nextCondition: QualifyCondition,
-  existingCondition: QualifyConditionEntity,
+  existingCondition: QualifyConditionEntity
 ) =>
   JSON.stringify(normalizeQualifyConditionDefinition(nextCondition)) !==
   JSON.stringify(normalizeQualifyConditionDefinition(existingCondition));
 
-const shouldCreateUsageTrackingForStatus = (
-  status: Reward['status'] | undefined,
-) => status === 'RECEIVED' || status === 'IN_USE' || status === 'USED';
+const shouldCreateUsageTrackingForStatus = (status: Reward['status'] | undefined) =>
+  status === 'RECEIVED' || status === 'IN_USE' || status === 'USED';
 
 const isStakeNotReturned = (typeSpecificFields: unknown): boolean => {
   const parsed = FreeBetTypeSpecificFieldsSchema.safeParse(typeSpecificFields);
@@ -279,12 +278,10 @@ const getRequiredRollover = (usageConditions: unknown, rewardValue: number): num
 
 const getRemainingSpins = (usageConditions: unknown): number => {
   const parsed = CasinoSpinsUsageConditionsSchema.safeParse(usageConditions);
-  return parsed.success ? parsed.data.spinsCount ?? 0 : 0;
+  return parsed.success ? (parsed.data.spinsCount ?? 0) : 0;
 };
 
-const buildInitialUsageTrackingData = (
-  reward: RewardEntity,
-) => {
+const buildInitialUsageTrackingData = (reward: RewardEntity) => {
   const base = {
     totalRisk: 0,
     totalProfit: 0,
@@ -309,10 +306,7 @@ const buildInitialUsageTrackingData = (
         type: 'BET_BONUS_ROLLOVER' as const,
         totalUsed: 0,
         rolloverProgress: 0,
-        remainingRollover: getRequiredRollover(
-          reward.usageConditions,
-          rewardValue,
-        ),
+        remainingRollover: getRequiredRollover(reward.usageConditions, rewardValue),
       };
     case 'BET_BONUS_NO_ROLLOVER':
       return {
@@ -347,9 +341,7 @@ const buildInitialUsageTrackingData = (
   }
 };
 
-type ExistingRewardRecord = NonNullable<
-  Awaited<ReturnType<RewardRepository['findById']>>
->;
+type ExistingRewardRecord = NonNullable<Awaited<ReturnType<RewardRepository['findById']>>>;
 type ExistingRewardQualifyConditionRecord = NonNullable<
   Awaited<ReturnType<RewardRepository['findQualifyConditionSummary']>>
 >;
@@ -359,7 +351,7 @@ const formatLifecycleReasons = (reasons: Array<{ message: string }>) =>
 
 const getDisabledStatusReasons = <TStatus extends string>(
   options: Array<{ value: TStatus; enabled: boolean; reasons: Array<{ message: string }> }>,
-  status: TStatus | undefined,
+  status: TStatus | undefined
 ) => {
   if (!status) {
     return [];
@@ -371,7 +363,7 @@ const getDisabledStatusReasons = <TStatus extends string>(
 
 const resolveRewardStatusForQualifyConditionMutation = (
   currentRewardStatus: string,
-  nextRewardStatus: string | undefined,
+  nextRewardStatus: string | undefined
 ) => {
   if (currentRewardStatus === 'QUALIFYING' || nextRewardStatus === 'QUALIFYING') {
     return 'QUALIFYING';
@@ -383,7 +375,7 @@ const resolveRewardStatusForQualifyConditionMutation = (
 const buildRewardLifecyclePolicyForUpdate = (
   existing: ExistingRewardRecord,
   nextReward: Reward,
-  qualifyConditionStatuses: Array<string | undefined>,
+  qualifyConditionStatuses: Array<string | undefined>
 ) =>
   getRewardLifecyclePolicy({
     isPersisted: true,
@@ -398,7 +390,7 @@ const buildRewardLifecyclePolicyForUpdate = (
 const buildQualifyConditionParentContextsForRewardUpdate = (
   existingReward: ExistingRewardRecord,
   rewardStatusForMutation: string,
-  condition: ExistingRewardQualifyConditionRecord,
+  condition: ExistingRewardQualifyConditionRecord
 ): QualifyConditionParentContext[] =>
   condition.rewards.map((reward) => ({
     rewardStatus: reward.id === existingReward.id ? rewardStatusForMutation : reward.status,
@@ -414,18 +406,17 @@ function buildRewardQualifyConditionLookup(reward: ExistingRewardRecord) {
         index: index + 1,
         type: QualifyConditionTypeSchema.parse(condition.type),
       },
-    ]),
+    ])
   );
 }
 
 function resolveRewardRelatedBetContext(
   rewardId: string,
   bet: ReturnType<typeof BetListItemSchema.parse>,
-  qualifyConditionLookup: ReturnType<typeof buildRewardQualifyConditionLookup>,
+  qualifyConditionLookup: ReturnType<typeof buildRewardQualifyConditionLookup>
 ): RewardRelatedBetContext | null {
   const usageParticipation = bet.participations.find(
-    (participation) =>
-      participation.kind === 'REWARD_USAGE' && participation.rewardId === rewardId,
+    (participation) => participation.kind === 'REWARD_USAGE' && participation.rewardId === rewardId
   );
 
   if (usageParticipation) {
@@ -436,10 +427,13 @@ function resolveRewardRelatedBetContext(
 
   const qualifyParticipation = bet.participations.find(
     (
-      participation,
-    ): participation is Extract<typeof bet.participations[number], { kind: 'QUALIFY_TRACKING' }> =>
+      participation
+    ): participation is Extract<
+      (typeof bet.participations)[number],
+      { kind: 'QUALIFY_TRACKING' }
+    > =>
       participation.kind === 'QUALIFY_TRACKING' &&
-      (participation.calculationRewardId === rewardId || participation.rewardIds.includes(rewardId)),
+      (participation.calculationRewardId === rewardId || participation.rewardIds.includes(rewardId))
   );
 
   if (!qualifyParticipation) {
@@ -459,10 +453,10 @@ function resolveRewardRelatedBetContext(
 function resolveRewardRelatedDepositContext(
   rewardId: string,
   deposit: ReturnType<typeof DepositEntitySchema.parse>,
-  qualifyConditionLookup: ReturnType<typeof buildRewardQualifyConditionLookup>,
+  qualifyConditionLookup: ReturnType<typeof buildRewardQualifyConditionLookup>
 ): RewardRelatedDeposit['context'] | null {
   const participation = deposit.participations.find(
-    (candidate) => candidate.rewardId === rewardId && candidate.qualifyConditionId,
+    (candidate) => candidate.rewardId === rewardId && candidate.qualifyConditionId
   );
 
   if (!participation?.qualifyConditionId) {
@@ -485,7 +479,7 @@ function resolveRewardRelatedDepositContext(
 function compareNullableDates(
   left: Date | null | undefined,
   right: Date | null | undefined,
-  direction: 'asc' | 'desc',
+  direction: 'asc' | 'desc'
 ) {
   if (!left && !right) {
     return 0;
@@ -499,9 +493,7 @@ function compareNullableDates(
     return -1;
   }
 
-  return direction === 'asc'
-    ? left.getTime() - right.getTime()
-    : right.getTime() - left.getTime();
+  return direction === 'asc' ? left.getTime() - right.getTime() : right.getTime() - left.getTime();
 }
 
 export class RewardService implements IRewardService {
@@ -517,16 +509,13 @@ export class RewardService implements IRewardService {
     this.promotionRepository = new PromotionRepository();
   }
 
-  async create(
-    userId: string,
-    input: CreateRewardInput,
-  ): Promise<RewardEntity> {
+  async create(userId: string, input: CreateRewardInput): Promise<RewardEntity> {
     return prisma.$transaction(async (tx) => {
       const phase = await this.repository.findPhaseContextForUser(
         userId,
         input.phaseId,
         input.promotionId,
-        tx,
+        tx
       );
 
       if (!phase) {
@@ -538,14 +527,12 @@ export class RewardService implements IRewardService {
 
       if (data.qualifyConditions.length > 0) {
         throw new BadRequestError(
-          'Create the reward first, then add qualify conditions from the reward context.',
+          'Create the reward first, then add qualify conditions from the reward context.'
         );
       }
 
       if (rewardStatus !== 'QUALIFYING') {
-        throw new BadRequestError(
-          'A contextually created reward must start in QUALIFYING status.',
-        );
+        throw new BadRequestError('A contextually created reward must start in QUALIFYING status.');
       }
 
       const rewardId = data.id ?? createId();
@@ -560,7 +547,7 @@ export class RewardService implements IRewardService {
       });
       const statusDisabledReasons = getDisabledStatusReasons(
         lifecyclePolicy.statusOptions,
-        rewardStatus,
+        rewardStatus
       );
 
       if (statusDisabledReasons.length > 0) {
@@ -574,7 +561,7 @@ export class RewardService implements IRewardService {
 
       const resolvedUsageConditions = resolveUsageConditionsAnchors(
         data.usageConditions,
-        anchorRefMap,
+        anchorRefMap
       );
       const statusDates = mapRewardStatusDates(data.status, data.statusDate);
 
@@ -607,13 +594,10 @@ export class RewardService implements IRewardService {
           },
           ...statusDates,
         },
-        tx,
+        tx
       );
 
-      if (
-        shouldCreateUsageTrackingForStatus(rewardStatus) &&
-        !created.usageTracking
-      ) {
+      if (shouldCreateUsageTrackingForStatus(rewardStatus) && !created.usageTracking) {
         const createdEntity = toRewardEntity(created);
         await this.repository.createUsageTracking(
           {
@@ -622,7 +606,7 @@ export class RewardService implements IRewardService {
             balance: 0,
             usageData: toInputJson(buildInitialUsageTrackingData(createdEntity)),
           },
-          tx,
+          tx
         );
 
         const refreshed = await this.repository.findById(created.id, tx);
@@ -636,10 +620,7 @@ export class RewardService implements IRewardService {
     });
   }
 
-  async list(
-    userId: string,
-    input: RewardListInput,
-  ): Promise<PaginatedResponse<RewardEntity>> {
+  async list(userId: string, input: RewardListInput): Promise<PaginatedResponse<RewardEntity>> {
     const { pageIndex, pageSize, status, type, promotionId, sorting, globalFilter } = input;
 
     const where: Prisma.RewardWhereInput = {};
@@ -726,7 +707,7 @@ export class RewardService implements IRewardService {
               skip: pageIndex * pageSize,
               take: pageSize,
             },
-        tx,
+        tx
       );
       const totalPromise = this.repository.countForUser(userId, where, tx);
       const rowsResult = await rowsPromise;
@@ -741,7 +722,7 @@ export class RewardService implements IRewardService {
                   },
                 },
               },
-              tx,
+              tx
             )
           : [];
       const totalResult = await totalPromise;
@@ -750,7 +731,7 @@ export class RewardService implements IRewardService {
     });
 
     const promotionById = new Map(
-      promotions.map((promotion) => [promotion.id, toPromotionEntity(promotion)]),
+      promotions.map((promotion) => [promotion.id, toPromotionEntity(promotion)])
     );
 
     let data = rows.map((row) => {
@@ -771,8 +752,8 @@ export class RewardService implements IRewardService {
         compareNullableDates(
           sortId === 'nextQualifyDeadline' ? left.nextQualifyDeadline : left.usageTimeframeEnd,
           sortId === 'nextQualifyDeadline' ? right.nextQualifyDeadline : right.usageTimeframeEnd,
-          sortDirection,
-        ),
+          sortDirection
+        )
       );
     }
 
@@ -791,7 +772,9 @@ export class RewardService implements IRewardService {
 
   async getById(id: string): Promise<RewardEntity | null> {
     const reward = await this.repository.findById(id);
-    if (!reward) {return null;}
+    if (!reward) {
+      return null;
+    }
     return toRewardEntity(reward);
   }
 
@@ -816,10 +799,7 @@ export class RewardService implements IRewardService {
                 },
                 {
                   kind: 'QUALIFY_TRACKING',
-                  OR: [
-                    { calculationRewardId: id },
-                    { rewardIds: { has: id } },
-                  ],
+                  OR: [{ calculationRewardId: id }, { rewardIds: { has: id } }],
                 },
               ],
             },
@@ -898,11 +878,11 @@ export class RewardService implements IRewardService {
       const rewardLifecyclePolicy = buildRewardLifecyclePolicyForUpdate(
         existing,
         data,
-        nextQualifyConditionStatuses,
+        nextQualifyConditionStatuses
       );
       const rewardStatusDisabledReasons = getDisabledStatusReasons(
         rewardLifecyclePolicy.statusOptions,
-        data.status,
+        data.status
       );
 
       if (rewardStatusDisabledReasons.length > 0) {
@@ -913,9 +893,7 @@ export class RewardService implements IRewardService {
         !rewardLifecyclePolicy.canEditStructure &&
         hasRewardDefinitionChanges(data, existingEntity)
       ) {
-        throw new BadRequestError(
-          formatLifecycleReasons(rewardLifecyclePolicy.structureReasons),
-        );
+        throw new BadRequestError(formatLifecycleReasons(rewardLifecyclePolicy.structureReasons));
       }
 
       const anchorRefMap = new Map<string, string>();
@@ -931,21 +909,13 @@ export class RewardService implements IRewardService {
 
       if (parsedQualifyConditions) {
         const rewardStatusForQualifyConditionMutation =
-          resolveRewardStatusForQualifyConditionMutation(
-            existing.status,
-            data.status,
-          );
+          resolveRewardStatusForQualifyConditionMutation(existing.status, data.status);
 
         for (const condition of parsedQualifyConditions) {
           const identityKey = getConditionIdentityKey(condition);
           const resolvedId = condition.id ?? createId();
           conditionIdMap.set(identityKey, resolvedId);
-          registerAnchorRef(
-            anchorRefMap,
-            'QUALIFY_CONDITION',
-            resolvedId,
-            condition.clientId
-          );
+          registerAnchorRef(anchorRefMap, 'QUALIFY_CONDITION', resolvedId, condition.clientId);
         }
 
         for (const condition of parsedQualifyConditions) {
@@ -956,10 +926,7 @@ export class RewardService implements IRewardService {
             throw new Error(`[Integrity Error] Missing resolved id for condition ${identityKey}`);
           }
 
-          const resolvedTimeframe = resolveTimeframeAnchors(
-            condition.timeframe,
-            anchorRefMap
-          );
+          const resolvedTimeframe = resolveTimeframeAnchors(condition.timeframe, anchorRefMap);
           const conditionDates = mapQualifyConditionStatusDates(
             condition.status,
             condition.statusDate
@@ -976,10 +943,7 @@ export class RewardService implements IRewardService {
             }
 
             if (existingPoolCondition.promotionId !== existing.promotionId) {
-              throw new AppError(
-                'Qualify condition does not belong to reward promotion',
-                400
-              );
+              throw new AppError('Qualify condition does not belong to reward promotion', 400);
             }
             const conditionLifecyclePolicy = getQualifyConditionLifecyclePolicy({
               isPersisted: true,
@@ -988,17 +952,17 @@ export class RewardService implements IRewardService {
               parents: buildQualifyConditionParentContextsForRewardUpdate(
                 existing,
                 rewardStatusForQualifyConditionMutation,
-                existingPoolCondition,
+                existingPoolCondition
               ),
             });
             const qualifyConditionStatusDisabledReasons = getDisabledStatusReasons(
               conditionLifecyclePolicy.statusOptions,
-              condition.status,
+              condition.status
             );
 
             if (qualifyConditionStatusDisabledReasons.length > 0) {
               throw new BadRequestError(
-                formatLifecycleReasons(qualifyConditionStatusDisabledReasons),
+                formatLifecycleReasons(qualifyConditionStatusDisabledReasons)
               );
             }
 
@@ -1006,11 +970,11 @@ export class RewardService implements IRewardService {
               !conditionLifecyclePolicy.canEditStructure &&
               hasQualifyConditionDefinitionChanges(
                 condition,
-                toQualifyConditionEntity(existingPoolCondition),
+                toQualifyConditionEntity(existingPoolCondition)
               )
             ) {
               throw new BadRequestError(
-                formatLifecycleReasons(conditionLifecyclePolicy.structureReasons),
+                formatLifecycleReasons(conditionLifecyclePolicy.structureReasons)
               );
             }
 
@@ -1041,13 +1005,11 @@ export class RewardService implements IRewardService {
             });
             const newConditionStatusDisabledReasons = getDisabledStatusReasons(
               newConditionLifecyclePolicy.statusOptions,
-              condition.status,
+              condition.status
             );
 
             if (newConditionStatusDisabledReasons.length > 0) {
-              throw new BadRequestError(
-                formatLifecycleReasons(newConditionStatusDisabledReasons),
-              );
+              throw new BadRequestError(formatLifecycleReasons(newConditionStatusDisabledReasons));
             }
 
             await this.repository.createQualifyCondition(
@@ -1074,10 +1036,7 @@ export class RewardService implements IRewardService {
         Object.assign(rewardUpdateInput, statusDates);
       }
 
-      if (
-        data.usageConditions !== undefined &&
-        data.usageConditions !== null
-      ) {
+      if (data.usageConditions !== undefined && data.usageConditions !== null) {
         const resolvedUsageConditions = resolveUsageConditionsAnchors(
           data.usageConditions,
           anchorRefMap
@@ -1105,10 +1064,7 @@ export class RewardService implements IRewardService {
 
       let updated = await this.repository.update(id, rewardUpdateInput, tx);
 
-      if (
-        shouldCreateUsageTrackingForStatus(data.status) &&
-        !updated.usageTracking
-      ) {
+      if (shouldCreateUsageTrackingForStatus(data.status) && !updated.usageTracking) {
         const updatedEntity = toRewardEntity(updated);
         await this.repository.createUsageTracking(
           {
@@ -1117,7 +1073,7 @@ export class RewardService implements IRewardService {
             balance: 0,
             usageData: toInputJson(buildInitialUsageTrackingData(updatedEntity)),
           },
-          tx,
+          tx
         );
 
         const refreshed = await this.repository.findById(id, tx);
@@ -1133,11 +1089,7 @@ export class RewardService implements IRewardService {
         existing.promotionId,
         tx
       );
-      await this.repository.deleteOrphanQualifyConditions(
-        existing.promotionId,
-        orphanIds,
-        tx
-      );
+      await this.repository.deleteOrphanQualifyConditions(existing.promotionId, orphanIds, tx);
 
       return toRewardEntity(updated);
     });

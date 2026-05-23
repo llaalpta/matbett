@@ -19,7 +19,8 @@ export function useBetNewFromRewardContext(rewardId: string | undefined) {
   const rewardQuery = useReward(rewardId);
   const promotionQuery = usePromotion(rewardQuery.data?.promotionId);
   const bookmakerAccountId = promotionQuery.data?.bookmakerAccountId;
-  const availableContextsQuery = useAvailableBetPromotionContexts(bookmakerAccountId);
+  const availableContextsQuery =
+    useAvailableBetPromotionContexts(bookmakerAccountId);
 
   const initialContext = useMemo<BetBatchInitialContext | undefined>(() => {
     const reward = rewardQuery.data;
@@ -27,9 +28,10 @@ export function useBetNewFromRewardContext(rewardId: string | undefined) {
       return undefined;
     }
 
-    const matchingContext = availableContextsQuery.data?.rewardUsageContexts.find(
-      (context) => context.rewardId === reward.id
-    );
+    const matchingContext =
+      availableContextsQuery.data?.rewardUsageContexts.find(
+        (context) => context.rewardId === reward.id
+      );
 
     if (!matchingContext) {
       return undefined;
@@ -50,7 +52,11 @@ export function useBetNewFromRewardContext(rewardId: string | undefined) {
         rewardId: matchingContext.rewardId,
       },
     };
-  }, [availableContextsQuery.data?.rewardUsageContexts, bookmakerAccountId, rewardQuery.data]);
+  }, [
+    availableContextsQuery.data?.rewardUsageContexts,
+    bookmakerAccountId,
+    rewardQuery.data,
+  ]);
 
   const unavailableReason = useMemo(() => {
     const reward = rewardQuery.data;

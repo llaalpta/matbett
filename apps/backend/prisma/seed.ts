@@ -328,10 +328,7 @@ async function seedRewardTrackingFixture() {
           lockWinningsUntilFullyUsed: false,
         },
         qualifyConditions: {
-          connect: [
-            { id: fixtureIds.qualifyDeposit },
-            { id: fixtureIds.qualifyBet },
-          ],
+          connect: [{ id: fixtureIds.qualifyDeposit }, { id: fixtureIds.qualifyBet }],
         },
       },
     });

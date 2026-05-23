@@ -65,7 +65,7 @@ export default function RewardCreateFromPhasePage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Contexto</h2>
-        <DetailGrid className="rounded-md border bg-card p-4">
+        <DetailGrid className="bg-card rounded-md border p-4">
           <DetailRow
             label="Promoción"
             value={promotion?.name ?? "Cargando promoción..."}

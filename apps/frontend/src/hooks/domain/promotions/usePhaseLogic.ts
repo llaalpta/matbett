@@ -80,7 +80,8 @@ export function usePhaseLogic({
     (rewardIndex: number) => {
       const hasDraftQualifyConditions =
         (rewardsValues?.[rewardIndex]?.qualifyConditions?.length ?? 0) > 0;
-      const serverCanDelete = phaseServerData?.rewards?.[rewardIndex]?.canDelete ?? true;
+      const serverCanDelete =
+        phaseServerData?.rewards?.[rewardIndex]?.canDelete ?? true;
       return hasDraftQualifyConditions || !serverCanDelete;
     },
     [phaseServerData?.rewards, rewardsValues]

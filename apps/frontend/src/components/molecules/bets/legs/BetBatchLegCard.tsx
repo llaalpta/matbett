@@ -60,7 +60,7 @@ export function BetBatchLegCard({
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="border-b bg-muted/20 px-4 py-3">
+      <CardHeader className="bg-muted/20 border-b px-4 py-3">
         <CardTitle className="text-sm">{roleSummary.label}</CardTitle>
         <p className="text-muted-foreground text-xs">
           {roleSummary.description}
@@ -110,13 +110,13 @@ export function BetBatchLegCard({
                 <>
                   <InputField<BetBatchFormValues>
                     name={`legs.${legIndex}.profit`}
-                    label="Profit"
+                    label="Beneficio"
                     type="number"
                     step={0.01}
                   />
                   <InputField<BetBatchFormValues>
                     name={`legs.${legIndex}.risk`}
-                    label="Risk"
+                    label="Riesgo"
                     type="number"
                     step={0.01}
                   />

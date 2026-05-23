@@ -65,7 +65,10 @@ export function BetStakeRestrictionFields<T extends FieldValues>({
     : undefined;
 
   return (
-    <FormFieldGrid density={isCompact ? "compact" : "default"} align={isCompact ? "end" : "start"}>
+    <FormFieldGrid
+      density={isCompact ? "compact" : "default"}
+      align={isCompact ? "end" : "start"}
+    >
       {paths.stakeMin ? (
         <InputField<T>
           name={paths.stakeMin}
@@ -111,7 +114,10 @@ export function BetOddsRestrictionFields<T extends FieldValues>({
     : undefined;
 
   return (
-    <FormFieldGrid density={isCompact ? "compact" : "default"} align={isCompact ? "end" : "start"}>
+    <FormFieldGrid
+      density={isCompact ? "compact" : "default"}
+      align={isCompact ? "end" : "start"}
+    >
       {paths.oddsMin ? (
         <InputField<T>
           name={paths.oddsMin}
@@ -263,7 +269,10 @@ export function BetMultipleBetsFields<T extends FieldValues>({
       />
 
       {allowMultiple ? (
-        <FormFieldGrid density={isCompact ? "compact" : "default"} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={isCompact ? "compact" : "default"}
+          align={isCompact ? "end" : "start"}
+        >
           {paths.multipleMinSelections ? (
             <InputField<T>
               name={paths.multipleMinSelections}
@@ -324,7 +333,11 @@ export function BetTextRestrictionsFields<T extends FieldValues>({
   paths,
   density = "default",
 }: BetTextRestrictionsFieldsProps<T>) {
-  if (!paths.betTypeRestrictions && !paths.selectionRestrictions && !paths.otherRestrictions) {
+  if (
+    !paths.betTypeRestrictions &&
+    !paths.selectionRestrictions &&
+    !paths.otherRestrictions
+  ) {
     return null;
   }
 
@@ -334,7 +347,11 @@ export function BetTextRestrictionsFields<T extends FieldValues>({
     : undefined;
 
   return (
-    <div className={isCompact ? "grid grid-cols-1 gap-2 lg:grid-cols-3" : "space-y-4"}>
+    <div
+      className={
+        isCompact ? "grid grid-cols-1 gap-2 lg:grid-cols-3" : "space-y-4"
+      }
+    >
       {paths.betTypeRestrictions ? (
         <TextareaField<T>
           name={paths.betTypeRestrictions}

@@ -52,7 +52,9 @@ export function RolloverAnalysisPanel({
     restrictionsList.push("Rango de cuotas inválido");
   }
   if (restrictions.stakeLimitBlocksInitialUnderlay) {
-    restrictionsList.push(`Stake máximo (${maxStake}) bloquea underlay inicial`);
+    restrictionsList.push(
+      `Stake máximo (${maxStake}) bloquea underlay inicial`
+    );
   }
   if (restrictions.stakeLimitsBlockPlan) {
     restrictionsList.push("Límites de stake inconsistentes");
@@ -154,8 +156,9 @@ export function RolloverAnalysisPanel({
       {metadata.requiredRealMoneyUpfront !== undefined && (
         <Alert className="border-red-300 bg-red-50">
           <AlertDescription className="text-red-800">
-            Debes tener al menos {formatCurrency(metadata.requiredRealMoneyUpfront)}
-            {" "}de dinero real en la casa antes de activar el bono.
+            Debes tener al menos{" "}
+            {formatCurrency(metadata.requiredRealMoneyUpfront)} de dinero real
+            en la casa antes de activar el bono.
           </AlertDescription>
         </Alert>
       )}
@@ -196,7 +199,10 @@ export function RolloverAnalysisPanel({
                 Adicional para rollover:{" "}
                 <span className="font-semibold">
                   {formatCurrency(
-                    Math.max(0, metadata.bookmakerCapitalMax - analysis.depositRequired)
+                    Math.max(
+                      0,
+                      metadata.bookmakerCapitalMax - analysis.depositRequired
+                    )
                   )}
                 </span>
               </div>
@@ -288,8 +294,9 @@ export function RolloverAnalysisPanel({
           </h3>
           <Alert className="border-blue-200 bg-blue-50">
             <AlertDescription className="text-blue-800">
-              Escenario inicial: cruce underlay por {formatCurrency(firstBetAmount ?? 0)}
-              {" "}(bono + depósito), respetando el rango de cuota permitido.
+              Escenario inicial: cruce underlay por{" "}
+              {formatCurrency(firstBetAmount ?? 0)} (bono + depósito),
+              respetando el rango de cuota permitido.
             </AlertDescription>
           </Alert>
           <Alert>
@@ -313,8 +320,8 @@ export function RolloverAnalysisPanel({
                     className="border-border/50 rounded-md border p-3 text-sm"
                   >
                     <span className="font-medium">{plan.label}: </span>
-                    {plan.bets} apuestas x {formatCurrency(plan.stakePerBet)} (total{" "}
-                    {formatCurrency(plan.totalRollover)})
+                    {plan.bets} apuestas x {formatCurrency(plan.stakePerBet)}{" "}
+                    (total {formatCurrency(plan.totalRollover)})
                   </div>
                 ))}
               </CardContent>
@@ -331,7 +338,9 @@ export function RolloverAnalysisPanel({
         </div>
       ) : (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-yellow-700">Plan estándar</h3>
+          <h3 className="text-lg font-semibold text-yellow-700">
+            Plan estándar
+          </h3>
           <Alert className="border-blue-200 bg-blue-50">
             <AlertDescription className="text-blue-800">
               Capital previsto para liberar todo el rollover:{" "}
@@ -375,8 +384,8 @@ export function RolloverAnalysisPanel({
                     className="border-border/50 rounded-md border p-3 text-sm"
                   >
                     <span className="font-medium">{plan.label}: </span>
-                    {plan.bets} apuestas x {formatCurrency(plan.stakePerBet)} (total{" "}
-                    {formatCurrency(plan.totalRollover)})
+                    {plan.bets} apuestas x {formatCurrency(plan.stakePerBet)}{" "}
+                    (total {formatCurrency(plan.totalRollover)})
                   </div>
                 ))}
               </CardContent>
@@ -410,7 +419,9 @@ export function RolloverAnalysisPanel({
       )}
       {warnings.map((warning) => (
         <Alert key={warning} className="border-red-200 bg-red-50">
-          <AlertDescription className="text-red-800">{warning}</AlertDescription>
+          <AlertDescription className="text-red-800">
+            {warning}
+          </AlertDescription>
         </Alert>
       ))}
     </div>

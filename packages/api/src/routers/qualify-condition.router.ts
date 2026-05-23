@@ -1,13 +1,13 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   CreateQualifyConditionForRewardInputSchema,
   QualifyConditionListInputSchema,
   createPaginatedResponseSchema,
   QualifyConditionEntitySchema,
   QualifyConditionSchema,
-} from '@matbett/shared';
+} from "@matbett/shared";
 
-import { publicProcedure, router } from '../trpc';
+import { publicProcedure, router } from "../trpc";
 
 export const qualifyConditionRouter = router({
   list: publicProcedure
@@ -39,7 +39,11 @@ export const qualifyConditionRouter = router({
     .input(z.object({ id: z.string(), data: QualifyConditionSchema }))
     .output(QualifyConditionEntitySchema)
     .mutation(async ({ ctx, input }) => {
-      return ctx.qualifyConditionService.update(input.id, input.data, ctx.userId);
+      return ctx.qualifyConditionService.update(
+        input.id,
+        input.data,
+        ctx.userId,
+      );
     }),
 
   delete: publicProcedure

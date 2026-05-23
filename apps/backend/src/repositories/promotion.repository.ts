@@ -78,7 +78,7 @@ export interface FindManyParams {
 export class PromotionRepository {
   async getBetOperationalSummaries(
     promotionIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<
     Array<{
       promotionId: string;
@@ -125,13 +125,11 @@ export class PromotionRepository {
     const stakeBetIdsByPromotion = new Map<string, Set<string>>();
 
     for (const participation of participations) {
-      const summary =
-        summaries.get(participation.promotionId) ??
-        {
-          betIds: new Set<string>(),
-          totalStake: 0,
-          totalBalance: 0,
-        };
+      const summary = summaries.get(participation.promotionId) ?? {
+        betIds: new Set<string>(),
+        totalStake: 0,
+        totalBalance: 0,
+      };
       const stakeBetIds =
         stakeBetIdsByPromotion.get(participation.promotionId) ?? new Set<string>();
 
@@ -140,14 +138,11 @@ export class PromotionRepository {
         summary.totalBalance += resolveBetBalanceFromStatus(
           participation.bet.status,
           participation.bet.profit,
-          participation.bet.risk,
+          participation.bet.risk
         );
       }
 
-      if (
-        participation.kind === 'QUALIFY_TRACKING' &&
-        !stakeBetIds.has(participation.bet.id)
-      ) {
+      if (participation.kind === 'QUALIFY_TRACKING' && !stakeBetIds.has(participation.bet.id)) {
         stakeBetIds.add(participation.bet.id);
         summary.totalStake += participation.bet.stake;
       }
@@ -162,15 +157,13 @@ export class PromotionRepository {
       totalStake: summary.totalStake,
       totalBalance: summary.totalBalance,
       aggregateYield:
-        summary.totalStake > 0
-          ? (summary.totalBalance / summary.totalStake) * 100
-          : 0,
+        summary.totalStake > 0 ? (summary.totalBalance / summary.totalStake) * 100 : 0,
     }));
   }
 
   async getRewardOperationalSummariesByPromotionIds(
     promotionIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<
     Array<{
       promotionId: string;
@@ -226,8 +219,8 @@ export class PromotionRepository {
           ? [
               ...new Set(
                 [...participation.rewardIds, participation.calculationRewardId].filter(
-                  (rewardId): rewardId is string => Boolean(rewardId),
-                ),
+                  (rewardId): rewardId is string => Boolean(rewardId)
+                )
               ),
             ]
           : participation.rewardId
@@ -236,23 +229,21 @@ export class PromotionRepository {
 
       for (const rewardId of relatedRewardIds) {
         const summaryKey = `${participation.promotionId}:${rewardId}`;
-        const summary =
-          summaries.get(summaryKey) ??
-          {
-            promotionId: participation.promotionId,
-            rewardId,
-            balanceBetIds: new Set<string>(),
-            stakeBetIds: new Set<string>(),
-            totalStake: 0,
-            totalBalance: 0,
-          };
+        const summary = summaries.get(summaryKey) ?? {
+          promotionId: participation.promotionId,
+          rewardId,
+          balanceBetIds: new Set<string>(),
+          stakeBetIds: new Set<string>(),
+          totalStake: 0,
+          totalBalance: 0,
+        };
 
         if (!summary.balanceBetIds.has(participation.bet.id)) {
           summary.balanceBetIds.add(participation.bet.id);
           summary.totalBalance += resolveBetBalanceFromStatus(
             participation.bet.status,
             participation.bet.profit,
-            participation.bet.risk,
+            participation.bet.risk
           );
         }
 
@@ -274,15 +265,13 @@ export class PromotionRepository {
       totalStake: summary.totalStake,
       totalBalance: summary.totalBalance,
       aggregateYield:
-        summary.totalStake > 0
-          ? (summary.totalBalance / summary.totalStake) * 100
-          : 0,
+        summary.totalStake > 0 ? (summary.totalBalance / summary.totalStake) * 100 : 0,
     }));
   }
 
   async getDepositCountsByPromotionIds(
     promotionIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<Array<{ promotionId: string; totalDeposits: number }>> {
     if (promotionIds.length === 0) {
       return [];
@@ -315,7 +304,7 @@ export class PromotionRepository {
 
   async findAvailableQualifyConditionsByPromotionId(
     promotionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<PromotionWithRelations['availableQualifyConditions'] | null> {
     const promotion = await tx.promotion.findUnique({
       where: { id: promotionId },
@@ -331,7 +320,7 @@ export class PromotionRepository {
 
   async findMany(
     params: FindManyParams = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<PromotionWithRelations[]> {
     const { where, orderBy, skip, take } = params;
 
@@ -346,7 +335,7 @@ export class PromotionRepository {
 
   async count(
     params: { where?: Prisma.PromotionWhereInput } = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     const { where } = params;
 
@@ -355,7 +344,7 @@ export class PromotionRepository {
 
   async findById(
     id: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<PromotionWithRelations | null> {
     return tx.promotion.findUnique({
       where: { id },
@@ -365,7 +354,7 @@ export class PromotionRepository {
 
   async create(
     data: Prisma.PromotionCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<PromotionWithRelations> {
     return tx.promotion.create({
       data,
@@ -376,7 +365,7 @@ export class PromotionRepository {
   async update(
     id: string,
     data: Prisma.PromotionUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<PromotionWithRelations> {
     return tx.promotion.update({
       where: { id },
@@ -385,10 +374,7 @@ export class PromotionRepository {
     });
   }
 
-  async delete(
-    id: string,
-    tx: Prisma.TransactionClient = prisma,
-  ): Promise<Promotion> {
+  async delete(id: string, tx: Prisma.TransactionClient = prisma): Promise<Promotion> {
     return tx.promotion.delete({
       where: { id },
     });
@@ -397,7 +383,7 @@ export class PromotionRepository {
   async findBookmakerAccountSnapshotForUser(
     userId: string,
     bookmakerAccountId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<{ id: string; bookmaker: string } | null> {
     return tx.bookmakerAccount.findFirst({
       where: {
@@ -412,11 +398,7 @@ export class PromotionRepository {
   }
 }
 
-function resolveBetBalanceFromStatus(
-  status: string,
-  profit: number,
-  risk: number,
-) {
+function resolveBetBalanceFromStatus(status: string, profit: number, risk: number) {
   switch (status) {
     case 'WON':
     case 'CASHOUT':

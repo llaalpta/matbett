@@ -49,7 +49,8 @@ export function RewardRelatedActivitySection({
         <div className="space-y-1">
           <h2 className="text-base font-semibold">Tracking de uso</h2>
           <p className="text-muted-foreground text-sm">
-            Apuestas registradas para utilizar esta recompensa. El tracking de calificación se revisa en cada condición.
+            Apuestas registradas para utilizar esta recompensa. El tracking de
+            calificación se revisa en cada condición.
           </p>
         </div>
 
@@ -59,16 +60,16 @@ export function RewardRelatedActivitySection({
               Usar recompensa
             </Button>
           </Link>
-      ) : (
-        <Button
-          type="button"
-          size="sm"
-          disabled
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            disabled
             title={betEntryDisabledReason}
-        >
-          Usar recompensa
-        </Button>
-      )}
+          >
+            Usar recompensa
+          </Button>
+        )}
       </div>
 
       {isLoading ? (
@@ -86,7 +87,7 @@ export function RewardRelatedActivitySection({
           className="min-h-[120px]"
         />
       ) : (
-        <div className="overflow-hidden rounded-md border bg-card">
+        <div className="bg-card overflow-hidden rounded-md border">
           <BetTrackingTable
             bets={usageBets.map((item) => item.bet)}
             bookmakerAccountLabelById={bookmakerAccountLabelById}

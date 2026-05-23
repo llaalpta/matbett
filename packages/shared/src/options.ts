@@ -125,7 +125,8 @@ export const betParticipationKindOptions = [
   { value: "QUALIFY_TRACKING", label: "Participa en calificación" },
   { value: "REWARD_USAGE", label: "Participa en uso de reward" },
 ] as const satisfies readonly SelectOption<string>[];
-export type BetParticipationKind = (typeof betParticipationKindOptions)[number]["value"];
+export type BetParticipationKind =
+  (typeof betParticipationKindOptions)[number]["value"];
 
 export const depositParticipationRoleOptions = [
   { value: "QUALIFY_TRACKING", label: "Participa en calificación" },
@@ -134,8 +135,8 @@ export type DepositParticipationRole =
   (typeof depositParticipationRoleOptions)[number]["value"];
 
 export const hedgeAdjustmentTypeOptions = [
-  { value: "UNMATCHED", label: "Ajuste por unmatched" },
-  { value: "PREPAYMENT", label: "Ajuste por prepayment" },
+  { value: "UNMATCHED", label: "Lay no igualada" },
+  { value: "PREPAYMENT", label: "Pago anticipado" },
 ] as const satisfies readonly SelectOption<string>[];
 export type HedgeAdjustmentType =
   (typeof hedgeAdjustmentTypeOptions)[number]["value"];
@@ -256,7 +257,8 @@ export const enhancedOddsModeOptions = [
   { value: "FIXED", label: "Cuota mejorada fijada por promoción" },
   { value: "PERCENTAGE", label: "Porcentaje sobre cuota inicial" },
 ] as const satisfies readonly SelectOption<string>[];
-export type EnhancedOddsMode = (typeof enhancedOddsModeOptions)[number]["value"];
+export type EnhancedOddsMode =
+  (typeof enhancedOddsModeOptions)[number]["value"];
 
 // =============================================
 // QUALIFY CONDITION

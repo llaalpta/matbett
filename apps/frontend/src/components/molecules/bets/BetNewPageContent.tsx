@@ -43,11 +43,13 @@ function toRegisterPayload(data: UpdateBetsBatch): RegisterBetsBatch {
     strategy: data.strategy,
     calculation: {
       scenarioId: data.calculation.scenarioId,
-      target: shouldIncludeCalculationTarget && data.calculation.target?.participationKey
-        ? {
-            participationKey: data.calculation.target.participationKey,
-          }
-        : undefined,
+      target:
+        shouldIncludeCalculationTarget &&
+        data.calculation.target?.participationKey
+          ? {
+              participationKey: data.calculation.target.participationKey,
+            }
+          : undefined,
     },
     events: data.events,
     profit: data.profit,
@@ -108,7 +110,10 @@ export function BetNewPageContent({
   }
 
   return (
-    <PageContent className="overflow-x-hidden">
+    <PageContent
+      reserveActionBar={hasBookmakerAccounts}
+      className="overflow-x-hidden"
+    >
       <div className="mb-4 flex flex-wrap items-start gap-3">
         <Link href={backHref}>
           <Button variant="outline" size="sm">
@@ -117,9 +122,12 @@ export function BetNewPageContent({
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold leading-tight">Nueva operación de apuestas</h1>
+          <h1 className="text-2xl leading-tight font-bold">
+            Nueva operación de apuestas
+          </h1>
           <p className="text-muted-foreground text-sm">
-            Registra evento, apuestas relacionadas y contexto promocional en una sola operación.
+            Registra evento, apuestas relacionadas y contexto promocional en una
+            sola operación.
           </p>
         </div>
       </div>
@@ -147,6 +155,7 @@ export function BetNewPageContent({
           mode="create"
           initialContext={initialContext}
           onSubmit={handleSubmit}
+          onDiscard={() => router.push(backHref)}
           isLoading={createBetBatch.isPending}
           apiErrorMessage={apiErrorMessage}
           onDismissApiError={clearApiError}

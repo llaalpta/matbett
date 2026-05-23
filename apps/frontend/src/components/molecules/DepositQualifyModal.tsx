@@ -2,7 +2,12 @@
 
 import { QualifyConditionSchema } from "@matbett/shared";
 import { useState } from "react";
-import { useFormContext, useWatch, type FieldValues, type Path } from "react-hook-form";
+import {
+  useFormContext,
+  useWatch,
+  type FieldValues,
+  type Path,
+} from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -51,7 +56,9 @@ export function DepositQualifyModal<T extends FieldValues = FieldValues>({
   });
 
   const parsedCondition = QualifyConditionSchema.safeParse(conditionDataRaw);
-  const conditionData = parsedCondition.success ? parsedCondition.data : undefined;
+  const conditionData = parsedCondition.success
+    ? parsedCondition.data
+    : undefined;
 
   // Get tracking amount from server data (read-only, calculated by backend)
   const trackingAmount = conditionServerData?.tracking?.totalDepositedAmount;
@@ -110,7 +117,7 @@ export function DepositQualifyModal<T extends FieldValues = FieldValues>({
             <Button onClick={onClose}>Listo</Button>
           </DialogFooter>
           {!canRegisterDeposit && registerDepositDisabledReason ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               {registerDepositDisabledReason}
             </p>
           ) : null}

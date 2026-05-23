@@ -20,21 +20,28 @@ export interface PhasePaths {
   getRewardFieldPath: (rewardIndex: number) => PromotionPhaseRewardPath;
 }
 
-export function buildPhasePaths(
-  phaseIndex: number
-): PhasePaths {
+export function buildPhasePaths(phaseIndex: number): PhasePaths {
   const phasePath: PhasePath = `phases.${phaseIndex}`;
-  const rewardsPath = `phases.${phaseIndex}.rewards` satisfies FieldArrayPath<PromotionFormData>;
-  const rewardsWatchPath = `phases.${phaseIndex}.rewards` satisfies Path<PromotionFormData>;
-  const statusPath = `phases.${phaseIndex}.status` satisfies Path<PromotionFormData>;
-  const statusDatePath = `phases.${phaseIndex}.statusDate` satisfies Path<PromotionFormData>;
-  const namePath = `phases.${phaseIndex}.name` satisfies Path<PromotionFormData>;
-  const descriptionPath = `phases.${phaseIndex}.description` satisfies Path<PromotionFormData>;
+  const rewardsPath =
+    `phases.${phaseIndex}.rewards` satisfies FieldArrayPath<PromotionFormData>;
+  const rewardsWatchPath =
+    `phases.${phaseIndex}.rewards` satisfies Path<PromotionFormData>;
+  const statusPath =
+    `phases.${phaseIndex}.status` satisfies Path<PromotionFormData>;
+  const statusDatePath =
+    `phases.${phaseIndex}.statusDate` satisfies Path<PromotionFormData>;
+  const namePath =
+    `phases.${phaseIndex}.name` satisfies Path<PromotionFormData>;
+  const descriptionPath =
+    `phases.${phaseIndex}.description` satisfies Path<PromotionFormData>;
   const activationMethodPath =
     `phases.${phaseIndex}.activationMethod` satisfies Path<PromotionFormData>;
-  const modePath = `${phasePath}.timeframe.mode` satisfies Path<PromotionFormData>;
-  const startPath = `${phasePath}.timeframe.start` satisfies Path<PromotionFormData>;
-  const endPath = `${phasePath}.timeframe.end` satisfies Path<PromotionFormData>;
+  const modePath =
+    `${phasePath}.timeframe.mode` satisfies Path<PromotionFormData>;
+  const startPath =
+    `${phasePath}.timeframe.start` satisfies Path<PromotionFormData>;
+  const endPath =
+    `${phasePath}.timeframe.end` satisfies Path<PromotionFormData>;
   const anchorEntityTypePath =
     `${phasePath}.timeframe.anchor.entityType` satisfies Path<PromotionFormData>;
   const anchorEntityRefTypePath =

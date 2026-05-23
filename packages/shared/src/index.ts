@@ -7,7 +7,7 @@
 // OPTIONS (para UI - Exportaciones explícitas)
 // =============================================
 
-export { 
+export {
   bookmakerAccountTypeOptions,
   bookmakerOptions,
   betStatusOptions,
@@ -47,22 +47,22 @@ export {
   entityTypeOptions,
   getAnchorEventLabel,
   getLabel,
-  getValues 
-} from './options';
+  getValues,
+} from "./options";
 
-export type { SelectOption } from './options';
-export { getScenarioNaturalLabel } from './utils/scenarioDisplay';
-export * from './utils/timeframeDisplay';
+export type { SelectOption } from "./options";
+export { getScenarioNaturalLabel } from "./utils/scenarioDisplay";
+export * from "./utils/timeframeDisplay";
 
 // =============================================
 // SCHEMAS Y TIPOS (fuente de verdad)
 // =============================================
 
 // Exportar todo lo de schemas excepto lo que pueda chocar (aunque Zod schemas suelen tener nombres distintos)
-export * from './schemas';
+export * from "./schemas";
 
 // =============================================
 // DOMAIN POLICIES
 // =============================================
 
-export * from './domain/lifecycle';
+export * from "./domain/lifecycle";

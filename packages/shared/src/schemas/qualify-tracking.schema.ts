@@ -2,12 +2,9 @@
  * Qualify Tracking Schemas
  */
 
-import { z } from 'zod';
-import {
-  BetStatusSchema,
-  LegRoleSchema,
-} from './enums';
-import { jsonDate } from './utils';
+import { z } from "zod";
+import { BetStatusSchema, LegRoleSchema } from "./enums";
+import { jsonDate } from "./utils";
 
 // =============================================
 // COMMON BET REFERENCE
@@ -44,31 +41,37 @@ const TrackingAggregateSchema = z.object({
   yield: z.number().default(0),
 });
 
-export const DepositQualifyTrackingSchema = z.object({
-  type: z.literal('DEPOSIT'),
-  qualifyingDepositId: z.string().optional(),
-  participatingDeposits: z.array(TrackingDepositRefSchema).default([]),
-  totalDepositedAmount: z.number().min(0).default(0),
-}).extend(TrackingAggregateSchema.shape);
+export const DepositQualifyTrackingSchema = z
+  .object({
+    type: z.literal("DEPOSIT"),
+    qualifyingDepositId: z.string().optional(),
+    participatingDeposits: z.array(TrackingDepositRefSchema).default([]),
+    totalDepositedAmount: z.number().min(0).default(0),
+  })
+  .extend(TrackingAggregateSchema.shape);
 
-export const BetQualifyTrackingSchema = z.object({
-  type: z.literal('BET'),
-  currentAttempts: z.number().min(0),
-  attemptedBets: z.array(TrackingBetRefSchema).default([]),
-  successfulBetId: z.string().optional(),
-}).extend(TrackingAggregateSchema.shape);
+export const BetQualifyTrackingSchema = z
+  .object({
+    type: z.literal("BET"),
+    currentAttempts: z.number().min(0),
+    attemptedBets: z.array(TrackingBetRefSchema).default([]),
+    successfulBetId: z.string().optional(),
+  })
+  .extend(TrackingAggregateSchema.shape);
 
-export const LossesCashbackQualifyTrackingSchema = z.object({
-  type: z.literal('LOSSES_CASHBACK'),
-  qualifyingBets: z.array(TrackingBetRefSchema).default([]),
-  totalStakes: z.number().min(0),
-  totalWinnings: z.number().min(0),
-  totalLosses: z.number().min(0),
-  calculatedCashbackAmount: z.number().min(0),
-  appliedMaxLimit: z.number().min(0),
-}).extend(TrackingAggregateSchema.shape);
+export const LossesCashbackQualifyTrackingSchema = z
+  .object({
+    type: z.literal("LOSSES_CASHBACK"),
+    qualifyingBets: z.array(TrackingBetRefSchema).default([]),
+    totalStakes: z.number().min(0),
+    totalWinnings: z.number().min(0),
+    totalLosses: z.number().min(0),
+    calculatedCashbackAmount: z.number().min(0),
+    appliedMaxLimit: z.number().min(0),
+  })
+  .extend(TrackingAggregateSchema.shape);
 
-export const QualifyTrackingSchema = z.discriminatedUnion('type', [
+export const QualifyTrackingSchema = z.discriminatedUnion("type", [
   DepositQualifyTrackingSchema,
   BetQualifyTrackingSchema,
   LossesCashbackQualifyTrackingSchema,
@@ -80,7 +83,9 @@ export const QualifyTrackingSchema = z.discriminatedUnion('type', [
 
 export type TrackingBetRef = z.infer<typeof TrackingBetRefSchema>;
 export type TrackingDepositRef = z.infer<typeof TrackingDepositRefSchema>;
-export type DepositQualifyTracking = z.infer<typeof DepositQualifyTrackingSchema>;
+export type DepositQualifyTracking = z.infer<
+  typeof DepositQualifyTrackingSchema
+>;
 export type BetQualifyTracking = z.infer<typeof BetQualifyTrackingSchema>;
 export type LossesCashbackQualifyTracking = z.infer<
   typeof LossesCashbackQualifyTrackingSchema

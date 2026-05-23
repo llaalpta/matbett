@@ -1,15 +1,17 @@
-import { z } from 'zod';
-import { BookmakerAccountTypeSchema } from './enums';
-import { PaginationInputSchema, FilterValueSchema } from './pagination.schema';
+import { z } from "zod";
+import { BookmakerAccountTypeSchema } from "./enums";
+import { PaginationInputSchema, FilterValueSchema } from "./pagination.schema";
 
 // =============================================
 // BOOKMAKER ACCOUNT SCHEMA
 // =============================================
 
 export const BookmakerAccountSchema = z.object({
-  bookmaker: z.string().min(1, 'El nombre de la casa no puede estar vacío'),
+  bookmaker: z.string().min(1, "El nombre de la casa no puede estar vacío"),
   accountType: BookmakerAccountTypeSchema,
-  accountIdentifier: z.string().min(1, 'El identificador de cuenta no puede estar vacío'),
+  accountIdentifier: z
+    .string()
+    .min(1, "El identificador de cuenta no puede estar vacío"),
   realBalance: z.number().default(0),
   bonusBalance: z.number().default(0),
   freebetBalance: z.number().default(0),
@@ -28,12 +30,14 @@ export const BookmakerAccountEntitySchema = BookmakerAccountSchema.extend({
   userId: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
-  stats: z.object({
-    promotionCount: z.number().int().min(0),
-    betBatchCount: z.number().int().min(0),
-    betCount: z.number().int().min(0),
-    depositCount: z.number().int().min(0),
-  }).optional(),
+  stats: z
+    .object({
+      promotionCount: z.number().int().min(0),
+      betBatchCount: z.number().int().min(0),
+      betCount: z.number().int().min(0),
+      depositCount: z.number().int().min(0),
+    })
+    .optional(),
 });
 
 // =============================================
@@ -45,7 +49,9 @@ export const BookmakerAccountEntitySchema = BookmakerAccountSchema.extend({
  */
 export const BookmakerAccountListInputSchema = PaginationInputSchema.extend({
   // Filtros genéricos de columna (para compatibilidad con TanStack Table)
-  columnFilters: z.array(z.object({ id: z.string(), value: FilterValueSchema })).optional(),
+  columnFilters: z
+    .array(z.object({ id: z.string(), value: FilterValueSchema }))
+    .optional(),
   sorting: z.array(z.object({ id: z.string(), desc: z.boolean() })).optional(),
 });
 
@@ -62,6 +68,12 @@ export const UpdateBookmakerAccountInputSchema = z.object({
 // =============================================
 
 export type BookmakerAccount = z.infer<typeof BookmakerAccountSchema>;
-export type BookmakerAccountEntity = z.infer<typeof BookmakerAccountEntitySchema>;
-export type BookmakerAccountListInput = z.infer<typeof BookmakerAccountListInputSchema>;
-export type UpdateBookmakerAccountInput = z.infer<typeof UpdateBookmakerAccountInputSchema>;
+export type BookmakerAccountEntity = z.infer<
+  typeof BookmakerAccountEntitySchema
+>;
+export type BookmakerAccountListInput = z.infer<
+  typeof BookmakerAccountListInputSchema
+>;
+export type UpdateBookmakerAccountInput = z.infer<
+  typeof UpdateBookmakerAccountInputSchema
+>;

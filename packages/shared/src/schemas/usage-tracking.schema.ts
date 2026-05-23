@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 const UsageTrackingBaseSchema = z.object({
   totalRisk: z.number().default(0),
@@ -12,40 +12,41 @@ const UsageTrackingBaseSchema = z.object({
 // =============================================
 
 export const FreeBetUsageTrackingSchema = UsageTrackingBaseSchema.extend({
-  type: z.literal('FREEBET'),
+  type: z.literal("FREEBET"),
   totalUsed: z.number(),
   remainingBalance: z.number(),
 });
 
 export const BonusRolloverUsageTrackingSchema = UsageTrackingBaseSchema.extend({
-  type: z.literal('BET_BONUS_ROLLOVER'),
+  type: z.literal("BET_BONUS_ROLLOVER"),
   totalUsed: z.number(),
   rolloverProgress: z.number(),
   remainingRollover: z.number(),
 });
 
-export const BonusNoRolloverUsageTrackingSchema = UsageTrackingBaseSchema.extend({
-  type: z.literal('BET_BONUS_NO_ROLLOVER'),
-  totalUsed: z.number(),
-});
+export const BonusNoRolloverUsageTrackingSchema =
+  UsageTrackingBaseSchema.extend({
+    type: z.literal("BET_BONUS_NO_ROLLOVER"),
+    totalUsed: z.number(),
+  });
 
 export const CashbackUsageTrackingSchema = UsageTrackingBaseSchema.extend({
-  type: z.literal('CASHBACK_FREEBET'),
+  type: z.literal("CASHBACK_FREEBET"),
   totalCashback: z.number(),
 });
 
 export const EnhancedOddsUsageTrackingSchema = UsageTrackingBaseSchema.extend({
-  type: z.literal('ENHANCED_ODDS'),
+  type: z.literal("ENHANCED_ODDS"),
   oddsUsed: z.number(),
 });
 
 export const CasinoSpinsUsageTrackingSchema = UsageTrackingBaseSchema.extend({
-  type: z.literal('CASINO_SPINS'),
+  type: z.literal("CASINO_SPINS"),
   spinsUsed: z.number(),
   remainingSpins: z.number(),
 });
 
-export const UsageTrackingSchema = z.discriminatedUnion('type', [
+export const UsageTrackingSchema = z.discriminatedUnion("type", [
   FreeBetUsageTrackingSchema,
   BonusRolloverUsageTrackingSchema,
   BonusNoRolloverUsageTrackingSchema,
@@ -59,9 +60,17 @@ export const UsageTrackingSchema = z.discriminatedUnion('type', [
 // =============================================
 
 export type FreeBetUsageTracking = z.infer<typeof FreeBetUsageTrackingSchema>;
-export type BonusRolloverUsageTracking = z.infer<typeof BonusRolloverUsageTrackingSchema>;
-export type BonusNoRolloverUsageTracking = z.infer<typeof BonusNoRolloverUsageTrackingSchema>;
+export type BonusRolloverUsageTracking = z.infer<
+  typeof BonusRolloverUsageTrackingSchema
+>;
+export type BonusNoRolloverUsageTracking = z.infer<
+  typeof BonusNoRolloverUsageTrackingSchema
+>;
 export type CashbackUsageTracking = z.infer<typeof CashbackUsageTrackingSchema>;
-export type EnhancedOddsUsageTracking = z.infer<typeof EnhancedOddsUsageTrackingSchema>;
-export type CasinoSpinsUsageTracking = z.infer<typeof CasinoSpinsUsageTrackingSchema>;
+export type EnhancedOddsUsageTracking = z.infer<
+  typeof EnhancedOddsUsageTrackingSchema
+>;
+export type CasinoSpinsUsageTracking = z.infer<
+  typeof CasinoSpinsUsageTrackingSchema
+>;
 export type UsageTracking = z.infer<typeof UsageTrackingSchema>;

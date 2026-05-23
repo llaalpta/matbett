@@ -69,7 +69,8 @@ function buildExecutionPlans(params: {
     return [];
   }
 
-  const hardMinStake = typeof minStake === "number" && minStake > 0 ? minStake : 0;
+  const hardMinStake =
+    typeof minStake === "number" && minStake > 0 ? minStake : 0;
   const hardMaxStake =
     typeof maxStake === "number" && maxStake > 0
       ? maxStake
@@ -80,10 +81,7 @@ function buildExecutionPlans(params: {
   );
 
   if (preferredTargets.length === 0) {
-    const fallbackTarget = Math.min(
-      hardMaxStake,
-      Math.max(hardMinStake, 200)
-    );
+    const fallbackTarget = Math.min(hardMaxStake, Math.max(hardMinStake, 200));
     if (Number.isFinite(fallbackTarget) && fallbackTarget > 0) {
       preferredTargets.push(fallbackTarget);
     }
@@ -92,11 +90,16 @@ function buildExecutionPlans(params: {
   const planMap = new Map<string, Omit<ExecutionPlan, "label">>();
 
   preferredTargets.forEach((targetStake) => {
-    let bets = Math.max(minBetsRequired, Math.ceil(rolloverAmount / targetStake));
+    let bets = Math.max(
+      minBetsRequired,
+      Math.ceil(rolloverAmount / targetStake)
+    );
 
     // If this produces stake below minStake, reduce bets while respecting minBetsRequired.
     if (hardMinStake > 0) {
-      const maxBetsAllowedByMinStake = Math.floor(rolloverAmount / hardMinStake);
+      const maxBetsAllowedByMinStake = Math.floor(
+        rolloverAmount / hardMinStake
+      );
       if (maxBetsAllowedByMinStake < minBetsRequired) {
         return;
       }
@@ -174,13 +177,18 @@ export function useRolloverProfitabilityCalculation(
       return null;
     }
 
-    const effectiveMinOdds = typeof minOdds === "number" && minOdds > 1 ? minOdds : 2;
+    const effectiveMinOdds =
+      typeof minOdds === "number" && minOdds > 1 ? minOdds : 2;
     const effectiveMinBetsRequired =
-      typeof minBetsRequired === "number" && minBetsRequired > 0 ? minBetsRequired : 1;
+      typeof minBetsRequired === "number" && minBetsRequired > 0
+        ? minBetsRequired
+        : 1;
 
     const assumptions: string[] = [];
     if (minOdds === undefined) {
-      assumptions.push("Sin cuota mínima: se asume cuota objetivo 2.00 para estimar riesgo.");
+      assumptions.push(
+        "Sin cuota mínima: se asume cuota objetivo 2.00 para estimar riesgo."
+      );
     }
     if (maxConversionMultiplier === undefined) {
       assumptions.push("Sin límite de conversión máxima configurado.");
@@ -206,7 +214,9 @@ export function useRolloverProfitabilityCalculation(
     const totalRolloverRequired = bonusValue * multiplier;
     const firstBetAmount = bonusValue + depositRequired;
     const invalidOddsRange =
-      typeof maxOdds === "number" && typeof minOdds === "number" && maxOdds < minOdds;
+      typeof maxOdds === "number" &&
+      typeof minOdds === "number" &&
+      maxOdds < minOdds;
     const stakeLimitsBlockPlan =
       typeof minStake === "number" &&
       typeof maxStake === "number" &&
@@ -292,7 +302,8 @@ export function useRolloverProfitabilityCalculation(
       onlySettledBetsCount: countOnlySettledBets,
       hasMaxConvertibleAmount: typeof maxConvertibleAmount === "number",
       hasOtherRestrictions:
-        typeof otherRestrictions === "string" && otherRestrictions.trim().length > 0,
+        typeof otherRestrictions === "string" &&
+        otherRestrictions.trim().length > 0,
     };
 
     if (
@@ -354,7 +365,8 @@ export function useRolloverProfitabilityCalculation(
 
     if (canUseUnderlay) {
       const conversionUpperLimit =
-        typeof maxConversionMultiplier === "number" && maxConversionMultiplier > 0
+        typeof maxConversionMultiplier === "number" &&
+        maxConversionMultiplier > 0
           ? maxConversionMultiplier * 0.95
           : Number.POSITIVE_INFINITY;
       const oddsUpperLimit =
@@ -365,11 +377,19 @@ export function useRolloverProfitabilityCalculation(
           ? upperOddsLimit
           : effectiveMinOdds + 0.6;
       const targetOdds = (effectiveMinOdds + underlayMaxOdds) / 2;
-      const underlaySuccessProbability = Math.min(0.95, Math.max(0.05, 1 / targetOdds));
-      const remainingRollover = Math.max(totalRolloverRequired - firstBetAmount, 0);
+      const underlaySuccessProbability = Math.min(
+        0.95,
+        Math.max(0.05, 1 / targetOdds)
+      );
+      const remainingRollover = Math.max(
+        totalRolloverRequired - firstBetAmount,
+        0
+      );
       const continuationLoss = remainingRollover * effectiveLossRatio;
       const continuationProfit = effectiveBonusValue - continuationLoss;
-      const exchangeCapitalFirstBet = Math.round(firstBetAmount * exchangeRiskPerEuro);
+      const exchangeCapitalFirstBet = Math.round(
+        firstBetAmount * exchangeRiskPerEuro
+      );
       const conservativeExpectedValue = worstCaseNetProfit;
       const continuationPlans = buildExecutionPlans({
         rolloverAmount: remainingRollover,
@@ -407,7 +427,9 @@ export function useRolloverProfitabilityCalculation(
           rolloverMultiplier: multiplier,
           estimatedROI:
             totalCapitalNeeded > 0
-              ? Math.round((conservativeExpectedValue / totalCapitalNeeded) * 100)
+              ? Math.round(
+                  (conservativeExpectedValue / totalCapitalNeeded) * 100
+                )
               : 0,
           effectiveLossPercentage,
           requiredRealMoneyUpfront,
@@ -473,7 +495,17 @@ export function useRolloverProfitabilityCalculation(
     const recommendedBetSizes =
       standardPlans.length > 0
         ? standardPlans.map((plan) => plan.stakePerBet)
-        : [roundToTwo(Math.min(maxAllowedStake, Math.max(minAllowedStake, totalRolloverRequired / recommendedBets)))];
+        : [
+            roundToTwo(
+              Math.min(
+                maxAllowedStake,
+                Math.max(
+                  minAllowedStake,
+                  totalRolloverRequired / recommendedBets
+                )
+              )
+            ),
+          ];
     const recommendedStrategy =
       worstCaseNetProfit > 0 ? "STANDARD_ONLY" : "AVOID";
 
@@ -496,23 +528,23 @@ export function useRolloverProfitabilityCalculation(
       allowDepositsAfterActivation,
       expectedLossPercentage,
       restrictions: baseRestrictions,
-        metadata: {
-          canUseUnderlay: false,
-          releaseMode: "STANDARD_REAL_MONEY",
-          rolloverMultiplier: multiplier,
+      metadata: {
+        canUseUnderlay: false,
+        releaseMode: "STANDARD_REAL_MONEY",
+        rolloverMultiplier: multiplier,
         estimatedROI:
           totalCapitalNeeded > 0
             ? Math.round((worstCaseNetProfit / totalCapitalNeeded) * 100)
             : 0,
-          effectiveLossPercentage,
-          requiredRealMoneyUpfront,
-          bookmakerCapitalMin: bookmakerCapitalForCompletion,
-          bookmakerCapitalMax: bookmakerCapitalForCompletion,
-          exchangeCapitalMin: exchangeCapitalForFullRollover,
-          exchangeCapitalMax: exchangeCapitalForFullRollover,
-          estimatedExchangeCapital: exchangeCapitalForFullRollover,
-          exchangeRiskPerEuro: Math.round(exchangeRiskPerEuro * 100) / 100,
-          totalCapitalNeeded,
+        effectiveLossPercentage,
+        requiredRealMoneyUpfront,
+        bookmakerCapitalMin: bookmakerCapitalForCompletion,
+        bookmakerCapitalMax: bookmakerCapitalForCompletion,
+        exchangeCapitalMin: exchangeCapitalForFullRollover,
+        exchangeCapitalMax: exchangeCapitalForFullRollover,
+        estimatedExchangeCapital: exchangeCapitalForFullRollover,
+        exchangeRiskPerEuro: Math.round(exchangeRiskPerEuro * 100) / 100,
+        totalCapitalNeeded,
         standardPlans,
         standardMethodInfo: {
           mustUseRealMoneyOnly,

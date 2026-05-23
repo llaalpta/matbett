@@ -80,7 +80,7 @@ function PhaseRewardMobileRow({ row }: { row: Row<RewardEntity> }) {
   const usageSummary = getRewardUsageSummary(reward);
 
   return (
-    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <article className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div
@@ -204,7 +204,7 @@ export function PhaseRewardsTable({
 
           return (
             <div
-              className="min-w-[86px] max-w-[120px] truncate font-medium"
+              className="max-w-[120px] min-w-[86px] truncate font-medium"
               title={summary.primary}
             >
               {summary.primary}
@@ -220,7 +220,7 @@ export function PhaseRewardsTable({
 
           return (
             <div
-              className="min-w-[110px] max-w-[160px] truncate font-medium"
+              className="max-w-[160px] min-w-[110px] truncate font-medium"
               title={summary.primary}
             >
               {summary.primary}
@@ -297,7 +297,9 @@ export function PhaseRewardsTable({
         </div>
 
         {canCreate ? (
-          <Link href={`/rewards/new/from-phase/${phaseId}?promotionId=${promotionId}`}>
+          <Link
+            href={`/rewards/new/from-phase/${phaseId}?promotionId=${promotionId}`}
+          >
             <Button type="button" variant="outline" size="sm">
               <Plus className="mr-2 h-4 w-4" />
               Añadir recompensa

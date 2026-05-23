@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   PromotionSchema,
   PromotionEntitySchema,
@@ -8,9 +8,9 @@ import {
   AnchorCatalogSchema,
   AnchorOccurrencesSchema,
   QualifyConditionEntitySchema,
-} from '@matbett/shared';
+} from "@matbett/shared";
 
-import { publicProcedure, router } from '../trpc';
+import { publicProcedure, router } from "../trpc";
 
 export const promotionRouter = router({
   list: publicProcedure
@@ -41,10 +41,12 @@ export const promotionRouter = router({
       return ctx.promotionService.update(input.id, input.data);
     }),
 
-  delete: publicProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
-    await ctx.promotionService.delete(input.id);
-    return { success: true };
-  }),
+  delete: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.promotionService.delete(input.id);
+      return { success: true };
+    }),
 
   getAnchorCatalog: publicProcedure
     .input(z.object({ promotionId: z.string() }))
@@ -64,6 +66,8 @@ export const promotionRouter = router({
     .input(z.object({ promotionId: z.string() }))
     .output(z.array(QualifyConditionEntitySchema))
     .query(async ({ ctx, input }) => {
-      return ctx.promotionService.getAvailableQualifyConditions(input.promotionId);
+      return ctx.promotionService.getAvailableQualifyConditions(
+        input.promotionId,
+      );
     }),
 });

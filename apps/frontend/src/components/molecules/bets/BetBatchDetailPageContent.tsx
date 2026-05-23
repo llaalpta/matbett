@@ -32,10 +32,7 @@ import {
 import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { cn } from "@/lib/utils";
-import {
-  getBetLineModeLabel,
-  getBetOperationBetSummary,
-} from "@/utils/bets";
+import { getBetLineModeLabel, getBetOperationBetSummary } from "@/utils/bets";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
   formatCurrencyAmount,
@@ -45,6 +42,8 @@ import {
   formatSignedCurrencyAmount,
   formatTime,
 } from "@/utils/formatters";
+
+import { BetMetricValue } from "./BetMetricValue";
 
 type Participation =
   BetRegistrationBatch["legs"][number]["participations"][number];
@@ -102,39 +101,10 @@ function getParticipationLabel(participation: Participation) {
   return `${kind} · ${reward}`;
 }
 
-function BatchValue({
-  value,
-  tone = "neutral",
-  className,
-}: {
-  value: string;
-  tone?: "positive" | "negative" | "neutral";
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        compactTableCellClassName("money"),
-        tone === "positive" && "text-emerald-600 dark:text-emerald-400",
-        tone === "negative" && "text-red-600 dark:text-red-400",
-        className
-      )}
-    >
-      {value}
-    </div>
-  );
-}
-
-function MobileDetailItem({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function MobileDetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-muted-foreground text-[10px] font-medium uppercase tracking-[0.06em]">
+      <div className="text-muted-foreground text-[10px] font-medium tracking-[0.06em] uppercase">
         {label}
       </div>
       <div className="mt-0.5 truncate text-xs" title={value}>
@@ -144,16 +114,10 @@ function MobileDetailItem({
   );
 }
 
-function DetailItem({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-muted-foreground text-[11px] font-medium uppercase tracking-[0.06em]">
+      <div className="text-muted-foreground text-[11px] font-medium tracking-[0.06em] uppercase">
         {label}
       </div>
       <div className="mt-1 truncate text-sm" title={value}>
@@ -171,17 +135,17 @@ function EventMobileCard({
   index: number;
 }) {
   return (
-    <div className="rounded-md border bg-background p-3 text-xs">
+    <div className="bg-background rounded-md border p-3 text-xs">
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-muted-foreground text-[10px] font-medium uppercase tracking-[0.06em]">
+          <div className="text-muted-foreground text-[10px] font-medium tracking-[0.06em] uppercase">
             Evento {index + 1}
           </div>
           <div className="truncate font-medium" title={event.eventName}>
             {event.eventName}
           </div>
         </div>
-        <div className="text-right text-muted-foreground whitespace-nowrap">
+        <div className="text-muted-foreground text-right whitespace-nowrap">
           {event.eventDate ? formatDate(event.eventDate) : "-"}
           <div>{event.eventDate ? formatTime(event.eventDate) : "-"}</div>
         </div>
@@ -222,18 +186,23 @@ function LegMobileCard({
       : "Sin promoción";
   const selectionSummary = leg.selections
     .map((selection) => {
-      const oddsLabel = selection.odds ? ` · ${formatFixedNumber(selection.odds)}` : "";
+      const oddsLabel = selection.odds
+        ? ` · ${formatFixedNumber(selection.odds)}`
+        : "";
 
       return `Evento ${selection.eventIndex + 1}: ${selection.selection}${oddsLabel}`;
     })
     .join(" · ");
 
   return (
-    <div className="rounded-md border bg-background p-3 text-xs">
+    <div className="bg-background rounded-md border p-3 text-xs">
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="font-medium">{roleSummary.label}</div>
-          <div className="text-muted-foreground truncate" title={roleSummary.description}>
+          <div
+            className="text-muted-foreground truncate"
+            title={roleSummary.description}
+          >
             {roleSummary.description}
           </div>
         </div>
@@ -245,11 +214,23 @@ function LegMobileCard({
       <div className="grid grid-cols-2 gap-2">
         <MobileDetailItem label="Cuenta" value={accountLabel} />
         <MobileDetailItem label="Selección" value={selectionSummary || "-"} />
-        <MobileDetailItem label="Stake" value={formatCurrencyAmount(leg.stake)} />
+        <MobileDetailItem
+          label="Stake"
+          value={formatCurrencyAmount(leg.stake)}
+        />
         <MobileDetailItem label="Cuota" value={formatFixedNumber(leg.odds)} />
-        <MobileDetailItem label="Profit est." value={formatSignedCurrencyAmount(leg.profit)} />
-        <MobileDetailItem label="Riesgo est." value={formatSignedCurrencyAmount(leg.risk)} />
-        <MobileDetailItem label="Yield est." value={formatFixedPercentage(leg.yield)} />
+        <MobileDetailItem
+          label="Beneficio est."
+          value={formatSignedCurrencyAmount(leg.profit)}
+        />
+        <MobileDetailItem
+          label="Riesgo est."
+          value={formatSignedCurrencyAmount(leg.risk)}
+        />
+        <MobileDetailItem
+          label="Yield est."
+          value={formatFixedPercentage(leg.yield)}
+        />
         <MobileDetailItem label="Contexto" value={context} />
       </div>
     </div>
@@ -313,15 +294,24 @@ export function BetBatchDetailPageContent({
         description="Escenario, cobertura y resultado estimado registrado para esta operación."
       >
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <DetailItem label="Formato" value={getBetLineModeLabel(batch.operation.lineMode)} />
+          <DetailItem
+            label="Formato"
+            value={getBetLineModeLabel(batch.operation.lineMode)}
+          />
           <DetailItem label="Cobertura" value={getStrategySummary(batch)} />
           <DetailItem label="Escenario" value={getScenarioSummary(batch)} />
           <DetailItem
-            label="Profit estimado"
+            label="Beneficio estimado"
             value={formatSignedCurrencyAmount(batch.profit)}
           />
-          <DetailItem label="Risk estimado" value={formatSignedCurrencyAmount(batch.risk)} />
-          <DetailItem label="Yield estimado" value={formatFixedPercentage(batch.yield)} />
+          <DetailItem
+            label="Riesgo estimado"
+            value={formatSignedCurrencyAmount(batch.risk)}
+          />
+          <DetailItem
+            label="Yield estimado"
+            value={formatFixedPercentage(batch.yield)}
+          />
         </div>
       </FormSectionCard>
 
@@ -338,7 +328,10 @@ export function BetBatchDetailPageContent({
             />
           ))}
         </div>
-        <Table className="min-w-full text-xs" containerClassName="hidden md:block">
+        <Table
+          className="min-w-full text-xs"
+          containerClassName="hidden md:block"
+        >
           <TableHeader className="bg-muted/25">
             <TableRow className="border-b hover:bg-transparent">
               <TableHead className={tableHeadClassName}>Evento</TableHead>
@@ -352,15 +345,21 @@ export function BetBatchDetailPageContent({
             {batch.events.map((event, index) => (
               <TableRow
                 key={`${event.eventName}-${index}`}
-                className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+                className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
               >
                 <TableCell className={tableCellClassName}>
-                  <div className="min-w-[180px] truncate font-medium" title={event.eventName}>
+                  <div
+                    className="min-w-[180px] truncate font-medium"
+                    title={event.eventName}
+                  >
                     {event.eventName}
                   </div>
                 </TableCell>
                 <TableCell className={tableCellClassName}>
-                  <div className="min-w-[160px] truncate" title={event.marketName}>
+                  <div
+                    className="min-w-[160px] truncate"
+                    title={event.marketName}
+                  >
                     {event.marketName}
                   </div>
                 </TableCell>
@@ -405,7 +404,10 @@ export function BetBatchDetailPageContent({
             );
           })}
         </div>
-        <Table className="min-w-full text-xs" containerClassName="hidden xl:block">
+        <Table
+          className="min-w-full text-xs"
+          containerClassName="hidden xl:block"
+        >
           <TableHeader className="bg-muted/25">
             <TableRow className="border-b hover:bg-transparent">
               <TableHead className={tableHeadClassName}>Apuesta</TableHead>
@@ -414,8 +416,12 @@ export function BetBatchDetailPageContent({
               <TableHead className={tableHeadClassName}>Selección</TableHead>
               <TableHead className={numericHeadClassName}>Stake</TableHead>
               <TableHead className={numericHeadClassName}>Cuota</TableHead>
-              <TableHead className={numericHeadClassName}>Profit est.</TableHead>
-              <TableHead className={numericHeadClassName}>Riesgo est.</TableHead>
+              <TableHead className={numericHeadClassName}>
+                Beneficio est.
+              </TableHead>
+              <TableHead className={numericHeadClassName}>
+                Riesgo est.
+              </TableHead>
               <TableHead className={numericHeadClassName}>Yield est.</TableHead>
               <TableHead className={tableHeadClassName}>Contexto</TableHead>
             </TableRow>
@@ -435,7 +441,7 @@ export function BetBatchDetailPageContent({
               return (
                 <TableRow
                   key={leg.id}
-                  className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+                  className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
                 >
                   <TableCell className={tableCellClassName}>
                     <div className="min-w-[130px]">
@@ -446,7 +452,10 @@ export function BetBatchDetailPageContent({
                     </div>
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <div className="min-w-[140px] max-w-[200px] truncate" title={accountLabel}>
+                    <div
+                      className="max-w-[200px] min-w-[140px] truncate"
+                      title={accountLabel}
+                    >
                       {accountLabel}
                     </div>
                   </TableCell>
@@ -457,30 +466,33 @@ export function BetBatchDetailPageContent({
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <div className="min-w-[190px] max-w-[260px] space-y-1">
+                    <div className="max-w-[260px] min-w-[190px] space-y-1">
                       {leg.selections.map((selection, selectionIndex) => (
                         <div
                           key={`${selection.eventIndex}-${selectionIndex}`}
                           className="truncate"
                           title={selection.selection}
                         >
-                          Evento {selection.eventIndex + 1}: {selection.selection}
-                          {selection.odds ? ` · ${formatFixedNumber(selection.odds)}` : ""}
+                          Evento {selection.eventIndex + 1}:{" "}
+                          {selection.selection}
+                          {selection.odds
+                            ? ` · ${formatFixedNumber(selection.odds)}`
+                            : ""}
                         </div>
                       ))}
                     </div>
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <BatchValue value={formatCurrencyAmount(leg.stake)} />
+                    <BetMetricValue value={formatCurrencyAmount(leg.stake)} />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <BatchValue
+                    <BetMetricValue
                       value={formatFixedNumber(leg.odds)}
                       className={compactTableCellClassName("odds")}
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <BatchValue
+                    <BetMetricValue
                       value={formatSignedCurrencyAmount(leg.profit)}
                       tone={
                         leg.profit > 0
@@ -492,7 +504,7 @@ export function BetBatchDetailPageContent({
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <BatchValue
+                    <BetMetricValue
                       value={formatSignedCurrencyAmount(leg.risk)}
                       tone={
                         leg.risk < 0
@@ -504,13 +516,13 @@ export function BetBatchDetailPageContent({
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <BatchValue
+                    <BetMetricValue
                       value={formatFixedPercentage(leg.yield)}
                       className={compactTableCellClassName("percent")}
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <div className="min-w-[160px] max-w-[220px] space-y-1">
+                    <div className="max-w-[220px] min-w-[160px] space-y-1">
                       {leg.participations.length > 0 ? (
                         leg.participations.map((participation) => (
                           <div
@@ -522,7 +534,9 @@ export function BetBatchDetailPageContent({
                           </div>
                         ))
                       ) : (
-                        <span className="text-muted-foreground">Sin promoción</span>
+                        <span className="text-muted-foreground">
+                          Sin promoción
+                        </span>
                       )}
                     </div>
                   </TableCell>

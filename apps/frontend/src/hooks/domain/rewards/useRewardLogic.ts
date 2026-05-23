@@ -275,19 +275,13 @@ export function usePromotionRewardLogic(
 
   const getQualifyConditionRemoveDisabledReason = useCallback(
     (conditionIndex: number) =>
-      getQualifyConditionRemoveBlockedReason(
-        rewardServerData,
-        conditionIndex
-      ),
+      getQualifyConditionRemoveBlockedReason(rewardServerData, conditionIndex),
     [rewardServerData]
   );
 
   const canRemoveQualifyCondition = useCallback(
     (conditionIndex: number) =>
-      !getQualifyConditionRemoveBlockedReason(
-        rewardServerData,
-        conditionIndex
-      ),
+      !getQualifyConditionRemoveBlockedReason(rewardServerData, conditionIndex),
     [rewardServerData]
   );
 
@@ -380,19 +374,13 @@ export function useStandaloneRewardLogic(
 
   const getQualifyConditionRemoveDisabledReason = useCallback(
     (conditionIndex: number) =>
-      getQualifyConditionRemoveBlockedReason(
-        rewardServerData,
-        conditionIndex
-      ),
+      getQualifyConditionRemoveBlockedReason(rewardServerData, conditionIndex),
     [rewardServerData]
   );
 
   const canRemoveQualifyCondition = useCallback(
     (conditionIndex: number) =>
-      !getQualifyConditionRemoveBlockedReason(
-        rewardServerData,
-        conditionIndex
-      ),
+      !getQualifyConditionRemoveBlockedReason(rewardServerData, conditionIndex),
     [rewardServerData]
   );
 

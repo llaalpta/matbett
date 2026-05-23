@@ -43,10 +43,10 @@ export function BetBatchSelectionsSection({
           return (
             <div
               key={`selection-${selection.eventIndex}-${selectionIndex}`}
-              className="min-w-0 rounded-md border bg-background px-2 py-2"
+              className="bg-background min-w-0 rounded-md border px-2 py-2"
             >
               <div
-                className="text-muted-foreground mb-1 truncate text-[11px] font-semibold uppercase tracking-[0.04em]"
+                className="text-muted-foreground mb-1 truncate text-[11px] font-semibold tracking-[0.04em] uppercase"
                 title={eventName}
               >
                 {eventName}

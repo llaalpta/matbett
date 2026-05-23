@@ -14,8 +14,9 @@ import type { BetAvailablePromotionContexts } from "@/types/hooks";
 import { getBetOperationBetSummary } from "@/utils/bets";
 import { formatPhaseContextLabel } from "@/utils/formatters";
 
-type BetParticipation =
-  NonNullable<BetBatchFormValues["legs"][number]["participations"]>[number];
+type BetParticipation = NonNullable<
+  BetBatchFormValues["legs"][number]["participations"]
+>[number];
 
 export type QualifyTrackingContext =
   BetAvailablePromotionContexts["qualifyTrackingContexts"][number];
@@ -91,9 +92,9 @@ function getContextLabel(
 ) {
   if (participation.kind === "QUALIFY_TRACKING") {
     const context = qualifyContextById.get(participation.qualifyConditionId);
-    const rewardLabels =
-      context?.rewards.map((reward) => getLabel(rewardTypeOptions, reward.rewardType)) ??
-      [getLabel(rewardTypeOptions, participation.rewardType)];
+    const rewardLabels = context?.rewards.map((reward) =>
+      getLabel(rewardTypeOptions, reward.rewardType)
+    ) ?? [getLabel(rewardTypeOptions, participation.rewardType)];
 
     return {
       label: context?.promotionName ?? "Condición de calificación",

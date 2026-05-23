@@ -36,20 +36,20 @@
 
 ### Basic Terminology
 
-| Term | Description | Typical Location |
-| --- | --- | --- |
-| **Back Bet** | Bet FOR an outcome | Promotion bookmaker |
-| **Lay Bet** | Bet AGAINST an outcome | Exchange (for example Betfair) |
-| **Hedge Bet** | Coverage bet on alternative outcomes | Exchange or other bookmakers |
-| **Main Form** | First back bet (promotion activator) | Main bookmaker |
-| **Main2 Form** | Second back bet (used in prepayment flows) | Main bookmaker |
-| **Hedge1/2/3 Form** | Sequential coverage bets | Exchange/other bookmakers |
+| Term                | Description                                | Typical Location               |
+| ------------------- | ------------------------------------------ | ------------------------------ |
+| **Back Bet**        | Bet FOR an outcome                         | Promotion bookmaker            |
+| **Lay Bet**         | Bet AGAINST an outcome                     | Exchange (for example Betfair) |
+| **Hedge Bet**       | Coverage bet on alternative outcomes       | Exchange or other bookmakers   |
+| **Main Form**       | First back bet (promotion activator)       | Main bookmaker                 |
+| **Main2 Form**      | Second back bet (used in prepayment flows) | Main bookmaker                 |
+| **Hedge1/2/3 Form** | Sequential coverage bets                   | Exchange/other bookmakers      |
 
 ### Bet Roles
 
 ```typescript
 enum HedgeRole {
-  MAIN = "MAIN",   // mainForm - initial back bet
+  MAIN = "MAIN", // mainForm - initial back bet
   HEDGE1 = "HEDGE1", // hedge1Form - first hedge
   HEDGE2 = "HEDGE2", // hedge2Form - second hedge
   HEDGE3 = "HEDGE3", // hedge3Form - third hedge
@@ -88,8 +88,12 @@ const hedge1Form = {
   cancelledStake: 0,
 };
 
-const hedge2Form = { /* same shape */ };
-const hedge3Form = { /* same shape */ };
+const hedge2Form = {
+  /* same shape */
+};
+const hedge3Form = {
+  /* same shape */
+};
 
 const freeBet = {
   profitRetained: 0,
@@ -110,9 +114,27 @@ const combinedMainForm = {
   prepayment: false,
 };
 
-const line1 = { event: "", market: "", selection: "", odds: 0, status: "pending" };
-const line2 = { event: "", market: "", selection: "", odds: 0, status: "pending" };
-const line3 = { event: "", market: "", selection: "", odds: 0, status: "pending" };
+const line1 = {
+  event: "",
+  market: "",
+  selection: "",
+  odds: 0,
+  status: "pending",
+};
+const line2 = {
+  event: "",
+  market: "",
+  selection: "",
+  odds: 0,
+  status: "pending",
+};
+const line3 = {
+  event: "",
+  market: "",
+  selection: "",
+  odds: 0,
+  status: "pending",
+};
 ```
 
 ---
@@ -261,113 +283,113 @@ This section lists every named calculator currently documented in this module.
 
 #### Standard Mode (2-option dutching, 4)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_matched_betting_standard_no_promotion` | None | Base qualifying structure |
-| `calculate_simple_matched_betting_standard_use_freebet` | Use freebet | Uses unlocked freebet |
-| `calculate_simple_matched_betting_standard_generate_freebet` | Generate freebet | Qualifying flow to earn freebet |
-| `calculate_simple_matched_betting_standard_prepayment` | Prepayment | Prepayment-compatible structure |
+| Function                                                     | Promotion Context | Description                     |
+| ------------------------------------------------------------ | ----------------- | ------------------------------- |
+| `calculate_simple_matched_betting_standard_no_promotion`     | None              | Base qualifying structure       |
+| `calculate_simple_matched_betting_standard_use_freebet`      | Use freebet       | Uses unlocked freebet           |
+| `calculate_simple_matched_betting_standard_generate_freebet` | Generate freebet  | Qualifying flow to earn freebet |
+| `calculate_simple_matched_betting_standard_prepayment`       | Prepayment        | Prepayment-compatible structure |
 
 #### Underlay Mode (4)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_matched_betting_underlay_no_promotion` | None | Underlay profile without promotion |
-| `calculate_simple_matched_betting_underlay_use_freebet` | Use freebet | Underlay profile with freebet usage |
-| `calculate_simple_matched_betting_underlay_generate_freebet` | Generate freebet | Underlay profile to unlock freebet |
-| `calculate_simple_matched_betting_underlay_prepayment` | Prepayment | Underlay profile for prepayment flow |
+| Function                                                     | Promotion Context | Description                          |
+| ------------------------------------------------------------ | ----------------- | ------------------------------------ |
+| `calculate_simple_matched_betting_underlay_no_promotion`     | None              | Underlay profile without promotion   |
+| `calculate_simple_matched_betting_underlay_use_freebet`      | Use freebet       | Underlay profile with freebet usage  |
+| `calculate_simple_matched_betting_underlay_generate_freebet` | Generate freebet  | Underlay profile to unlock freebet   |
+| `calculate_simple_matched_betting_underlay_prepayment`       | Prepayment        | Underlay profile for prepayment flow |
 
 #### Overlay Mode (4)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_matched_betting_overlay_no_promotion` | None | Overlay profile without promotion |
-| `calculate_simple_matched_betting_overlay_use_freebet` | Use freebet | Overlay profile with freebet usage |
-| `calculate_simple_matched_betting_overlay_generate_freebet` | Generate freebet | Overlay profile to unlock freebet |
-| `calculate_simple_matched_betting_overlay_prepayment` | Prepayment | Overlay profile for prepayment flow |
+| Function                                                    | Promotion Context | Description                         |
+| ----------------------------------------------------------- | ----------------- | ----------------------------------- |
+| `calculate_simple_matched_betting_overlay_no_promotion`     | None              | Overlay profile without promotion   |
+| `calculate_simple_matched_betting_overlay_use_freebet`      | Use freebet       | Overlay profile with freebet usage  |
+| `calculate_simple_matched_betting_overlay_generate_freebet` | Generate freebet  | Overlay profile to unlock freebet   |
+| `calculate_simple_matched_betting_overlay_prepayment`       | Prepayment        | Overlay profile for prepayment flow |
 
 #### Unmatched Scenarios (3)
 
-| Function | Description |
-| --- | --- |
-| `calculate_simple_matched_betting_standard_no_promotion_unmatched` | Rebalance unmatched stake without promotion |
-| `calculate_simple_matched_betting_standard_use_freebet_unmatched` | Rebalance unmatched stake for freebet usage |
+| Function                                                               | Description                                        |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| `calculate_simple_matched_betting_standard_no_promotion_unmatched`     | Rebalance unmatched stake without promotion        |
+| `calculate_simple_matched_betting_standard_use_freebet_unmatched`      | Rebalance unmatched stake for freebet usage        |
 | `calculate_simple_matched_betting_standard_generate_freebet_unmatched` | Rebalance unmatched stake while generating freebet |
 
 ### 2) Simple Dutching - 2 Options (10 functions)
 
 #### Standard Mode (4)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_dutching_2_options_standard_no_promotion` | None | Two-outcome dutching baseline |
-| `calculate_simple_dutching_2_options_standard_use_freebet` | Use freebet | Two-outcome dutching with freebet |
-| `calculate_simple_dutching_2_options_standard_generate_freebet` | Generate freebet | Two-outcome dutching to unlock freebet |
-| `calculate_simple_dutching_2_options_standard_prepayment` | Prepayment | Two-outcome dutching prepayment flow |
+| Function                                                        | Promotion Context | Description                            |
+| --------------------------------------------------------------- | ----------------- | -------------------------------------- |
+| `calculate_simple_dutching_2_options_standard_no_promotion`     | None              | Two-outcome dutching baseline          |
+| `calculate_simple_dutching_2_options_standard_use_freebet`      | Use freebet       | Two-outcome dutching with freebet      |
+| `calculate_simple_dutching_2_options_standard_generate_freebet` | Generate freebet  | Two-outcome dutching to unlock freebet |
+| `calculate_simple_dutching_2_options_standard_prepayment`       | Prepayment        | Two-outcome dutching prepayment flow   |
 
 #### Underlay Mode (3)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_dutching_2_options_underlay_no_promotion` | None | Underlay profile |
-| `calculate_simple_dutching_2_options_underlay_use_freebet` | Use freebet | Underlay profile with freebet |
-| `calculate_simple_dutching_2_options_underlay_prepayment` | Prepayment | Underlay profile prepayment |
+| Function                                                    | Promotion Context | Description                   |
+| ----------------------------------------------------------- | ----------------- | ----------------------------- |
+| `calculate_simple_dutching_2_options_underlay_no_promotion` | None              | Underlay profile              |
+| `calculate_simple_dutching_2_options_underlay_use_freebet`  | Use freebet       | Underlay profile with freebet |
+| `calculate_simple_dutching_2_options_underlay_prepayment`   | Prepayment        | Underlay profile prepayment   |
 
 #### Overlay Mode (3)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_dutching_2_options_overlay_no_promotion` | None | Overlay profile |
-| `calculate_simple_dutching_2_options_overlay_use_freebet` | Use freebet | Overlay profile with freebet |
-| `calculate_simple_dutching_2_options_overlay_prepayment` | Prepayment | Overlay profile prepayment |
+| Function                                                   | Promotion Context | Description                  |
+| ---------------------------------------------------------- | ----------------- | ---------------------------- |
+| `calculate_simple_dutching_2_options_overlay_no_promotion` | None              | Overlay profile              |
+| `calculate_simple_dutching_2_options_overlay_use_freebet`  | Use freebet       | Overlay profile with freebet |
+| `calculate_simple_dutching_2_options_overlay_prepayment`   | Prepayment        | Overlay profile prepayment   |
 
 ### 3) Simple Dutching - 3 Options (4 functions)
 
 #### Standard Mode (3)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_dutching_3_options_standard_no_promotion` | None | Three-outcome dutching baseline |
-| `calculate_simple_dutching_3_options_standard_use_freebet` | Use freebet | Three-outcome dutching with freebet |
-| `calculate_simple_dutching_3_options_standard_generate_freebet` | Generate freebet | Three-outcome dutching to unlock freebet |
+| Function                                                        | Promotion Context | Description                              |
+| --------------------------------------------------------------- | ----------------- | ---------------------------------------- |
+| `calculate_simple_dutching_3_options_standard_no_promotion`     | None              | Three-outcome dutching baseline          |
+| `calculate_simple_dutching_3_options_standard_use_freebet`      | Use freebet       | Three-outcome dutching with freebet      |
+| `calculate_simple_dutching_3_options_standard_generate_freebet` | Generate freebet  | Three-outcome dutching to unlock freebet |
 
 #### Underlay Mode (1)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_simple_dutching_3_options_underlay_no_promotion` | None | Three-outcome underlay baseline |
+| Function                                                    | Promotion Context | Description                     |
+| ----------------------------------------------------------- | ----------------- | ------------------------------- |
+| `calculate_simple_dutching_3_options_underlay_no_promotion` | None              | Three-outcome underlay baseline |
 
 ### 4) Combined 2 Lines - Dutching (3 functions)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_combined_2_lines_dutching_standard_no_promotion` | None | Two-line combined dutching |
-| `calculate_combined_2_lines_dutching_standard_use_freebet` | Use freebet | Two-line combined dutching with freebet |
-| `calculate_combined_2_lines_dutching_standard_generate_freebet` | Generate freebet | Two-line combined dutching to unlock freebet |
+| Function                                                        | Promotion Context | Description                                  |
+| --------------------------------------------------------------- | ----------------- | -------------------------------------------- |
+| `calculate_combined_2_lines_dutching_standard_no_promotion`     | None              | Two-line combined dutching                   |
+| `calculate_combined_2_lines_dutching_standard_use_freebet`      | Use freebet       | Two-line combined dutching with freebet      |
+| `calculate_combined_2_lines_dutching_standard_generate_freebet` | Generate freebet  | Two-line combined dutching to unlock freebet |
 
 ### 5) Combined 2 Lines - Matched Betting (3 functions)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_combined_2_lines_matched_betting_standard_no_promotion` | None | Two-line combined matched betting |
-| `calculate_combined_2_lines_matched_betting_standard_use_freebet` | Use freebet | Two-line combined matched with freebet |
-| `calculate_combined_2_lines_matched_betting_standard_generate_freebet` | Generate freebet | Two-line combined matched to unlock freebet |
+| Function                                                               | Promotion Context | Description                                 |
+| ---------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
+| `calculate_combined_2_lines_matched_betting_standard_no_promotion`     | None              | Two-line combined matched betting           |
+| `calculate_combined_2_lines_matched_betting_standard_use_freebet`      | Use freebet       | Two-line combined matched with freebet      |
+| `calculate_combined_2_lines_matched_betting_standard_generate_freebet` | Generate freebet  | Two-line combined matched to unlock freebet |
 
 ### 6) Combined 3 Lines - Matched Betting (3 functions)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_combined_3_lines_matched_betting_standard_no_promotion` | None | Three-line combined matched baseline |
-| `calculate_combined_3_lines_matched_betting_standard_use_freebet` | Use freebet | Three-line combined matched with freebet |
-| `calculate_combined_3_lines_matched_betting_standard_generate_freebet` | Generate freebet | Three-line combined matched to unlock freebet |
+| Function                                                               | Promotion Context | Description                                   |
+| ---------------------------------------------------------------------- | ----------------- | --------------------------------------------- |
+| `calculate_combined_3_lines_matched_betting_standard_no_promotion`     | None              | Three-line combined matched baseline          |
+| `calculate_combined_3_lines_matched_betting_standard_use_freebet`      | Use freebet       | Three-line combined matched with freebet      |
+| `calculate_combined_3_lines_matched_betting_standard_generate_freebet` | Generate freebet  | Three-line combined matched to unlock freebet |
 
 ### 7) Combined 3 Lines - Dutching (3 functions)
 
-| Function | Promotion Context | Description |
-| --- | --- | --- |
-| `calculate_combined_3_lines_dutching_standard_no_promotion` | None | Three-line combined dutching baseline |
-| `calculate_combined_3_lines_dutching_standard_use_freebet` | Use freebet | Three-line combined dutching with freebet |
-| `calculate_combined_3_lines_dutching_standard_generate_freebet` | Generate freebet | Three-line combined dutching to unlock freebet |
+| Function                                                        | Promotion Context | Description                                    |
+| --------------------------------------------------------------- | ----------------- | ---------------------------------------------- |
+| `calculate_combined_3_lines_dutching_standard_no_promotion`     | None              | Three-line combined dutching baseline          |
+| `calculate_combined_3_lines_dutching_standard_use_freebet`      | Use freebet       | Three-line combined dutching with freebet      |
+| `calculate_combined_3_lines_dutching_standard_generate_freebet` | Generate freebet  | Three-line combined dutching to unlock freebet |
 
 ## Total Calculator Functions
 
@@ -816,20 +838,20 @@ Partial match happened?
 
 ## Glossary
 
-| Term | Definition |
-| --- | --- |
-| **SNR** | Stake not returned freebet type |
-| **SR** | Stake returned freebet type |
-| **Qualifying Bet** | Bet placed to unlock promotion/reward |
-| **Commission Rate** | Exchange/venue fee rate |
-| **Liability** | Maximum lay-side loss |
-| **Matched** | Fully matched exchange bet |
-| **Unmatched** | Partially matched exchange bet |
-| **Prepayment** | Early payout trigger before final result |
-| **Refund Value** | Reward amount granted by promotion |
-| **Refund Ratio** | Effective retainable proportion |
-| **Win Balance** | Net result when a given bet wins |
-| **Risk** | Net result when a given bet loses |
+| Term                | Definition                               |
+| ------------------- | ---------------------------------------- |
+| **SNR**             | Stake not returned freebet type          |
+| **SR**              | Stake returned freebet type              |
+| **Qualifying Bet**  | Bet placed to unlock promotion/reward    |
+| **Commission Rate** | Exchange/venue fee rate                  |
+| **Liability**       | Maximum lay-side loss                    |
+| **Matched**         | Fully matched exchange bet               |
+| **Unmatched**       | Partially matched exchange bet           |
+| **Prepayment**      | Early payout trigger before final result |
+| **Refund Value**    | Reward amount granted by promotion       |
+| **Refund Ratio**    | Effective retainable proportion          |
+| **Win Balance**     | Net result when a given bet wins         |
+| **Risk**            | Net result when a given bet loses        |
 
 ---
 

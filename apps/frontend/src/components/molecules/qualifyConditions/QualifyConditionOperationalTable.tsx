@@ -155,7 +155,7 @@ function QualifyConditionTrackingPanel({
         <div className="text-muted-foreground px-0.5 text-[11px] font-medium tracking-[0.03em]">
           Depósitos relacionados
         </div>
-        <div className="overflow-hidden rounded-md border border-border/70 bg-background/80">
+        <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
           <DepositTrackingTable deposits={deposits} />
         </div>
       </div>
@@ -183,7 +183,7 @@ function QualifyConditionTrackingPanel({
       <div className="text-muted-foreground px-0.5 text-[11px] font-medium tracking-[0.03em]">
         Apuestas relacionadas
       </div>
-      <div className="overflow-hidden rounded-md border border-border/70 bg-background/80">
+      <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
         <BetTrackingTable
           bets={bets}
           bookmakerAccountLabelById={bookmakerAccountLabelById}
@@ -227,7 +227,9 @@ function QualifyConditionActions({
     canRegisterDeposit &&
     Boolean(primaryReward?.id) &&
     Boolean(promotionData?.id);
-  const depositConditionForModal: RewardDepositQualifyConditionFormData | undefined =
+  const depositConditionForModal:
+    | RewardDepositQualifyConditionFormData
+    | undefined =
     condition.type === "DEPOSIT"
       ? {
           id: condition.id,
@@ -353,8 +355,9 @@ function QualifyConditionMobileRow({
   return (
     <article
       className={cn(
-        "rounded-md border bg-background p-2 text-xs",
-        row.getIsExpanded() && "border-sky-200 bg-sky-50/70 dark:border-sky-800/70 dark:bg-sky-950/20"
+        "bg-background rounded-md border p-2 text-xs",
+        row.getIsExpanded() &&
+          "border-sky-200 bg-sky-50/70 dark:border-sky-800/70 dark:bg-sky-950/20"
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -367,7 +370,10 @@ function QualifyConditionMobileRow({
               {parentSummary.primary}
             </div>
           )}
-          <div className="mt-0.5 truncate font-medium" title={conditionSummary.primary}>
+          <div
+            className="mt-0.5 truncate font-medium"
+            title={conditionSummary.primary}
+          >
             {conditionSummary.primary}
           </div>
         </div>
@@ -429,13 +435,17 @@ function QualifyConditionMobileRow({
         <div>
           <div className="text-muted-foreground">Inicio</div>
           <div className="tabular-nums">
-            {condition.timeframeStart ? formatDate(condition.timeframeStart) : "Sin resolver"}
+            {condition.timeframeStart
+              ? formatDate(condition.timeframeStart)
+              : "Sin resolver"}
           </div>
         </div>
         <div>
           <div className="text-muted-foreground">Fin</div>
           <div className="tabular-nums">
-            {condition.timeframeEnd ? formatDate(condition.timeframeEnd) : "Sin resolver"}
+            {condition.timeframeEnd
+              ? formatDate(condition.timeframeEnd)
+              : "Sin resolver"}
           </div>
         </div>
       </div>
@@ -471,7 +481,8 @@ export function QualifyConditionOperationalTable({
     pageIndex: 0,
     pageSize,
   });
-  const [filters, setFilters] = useState<QualifyConditionFilters>(defaultFilters);
+  const [filters, setFilters] =
+    useState<QualifyConditionFilters>(defaultFilters);
 
   const promotionsQuery = usePromotions({
     pageIndex: 0,
@@ -486,7 +497,8 @@ export function QualifyConditionOperationalTable({
     pageIndex: pagination.pageIndex,
     pageSize: pagination.pageSize,
     sorting,
-    status: showFilters && filters.status !== "ALL" ? filters.status : undefined,
+    status:
+      showFilters && filters.status !== "ALL" ? filters.status : undefined,
     type: showFilters && filters.type !== "ALL" ? filters.type : undefined,
     promotionId:
       showFilters && filters.promotionId !== "ALL"
@@ -626,7 +638,7 @@ export function QualifyConditionOperationalTable({
 
           return (
             <div
-              className="min-w-[180px] max-w-[260px] truncate"
+              className="max-w-[260px] min-w-[180px] truncate"
               title={summary.primary}
             >
               {summary.primary}
@@ -643,7 +655,7 @@ export function QualifyConditionOperationalTable({
         enableSorting: true,
         cell: ({ row }) => (
           <div
-            className="min-w-[88px] max-w-[128px] truncate"
+            className="max-w-[128px] min-w-[88px] truncate"
             title={getLabel(qualifyConditionTypeOptions, row.original.type)}
           >
             {getLabel(qualifyConditionTypeOptions, row.original.type)}
@@ -658,7 +670,7 @@ export function QualifyConditionOperationalTable({
 
           return (
             <div
-              className="min-w-[190px] max-w-[280px] truncate"
+              className="max-w-[280px] min-w-[190px] truncate"
               title={summary.primary}
             >
               {summary.primary}
@@ -688,7 +700,7 @@ export function QualifyConditionOperationalTable({
           const summary = getQualifyTrackingSummary(row.original);
 
           return (
-            <div className="min-w-[110px] max-w-[160px]">
+            <div className="max-w-[160px] min-w-[110px]">
               <div className="truncate" title={summary.label}>
                 {summary.label}
               </div>
@@ -718,7 +730,7 @@ export function QualifyConditionOperationalTable({
         <div className="space-y-1 xl:col-span-2">
           <label
             htmlFor="qualifyConditionSearch"
-            className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+            className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
           >
             Buscar
           </label>
@@ -738,7 +750,7 @@ export function QualifyConditionOperationalTable({
         </div>
 
         <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
             Estado
           </div>
           <Select
@@ -771,7 +783,7 @@ export function QualifyConditionOperationalTable({
         </div>
 
         <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
             Tipo
           </div>
           <Select
@@ -804,7 +816,7 @@ export function QualifyConditionOperationalTable({
         </div>
 
         <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
             Promoción
           </div>
           <Select

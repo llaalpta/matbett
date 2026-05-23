@@ -3,7 +3,6 @@ import { DepositSchema, type Deposit } from "@matbett/shared";
 import { useEffect, useMemo } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
 
-
 // Tipo inferido del schema (cuando haya tRPC route, usar RouterInputs)
 type DepositFormData = Deposit;
 
@@ -11,9 +10,7 @@ interface UseDepositFormOptions {
   initialData?: Partial<DepositFormData>;
 }
 
-export const useDepositForm = ({
-  initialData,
-}: UseDepositFormOptions = {}): {
+export const useDepositForm = ({ initialData }: UseDepositFormOptions = {}): {
   formMethods: UseFormReturn<DepositFormData>;
 } => {
   const defaultValues = useMemo(

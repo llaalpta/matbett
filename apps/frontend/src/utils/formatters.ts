@@ -44,15 +44,14 @@ export const formatTime = (
     second: "2-digit",
   }).format(new Date(value));
 
-export const formatFixedNumber = (
-  value: number,
-  fractionDigits = 2
-): string => value.toFixed(fractionDigits);
+export const formatFixedNumber = (value: number, fractionDigits = 2): string =>
+  value.toFixed(fractionDigits);
 
 export const formatSignedFixedNumber = (
   value: number,
   fractionDigits = 2
-): string => `${value >= 0 ? "+" : ""}${formatFixedNumber(value, fractionDigits)}`;
+): string =>
+  `${value >= 0 ? "+" : ""}${formatFixedNumber(value, fractionDigits)}`;
 
 export const formatCurrencyAmount = (
   value: number,
@@ -106,7 +105,10 @@ export const isGenericPhaseName = (phaseName?: string | null): boolean => {
     return false;
   }
 
-  return /^fase\s+\d+$/i.test(normalizedPhaseName) || /^f\d+$/i.test(normalizedPhaseName);
+  return (
+    /^fase\s+\d+$/i.test(normalizedPhaseName) ||
+    /^f\d+$/i.test(normalizedPhaseName)
+  );
 };
 
 export const formatPhaseContextLabel = ({
@@ -137,7 +139,9 @@ export const formatPhaseContextLabel = ({
     normalizedPromotionName &&
     normalizedPhaseName.toLocaleLowerCase() === normalizedPromotionName
   ) {
-    return phaseIndex !== null && phaseIndex !== undefined ? phaseLabel : undefined;
+    return phaseIndex !== null && phaseIndex !== undefined
+      ? phaseLabel
+      : undefined;
   }
 
   if (phaseLabel !== normalizedPhaseName) {

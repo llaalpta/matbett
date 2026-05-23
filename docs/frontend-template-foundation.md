@@ -1,0 +1,67 @@
+# Frontend Template Foundation
+
+## Purpose
+
+MatBett should leave behind a reusable operational-app frontend foundation. The
+business domain can change, but the app shell, navigation, layout, forms,
+tables, feedback, and responsive rules should remain portable.
+
+## Layers
+
+- `components/ui`: domain-free primitives and layout components.
+- `components/atoms`: domain-free form field adapters, usually wrapping React
+  Hook Form and shadcn primitives.
+- `components/feedback`: domain-free error, validation, loading, and lifecycle
+  feedback patterns.
+- `components/molecules/<domain>`: domain composition only. These components
+  choose labels, columns, actions, and domain sections, but should not re-create
+  base layout mechanics.
+- `hooks/api`: API integration hooks.
+- `hooks/domain/<domain>`: business/domain behavior for one feature.
+- `utils`: cross-feature pure helpers only.
+
+## Layout
+
+- The app shell owns viewport height, sidebar/mobile navigation, `main` scroll,
+  and workspace padding.
+- `PageContent fitViewport` is the reusable index/workspace variant. It should
+  use the full available `main` width.
+- Default `PageContent` is for detail-style pages and keeps a broad readable
+  maximum width.
+- `PageContent variant="form"` is for narrow form flows.
+- Fixed form action bars must align to the same shell geometry and rely on
+  `PageContent reserveActionBar` for bottom space.
+
+## Tables
+
+- `DataTable` is the reusable operational table base.
+- Views configure columns through TanStack `ColumnDef.meta.table`; they should
+  not duplicate table sizing mechanics in cell JSX.
+- Column meta describes intent: identity, description, status, date, time,
+  money, odds, percent, count, or actions.
+- `DataTable` owns column sizing, alignment, truncation wrappers, header/footer,
+  pagination, empty/loading states, desktop table rendering, and mobile-row
+  fallback.
+- Text columns should truncate inside their assigned cell. Numeric columns
+  should stay compact and comparable.
+- Primary index routes should provide `renderMobileRow` when the table would be
+  too dense on narrow screens.
+
+## Forms
+
+- Field atoms must never expand beyond their assigned grid/cell.
+- Form atoms own required markers, warning/error visual state, tooltip support,
+  and safe truncation.
+- Complex forms keep the shell/content split: shell creates the form and content
+  renders sections and domain hooks.
+- `FormSectionCard`, `FormFieldGrid`, `FormActionBar`, validation banners, and
+  API error banners are the reusable form foundation.
+
+## Domain Boundary
+
+- Domain views decide which data appears and in what order.
+- Domain hooks own business synchronization and calculations.
+- Shared UI components do not import MatBett domain schemas, API hooks, or
+  business helpers.
+- When a feature needs a new pattern, first decide whether it belongs to the
+  reusable foundation or only to that domain.

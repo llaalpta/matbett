@@ -2,7 +2,11 @@
 
 import { Control, FieldValues, Path, useWatch } from "react-hook-form";
 
-import { BooleanSelectField, InputField, TextareaField } from "@/components/atoms";
+import {
+  BooleanSelectField,
+  InputField,
+  TextareaField,
+} from "@/components/atoms";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 export interface DepositConditionPaths<T extends FieldValues> {
   contributesToRewardValue: Path<T>;
@@ -58,15 +62,21 @@ export function DepositCondition<T extends FieldValues>({
 
   return (
     <div className={isCompact ? "space-y-3" : "space-y-4"}>
-      <fieldset disabled={readOnly} className={isCompact ? "space-y-3" : "space-y-4"}>
+      <fieldset
+        disabled={readOnly}
+        className={isCompact ? "space-y-3" : "space-y-4"}
+      >
         {/* Campos segun tipo de valor */}
         {!contributesToRewardValue ? (
           /* VALOR FIJO */
           <div className={isCompact ? "space-y-2" : "space-y-4"}>
-            <h4 className="text-xs font-semibold text-muted-foreground">
+            <h4 className="text-muted-foreground text-xs font-semibold">
               Configuración de depósito (Valor fijado en la promoción)
             </h4>
-            <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+            <FormFieldGrid
+              density={gridDensity}
+              align={isCompact ? "end" : "start"}
+            >
               <InputField<T>
                 control={control}
                 name={paths.targetAmount}
@@ -85,12 +95,15 @@ export function DepositCondition<T extends FieldValues>({
         ) : (
           /* VALOR CALCULADO */
           <div className={isCompact ? "space-y-2" : "space-y-4"}>
-            <h4 className="text-xs font-semibold text-muted-foreground">
+            <h4 className="text-muted-foreground text-xs font-semibold">
               Configuración de depósito (Valor calculado)
             </h4>
 
             {/* Restricciones de deposito */}
-            <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+            <FormFieldGrid
+              density={gridDensity}
+              align={isCompact ? "end" : "start"}
+            >
               <InputField<T>
                 control={control}
                 name={paths.minAmount}
@@ -119,7 +132,10 @@ export function DepositCondition<T extends FieldValues>({
             </FormFieldGrid>
 
             {/* Calculo del bonus */}
-            <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+            <FormFieldGrid
+              density={gridDensity}
+              align={isCompact ? "end" : "start"}
+            >
               <InputField<T>
                 control={control}
                 name={paths.bonusPercentage}
@@ -153,17 +169,22 @@ export function DepositCondition<T extends FieldValues>({
             {bonusPercentage > 0 && maxBonusAmount > 0 && (
               <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs dark:bg-blue-950">
                 <p className="font-medium text-blue-900 dark:text-blue-100">
-                  Deposito optimo: EUR{(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)}
+                  Deposito optimo: EUR
+                  {(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)}
                 </p>
                 <p className="mt-1 text-blue-700 dark:text-blue-300">
-                  Con {bonusPercentage}% de bonus y máximo de EUR{maxBonusAmount},
-                  depositar mas de EUR{(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)} no aumentara el bonus.
+                  Con {bonusPercentage}% de bonus y máximo de EUR
+                  {maxBonusAmount}, depositar mas de EUR
+                  {(maxBonusAmount / (bonusPercentage / 100)).toFixed(2)} no
+                  aumentara el bonus.
                 </p>
-                {minAmount && minAmount > (maxBonusAmount / (bonusPercentage / 100)) && (
-                  <p className="mt-2 font-medium text-amber-700 dark:text-amber-300">
-                    Advertencia: El depósito mínimo (EUR{minAmount}) es mayor que el depósito óptimo.
-                  </p>
-                )}
+                {minAmount &&
+                  minAmount > maxBonusAmount / (bonusPercentage / 100) && (
+                    <p className="mt-2 font-medium text-amber-700 dark:text-amber-300">
+                      Advertencia: El depósito mínimo (EUR{minAmount}) es mayor
+                      que el depósito óptimo.
+                    </p>
+                  )}
               </div>
             )}
           </div>
@@ -171,10 +192,13 @@ export function DepositCondition<T extends FieldValues>({
 
         {/* Campos comunes (siempre visibles) */}
         <div className={isCompact ? "space-y-2" : "space-y-4"}>
-          <h4 className="text-xs font-semibold text-muted-foreground">
-              Configuración adicional
+          <h4 className="text-muted-foreground text-xs font-semibold">
+            Configuración adicional
           </h4>
-          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+          <FormFieldGrid
+            density={gridDensity}
+            align={isCompact ? "end" : "start"}
+          >
             <InputField<T>
               control={control}
               name={paths.depositCode}

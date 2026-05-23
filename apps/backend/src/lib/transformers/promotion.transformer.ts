@@ -75,7 +75,9 @@ type PromotionBookmakerAccountSnapshot = {
 /**
  * Helper para extraer typeSpecificFields según el tipo de reward
  */
-function extractTypeSpecificFields(reward: Reward): Prisma.InputJsonValue | Prisma.NullTypes.DbNull {
+function extractTypeSpecificFields(
+  reward: Reward
+): Prisma.InputJsonValue | Prisma.NullTypes.DbNull {
   if (reward.type === 'FREEBET' && reward.typeSpecificFields) {
     return toInputJson(reward.typeSpecificFields);
   }
@@ -94,8 +96,12 @@ const getConditionIdOrThrow = (key: string, map: Map<string, string>): string =>
 };
 
 const getConditionKey = (qc: QualifyCondition): string => {
-  if (qc.id) {return `id:${qc.id}`;}
-  if (qc.clientId) {return `client:${qc.clientId}`;}
+  if (qc.id) {
+    return `id:${qc.id}`;
+  }
+  if (qc.clientId) {
+    return `client:${qc.clientId}`;
+  }
   throw new Error('QualifyCondition requires id or clientId');
 };
 
@@ -119,10 +125,7 @@ const registerAnchorRef = (
   }
 };
 
-const resolveTimeframeAnchors = (
-  timeframe: Timeframe,
-  refMap: Map<string, string>
-): Timeframe => {
+const resolveTimeframeAnchors = (timeframe: Timeframe, refMap: Map<string, string>): Timeframe => {
   if (timeframe.mode !== 'RELATIVE') {
     return timeframe;
   }
@@ -133,10 +136,7 @@ const resolveTimeframeAnchors = (
   const persistedKey = getAnchorRefKey(entityTypeKey, 'persisted', entityRef);
   const clientKey = getAnchorRefKey(entityTypeKey, 'client', entityRef);
 
-  const resolvedRef =
-    entityRefType === 'client'
-      ? refMap.get(clientKey)
-      : refMap.get(persistedKey);
+  const resolvedRef = entityRefType === 'client' ? refMap.get(clientKey) : refMap.get(persistedKey);
 
   if (!resolvedRef) {
     throw new BadRequestError(
@@ -182,7 +182,6 @@ const resolveUsageConditionsAnchors = (
  * qué eventos (anchors) están disponibles para configurar fechas relativas.
  */
 const persistedRefType: AnchorRefType = 'persisted';
-
 
 export function generateAnchorCatalog(promotion: PromotionWithRelations): AnchorCatalog {
   const catalog: AnchorCatalog = [];
@@ -263,45 +262,147 @@ export function generateAnchorCatalog(promotion: PromotionWithRelations): Anchor
     }
   }
 
-  if (phaseEntries.entities.length > 0) {catalog.push(phaseEntries);}
-  if (rewardEntries.entities.length > 0) {catalog.push(rewardEntries);}
-  if (qualifyEntries.entities.length > 0) {catalog.push(qualifyEntries);}
+  if (phaseEntries.entities.length > 0) {
+    catalog.push(phaseEntries);
+  }
+  if (rewardEntries.entities.length > 0) {
+    catalog.push(rewardEntries);
+  }
+  if (qualifyEntries.entities.length > 0) {
+    catalog.push(qualifyEntries);
+  }
 
   return catalog;
 }
 
 export function generateAnchorOccurrences(promotion: PromotionWithRelations): AnchorOccurrences {
   const occurrences: AnchorOccurrences = [
-    { entityType: 'PROMOTION', entityRefType: persistedRefType, entityRef: promotion.id, event: 'ACTIVE', occurredAt: promotion.activatedAt },
-    { entityType: 'PROMOTION', entityRefType: persistedRefType, entityRef: promotion.id, event: 'COMPLETED', occurredAt: promotion.completedAt },
-    { entityType: 'PROMOTION', entityRefType: persistedRefType, entityRef: promotion.id, event: 'EXPIRED', occurredAt: promotion.expiredAt },
+    {
+      entityType: 'PROMOTION',
+      entityRefType: persistedRefType,
+      entityRef: promotion.id,
+      event: 'ACTIVE',
+      occurredAt: promotion.activatedAt,
+    },
+    {
+      entityType: 'PROMOTION',
+      entityRefType: persistedRefType,
+      entityRef: promotion.id,
+      event: 'COMPLETED',
+      occurredAt: promotion.completedAt,
+    },
+    {
+      entityType: 'PROMOTION',
+      entityRefType: persistedRefType,
+      entityRef: promotion.id,
+      event: 'EXPIRED',
+      occurredAt: promotion.expiredAt,
+    },
   ];
 
   for (const phase of promotion.phases) {
     occurrences.push(
-      { entityType: 'PHASE', entityRefType: persistedRefType, entityRef: phase.id, event: 'ACTIVE', occurredAt: phase.activatedAt },
-      { entityType: 'PHASE', entityRefType: persistedRefType, entityRef: phase.id, event: 'COMPLETED', occurredAt: phase.completedAt },
-      { entityType: 'PHASE', entityRefType: persistedRefType, entityRef: phase.id, event: 'EXPIRED', occurredAt: phase.expiredAt },
+      {
+        entityType: 'PHASE',
+        entityRefType: persistedRefType,
+        entityRef: phase.id,
+        event: 'ACTIVE',
+        occurredAt: phase.activatedAt,
+      },
+      {
+        entityType: 'PHASE',
+        entityRefType: persistedRefType,
+        entityRef: phase.id,
+        event: 'COMPLETED',
+        occurredAt: phase.completedAt,
+      },
+      {
+        entityType: 'PHASE',
+        entityRefType: persistedRefType,
+        entityRef: phase.id,
+        event: 'EXPIRED',
+        occurredAt: phase.expiredAt,
+      }
     );
 
     for (const reward of phase.rewards) {
       occurrences.push(
-        { entityType: 'REWARD', entityRefType: persistedRefType, entityRef: reward.id, event: 'PENDING_TO_CLAIM', occurredAt: reward.qualifyConditionsFulfilledAt },
-        { entityType: 'REWARD', entityRefType: persistedRefType, entityRef: reward.id, event: 'CLAIMED', occurredAt: reward.claimedAt },
-        { entityType: 'REWARD', entityRefType: persistedRefType, entityRef: reward.id, event: 'RECEIVED', occurredAt: reward.receivedAt },
-        { entityType: 'REWARD', entityRefType: persistedRefType, entityRef: reward.id, event: 'IN_USE', occurredAt: reward.useStartedAt },
-        { entityType: 'REWARD', entityRefType: persistedRefType, entityRef: reward.id, event: 'USED', occurredAt: reward.useCompletedAt },
-        { entityType: 'REWARD', entityRefType: persistedRefType, entityRef: reward.id, event: 'EXPIRED', occurredAt: reward.expiredAt },
+        {
+          entityType: 'REWARD',
+          entityRefType: persistedRefType,
+          entityRef: reward.id,
+          event: 'PENDING_TO_CLAIM',
+          occurredAt: reward.qualifyConditionsFulfilledAt,
+        },
+        {
+          entityType: 'REWARD',
+          entityRefType: persistedRefType,
+          entityRef: reward.id,
+          event: 'CLAIMED',
+          occurredAt: reward.claimedAt,
+        },
+        {
+          entityType: 'REWARD',
+          entityRefType: persistedRefType,
+          entityRef: reward.id,
+          event: 'RECEIVED',
+          occurredAt: reward.receivedAt,
+        },
+        {
+          entityType: 'REWARD',
+          entityRefType: persistedRefType,
+          entityRef: reward.id,
+          event: 'IN_USE',
+          occurredAt: reward.useStartedAt,
+        },
+        {
+          entityType: 'REWARD',
+          entityRefType: persistedRefType,
+          entityRef: reward.id,
+          event: 'USED',
+          occurredAt: reward.useCompletedAt,
+        },
+        {
+          entityType: 'REWARD',
+          entityRefType: persistedRefType,
+          entityRef: reward.id,
+          event: 'EXPIRED',
+          occurredAt: reward.expiredAt,
+        }
       );
     }
   }
 
   for (const qc of promotion.availableQualifyConditions) {
     occurrences.push(
-      { entityType: 'QUALIFY_CONDITION', entityRefType: persistedRefType, entityRef: qc.id, event: 'STARTED', occurredAt: qc.startedAt },
-      { entityType: 'QUALIFY_CONDITION', entityRefType: persistedRefType, entityRef: qc.id, event: 'FULFILLED', occurredAt: qc.qualifiedAt },
-      { entityType: 'QUALIFY_CONDITION', entityRefType: persistedRefType, entityRef: qc.id, event: 'FAILED', occurredAt: qc.failedAt },
-      { entityType: 'QUALIFY_CONDITION', entityRefType: persistedRefType, entityRef: qc.id, event: 'EXPIRED', occurredAt: qc.expiredAt },
+      {
+        entityType: 'QUALIFY_CONDITION',
+        entityRefType: persistedRefType,
+        entityRef: qc.id,
+        event: 'STARTED',
+        occurredAt: qc.startedAt,
+      },
+      {
+        entityType: 'QUALIFY_CONDITION',
+        entityRefType: persistedRefType,
+        entityRef: qc.id,
+        event: 'FULFILLED',
+        occurredAt: qc.qualifiedAt,
+      },
+      {
+        entityType: 'QUALIFY_CONDITION',
+        entityRefType: persistedRefType,
+        entityRef: qc.id,
+        event: 'FAILED',
+        occurredAt: qc.failedAt,
+      },
+      {
+        entityType: 'QUALIFY_CONDITION',
+        entityRefType: persistedRefType,
+        entityRef: qc.id,
+        event: 'EXPIRED',
+        occurredAt: qc.expiredAt,
+      }
     );
   }
 
@@ -309,9 +410,12 @@ export function generateAnchorOccurrences(promotion: PromotionWithRelations): An
 }
 
 function mapStatusDates(status: string | undefined, statusDate: Date | undefined) {
-  const dates: { activatedAt?: Date | null; completedAt?: Date | null; expiredAt?: Date | null } = {};
-  
-  if (!status) {return dates;}
+  const dates: { activatedAt?: Date | null; completedAt?: Date | null; expiredAt?: Date | null } =
+    {};
+
+  if (!status) {
+    return dates;
+  }
 
   // Si hay una fecha explícita proporcionada por el usuario, la usamos.
   // Si no, usamos la fecha actual (now).
@@ -344,16 +448,18 @@ function mapStatusDates(status: string | undefined, statusDate: Date | undefined
  * Helper para mapear status de Reward a sus fechas correspondientes
  */
 function mapRewardStatusDates(status: string | undefined, statusDate: Date | undefined) {
-  const dates: { 
-    qualifyConditionsFulfilledAt?: Date | null; 
-    claimedAt?: Date | null; 
-    receivedAt?: Date | null; 
-    useStartedAt?: Date | null; 
-    useCompletedAt?: Date | null; 
-    expiredAt?: Date | null; 
+  const dates: {
+    qualifyConditionsFulfilledAt?: Date | null;
+    claimedAt?: Date | null;
+    receivedAt?: Date | null;
+    useStartedAt?: Date | null;
+    useCompletedAt?: Date | null;
+    expiredAt?: Date | null;
   } = {};
 
-  if (!status) {return dates;}
+  if (!status) {
+    return dates;
+  }
 
   switch (status) {
     case 'PENDING_TO_CLAIM':
@@ -401,14 +507,16 @@ function mapRewardStatusDates(status: string | undefined, statusDate: Date | und
  * Helper para mapear status de QualifyCondition a sus fechas correspondientes
  */
 function mapQualifyConditionStatusDates(status: string | undefined, statusDate: Date | undefined) {
-  const dates: { 
-    startedAt?: Date | null; 
-    qualifiedAt?: Date | null; 
-    failedAt?: Date | null; 
-    expiredAt?: Date | null; 
+  const dates: {
+    startedAt?: Date | null;
+    qualifiedAt?: Date | null;
+    failedAt?: Date | null;
+    expiredAt?: Date | null;
   } = {};
 
-  if (!status) {return dates;}
+  if (!status) {
+    return dates;
+  }
 
   switch (status) {
     case 'QUALIFYING':
@@ -469,26 +577,18 @@ export function toPromotionCreateInput(
 
   registerAnchorRef(anchorRefMap, 'PROMOTION', promotionId, promotion.clientId);
   for (const phaseData of phasesWithIds) {
-    registerAnchorRef(
-      anchorRefMap,
-      'PHASE',
-      phaseData.phaseId,
-      phaseData.phase.clientId
-    );
+    registerAnchorRef(anchorRefMap, 'PHASE', phaseData.phaseId, phaseData.phase.clientId);
     for (const rewardData of phaseData.rewardsWithIds) {
-      registerAnchorRef(
-        anchorRefMap,
-        'REWARD',
-        rewardData.rewardId,
-        rewardData.reward.clientId
-      );
+      registerAnchorRef(anchorRefMap, 'REWARD', rewardData.rewardId, rewardData.reward.clientId);
     }
   }
 
   const ensureCondition = (qc: QualifyCondition): string => {
     const key = getConditionKey(qc);
     const existing = conditionKeyToIdMap.get(key);
-    if (existing) {return existing;}
+    if (existing) {
+      return existing;
+    }
 
     const generatedId = qc.id ?? createId();
     const qcDates = mapQualifyConditionStatusDates(qc.status, qc.statusDate);
@@ -592,21 +692,31 @@ export function toPromotionUpdateInput(
   const updateInput: Prisma.PromotionUpdateInput = {};
   const anchorRefMap = new Map<string, string>();
   registerAnchorRef(anchorRefMap, 'PROMOTION', promotionId, data.clientId);
-  
-  if (data.name !== undefined) {updateInput.name = data.name;}
-  if (data.description !== undefined) {updateInput.description = data.description;}
+
+  if (data.name !== undefined) {
+    updateInput.name = data.name;
+  }
+  if (data.description !== undefined) {
+    updateInput.description = data.description;
+  }
   if (data.bookmakerAccountId !== undefined && bookmakerAccount) {
     updateInput.bookmaker = bookmakerAccount.bookmaker;
     updateInput.bookmakerAccount = { connect: { id: bookmakerAccount.id } };
   }
-  if (data.status !== undefined) {updateInput.status = data.status;}
+  if (data.status !== undefined) {
+    updateInput.status = data.status;
+  }
   if (data.timeframe !== undefined) {
     updateInput.timeframe = timeframeToInputJson(
       resolveTimeframeAnchors(data.timeframe, anchorRefMap)
     );
   }
-  if (data.cardinality !== undefined) {updateInput.cardinality = data.cardinality;}
-  if (data.activationMethod !== undefined) {updateInput.activationMethod = data.activationMethod;}
+  if (data.cardinality !== undefined) {
+    updateInput.cardinality = data.cardinality;
+  }
+  if (data.activationMethod !== undefined) {
+    updateInput.activationMethod = data.activationMethod;
+  }
 
   // Actualizar fechas de Promoción si cambia el status o se provee statusDate
   if (data.status) {
@@ -625,38 +735,19 @@ export function toPromotionUpdateInput(
     }));
 
     for (const phaseData of phasesWithIds) {
-      registerAnchorRef(
-        anchorRefMap,
-        'PHASE',
-        phaseData.phaseId,
-        phaseData.phase.clientId
-      );
+      registerAnchorRef(anchorRefMap, 'PHASE', phaseData.phaseId, phaseData.phase.clientId);
       for (const rewardData of phaseData.rewardsWithIds) {
-        registerAnchorRef(
-          anchorRefMap,
-          'REWARD',
-          rewardData.rewardId,
-          rewardData.reward.clientId
-        );
+        registerAnchorRef(anchorRefMap, 'REWARD', rewardData.rewardId, rewardData.reward.clientId);
       }
     }
 
-    const existingPhases = phasesWithIds.filter(
-      (phaseData) => Boolean(phaseData.phase.id)
-    );
-    const newPhases = phasesWithIds.filter(
-      (phaseData) => !phaseData.phase.id
-    );
+    const existingPhases = phasesWithIds.filter((phaseData) => Boolean(phaseData.phase.id));
+    const newPhases = phasesWithIds.filter((phaseData) => !phaseData.phase.id);
     const activePhaseIds = existingPhases.map((phaseData) => phaseData.phaseId);
 
     updateInput.phases = {
       deleteMany: { id: { notIn: activePhaseIds } },
-      create: newPhases.map((phaseData) =>
-        transformNewPhaseWithIds(
-          phaseData,
-          anchorRefMap
-        )
-      ),
+      create: newPhases.map((phaseData) => transformNewPhaseWithIds(phaseData, anchorRefMap)),
 
       update: existingPhases.map((phaseData) => {
         const phase = phaseData.phase;
@@ -669,14 +760,11 @@ export function toPromotionUpdateInput(
             description: phase.description,
             status: phase.status,
             activationMethod: ActivationMethodSchema.parse(phase.activationMethod),
-            timeframe: timeframeToInputJson(
-              resolveTimeframeAnchors(phase.timeframe, anchorRefMap)
-            ),
+            timeframe: timeframeToInputJson(resolveTimeframeAnchors(phase.timeframe, anchorRefMap)),
             ...phaseDates,
-
-          }
+          },
         };
-      })
+      }),
     };
   }
   return updateInput;
@@ -692,20 +780,19 @@ function transformNewPhaseWithIds(
   },
   anchorRefMap: Map<string, string>
 ): Prisma.PhaseCreateWithoutPromotionInput {
-    const { phase } = phaseData;
-    const phaseDates = mapStatusDates(phase.status, phase.statusDate);
+  const { phase } = phaseData;
+  const phaseDates = mapStatusDates(phase.status, phase.statusDate);
 
-    return {
-      id: phaseData.phaseId,
-      name: phase.name,
-      description: phase.description,
-      status: phase.status || 'NOT_STARTED',
-      activationMethod: ActivationMethodSchema.parse(phase.activationMethod),
-      timeframe: timeframeToInputJson(resolveTimeframeAnchors(phase.timeframe, anchorRefMap)),
-      ...phaseDates,
-    };
+  return {
+    id: phaseData.phaseId,
+    name: phase.name,
+    description: phase.description,
+    status: phase.status || 'NOT_STARTED',
+    activationMethod: ActivationMethodSchema.parse(phase.activationMethod),
+    timeframe: timeframeToInputJson(resolveTimeframeAnchors(phase.timeframe, anchorRefMap)),
+    ...phaseDates,
+  };
 }
-
 
 // =================================================================
 // SECTION 3: ENTITY TRANSFORMERS (Prisma to Frontend)
@@ -751,7 +838,7 @@ type PromotionQualifyConditionWithCounts = PrismaRewardQualifyCondition & {
 
 function parseUsageTrackingOrNull<T extends z.ZodTypeAny>(
   schema: T,
-  usageTracking: PrismaRewardUsageTracking | null,
+  usageTracking: PrismaRewardUsageTracking | null
 ): z.infer<T> | null {
   if (!usageTracking) {
     return null;
@@ -761,66 +848,75 @@ function parseUsageTrackingOrNull<T extends z.ZodTypeAny>(
   return parsed.success ? parsed.data : null;
 }
 
-function getPromotionLikeStatusDate(status: string, dates: {
-  activatedAt?: Date | null;
-  completedAt?: Date | null;
-  expiredAt?: Date | null;
-  createdAt: Date;
-}): Date {
+function getPromotionLikeStatusDate(
+  status: string,
+  dates: {
+    activatedAt?: Date | null;
+    completedAt?: Date | null;
+    expiredAt?: Date | null;
+    createdAt: Date;
+  }
+): Date {
   switch (status) {
-    case "ACTIVE":
+    case 'ACTIVE':
       return dates.activatedAt ?? dates.createdAt;
-    case "COMPLETED":
+    case 'COMPLETED':
       return dates.completedAt ?? dates.createdAt;
-    case "EXPIRED":
+    case 'EXPIRED':
       return dates.expiredAt ?? dates.createdAt;
     default:
       return dates.createdAt;
   }
 }
 
-function getRewardStatusDate(status: string, dates: {
-  qualifyConditionsFulfilledAt?: Date | null;
-  claimedAt?: Date | null;
-  receivedAt?: Date | null;
-  useStartedAt?: Date | null;
-  useCompletedAt?: Date | null;
-  expiredAt?: Date | null;
-  createdAt: Date;
-}): Date {
+function getRewardStatusDate(
+  status: string,
+  dates: {
+    qualifyConditionsFulfilledAt?: Date | null;
+    claimedAt?: Date | null;
+    receivedAt?: Date | null;
+    useStartedAt?: Date | null;
+    useCompletedAt?: Date | null;
+    expiredAt?: Date | null;
+    createdAt: Date;
+  }
+): Date {
   switch (status) {
-    case "PENDING_TO_CLAIM":
+    case 'PENDING_TO_CLAIM':
       return dates.qualifyConditionsFulfilledAt ?? dates.createdAt;
-    case "CLAIMED":
+    case 'CLAIMED':
       return dates.claimedAt ?? dates.createdAt;
-    case "RECEIVED":
+    case 'RECEIVED':
       return dates.receivedAt ?? dates.createdAt;
-    case "IN_USE":
+    case 'IN_USE':
       return dates.useStartedAt ?? dates.createdAt;
-    case "USED":
+    case 'USED':
       return dates.useCompletedAt ?? dates.createdAt;
-    case "EXPIRED":
+    case 'EXPIRED':
       return dates.expiredAt ?? dates.createdAt;
     default:
       return dates.createdAt;
   }
 }
 
-function getQualifyConditionStatusDate(status: string, dates: {
-  startedAt?: Date | null;
-  qualifiedAt?: Date | null;
-  failedAt?: Date | null;
-  expiredAt?: Date | null;
-  createdAt: Date;
-}): Date {
+function getQualifyConditionStatusDate(
+  status: string,
+  dates: {
+    startedAt?: Date | null;
+    qualifiedAt?: Date | null;
+    failedAt?: Date | null;
+    expiredAt?: Date | null;
+    createdAt: Date;
+  }
+): Date {
   switch (status) {
-    case "QUALIFYING":
+    case 'QUALIFYING':
       return dates.startedAt ?? dates.createdAt;
-    case "FULFILLED":
+    case 'FULFILLED':
       return dates.qualifiedAt ?? dates.createdAt;
-    case "FAILED":
+    case 'FAILED':
       return dates.failedAt ?? dates.createdAt;
-    case "EXPIRED":
+    case 'EXPIRED':
       return dates.expiredAt ?? dates.createdAt;
     default:
       return dates.createdAt;
@@ -863,8 +959,7 @@ export function toPromotionQualifyConditionEntity(
     })),
     trackingStats: {
       totalParticipations:
-        (condition._count?.depositParticipations ?? 0) +
-        (condition._count?.betParticipations ?? 0),
+        (condition._count?.depositParticipations ?? 0) + (condition._count?.betParticipations ?? 0),
       betParticipations: condition._count?.betParticipations ?? 0,
       depositParticipations: condition._count?.depositParticipations ?? 0,
     },
@@ -924,8 +1019,8 @@ export function toPromotionQualifyConditionEntity(
 
 function toRewardEntity(reward: RewardWithRelations): RewardEntity {
   const status = RewardStatusSchema.parse(reward.status);
-  const qualifyConditions = reward.qualifyConditions.map(
-    (condition) => toPromotionQualifyConditionEntity(condition)
+  const qualifyConditions = reward.qualifyConditions.map((condition) =>
+    toPromotionQualifyConditionEntity(condition)
   );
 
   const baseFields = {
@@ -971,15 +1066,18 @@ function toRewardEntity(reward: RewardWithRelations): RewardEntity {
         'FREEBET',
         reward.typeSpecificFields
       );
-      const usageConditions = parseUsageConditionsByRewardType(
-        'FREEBET',
-        reward.usageConditions
-      );
+      const usageConditions = parseUsageConditionsByRewardType('FREEBET', reward.usageConditions);
       const usageTracking = parseUsageTrackingOrNull(
         FreeBetUsageTrackingSchema,
         reward.usageTracking
       );
-      return { ...baseFields, type: 'FREEBET' as const, typeSpecificFields, usageConditions, usageTracking };
+      return {
+        ...baseFields,
+        type: 'FREEBET' as const,
+        typeSpecificFields,
+        usageConditions,
+        usageTracking,
+      };
     }
     case 'CASHBACK_FREEBET': {
       const usageConditions = parseUsageConditionsByRewardType(
@@ -998,7 +1096,7 @@ function toRewardEntity(reward: RewardWithRelations): RewardEntity {
           reward.typeSpecificFields
         ),
         usageConditions,
-        usageTracking
+        usageTracking,
       };
     }
     case 'BET_BONUS_ROLLOVER': {
@@ -1018,7 +1116,7 @@ function toRewardEntity(reward: RewardWithRelations): RewardEntity {
           reward.typeSpecificFields
         ),
         usageConditions,
-        usageTracking
+        usageTracking,
       };
     }
     case 'BET_BONUS_NO_ROLLOVER': {
@@ -1038,7 +1136,7 @@ function toRewardEntity(reward: RewardWithRelations): RewardEntity {
           reward.typeSpecificFields
         ),
         usageConditions,
-        usageTracking
+        usageTracking,
       };
     }
     case 'ENHANCED_ODDS': {
@@ -1058,7 +1156,7 @@ function toRewardEntity(reward: RewardWithRelations): RewardEntity {
           reward.typeSpecificFields
         ),
         usageConditions,
-        usageTracking
+        usageTracking,
       };
     }
     case 'CASINO_SPINS': {
@@ -1078,7 +1176,7 @@ function toRewardEntity(reward: RewardWithRelations): RewardEntity {
           reward.typeSpecificFields
         ),
         usageConditions,
-        usageTracking
+        usageTracking,
       };
     }
     default: {
@@ -1119,9 +1217,7 @@ function toPhaseEntity(phase: PhaseWithRelations): PhaseEntity {
   };
 }
 
-export function toPromotionEntity(
-  promotion: PromotionWithRelations
-): PromotionEntity {
+export function toPromotionEntity(promotion: PromotionWithRelations): PromotionEntity {
   const phaseEntities = promotion.phases.map(toPhaseEntity);
   const availableQualifyConditions = promotion.availableQualifyConditions.map((condition) =>
     toPromotionQualifyConditionEntity(condition)
@@ -1134,9 +1230,7 @@ export function toPromotionEntity(
     name: promotion.name,
     description: promotion.description ?? '',
     bookmakerAccountId: promotion.bookmakerAccountId,
-    bookmaker: BookmakerSchema.parse(
-      promotion.bookmakerAccount?.bookmaker ?? promotion.bookmaker
-    ),
+    bookmaker: BookmakerSchema.parse(promotion.bookmakerAccount?.bookmaker ?? promotion.bookmaker),
     bookmakerAccountIdentifier: promotion.bookmakerAccount?.accountIdentifier,
     bookmakerAccountType: promotion.bookmakerAccount
       ? BookmakerAccountTypeSchema.parse(promotion.bookmakerAccount.accountType)

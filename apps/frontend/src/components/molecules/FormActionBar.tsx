@@ -9,11 +9,11 @@ interface FormActionBarProps {
   onSave?: () => void; // Opcional, si es type="submit" no se usa
   onDiscard: () => void;
   isLoading?: boolean;
-  
+
   // Props para el botón de volver
   showBackButton?: boolean; // Determina si se muestra el botón
-  backHref?: string;        // Ruta específica a la que volver
-  backToLabel?: string;     // Texto del botón de volver (ej: "Volver a Promociones")
+  backHref?: string; // Ruta específica a la que volver
+  backToLabel?: string; // Texto del botón de volver (ej: "Volver a Promociones")
 
   saveLabel?: string;
   discardLabel?: string;
@@ -35,30 +35,31 @@ export function FormActionBar({
   const handleBackClick = () => {
     if (backHref) {
       router.push(backHref);
-    }
-    else {
+    } else {
       router.back();
     }
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-up lg:left-[248px]">
-      <div className="box-border mx-4 flex w-[calc(100%-2rem)] max-w-[1600px] flex-col gap-2 sm:mx-0 sm:w-full sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
+    <div className="bg-background shadow-up fixed right-0 bottom-0 left-0 z-50 border-t pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:left-[248px]">
+      <div className="mx-4 box-border flex w-[calc(100%-2rem)] max-w-[1600px] flex-col gap-2 sm:mx-0 sm:w-full sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
         {/* Left Side: Back Button */}
         <div className="min-w-0">
-          {showBackButton && (backHref || typeof window !== 'undefined' && window.history.length > 1) && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleBackClick}
-              className="h-8 pl-0 cursor-pointer hover:text-primary sm:h-9"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {/* Texto corto en móvil, completo en pantallas medianas+ */}
-              <span className="sm:hidden">Volver</span>
-              <span className="hidden sm:inline">{backToLabel}</span>
-            </Button>
-          )}
+          {showBackButton &&
+            (backHref ||
+              (typeof window !== "undefined" && window.history.length > 1)) && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleBackClick}
+                className="hover:text-primary h-8 cursor-pointer pl-0 sm:h-9"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {/* Texto corto en móvil, completo en pantallas medianas+ */}
+                <span className="sm:hidden">Volver</span>
+                <span className="hidden sm:inline">{backToLabel}</span>
+              </Button>
+            )}
         </div>
 
         {/* Right Side: Actions */}
@@ -72,10 +73,10 @@ export function FormActionBar({
           >
             {discardLabel}
           </Button>
-          <Button 
-            type={onSave ? "button" : "submit"} 
+          <Button
+            type={onSave ? "button" : "submit"}
             onClick={onSave}
-            disabled={isLoading} 
+            disabled={isLoading}
             className="w-full min-w-0 overflow-hidden sm:w-auto sm:min-w-[120px]"
           >
             {isLoading ? "Guardando..." : saveLabel}

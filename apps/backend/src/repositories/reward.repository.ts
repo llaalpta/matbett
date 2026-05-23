@@ -109,7 +109,7 @@ export class RewardRepository {
       skip?: number;
       take?: number;
     },
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<RewardWithRelations[]> {
     const { where, orderBy, skip, take } = options;
 
@@ -130,7 +130,7 @@ export class RewardRepository {
   async countForUser(
     userId: string,
     where?: Prisma.RewardWhereInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     return tx.reward.count({
       where: {
@@ -157,7 +157,7 @@ export class RewardRepository {
     userId: string,
     phaseId: string,
     promotionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<RewardPhaseContext | null> {
     return tx.phase.findFirst({
       where: {
@@ -182,7 +182,10 @@ export class RewardRepository {
     });
   }
 
-  async findById(id: string, tx: Prisma.TransactionClient = prisma): Promise<RewardWithRelations | null> {
+  async findById(
+    id: string,
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<RewardWithRelations | null> {
     return tx.reward.findUnique({
       where: { id },
       include: rewardInclude,
@@ -192,7 +195,7 @@ export class RewardRepository {
   async findByIdForUser(
     userId: string,
     id: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<RewardWithRelations | null> {
     return tx.reward.findFirst({
       where: {
@@ -205,14 +208,21 @@ export class RewardRepository {
     });
   }
 
-  async create(data: Prisma.RewardCreateInput, tx: Prisma.TransactionClient = prisma): Promise<RewardWithRelations> {
+  async create(
+    data: Prisma.RewardCreateInput,
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<RewardWithRelations> {
     return tx.reward.create({
       data,
       include: rewardInclude,
     });
   }
 
-  async update(id: string, data: Prisma.RewardUpdateInput, tx: Prisma.TransactionClient = prisma): Promise<RewardWithRelations> {
+  async update(
+    id: string,
+    data: Prisma.RewardUpdateInput,
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<RewardWithRelations> {
     return tx.reward.update({
       where: { id },
       data,
@@ -222,7 +232,7 @@ export class RewardRepository {
 
   async createUsageTracking(
     data: Prisma.RewardUsageTrackingUncheckedCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<void> {
     await tx.rewardUsageTracking.create({
       data,
@@ -251,13 +261,13 @@ export class RewardRepository {
         },
         rewards: {
           include: {
-        phase: {
-          select: {
-            id: true,
-            name: true,
-            status: true,
-            promotion: {
+            phase: {
               select: {
+                id: true,
+                name: true,
+                status: true,
+                promotion: {
+                  select: {
                     status: true,
                   },
                 },

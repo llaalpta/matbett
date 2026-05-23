@@ -38,7 +38,9 @@ const findEntity = (
   return typeGroup.entities.find((entity) => entity.entityRef === entityRef);
 };
 
-export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>(
+export function useTimeframeFormLogic<
+  T extends FieldValues = PromotionFormData,
+>(
   paths: TimeframePaths<T>,
   anchorCatalog: AnchorCatalog | undefined,
   anchorOccurrences: AnchorOccurrences | undefined
@@ -91,9 +93,9 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
     }
     return [...selectedTypeGroup.entities]
       .map((entity: AnchorCatalogEntity) => ({
-      value: entity.entityRef,
-      label: entity.entityLabel,
-    }))
+        value: entity.entityRef,
+        label: entity.entityLabel,
+      }))
       .sort(sortByLabel);
   }, [selectedTypeGroup]);
 
@@ -138,12 +140,18 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
     }
 
     if (selectedEntityRef && !selectedEntityExists) {
-      setValue(anchorEntityRefPath, "", { shouldValidate: true, shouldDirty: true });
+      setValue(anchorEntityRefPath, "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
       setValue(anchorEntityRefTypePath, undefined, {
         shouldValidate: true,
         shouldDirty: true,
       });
-      setValue(anchorEventPath, "", { shouldValidate: true, shouldDirty: true });
+      setValue(anchorEventPath, "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
       return;
     }
 
@@ -159,7 +167,10 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
     }
 
     if (selectedEvent && !selectedEventExists) {
-      setValue(anchorEventPath, "", { shouldValidate: true, shouldDirty: true });
+      setValue(anchorEventPath, "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
     }
   }, [
     anchorEntityRefPath,
@@ -180,8 +191,14 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
       return;
     }
 
-    setValue(anchorEntityTypePath, "", { shouldValidate: true, shouldDirty: true });
-    setValue(anchorEntityRefPath, "", { shouldValidate: true, shouldDirty: true });
+    setValue(anchorEntityTypePath, "", {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setValue(anchorEntityRefPath, "", {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
     setValue(anchorEntityRefTypePath, undefined, {
       shouldValidate: true,
       shouldDirty: true,
@@ -190,7 +207,10 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
   };
 
   const handleEntityTypeChange = () => {
-    setValue(anchorEntityRefPath, "", { shouldValidate: true, shouldDirty: true });
+    setValue(anchorEntityRefPath, "", {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
     setValue(anchorEntityRefTypePath, undefined, {
       shouldValidate: true,
       shouldDirty: true,
@@ -204,7 +224,10 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
         shouldValidate: true,
         shouldDirty: true,
       });
-      setValue(anchorEventPath, "", { shouldValidate: true, shouldDirty: true });
+      setValue(anchorEventPath, "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
       return;
     }
 
@@ -218,7 +241,12 @@ export function useTimeframeFormLogic<T extends FieldValues = PromotionFormData>
   };
 
   const calculatedAnchorDate = useMemo(() => {
-    if (!anchorOccurrences || !entityType || !selectedEntityRef || !selectedEvent) {
+    if (
+      !anchorOccurrences ||
+      !entityType ||
+      !selectedEntityRef ||
+      !selectedEvent
+    ) {
       return null;
     }
     const occurrence = anchorOccurrences.find(

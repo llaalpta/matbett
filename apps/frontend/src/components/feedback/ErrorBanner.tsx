@@ -32,13 +32,13 @@ export function ErrorBanner({
           variant="ghost"
           size="icon"
           onClick={onDismiss}
-          className="absolute right-1 top-1 h-7 w-7"
+          className="absolute top-1 right-1 h-7 w-7"
           aria-label="Cerrar mensaje de error"
         >
           <X className="h-4 w-4" />
         </Button>
       ) : null}
-      <AlertDescription className="pr-10 text-destructive">
+      <AlertDescription className="text-destructive pr-10">
         {message}
         {children}
       </AlertDescription>

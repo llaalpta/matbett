@@ -16,11 +16,16 @@ import {
 import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
 import { cn } from "@/lib/utils";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
-import { formatCurrencyAmount, formatDate, formatTime } from "@/utils/formatters";
+import {
+  formatCurrencyAmount,
+  formatDate,
+  formatTime,
+} from "@/utils/formatters";
 
 const headerClassName =
   "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
-const cellClassName = "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
+const cellClassName =
+  "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
 
 function DepositTrackingMobileCard({
   deposit,
@@ -38,7 +43,7 @@ function DepositTrackingMobileCard({
   const contextSummary = contextColumn?.render(deposit);
 
   return (
-    <div className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <div className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="font-medium tabular-nums">
@@ -117,26 +122,21 @@ export function DepositTrackingTable({
         ))}
       </div>
 
-      <Table containerClassName="hidden xl:block" className="min-w-full text-xs">
+      <Table
+        containerClassName="hidden xl:block"
+        className="min-w-full text-xs"
+      >
         <TableHeader className="bg-muted/25">
           <TableRow className="border-b hover:bg-transparent">
-            <TableHead className={headerClassName}>
-              Fecha
-            </TableHead>
-            <TableHead className={headerClassName}>
-              Hora
-            </TableHead>
+            <TableHead className={headerClassName}>Fecha</TableHead>
+            <TableHead className={headerClassName}>Hora</TableHead>
             {contextColumn ? (
               <TableHead className={headerClassName}>
                 {contextColumn.header}
               </TableHead>
             ) : null}
-            <TableHead className={headerClassName}>
-              Código
-            </TableHead>
-            <TableHead className={headerClassName}>
-              Cuenta
-            </TableHead>
+            <TableHead className={headerClassName}>Código</TableHead>
+            <TableHead className={headerClassName}>Cuenta</TableHead>
             <TableHead className={cn(headerClassName, "text-right")}>
               Importe
             </TableHead>
@@ -150,7 +150,7 @@ export function DepositTrackingTable({
             return (
               <TableRow
                 key={deposit.id}
-                className="border-b border-border/50 last:border-b-0 hover:bg-muted/20"
+                className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
               >
                 <TableCell className={cellClassName}>
                   <div className={compactTableCellClassName("date")}>
@@ -164,12 +164,15 @@ export function DepositTrackingTable({
                 </TableCell>
                 {contextSummary ? (
                   <TableCell className={cellClassName}>
-                    <div className="min-w-[118px] max-w-[150px]">
+                    <div className="max-w-[150px] min-w-[118px]">
                       <div className="truncate" title={contextSummary.primary}>
                         {contextSummary.primary}
                       </div>
                       {contextSummary.secondary ? (
-                        <div className="text-muted-foreground truncate text-[11px]" title={contextSummary.secondary}>
+                        <div
+                          className="text-muted-foreground truncate text-[11px]"
+                          title={contextSummary.secondary}
+                        >
                           {contextSummary.secondary}
                         </div>
                       ) : null}
@@ -177,12 +180,18 @@ export function DepositTrackingTable({
                   </TableCell>
                 ) : null}
                 <TableCell className={cellClassName}>
-                  <div className="min-w-[104px] max-w-[140px] truncate" title={deposit.code ?? "Sin código"}>
+                  <div
+                    className="max-w-[140px] min-w-[104px] truncate"
+                    title={deposit.code ?? "Sin código"}
+                  >
                     {deposit.code ?? "Sin código"}
                   </div>
                 </TableCell>
                 <TableCell className={cn(cellClassName, "font-normal")}>
-                  <div className="min-w-[140px] max-w-[200px] truncate" title={formatBookmakerAccountLabel(deposit)}>
+                  <div
+                    className="max-w-[200px] min-w-[140px] truncate"
+                    title={formatBookmakerAccountLabel(deposit)}
+                  >
                     {formatBookmakerAccountLabel(deposit)}
                   </div>
                 </TableCell>

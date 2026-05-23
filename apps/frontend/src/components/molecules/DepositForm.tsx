@@ -68,9 +68,13 @@ export const DepositForm: React.FC<DepositFormProps> = ({
     [onValueChange]
   );
 
-  const handleSubmit = formMethods.handleSubmit(onSubmit, focusFirstInvalidField);
+  const handleSubmit = formMethods.handleSubmit(
+    onSubmit,
+    focusFirstInvalidField
+  );
   const resolvedReadOnlyReason =
-    readOnlyReason ?? "No se puede modificar este depósito con el estado actual.";
+    readOnlyReason ??
+    "No se puede modificar este depósito con el estado actual.";
 
   return (
     <FormProvider {...formMethods}>
@@ -120,10 +124,14 @@ export const DepositForm: React.FC<DepositFormProps> = ({
               label="Cuenta"
               options={bookmakerAccountOptions}
               placeholder={
-                isLoadingAccounts ? "Cargando cuentas..." : "Selecciona una cuenta"
+                isLoadingAccounts
+                  ? "Cargando cuentas..."
+                  : "Selecciona una cuenta"
               }
               disabled={
-                readOnly || isLoadingAccounts || bookmakerAccountOptions.length === 0
+                readOnly ||
+                isLoadingAccounts ||
+                bookmakerAccountOptions.length === 0
               }
               required
             />
@@ -146,7 +154,7 @@ export const DepositForm: React.FC<DepositFormProps> = ({
           </FormFieldGrid>
 
           {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
-            <p className="text-sm text-destructive">
+            <p className="text-destructive text-sm">
               Necesitas crear una cuenta antes de registrar depósitos.
             </p>
           ) : null}

@@ -33,14 +33,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { FormSectionCard } from "@/components/ui/form-section-card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { RewardFormData, RewardServerModel } from "@/types/hooks";
 import {
   getUsageTypeBadgeVariant,
   getUsageTypeLabel,
 } from "@/utils/usageTypeUtils";
 
-import { UsageConditionsForm, type UsageConditionsFormPaths } from "./UsageConditionsForm";
+import {
+  UsageConditionsForm,
+  type UsageConditionsFormPaths,
+} from "./UsageConditionsForm";
 
 const isRewardType = (value: string): value is RewardType =>
   rewardTypeOptions.some((option) => option.value === value);
@@ -151,21 +158,19 @@ export function RewardFormBase<
     typeof rewardType === "string" ? rewardType : "FREEBET";
   const valueTypeValue: string =
     typeof valueType === "string" ? valueType : "FIXED";
-  const definitionAccessState =
-    isRewardDefinitionReadOnly
-      ? {
-          label: "Bloqueada",
-          reason: rewardDefinitionReadOnlyReason ?? readOnlyFallbackReason,
-          summaryOnly: true,
-        }
-      : undefined;
-  const usageAccessState =
-    isUsageConditionsReadOnly
-      ? {
-          label: "Bloqueada",
-          reason: usageConditionsReadOnlyReason ?? readOnlyFallbackReason,
-          summaryOnly: true,
-        }
+  const definitionAccessState = isRewardDefinitionReadOnly
+    ? {
+        label: "Bloqueada",
+        reason: rewardDefinitionReadOnlyReason ?? readOnlyFallbackReason,
+        summaryOnly: true,
+      }
+    : undefined;
+  const usageAccessState = isUsageConditionsReadOnly
+    ? {
+        label: "Bloqueada",
+        reason: usageConditionsReadOnlyReason ?? readOnlyFallbackReason,
+        summaryOnly: true,
+      }
     : undefined;
   const lifecycleLocks =
     definitionAccessState && usageAccessState
@@ -231,7 +236,7 @@ export function RewardFormBase<
               }}
               className={
                 canRemove
-                  ? "h-7 px-2 text-destructive hover:text-destructive/90"
+                  ? "text-destructive hover:text-destructive/90 h-7 px-2"
                   : "text-muted-foreground h-7 px-2"
               }
             >

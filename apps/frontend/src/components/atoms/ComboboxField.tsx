@@ -79,7 +79,7 @@ export function ComboboxField<
   const sizeClasses = {
     sm: "h-8 text-sm",
     md: "h-9 text-base",
-    lg: "h-10 text-lg"
+    lg: "h-10 text-lg",
   };
 
   return (
@@ -97,69 +97,79 @@ export function ComboboxField<
           );
 
           return (
-          <FormItem className={className}>
-            {label && (
-              <FormFieldLabel
-                label={label}
-                required={required}
-                tooltip={tooltip}
-              />
-            )}
-            <FormControl>
-              <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    aria-required={required}
-                    disabled={disabled}
-                    data-visual-state={visualState}
-                    className={cn(
-                      "w-full justify-between",
-                      sizeClasses[size],
-                      !field.value && "text-muted-foreground",
-                      VISUAL_STATE_WARNING_STYLES
-                    )}
-                  >
-                    {field.value
-                      ? options.find((option) => option.value === field.value)?.label
-                      : placeholder}
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-full p-0" align="start">
-                  <Command>
-                    <CommandInput placeholder={searchPlaceholder} className="h-9" />
-                    <CommandList>
-                      <CommandEmpty>{emptyText}</CommandEmpty>
-                      <CommandGroup>
-                        {options.map((option) => (
-                          <CommandItem
-                            key={option.value}
-                            value={option.value}
-                            onSelect={(currentValue) => {
-                              field.onChange(currentValue === field.value ? "" : currentValue);
-                              setOpen(false);
-                            }}
-                          >
-                            {option.label}
-                            <Check
-                              className={cn(
-                                "ml-auto h-4 w-4",
-                                field.value === option.value ? "opacity-100" : "opacity-0"
-                              )}
-                            />
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-            </FormControl>
-            {displayError && <FormMessage />}
-          </FormItem>
+            <FormItem className={className}>
+              {label && (
+                <FormFieldLabel
+                  label={label}
+                  required={required}
+                  tooltip={tooltip}
+                />
+              )}
+              <FormControl>
+                <Popover open={open} onOpenChange={setOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={open}
+                      aria-required={required}
+                      disabled={disabled}
+                      data-visual-state={visualState}
+                      className={cn(
+                        "w-full justify-between",
+                        sizeClasses[size],
+                        !field.value && "text-muted-foreground",
+                        VISUAL_STATE_WARNING_STYLES
+                      )}
+                    >
+                      {field.value
+                        ? options.find((option) => option.value === field.value)
+                            ?.label
+                        : placeholder}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command>
+                      <CommandInput
+                        placeholder={searchPlaceholder}
+                        className="h-9"
+                      />
+                      <CommandList>
+                        <CommandEmpty>{emptyText}</CommandEmpty>
+                        <CommandGroup>
+                          {options.map((option) => (
+                            <CommandItem
+                              key={option.value}
+                              value={option.value}
+                              onSelect={(currentValue) => {
+                                field.onChange(
+                                  currentValue === field.value
+                                    ? ""
+                                    : currentValue
+                                );
+                                setOpen(false);
+                              }}
+                            >
+                              {option.label}
+                              <Check
+                                className={cn(
+                                  "ml-auto h-4 w-4",
+                                  field.value === option.value
+                                    ? "opacity-100"
+                                    : "opacity-0"
+                                )}
+                              />
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </FormControl>
+              {displayError && <FormMessage />}
+            </FormItem>
           );
         }}
       />

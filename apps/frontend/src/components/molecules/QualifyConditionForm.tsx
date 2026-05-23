@@ -19,7 +19,11 @@ import { EntityLifecycleSummary } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { FormSectionCard } from "@/components/ui/form-section-card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useQualifyConditionAccessLogic } from "@/hooks/domain/qualifyConditions/useQualifyConditionAccessLogic";
 import { useQualifyConditionLogic } from "@/hooks/domain/qualifyConditions/useQualifyConditionLogic";
 import type { PromotionServerModel, RewardServerModel } from "@/types/hooks";
@@ -37,7 +41,7 @@ import { TimeframeForm, type TimeframePaths } from "./TimeframeForm";
 
 const hasRecordKey = (
   value: unknown,
-  key: string,
+  key: string
 ): value is Record<string, unknown> =>
   typeof value === "object" &&
   value !== null &&
@@ -94,7 +98,9 @@ interface QualifyConditionFormProps<T extends FieldValues> {
   conditionServerData?: RewardQualifyConditionServerModel;
   rewardStatus?: RewardServerModel["status"] | string;
   promotionStatus?: NonNullable<PromotionServerModel>["status"] | string;
-  phaseStatus?: NonNullable<PromotionServerModel>["phases"][number]["status"] | string;
+  phaseStatus?:
+    | NonNullable<PromotionServerModel>["phases"][number]["status"]
+    | string;
   readOnly?: boolean;
   readOnlyReason?: string;
 }
@@ -132,25 +138,28 @@ export function QualifyConditionForm<T extends FieldValues>({
   const currentStatus = watch(paths.status);
   const timeframe = getNestedValue(
     formValues,
-    paths.basePath === "" ? "timeframe" : `${paths.basePath}.timeframe`,
+    paths.basePath === "" ? "timeframe" : `${paths.basePath}.timeframe`
   );
   const contributesToRewardValue = watch(paths.contributesToRewardValue);
   const allowRetriesValue = watch(paths.bet.allowRetries);
   const maxAttemptsValue = watch(paths.bet.maxAttempts);
   const currentAttempts =
-    conditionServerData?.type === "BET" && conditionServerData.tracking?.type === "BET"
+    conditionServerData?.type === "BET" &&
+    conditionServerData.tracking?.type === "BET"
       ? conditionServerData.tracking.currentAttempts
       : undefined;
   const qualifyConditionAccess = useQualifyConditionAccessLogic({
     isPersisted: Boolean(conditionId),
     conditionId,
     conditionType,
-    conditionStatus: typeof currentStatus === "string" ? currentStatus : undefined,
+    conditionStatus:
+      typeof currentStatus === "string" ? currentStatus : undefined,
     promotion: promotion ?? null,
     timeframe,
     promotionTimeframe: promotionTimeframe ?? promotion?.timeframe,
     anchorOccurrences,
-    allowRetries: typeof allowRetriesValue === "boolean" ? allowRetriesValue : undefined,
+    allowRetries:
+      typeof allowRetriesValue === "boolean" ? allowRetriesValue : undefined,
     maxAttempts:
       typeof maxAttemptsValue === "number" ? maxAttemptsValue : undefined,
     currentAttempts,
@@ -158,28 +167,27 @@ export function QualifyConditionForm<T extends FieldValues>({
     promotionStatus,
     phaseStatus,
   });
-  const definitionReadOnly = readOnly || !qualifyConditionAccess.isDefinitionEditable;
+  const definitionReadOnly =
+    readOnly || !qualifyConditionAccess.isDefinitionEditable;
   const definitionReadOnlyReason =
     readOnlyReason ?? qualifyConditionAccess.definitionLockedReason;
   const statusReadOnly = readOnly || !qualifyConditionAccess.canEditStatus;
   const statusReadOnlyReason =
     readOnlyReason ?? qualifyConditionAccess.statusLockedReason;
-  const statusAccessState =
-    statusReadOnly
-      ? {
-          label: "Bloqueada",
-          reason: statusReadOnlyReason ?? readOnlyFallbackReason,
-          summaryOnly: true,
-        }
+  const statusAccessState = statusReadOnly
+    ? {
+        label: "Bloqueada",
+        reason: statusReadOnlyReason ?? readOnlyFallbackReason,
+        summaryOnly: true,
+      }
     : undefined;
-  const definitionAccessState =
-    definitionReadOnly
-      ? {
-          label: "Bloqueada",
-          reason: definitionReadOnlyReason ?? readOnlyFallbackReason,
-          summaryOnly: true,
-        }
-      : undefined;
+  const definitionAccessState = definitionReadOnly
+    ? {
+        label: "Bloqueada",
+        reason: definitionReadOnlyReason ?? readOnlyFallbackReason,
+        summaryOnly: true,
+      }
+    : undefined;
   const lifecycleLocks =
     definitionAccessState && statusAccessState
       ? definitionAccessState.reason === statusAccessState.reason
@@ -245,7 +253,7 @@ export function QualifyConditionForm<T extends FieldValues>({
           label: "Tracking bloqueado",
           message: qualifyConditionAccess.trackingActionDisabledReason,
           affectedAreas: ["Registro de tracking"],
-      }
+        }
       : undefined;
   const removeAction =
     canRemove || removeDisabledReason ? (
@@ -265,8 +273,8 @@ export function QualifyConditionForm<T extends FieldValues>({
               }}
               className={
                 canRemove
-                  ? "h-7 px-2 text-destructive hover:text-destructive/90"
-                  : "h-7 px-2 text-muted-foreground"
+                  ? "text-destructive hover:text-destructive/90 h-7 px-2"
+                  : "text-muted-foreground h-7 px-2"
               }
             >
               <Trash2 className="mr-1.5 h-3.5 w-3.5" />
@@ -300,7 +308,9 @@ export function QualifyConditionForm<T extends FieldValues>({
     <div className="space-y-3">
       <EntityLifecycleSummary
         warnings={qualifyConditionAccess.warningReasons}
-        locks={trackingLock ? [...lifecycleLocks, trackingLock] : lifecycleLocks}
+        locks={
+          trackingLock ? [...lifecycleLocks, trackingLock] : lifecycleLocks
+        }
       />
 
       <FormSectionCard
@@ -351,7 +361,9 @@ export function QualifyConditionForm<T extends FieldValues>({
                         : "Se calcula por apuesta",
                   },
                 ]}
-                disabled={!contributesToRewardValue && rewardHasContributingCondition}
+                disabled={
+                  !contributesToRewardValue && rewardHasContributingCondition
+                }
                 size="sm"
               />
             ) : null}

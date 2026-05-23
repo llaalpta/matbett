@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   AvailablePromotionContextsSchema,
   BetBatchListInputSchema,
@@ -10,9 +10,9 @@ import {
   PaginatedBetListResponseSchema,
   RegisterBetsBatchSchema,
   UpdateBetsBatchSchema,
-} from '@matbett/shared';
+} from "@matbett/shared";
 
-import { publicProcedure, router } from '../trpc';
+import { publicProcedure, router } from "../trpc";
 
 const BetScopedListInputSchema = z.object({
   id: z.string(),
@@ -99,7 +99,10 @@ export const betRouter = router({
     .input(z.object({ bookmakerAccountId: z.string() }))
     .output(AvailablePromotionContextsSchema)
     .query(async ({ ctx, input }) => {
-      return ctx.betService.getAvailablePromotionContexts(ctx.userId, input.bookmakerAccountId);
+      return ctx.betService.getAvailablePromotionContexts(
+        ctx.userId,
+        input.bookmakerAccountId,
+      );
     }),
 
   getDashboardTotals: publicProcedure

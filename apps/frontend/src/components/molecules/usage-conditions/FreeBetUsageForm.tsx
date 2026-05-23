@@ -80,7 +80,10 @@ export function FreeBetUsageForm<T extends FieldValues>({
       />
 
       {/* Comportamiento de uso - campos planos */}
-      <FormFieldGrid density={isCompact ? "compact" : "default"} align={isCompact ? "end" : "start"}>
+      <FormFieldGrid
+        density={isCompact ? "compact" : "default"}
+        align={isCompact ? "end" : "start"}
+      >
         <BooleanSelectField<T>
           name={paths.mustUseComplete}
           label="Uso de la freebet"
@@ -165,4 +168,3 @@ export function FreeBetUsageForm<T extends FieldValues>({
     </div>
   );
 }
-

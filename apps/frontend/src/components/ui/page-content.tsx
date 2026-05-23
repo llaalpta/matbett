@@ -8,7 +8,7 @@ type PageContentProps = {
   fitViewport?: boolean;
   reserveActionBar?: boolean;
   spacing?: "compact" | "default" | "loose";
-  variant?: "full" | "form";
+  variant?: "workspace" | "detail" | "form";
 };
 
 const spacingClassName = {
@@ -24,7 +24,8 @@ const viewportSpacingClassName = {
 };
 
 const variantClassName = {
-  full: "",
+  workspace: "max-w-none",
+  detail: "max-w-[1600px]",
   form: "max-w-6xl",
 };
 
@@ -37,8 +38,10 @@ export function PageContent({
   fitViewport = false,
   reserveActionBar = false,
   spacing = "default",
-  variant = "full",
+  variant = "detail",
 }: PageContentProps) {
+  const resolvedVariant = fitViewport ? "workspace" : variant;
+
   return (
     <div
       className={cn(
@@ -46,7 +49,7 @@ export function PageContent({
         spacingClassName[spacing],
         fitViewport && "xl:flex xl:h-full xl:min-h-0 xl:flex-col xl:space-y-0",
         fitViewport && viewportSpacingClassName[spacing],
-        variantClassName[variant],
+        variantClassName[resolvedVariant],
         reserveActionBar && actionBarReserveClassName,
         className
       )}

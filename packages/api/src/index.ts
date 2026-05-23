@@ -8,11 +8,11 @@
  */
 
 // Re-exportar el router principal
-export { appRouter } from './root';
-export type { AppRouter } from './root';
+export { appRouter } from "./root";
+export type { AppRouter } from "./root";
 
 // Re-exportar utilidades de tRPC
-export { publicProcedure, router, middleware, loggerMiddleware } from './trpc';
+export { publicProcedure, router, middleware, loggerMiddleware } from "./trpc";
 
 // Re-exportar tipos de contexto
 export type {
@@ -23,4 +23,4 @@ export type {
   IDepositService,
   IRewardService,
   IQualifyConditionService,
-} from './context';
+} from "./context";

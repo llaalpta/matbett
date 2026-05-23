@@ -5,12 +5,20 @@ import type {
   RewardEntity,
   Timeframe,
 } from "../schemas";
-import { evaluateTimeframeState, type TimeframeEvaluation } from "../domain/lifecycle";
+import {
+  evaluateTimeframeState,
+  type TimeframeEvaluation,
+} from "../domain/lifecycle";
 
-type RewardDeadlineState = "date" | "open_ended" | "closed" | "no_qc" | "unresolved";
+type RewardDeadlineState =
+  | "date"
+  | "open_ended"
+  | "closed"
+  | "no_qc"
+  | "unresolved";
 
 export function buildPromotionAnchorOccurrences(
-  promotion: PromotionEntity
+  promotion: PromotionEntity,
 ): AnchorOccurrences {
   const occurrences: AnchorOccurrences = [
     {
@@ -60,7 +68,7 @@ export function buildPromotionAnchorOccurrences(
         entityRef: phase.id,
         event: "EXPIRED",
         occurredAt: phase.expiredAt,
-      }
+      },
     );
 
     for (const reward of phase.rewards) {
@@ -106,7 +114,7 @@ export function buildPromotionAnchorOccurrences(
           entityRef: reward.id,
           event: "EXPIRED",
           occurredAt: reward.expiredAt,
-        }
+        },
       );
 
       for (const condition of reward.qualifyConditions) {
@@ -143,7 +151,7 @@ export function buildPromotionAnchorOccurrences(
             entityRef: condition.id,
             event: "EXPIRED",
             occurredAt: condition.expiredAt,
-          }
+          },
         );
       }
     }
@@ -183,7 +191,7 @@ export function buildPromotionAnchorOccurrences(
         entityRef: condition.id,
         event: "EXPIRED",
         occurredAt: condition.expiredAt,
-      }
+      },
     );
   }
 
@@ -192,39 +200,42 @@ export function buildPromotionAnchorOccurrences(
 
 export function resolveTimeframeWindow(
   timeframe: Timeframe | null | undefined,
-  promotion?: PromotionEntity | null
+  promotion?: PromotionEntity | null,
 ): TimeframeEvaluation {
   return evaluateTimeframeState({
     timeframe: timeframe ?? undefined,
     promotionTimeframe: promotion?.timeframe,
-    anchorOccurrences: promotion ? buildPromotionAnchorOccurrences(promotion) : undefined,
+    anchorOccurrences: promotion
+      ? buildPromotionAnchorOccurrences(promotion)
+      : undefined,
   });
 }
 
 export function getQualifyConditionTimeframeWindow(
   condition: QualifyConditionEntity,
-  promotion?: PromotionEntity | null
+  promotion?: PromotionEntity | null,
 ) {
   return resolveTimeframeWindow(condition.timeframe, promotion);
 }
 
 export function getRewardUsageTimeframeWindow(
   reward: RewardEntity,
-  promotion?: PromotionEntity | null
+  promotion?: PromotionEntity | null,
 ) {
   return resolveTimeframeWindow(reward.usageConditions.timeframe, promotion);
 }
 
 export function getRewardNextQualifyDeadline(
   reward: RewardEntity,
-  promotion?: PromotionEntity | null
+  promotion?: PromotionEntity | null,
 ): { state: RewardDeadlineState; date: Date | null } {
   if (reward.qualifyConditions.length === 0) {
     return { state: "no_qc", date: null };
   }
 
   const openConditions = reward.qualifyConditions.filter(
-    (condition) => condition.status === "PENDING" || condition.status === "QUALIFYING"
+    (condition) =>
+      condition.status === "PENDING" || condition.status === "QUALIFYING",
   );
 
   if (openConditions.length === 0) {

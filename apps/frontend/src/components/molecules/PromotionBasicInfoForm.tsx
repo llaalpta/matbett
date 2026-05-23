@@ -97,11 +97,11 @@ export function PromotionBasicInfoForm({
     phases,
   });
   const structureAccessState = !promotionAccess.isStructureEditable
-      ? {
-          label: "Bloqueada",
-          reason: promotionAccess.structureLockedReason ?? readOnlyFallbackReason,
-          summaryOnly: true,
-        }
+    ? {
+        label: "Bloqueada",
+        reason: promotionAccess.structureLockedReason ?? readOnlyFallbackReason,
+        summaryOnly: true,
+      }
     : undefined;
   const structureLock = structureAccessState
     ? {
@@ -123,11 +123,15 @@ export function PromotionBasicInfoForm({
     }
 
     const start = getValues("timeframe.start");
-    setValue("timeframe.end", addDays(start instanceof Date ? start : new Date(), 7), {
-      shouldDirty: true,
-      shouldTouch: true,
-      shouldValidate: true,
-    });
+    setValue(
+      "timeframe.end",
+      addDays(start instanceof Date ? start : new Date(), 7),
+      {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      }
+    );
   };
 
   return (
@@ -153,9 +157,13 @@ export function PromotionBasicInfoForm({
                 label="Cuenta de la promoción"
                 options={bookmakerAccountOptions}
                 placeholder={
-                  isLoadingAccounts ? "Cargando cuentas..." : "Selecciona una cuenta"
+                  isLoadingAccounts
+                    ? "Cargando cuentas..."
+                    : "Selecciona una cuenta"
                 }
-                disabled={isLoadingAccounts || bookmakerAccountOptions.length === 0}
+                disabled={
+                  isLoadingAccounts || bookmakerAccountOptions.length === 0
+                }
                 size="sm"
                 required
               />
@@ -176,7 +184,7 @@ export function PromotionBasicInfoForm({
             </FormFieldGrid>
 
             {!isLoadingAccounts && bookmakerAccountOptions.length === 0 ? (
-              <p className="text-sm text-destructive">
+              <p className="text-destructive text-sm">
                 Necesitas crear una cuenta antes de registrar promociones.
               </p>
             ) : null}
@@ -242,7 +250,7 @@ export function PromotionBasicInfoForm({
                 tooltip="Opcional solo para promociones abiertas. Las fases, condiciones y uso de recompensas mantienen sus propios plazos."
                 size="sm"
               />
-              <label className="flex min-h-8 items-center gap-2 text-sm text-muted-foreground">
+              <label className="text-muted-foreground flex min-h-8 items-center gap-2 text-sm">
                 <Checkbox
                   checked={hasNoTimeframeEnd}
                   onCheckedChange={(checked) => {

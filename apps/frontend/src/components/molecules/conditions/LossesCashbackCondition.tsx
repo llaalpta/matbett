@@ -183,7 +183,10 @@ export function LossesCashbackCondition<T extends FieldValues>({
       />
 
       {allowMultipleBets ? (
-        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={gridDensity}
+          align={isCompact ? "end" : "start"}
+        >
           <InputField<T>
             control={control}
             name={paths.multipleMinSelections}

@@ -7,7 +7,11 @@ import {
 } from "@matbett/shared";
 import { useMemo } from "react";
 
-import type { PhaseFormData, PhaseServerModel, PromotionFormData } from "@/types/hooks";
+import type {
+  PhaseFormData,
+  PhaseServerModel,
+  PromotionFormData,
+} from "@/types/hooks";
 
 type UsePhaseAccessLogicParams = {
   isPersisted: boolean;
@@ -30,7 +34,8 @@ export function usePhaseAccessLogic({
 }: UsePhaseAccessLogicParams) {
   return useMemo(() => {
     const parsedTimeframe = TimeframeSchema.safeParse(timeframe);
-    const parsedPromotionTimeframe = TimeframeSchema.safeParse(promotionTimeframe);
+    const parsedPromotionTimeframe =
+      TimeframeSchema.safeParse(promotionTimeframe);
     const timeframeState = evaluateTimeframeState({
       timeframe: parsedTimeframe.success ? parsedTimeframe.data : null,
       promotionTimeframe: parsedPromotionTimeframe.success
@@ -46,11 +51,13 @@ export function usePhaseAccessLogic({
       rewards: rewards?.map((reward) => ({
         rewardStatus: reward.status,
         qualifyConditionStatuses: reward.qualifyConditions?.map(
-          (condition) => condition.status,
+          (condition) => condition.status
         ),
       })),
     });
-    const structureLockedReason = joinReasonMessages(lifecycle.structureReasons);
+    const structureLockedReason = joinReasonMessages(
+      lifecycle.structureReasons
+    );
 
     return {
       isStructureEditable: lifecycle.canEditStructure,

@@ -3,7 +3,7 @@
  * Derivados de options - una sola fuente de verdad
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 import {
   getValues,
@@ -48,15 +48,15 @@ import {
   // Timeframe
   timeframeModeOptions,
   entityTypeOptions,
-} from '../options';
-import { scenarioIds } from './bet-scenarios';
+} from "../options";
+import { scenarioIds } from "./bet-scenarios";
 
 // =============================================
 // BOOKMAKER & BET REGISTRATION
 // =============================================
 
 export const BookmakerAccountTypeSchema = z.enum(
-  getValues(bookmakerAccountTypeOptions)
+  getValues(bookmakerAccountTypeOptions),
 );
 export type BookmakerAccountType = z.infer<typeof BookmakerAccountTypeSchema>;
 
@@ -87,16 +87,24 @@ export type Options = z.infer<typeof OptionsSchema>;
 export const BetLineModeSchema = z.enum(getValues(betLineModeOptions));
 export type BetLineMode = z.infer<typeof BetLineModeSchema>;
 
-export const BetParticipationKindSchema = z.enum(getValues(betParticipationKindOptions));
+export const BetParticipationKindSchema = z.enum(
+  getValues(betParticipationKindOptions),
+);
 export type BetParticipationKind = z.infer<typeof BetParticipationKindSchema>;
 
 export const BetParticipationRoleSchema = BetParticipationKindSchema;
 export type BetParticipationRole = BetParticipationKind;
 
-export const DepositParticipationRoleSchema = z.enum(getValues(depositParticipationRoleOptions));
-export type DepositParticipationRole = z.infer<typeof DepositParticipationRoleSchema>;
+export const DepositParticipationRoleSchema = z.enum(
+  getValues(depositParticipationRoleOptions),
+);
+export type DepositParticipationRole = z.infer<
+  typeof DepositParticipationRoleSchema
+>;
 
-export const HedgeAdjustmentTypeSchema = z.enum(getValues(hedgeAdjustmentTypeOptions));
+export const HedgeAdjustmentTypeSchema = z.enum(
+  getValues(hedgeAdjustmentTypeOptions),
+);
 export type HedgeAdjustmentType = z.infer<typeof HedgeAdjustmentTypeSchema>;
 
 export const ScenarioIdSchema = z.enum(scenarioIds);
@@ -109,10 +117,14 @@ export type ScenarioId = z.infer<typeof ScenarioIdSchema>;
 export const PromotionStatusSchema = z.enum(getValues(promotionStatusOptions));
 export type PromotionStatus = z.infer<typeof PromotionStatusSchema>;
 
-export const PromotionCardinalitySchema = z.enum(getValues(promotionCardinalityOptions));
+export const PromotionCardinalitySchema = z.enum(
+  getValues(promotionCardinalityOptions),
+);
 export type PromotionCardinality = z.infer<typeof PromotionCardinalitySchema>;
 
-export const PromotionAnchorEventSchema = z.enum(getValues(promotionAnchorEventOptions));
+export const PromotionAnchorEventSchema = z.enum(
+  getValues(promotionAnchorEventOptions),
+);
 export type PromotionAnchorEvent = z.infer<typeof PromotionAnchorEventSchema>;
 
 // =============================================
@@ -122,10 +134,14 @@ export type PromotionAnchorEvent = z.infer<typeof PromotionAnchorEventSchema>;
 export const PhaseStatusSchema = z.enum(getValues(phaseStatusOptions));
 export type PhaseStatus = z.infer<typeof PhaseStatusSchema>;
 
-export const PhaseAnchorEventSchema = z.enum(getValues(phaseAnchorEventOptions));
+export const PhaseAnchorEventSchema = z.enum(
+  getValues(phaseAnchorEventOptions),
+);
 export type PhaseAnchorEvent = z.infer<typeof PhaseAnchorEventSchema>;
 
-export const ActivationMethodSchema = z.enum(getValues(activationMethodOptions));
+export const ActivationMethodSchema = z.enum(
+  getValues(activationMethodOptions),
+);
 export type ActivationMethod = z.infer<typeof ActivationMethodSchema>;
 
 // =============================================
@@ -138,7 +154,9 @@ export type RewardType = z.infer<typeof RewardTypeSchema>;
 export const RewardStatusSchema = z.enum(getValues(rewardStatusOptions));
 export type RewardStatus = z.infer<typeof RewardStatusSchema>;
 
-export const RewardAnchorEventSchema = z.enum(getValues(rewardAnchorEventOptions));
+export const RewardAnchorEventSchema = z.enum(
+  getValues(rewardAnchorEventOptions),
+);
 export type RewardAnchorEvent = z.infer<typeof RewardAnchorEventSchema>;
 
 export const RewardValueTypeSchema = z.enum(getValues(rewardValueTypeOptions));
@@ -147,43 +165,73 @@ export type RewardValueType = z.infer<typeof RewardValueTypeSchema>;
 export const ClaimMethodSchema = z.enum(getValues(claimMethodOptions));
 export type ClaimMethod = z.infer<typeof ClaimMethodSchema>;
 
-export const RewardFormatTypeSchema = z.enum(getValues(rewardFormatTypeOptions));
+export const RewardFormatTypeSchema = z.enum(
+  getValues(rewardFormatTypeOptions),
+);
 export type RewardFormatType = z.infer<typeof RewardFormatTypeSchema>;
 
 // =============================================
 // QUALIFY CONDITION
 // =============================================
 
-export const QualifyConditionTypeSchema = z.enum(getValues(qualifyConditionTypeOptions));
+export const QualifyConditionTypeSchema = z.enum(
+  getValues(qualifyConditionTypeOptions),
+);
 export type QualifyConditionType = z.infer<typeof QualifyConditionTypeSchema>;
 
-export const QualifyConditionStatusSchema = z.enum(getValues(qualifyConditionStatusOptions));
-export type QualifyConditionStatus = z.infer<typeof QualifyConditionStatusSchema>;
+export const QualifyConditionStatusSchema = z.enum(
+  getValues(qualifyConditionStatusOptions),
+);
+export type QualifyConditionStatus = z.infer<
+  typeof QualifyConditionStatusSchema
+>;
 
-export const QualifyConditionAnchorEventSchema = z.enum(getValues(qualifyConditionAnchorEventOptions));
-export type QualifyConditionAnchorEvent = z.infer<typeof QualifyConditionAnchorEventSchema>;
+export const QualifyConditionAnchorEventSchema = z.enum(
+  getValues(qualifyConditionAnchorEventOptions),
+);
+export type QualifyConditionAnchorEvent = z.infer<
+  typeof QualifyConditionAnchorEventSchema
+>;
 
-export const RewardQualifyConditionRoleSchema = z.enum(getValues(rewardQualifyConditionRoleOptions));
-export type RewardQualifyConditionRole = z.infer<typeof RewardQualifyConditionRoleSchema>;
+export const RewardQualifyConditionRoleSchema = z.enum(
+  getValues(rewardQualifyConditionRoleOptions),
+);
+export type RewardQualifyConditionRole = z.infer<
+  typeof RewardQualifyConditionRoleSchema
+>;
 
 // =============================================
 // BET CONDITIONS
 // =============================================
 
-export const BetTypeRestrictionSchema = z.enum(getValues(betTypeRestrictionOptions));
+export const BetTypeRestrictionSchema = z.enum(
+  getValues(betTypeRestrictionOptions),
+);
 export type BetTypeRestriction = z.infer<typeof BetTypeRestrictionSchema>;
 
-export const RequiredBetOutcomeSchema = z.enum(getValues(requiredBetOutcomeOptions));
+export const RequiredBetOutcomeSchema = z.enum(
+  getValues(requiredBetOutcomeOptions),
+);
 export type RequiredBetOutcome = z.infer<typeof RequiredBetOutcomeSchema>;
 
-export const CashbackCalculationMethodSchema = z.enum(getValues(cashbackCalculationMethodOptions));
-export type CashbackCalculationMethod = z.infer<typeof CashbackCalculationMethodSchema>;
+export const CashbackCalculationMethodSchema = z.enum(
+  getValues(cashbackCalculationMethodOptions),
+);
+export type CashbackCalculationMethod = z.infer<
+  typeof CashbackCalculationMethodSchema
+>;
 
-export const SystemTypeRestrictionSchema = z.enum(getValues(systemTypeRestrictionOptions));
+export const SystemTypeRestrictionSchema = z.enum(
+  getValues(systemTypeRestrictionOptions),
+);
 export type SystemTypeRestriction = z.infer<typeof SystemTypeRestrictionSchema>;
 
-export const CashbackRewardPeriodTypeSchema = z.enum(getValues(cashbackRewardPeriodTypeOptions));
-export type CashbackRewardPeriodType = z.infer<typeof CashbackRewardPeriodTypeSchema>;
+export const CashbackRewardPeriodTypeSchema = z.enum(
+  getValues(cashbackRewardPeriodTypeOptions),
+);
+export type CashbackRewardPeriodType = z.infer<
+  typeof CashbackRewardPeriodTypeSchema
+>;
 
 // =============================================
 // TIMEFRAME

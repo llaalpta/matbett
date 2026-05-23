@@ -97,7 +97,11 @@ export function ValidationErrorBanner<TFieldValues extends FieldValues>({
   const message = mode === "first" ? messages[0] : genericMessage;
   return (
     <div ref={containerRef} data-validation-error-banner="true" tabIndex={-1}>
-      <ErrorBanner message={message} onDismiss={onDismiss} className={className} />
+      <ErrorBanner
+        message={message}
+        onDismiss={onDismiss}
+        className={className}
+      />
     </div>
   );
 }

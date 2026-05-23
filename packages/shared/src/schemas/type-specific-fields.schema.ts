@@ -7,7 +7,7 @@
  * Patrón: Campo JSON en Prisma parseado según el tipo de reward.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 // =============================================
 // TYPE-SPECIFIC FIELDS POR TIPO DE REWARD
@@ -42,5 +42,7 @@ export const TypeSpecificFieldsSchema = z.union([
 // INFERRED TYPES
 // =============================================
 
-export type FreeBetTypeSpecificFields = z.infer<typeof FreeBetTypeSpecificFieldsSchema>;
+export type FreeBetTypeSpecificFields = z.infer<
+  typeof FreeBetTypeSpecificFieldsSchema
+>;
 export type TypeSpecificFields = z.infer<typeof TypeSpecificFieldsSchema>;

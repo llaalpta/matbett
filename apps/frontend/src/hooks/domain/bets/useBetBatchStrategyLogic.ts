@@ -26,7 +26,9 @@ type UseBetBatchStrategyLogicOptions = {
 type BetBatchStrategy = BetBatchFormValues["strategy"];
 type BetBatchLeg = BetBatchFormValues["legs"][number];
 type BetBatchEvent = BetBatchFormValues["events"][number];
-type BetBatchLineMode = NonNullable<BetBatchFormValues["operation"]["lineMode"]>;
+type BetBatchLineMode = NonNullable<
+  BetBatchFormValues["operation"]["lineMode"]
+>;
 type BetBatchOperation = "create" | "update";
 type DutchingOptionsCount = 2 | 3;
 type BetLegFormValue = z.input<typeof UpdateBetLegInputSchema>;
@@ -105,17 +107,23 @@ function syncLegShape(
   );
 
   return {
-    ...createDefaultLeg(legOrder, role, eventCount, bookmakerAccountId, options),
+    ...createDefaultLeg(
+      legOrder,
+      role,
+      eventCount,
+      bookmakerAccountId,
+      options
+    ),
     ...leg,
     legRole: role,
     legOrder,
     bookmakerAccountId: leg?.bookmakerAccountId || bookmakerAccountId,
     selections: nextSelections,
-    participations:
-      (leg?.participations ?? []).map((participation) => ({
-        ...participation,
-        participationKey: participation.participationKey || createParticipationKey(),
-      })),
+    participations: (leg?.participations ?? []).map((participation) => ({
+      ...participation,
+      participationKey:
+        participation.participationKey || createParticipationKey(),
+    })),
   };
 }
 
@@ -126,7 +134,10 @@ function buildSelections(
   existingSelections?: BetSelection[]
 ): BetSelection[] {
   const byEventIndex = new Map(
-    (existingSelections ?? []).map((selection) => [selection.eventIndex, selection])
+    (existingSelections ?? []).map((selection) => [
+      selection.eventIndex,
+      selection,
+    ])
   );
 
   if (!isCombined) {
@@ -298,11 +309,13 @@ function normalizeHedgeStrategy({
     dutchingOptionsCountFromEvent === undefined
       ? "MATCHED_BETTING"
       : strategy.strategyType;
-  const strategyType = baseAvailability.strategyTypes.includes(requestedStrategyType)
+  const strategyType = baseAvailability.strategyTypes.includes(
+    requestedStrategyType
+  )
     ? requestedStrategyType
     : baseAvailability.strategyTypes.includes(strategy.strategyType)
-    ? strategy.strategyType
-    : baseAvailability.strategyTypes[0];
+      ? strategy.strategyType
+      : baseAvailability.strategyTypes[0];
 
   const typeAvailability = getAvailableScenarioOptions({
     operation,
@@ -329,11 +342,11 @@ function normalizeHedgeStrategy({
         )
         ? dutchingOptionsCountFromEvent
         : strategy.dutchingOptionsCount !== undefined &&
-        lineModeAvailability.dutchingOptionsCounts.includes(
-          strategy.dutchingOptionsCount
-        )
-        ? strategy.dutchingOptionsCount
-        : lineModeAvailability.dutchingOptionsCounts[0]
+            lineModeAvailability.dutchingOptionsCounts.includes(
+              strategy.dutchingOptionsCount
+            )
+          ? strategy.dutchingOptionsCount
+          : lineModeAvailability.dutchingOptionsCounts[0]
       : undefined;
 
   const hedgeAdjustmentType =
@@ -390,7 +403,8 @@ export function useBetBatchStrategyLogic({
     control: form.control,
     name: "operation",
   });
-  const operationLineMode = watchedOperationContext?.lineMode ?? ("SINGLE" as const);
+  const operationLineMode =
+    watchedOperationContext?.lineMode ?? ("SINGLE" as const);
   const operationContext = {
     lineMode: operationLineMode,
   };
@@ -423,7 +437,13 @@ export function useBetBatchStrategyLogic({
         dutchingOptionsCountFromEvent,
         mode
       ),
-    [dutchingOptionsCountFromEvent, mode, operation, operationLineMode, strategy]
+    [
+      dutchingOptionsCountFromEvent,
+      mode,
+      operation,
+      operationLineMode,
+      strategy,
+    ]
   );
 
   const availability = useMemo(
@@ -544,7 +564,9 @@ export function useBetBatchStrategyLogic({
   const strategyTypeOptionsFiltered =
     strategy.kind === "HEDGE"
       ? strategyTypeOptions
-          .filter((option) => baseAvailability.strategyTypes.includes(option.value))
+          .filter((option) =>
+            baseAvailability.strategyTypes.includes(option.value)
+          )
           .map((option) =>
             option.value === "DUTCHING" &&
             isSingleMultipleOptionsDutchingUnavailable

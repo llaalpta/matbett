@@ -7,7 +7,11 @@ import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
 import { FormActionBar } from "@/components/molecules/FormActionBar";
 import { StandaloneRewardFormFields } from "@/components/molecules/RewardForm";
 import { usePromotion } from "@/hooks/api/usePromotions";
-import { useCreateReward, useReward, useUpdateReward } from "@/hooks/api/useRewards";
+import {
+  useCreateReward,
+  useReward,
+  useUpdateReward,
+} from "@/hooks/api/useRewards";
 import { useAnchorContext } from "@/hooks/domain/anchors/useAnchorContext";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
@@ -160,9 +164,7 @@ export function RewardCreateForm({
   };
 
   const isLoading =
-    isLoadingPromotion ||
-    isLoadingAnchorCatalog ||
-    isLoadingAnchorOccurrences;
+    isLoadingPromotion || isLoadingAnchorCatalog || isLoadingAnchorOccurrences;
 
   if (isLoading) {
     return <p>Cargando contexto de la promoción...</p>;

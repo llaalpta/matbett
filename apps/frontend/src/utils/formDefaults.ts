@@ -21,7 +21,10 @@ import type {
 // =============================================
 
 const createClientId = (): string => {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   return `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -49,7 +52,9 @@ const coerceDate = (value: unknown, fallback = new Date()): Date => {
   return fallback;
 };
 
-const buildAbsoluteTimeframeFrom = (start = new Date()): BoundedAbsoluteTimeframe => ({
+const buildAbsoluteTimeframeFrom = (
+  start = new Date()
+): BoundedAbsoluteTimeframe => ({
   mode: "ABSOLUTE",
   start,
   end: addDays(start, 7),
@@ -95,10 +100,12 @@ export const buildDefaultPromotion = (
     return {
       ...parsed,
       clientId: ensureClientId(parsed.id, parsed.clientId),
-      availableQualifyConditions: parsed.availableQualifyConditions.map((qc) => ({
-        ...qc,
-        clientId: ensureClientId(qc.id, qc.clientId),
-      })),
+      availableQualifyConditions: parsed.availableQualifyConditions.map(
+        (qc) => ({
+          ...qc,
+          clientId: ensureClientId(qc.id, qc.clientId),
+        })
+      ),
       phases: parsed.phases.map((phase) => ({
         ...phase,
         clientId: ensureClientId(phase.id, phase.clientId),
@@ -145,7 +152,9 @@ export const buildBoundedTimeframe = (
   }
 
   const start = coerceDate(timeframe.start);
-  const end = timeframe.end ? coerceDate(timeframe.end, addDays(start, 7)) : addDays(start, 7);
+  const end = timeframe.end
+    ? coerceDate(timeframe.end, addDays(start, 7))
+    : addDays(start, 7);
 
   return {
     mode: "ABSOLUTE",
@@ -237,8 +246,10 @@ export const buildDefaultReward = (
 
       // Campos anidados: se procesan recursivamente
       qualifyConditions,
-      typeSpecificFields: rewardData.typeSpecificFields ?? fallbackReward.typeSpecificFields,
-      usageConditions: rewardData.usageConditions ?? fallbackReward.usageConditions,
+      typeSpecificFields:
+        rewardData.typeSpecificFields ?? fallbackReward.typeSpecificFields,
+      usageConditions:
+        rewardData.usageConditions ?? fallbackReward.usageConditions,
 
       // Campos calculados: NO se cargan
     });
@@ -652,8 +663,7 @@ export function buildDefaultQualifyCondition(
             lossesConditions?.returnedBetsCountForCashback ?? false,
           cashoutBetsCountForCashback:
             lossesConditions?.cashoutBetsCountForCashback ?? false,
-          countOnlySettledBets:
-            lossesConditions?.countOnlySettledBets ?? true,
+          countOnlySettledBets: lossesConditions?.countOnlySettledBets ?? true,
           // Campos aplanados de BetConditionsSchema (opcionales)
           oddsRestriction: lossesConditions?.oddsRestriction,
           stakeRestriction: lossesConditions?.stakeRestriction,
@@ -712,4 +722,3 @@ export const buildDefaultRolloverBetRestrictions = () => ({
   },
   requiredBetOutcome: "ANY" as const,
 });
-

@@ -38,9 +38,13 @@ export const buildPromotionQualifyConditionPathsGetter = (
       description: p(`${basePath}.description`),
       otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       timeframe: timeframePaths,
-      contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
+      contributesToRewardValue: p(
+        `${basePath}.conditions.contributesToRewardValue`
+      ),
       deposit: {
-        contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
+        contributesToRewardValue: p(
+          `${basePath}.conditions.contributesToRewardValue`
+        ),
         bonusPercentage: p(`${basePath}.conditions.bonusPercentage`),
         maxBonusAmount: p(`${basePath}.conditions.maxBonusAmount`),
         minAmount: p(`${basePath}.conditions.minAmount`),
@@ -51,7 +55,9 @@ export const buildPromotionQualifyConditionPathsGetter = (
         otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
       bet: {
-        contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
+        contributesToRewardValue: p(
+          `${basePath}.conditions.contributesToRewardValue`
+        ),
         allowRetries: p(`${basePath}.conditions.allowRetries`),
         maxAttempts: p(`${basePath}.conditions.maxAttempts`),
         allowMultipleBets: p(`${basePath}.conditions.allowMultipleBets`),
@@ -62,16 +68,28 @@ export const buildPromotionQualifyConditionPathsGetter = (
         stakeMax: p(`${basePath}.conditions.stakeRestriction.maxStake`),
         oddsMin: p(`${basePath}.conditions.oddsRestriction.minOdds`),
         oddsMax: p(`${basePath}.conditions.oddsRestriction.maxOdds`),
-        multipleMinSelections: p(`${basePath}.conditions.multipleBetCondition.minSelections`),
-        multipleMaxSelections: p(`${basePath}.conditions.multipleBetCondition.maxSelections`),
-        multipleMinOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.minOddsPerSelection`),
-        multipleMaxOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`),
-        multipleSystemType: p(`${basePath}.conditions.multipleBetCondition.systemType`),
+        multipleMinSelections: p(
+          `${basePath}.conditions.multipleBetCondition.minSelections`
+        ),
+        multipleMaxSelections: p(
+          `${basePath}.conditions.multipleBetCondition.maxSelections`
+        ),
+        multipleMinOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.minOddsPerSelection`
+        ),
+        multipleMaxOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`
+        ),
+        multipleSystemType: p(
+          `${basePath}.conditions.multipleBetCondition.systemType`
+        ),
         requiredBetOutcome: p(`${basePath}.conditions.requiredBetOutcome`),
         allowLiveOddsChanges: p(`${basePath}.conditions.allowLiveOddsChanges`),
         onlyFirstBetCounts: p(`${basePath}.conditions.onlyFirstBetCounts`),
         betTypeRestrictions: p(`${basePath}.conditions.betTypeRestrictions`),
-        selectionRestrictions: p(`${basePath}.conditions.selectionRestrictions`),
+        selectionRestrictions: p(
+          `${basePath}.conditions.selectionRestrictions`
+        ),
         otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
       lossesCashback: {
@@ -80,22 +98,36 @@ export const buildPromotionQualifyConditionPathsGetter = (
         maxCashbackAmount: p(`${basePath}.conditions.maxCashbackAmount`),
         calculationMethod: p(`${basePath}.conditions.calculationMethod`),
         calculationPeriod: p(`${basePath}.conditions.calculationPeriod`),
-        returnedBetsCountForCashback: p(`${basePath}.conditions.returnedBetsCountForCashback`),
-        cashoutBetsCountForCashback: p(`${basePath}.conditions.cashoutBetsCountForCashback`),
+        returnedBetsCountForCashback: p(
+          `${basePath}.conditions.returnedBetsCountForCashback`
+        ),
+        cashoutBetsCountForCashback: p(
+          `${basePath}.conditions.cashoutBetsCountForCashback`
+        ),
         countOnlySettledBets: p(`${basePath}.conditions.countOnlySettledBets`),
         oddsMin: p(`${basePath}.conditions.oddsRestriction.minOdds`),
         oddsMax: p(`${basePath}.conditions.oddsRestriction.maxOdds`),
         stakeMin: p(`${basePath}.conditions.stakeRestriction.minStake`),
         stakeMax: p(`${basePath}.conditions.stakeRestriction.maxStake`),
         requiredBetOutcome: p(`${basePath}.conditions.requiredBetOutcome`),
-        multipleMinSelections: p(`${basePath}.conditions.multipleBetCondition.minSelections`),
-        multipleMaxSelections: p(`${basePath}.conditions.multipleBetCondition.maxSelections`),
-        multipleMinOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.minOddsPerSelection`),
-        multipleMaxOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`),
+        multipleMinSelections: p(
+          `${basePath}.conditions.multipleBetCondition.minSelections`
+        ),
+        multipleMaxSelections: p(
+          `${basePath}.conditions.multipleBetCondition.maxSelections`
+        ),
+        multipleMinOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.minOddsPerSelection`
+        ),
+        multipleMaxOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`
+        ),
         allowLiveOddsChanges: p(`${basePath}.conditions.allowLiveOddsChanges`),
         onlyFirstBetCounts: p(`${basePath}.conditions.onlyFirstBetCounts`),
         betTypeRestrictions: p(`${basePath}.conditions.betTypeRestrictions`),
-        selectionRestrictions: p(`${basePath}.conditions.selectionRestrictions`),
+        selectionRestrictions: p(
+          `${basePath}.conditions.selectionRestrictions`
+        ),
         otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
     };
@@ -128,9 +160,13 @@ export const buildRewardQualifyConditionPathsGetter = (
       description: p(`${basePath}.description`),
       otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       timeframe: timeframePaths,
-      contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
+      contributesToRewardValue: p(
+        `${basePath}.conditions.contributesToRewardValue`
+      ),
       deposit: {
-        contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
+        contributesToRewardValue: p(
+          `${basePath}.conditions.contributesToRewardValue`
+        ),
         bonusPercentage: p(`${basePath}.conditions.bonusPercentage`),
         maxBonusAmount: p(`${basePath}.conditions.maxBonusAmount`),
         minAmount: p(`${basePath}.conditions.minAmount`),
@@ -141,7 +177,9 @@ export const buildRewardQualifyConditionPathsGetter = (
         otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
       bet: {
-        contributesToRewardValue: p(`${basePath}.conditions.contributesToRewardValue`),
+        contributesToRewardValue: p(
+          `${basePath}.conditions.contributesToRewardValue`
+        ),
         allowRetries: p(`${basePath}.conditions.allowRetries`),
         maxAttempts: p(`${basePath}.conditions.maxAttempts`),
         allowMultipleBets: p(`${basePath}.conditions.allowMultipleBets`),
@@ -152,16 +190,28 @@ export const buildRewardQualifyConditionPathsGetter = (
         stakeMax: p(`${basePath}.conditions.stakeRestriction.maxStake`),
         oddsMin: p(`${basePath}.conditions.oddsRestriction.minOdds`),
         oddsMax: p(`${basePath}.conditions.oddsRestriction.maxOdds`),
-        multipleMinSelections: p(`${basePath}.conditions.multipleBetCondition.minSelections`),
-        multipleMaxSelections: p(`${basePath}.conditions.multipleBetCondition.maxSelections`),
-        multipleMinOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.minOddsPerSelection`),
-        multipleMaxOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`),
-        multipleSystemType: p(`${basePath}.conditions.multipleBetCondition.systemType`),
+        multipleMinSelections: p(
+          `${basePath}.conditions.multipleBetCondition.minSelections`
+        ),
+        multipleMaxSelections: p(
+          `${basePath}.conditions.multipleBetCondition.maxSelections`
+        ),
+        multipleMinOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.minOddsPerSelection`
+        ),
+        multipleMaxOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`
+        ),
+        multipleSystemType: p(
+          `${basePath}.conditions.multipleBetCondition.systemType`
+        ),
         requiredBetOutcome: p(`${basePath}.conditions.requiredBetOutcome`),
         allowLiveOddsChanges: p(`${basePath}.conditions.allowLiveOddsChanges`),
         onlyFirstBetCounts: p(`${basePath}.conditions.onlyFirstBetCounts`),
         betTypeRestrictions: p(`${basePath}.conditions.betTypeRestrictions`),
-        selectionRestrictions: p(`${basePath}.conditions.selectionRestrictions`),
+        selectionRestrictions: p(
+          `${basePath}.conditions.selectionRestrictions`
+        ),
         otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
       lossesCashback: {
@@ -170,22 +220,36 @@ export const buildRewardQualifyConditionPathsGetter = (
         maxCashbackAmount: p(`${basePath}.conditions.maxCashbackAmount`),
         calculationMethod: p(`${basePath}.conditions.calculationMethod`),
         calculationPeriod: p(`${basePath}.conditions.calculationPeriod`),
-        returnedBetsCountForCashback: p(`${basePath}.conditions.returnedBetsCountForCashback`),
-        cashoutBetsCountForCashback: p(`${basePath}.conditions.cashoutBetsCountForCashback`),
+        returnedBetsCountForCashback: p(
+          `${basePath}.conditions.returnedBetsCountForCashback`
+        ),
+        cashoutBetsCountForCashback: p(
+          `${basePath}.conditions.cashoutBetsCountForCashback`
+        ),
         countOnlySettledBets: p(`${basePath}.conditions.countOnlySettledBets`),
         oddsMin: p(`${basePath}.conditions.oddsRestriction.minOdds`),
         oddsMax: p(`${basePath}.conditions.oddsRestriction.maxOdds`),
         stakeMin: p(`${basePath}.conditions.stakeRestriction.minStake`),
         stakeMax: p(`${basePath}.conditions.stakeRestriction.maxStake`),
         requiredBetOutcome: p(`${basePath}.conditions.requiredBetOutcome`),
-        multipleMinSelections: p(`${basePath}.conditions.multipleBetCondition.minSelections`),
-        multipleMaxSelections: p(`${basePath}.conditions.multipleBetCondition.maxSelections`),
-        multipleMinOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.minOddsPerSelection`),
-        multipleMaxOddsPerSelection: p(`${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`),
+        multipleMinSelections: p(
+          `${basePath}.conditions.multipleBetCondition.minSelections`
+        ),
+        multipleMaxSelections: p(
+          `${basePath}.conditions.multipleBetCondition.maxSelections`
+        ),
+        multipleMinOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.minOddsPerSelection`
+        ),
+        multipleMaxOddsPerSelection: p(
+          `${basePath}.conditions.multipleBetCondition.maxOddsPerSelection`
+        ),
         allowLiveOddsChanges: p(`${basePath}.conditions.allowLiveOddsChanges`),
         onlyFirstBetCounts: p(`${basePath}.conditions.onlyFirstBetCounts`),
         betTypeRestrictions: p(`${basePath}.conditions.betTypeRestrictions`),
-        selectionRestrictions: p(`${basePath}.conditions.selectionRestrictions`),
+        selectionRestrictions: p(
+          `${basePath}.conditions.selectionRestrictions`
+        ),
         otherRestrictions: p(`${basePath}.conditions.otherRestrictions`),
       },
     };
@@ -262,7 +326,9 @@ export const buildQualifyConditionStandalonePaths = (
       maxCashbackAmount: p("conditions.maxCashbackAmount"),
       calculationMethod: p("conditions.calculationMethod"),
       calculationPeriod: p("conditions.calculationPeriod"),
-      returnedBetsCountForCashback: p("conditions.returnedBetsCountForCashback"),
+      returnedBetsCountForCashback: p(
+        "conditions.returnedBetsCountForCashback"
+      ),
       cashoutBetsCountForCashback: p("conditions.cashoutBetsCountForCashback"),
       countOnlySettledBets: p("conditions.countOnlySettledBets"),
       oddsMin: p("conditions.oddsRestriction.minOdds"),
@@ -272,8 +338,12 @@ export const buildQualifyConditionStandalonePaths = (
       requiredBetOutcome: p("conditions.requiredBetOutcome"),
       multipleMinSelections: p("conditions.multipleBetCondition.minSelections"),
       multipleMaxSelections: p("conditions.multipleBetCondition.maxSelections"),
-      multipleMinOddsPerSelection: p("conditions.multipleBetCondition.minOddsPerSelection"),
-      multipleMaxOddsPerSelection: p("conditions.multipleBetCondition.maxOddsPerSelection"),
+      multipleMinOddsPerSelection: p(
+        "conditions.multipleBetCondition.minOddsPerSelection"
+      ),
+      multipleMaxOddsPerSelection: p(
+        "conditions.multipleBetCondition.maxOddsPerSelection"
+      ),
       allowLiveOddsChanges: p("conditions.allowLiveOddsChanges"),
       onlyFirstBetCounts: p("conditions.onlyFirstBetCounts"),
       betTypeRestrictions: p("conditions.betTypeRestrictions"),
@@ -282,5 +352,3 @@ export const buildQualifyConditionStandalonePaths = (
     },
   };
 };
-
-

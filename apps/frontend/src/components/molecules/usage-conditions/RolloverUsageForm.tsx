@@ -25,7 +25,10 @@ import {
   type BetRestrictionsPaths,
 } from "@/components/molecules/BetRestrictionsBlock";
 import { RolloverAnalysisPanel } from "@/components/molecules/RolloverAnalysisPanel";
-import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
+import {
+  TimeframeForm,
+  type TimeframePaths,
+} from "@/components/molecules/TimeframeForm";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { useRolloverProfitabilityCalculation } from "@/hooks/useRolloverProfitabilityCalculation";
@@ -311,8 +314,8 @@ export function RolloverUsageForm<T extends FieldValues>({
       />
 
       {/* Reglas de computo y operativa */}
-      <div className="space-y-4 rounded-md border border-border/40 bg-muted/20 p-4">
-        <h4 className="text-sm font-medium text-muted-foreground">
+      <div className="border-border/40 bg-muted/20 space-y-4 rounded-md border p-4">
+        <h4 className="text-muted-foreground text-sm font-medium">
           Reglas de computo y operativa
         </h4>
 
@@ -412,7 +415,6 @@ export function RolloverUsageForm<T extends FieldValues>({
           />
           <BetLiveOddsPolicySelect<T> path={paths.allowLiveOddsChanges} />
         </FormFieldGrid>
-
       </div>
 
       {/* Parametros numericos del rollover */}
@@ -509,4 +511,3 @@ export function RolloverUsageForm<T extends FieldValues>({
     </div>
   );
 }
-

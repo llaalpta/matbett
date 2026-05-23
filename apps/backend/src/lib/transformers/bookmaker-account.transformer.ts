@@ -1,8 +1,8 @@
-import { 
-  type BookmakerAccountEntity, 
-  type BookmakerAccount, 
+import {
+  type BookmakerAccountEntity,
+  type BookmakerAccount,
   BookmakerAccountTypeSchema,
-  BookmakerSchema 
+  BookmakerSchema,
 } from '@matbett/shared';
 import type { BookmakerAccount as PrismaBookmakerAccount, Prisma } from '@prisma/client';
 import { createId } from '@paralleldrive/cuid2';
@@ -33,7 +33,10 @@ export const toBookmakerAccountEntity = (data: PrismaBookmakerAccount): Bookmake
  * Transforma una entrada de creación de dominio a un input de creación de Prisma.
  * Genera el ID en el lado de la aplicación.
  */
-export const toBookmakerAccountCreateInput = (data: BookmakerAccount, userId: string): Prisma.BookmakerAccountCreateInput => {
+export const toBookmakerAccountCreateInput = (
+  data: BookmakerAccount,
+  userId: string
+): Prisma.BookmakerAccountCreateInput => {
   return {
     id: createId(),
     user: { connect: { id: userId } },
@@ -49,7 +52,9 @@ export const toBookmakerAccountCreateInput = (data: BookmakerAccount, userId: st
 /**
  * Transforma una entrada de actualización de dominio a un input de actualización de Prisma.
  */
-export const toBookmakerAccountUpdateInput = (data: Partial<BookmakerAccount>): Prisma.BookmakerAccountUpdateInput => {
+export const toBookmakerAccountUpdateInput = (
+  data: Partial<BookmakerAccount>
+): Prisma.BookmakerAccountUpdateInput => {
   return {
     ...data,
   };

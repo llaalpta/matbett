@@ -12,8 +12,14 @@ type PromotionEntities = Extract<
   AnchorCatalogByType,
   { entityType: "PROMOTION" }
 >["entities"];
-type PhaseEntities = Extract<AnchorCatalogByType, { entityType: "PHASE" }>["entities"];
-type RewardEntities = Extract<AnchorCatalogByType, { entityType: "REWARD" }>["entities"];
+type PhaseEntities = Extract<
+  AnchorCatalogByType,
+  { entityType: "PHASE" }
+>["entities"];
+type RewardEntities = Extract<
+  AnchorCatalogByType,
+  { entityType: "REWARD" }
+>["entities"];
 type QualifyEntities = Extract<
   AnchorCatalogByType,
   { entityType: "QUALIFY_CONDITION" }
@@ -25,7 +31,9 @@ export const buildAnchorRefKey = (
   entityRef: string
 ): string => `${entityType}:${entityRefType}:${entityRef}`;
 
-const mergeEntities = <T extends { entityRefType: AnchorRefType; entityRef: string }>(
+const mergeEntities = <
+  T extends { entityRefType: AnchorRefType; entityRef: string },
+>(
   serverEntities: T[],
   draftEntities: T[],
   removedRefs: Set<string>,
@@ -34,14 +42,22 @@ const mergeEntities = <T extends { entityRefType: AnchorRefType; entityRef: stri
   const merged = new Map<string, T>();
 
   for (const entity of serverEntities) {
-    const key = buildAnchorRefKey(entityType, entity.entityRefType, entity.entityRef);
+    const key = buildAnchorRefKey(
+      entityType,
+      entity.entityRefType,
+      entity.entityRef
+    );
     if (!removedRefs.has(key)) {
       merged.set(key, entity);
     }
   }
 
   for (const entity of draftEntities) {
-    const key = buildAnchorRefKey(entityType, entity.entityRefType, entity.entityRef);
+    const key = buildAnchorRefKey(
+      entityType,
+      entity.entityRefType,
+      entity.entityRef
+    );
     if (!removedRefs.has(key) && !merged.has(key)) {
       merged.set(key, entity);
     }
@@ -92,7 +108,9 @@ export const mergeAnchorCatalogs = ({
 
   const serverPromotion =
     serverCatalog?.find(
-      (group): group is Extract<AnchorCatalogByType, { entityType: "PROMOTION" }> =>
+      (
+        group
+      ): group is Extract<AnchorCatalogByType, { entityType: "PROMOTION" }> =>
         group.entityType === "PROMOTION"
     )?.entities ?? [];
   const serverPhase =
@@ -102,18 +120,26 @@ export const mergeAnchorCatalogs = ({
     )?.entities ?? [];
   const serverReward =
     serverCatalog?.find(
-      (group): group is Extract<AnchorCatalogByType, { entityType: "REWARD" }> =>
+      (
+        group
+      ): group is Extract<AnchorCatalogByType, { entityType: "REWARD" }> =>
         group.entityType === "REWARD"
     )?.entities ?? [];
   const serverQualify =
     serverCatalog?.find(
-      (group): group is Extract<AnchorCatalogByType, { entityType: "QUALIFY_CONDITION" }> =>
-        group.entityType === "QUALIFY_CONDITION"
+      (
+        group
+      ): group is Extract<
+        AnchorCatalogByType,
+        { entityType: "QUALIFY_CONDITION" }
+      > => group.entityType === "QUALIFY_CONDITION"
     )?.entities ?? [];
 
   const draftPromotion =
     draftCatalog?.find(
-      (group): group is Extract<AnchorCatalogByType, { entityType: "PROMOTION" }> =>
+      (
+        group
+      ): group is Extract<AnchorCatalogByType, { entityType: "PROMOTION" }> =>
         group.entityType === "PROMOTION"
     )?.entities ?? [];
   const draftPhase =
@@ -123,13 +149,19 @@ export const mergeAnchorCatalogs = ({
     )?.entities ?? [];
   const draftReward =
     draftCatalog?.find(
-      (group): group is Extract<AnchorCatalogByType, { entityType: "REWARD" }> =>
+      (
+        group
+      ): group is Extract<AnchorCatalogByType, { entityType: "REWARD" }> =>
         group.entityType === "REWARD"
     )?.entities ?? [];
   const draftQualify =
     draftCatalog?.find(
-      (group): group is Extract<AnchorCatalogByType, { entityType: "QUALIFY_CONDITION" }> =>
-        group.entityType === "QUALIFY_CONDITION"
+      (
+        group
+      ): group is Extract<
+        AnchorCatalogByType,
+        { entityType: "QUALIFY_CONDITION" }
+      > => group.entityType === "QUALIFY_CONDITION"
     )?.entities ?? [];
 
   const mergedPromotion = mergeEntities<PromotionEntities[number]>(

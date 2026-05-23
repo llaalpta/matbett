@@ -86,7 +86,10 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
     <div className={shellClassName}>
       {/* MODO ABSOLUTO - Sin selector de modo (hideModeSelector=true) */}
       {hideModeSelector && (
-        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={gridDensity}
+          align={isCompact ? "end" : "start"}
+        >
           <DateTimeField<T>
             name={paths.start}
             label="Fecha de inicio"
@@ -106,7 +109,10 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
 
       {/* MODO ABSOLUTO - Con selector de modo */}
       {!hideModeSelector && (isAbsolute || forceAbsolute) && (
-        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={gridDensity}
+          align={isCompact ? "end" : "start"}
+        >
           <SelectField<T>
             name={paths.mode}
             label={title}
@@ -138,7 +144,10 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
       {isRelative && !forceAbsolute && !hideModeSelector && (
         <div className={isCompact ? "space-y-2" : "space-y-4"}>
           {/* Fila 1: Configuracion de Anchor */}
-          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+          <FormFieldGrid
+            density={gridDensity}
+            align={isCompact ? "end" : "start"}
+          >
             <SelectField<T>
               name={paths.mode}
               label={title}
@@ -172,7 +181,10 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
           </FormFieldGrid>
 
           {/* Fila 2: Configuracion de Evento y Duracion */}
-          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+          <FormFieldGrid
+            density={gridDensity}
+            align={isCompact ? "end" : "start"}
+          >
             <SelectField<T>
               name={paths.anchorEvent}
               label="Evento"
@@ -200,7 +212,7 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
               <label
                 className={
                   isCompact
-                    ? "text-muted-foreground mb-1 block text-[11px] font-medium leading-none"
+                    ? "text-muted-foreground mb-1 block text-[11px] leading-none font-medium"
                     : "mb-1 block text-sm font-medium text-gray-700"
                 }
               >
@@ -209,7 +221,7 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
               <div
                 className={
                   isCompact
-                    ? "bg-muted/30 flex min-h-8 w-full items-center rounded-md border px-2 py-1.5 text-xs text-muted-foreground"
+                    ? "bg-muted/30 text-muted-foreground flex min-h-8 w-full items-center rounded-md border px-2 py-1.5 text-xs"
                     : "flex min-h-10 w-full items-center rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-700"
                 }
               >
@@ -233,7 +245,11 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
           {/* Info Adicional */}
           {calculatedAnchorDate && (
             <div className="rounded-md border border-blue-200 bg-blue-50 p-3">
-              <p className={isCompact ? "text-xs text-blue-700" : "text-sm text-blue-700"}>
+              <p
+                className={
+                  isCompact ? "text-xs text-blue-700" : "text-sm text-blue-700"
+                }
+              >
                 <strong>Fecha de referencia:</strong>{" "}
                 {calculatedAnchorDate.toLocaleDateString("es-ES", {
                   year: "numeric",
@@ -258,7 +274,10 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
 
       {/* MODO PROMOCION */}
       {isPromotion && !forceAbsolute && !hideModeSelector && (
-        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={gridDensity}
+          align={isCompact ? "end" : "start"}
+        >
           <SelectField<T>
             name={paths.mode}
             label={title}

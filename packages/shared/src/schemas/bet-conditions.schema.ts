@@ -6,9 +6,9 @@
  * incluye directamente los campos que necesita.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { RequiredBetOutcomeSchema } from './enums';
+import { RequiredBetOutcomeSchema } from "./enums";
 
 // =============================================
 // COMPONENTES ATÓMICOS
@@ -18,7 +18,10 @@ import { RequiredBetOutcomeSchema } from './enums';
  * Restricción de cuotas (mínima/máxima)
  */
 export const OddsRestrictionSchema = z.object({
-  minOdds: z.number().min(1.01, 'La cuota mínima debe ser mayor a 1.01').optional(),
+  minOdds: z
+    .number()
+    .min(1.01, "La cuota mínima debe ser mayor a 1.01")
+    .optional(),
   maxOdds: z.number().optional(),
 });
 
@@ -26,8 +29,16 @@ export const OddsRestrictionSchema = z.object({
  * Restricción de stake (mínimo/máximo)
  */
 export const StakeRestrictionSchema = z.object({
-  minStake: z.number().int('El stake mínimo debe ser un número entero').min(0).optional(),
-  maxStake: z.number().int('El stake máximo debe ser un número entero').min(0).optional(),
+  minStake: z
+    .number()
+    .int("El stake mínimo debe ser un número entero")
+    .min(0)
+    .optional(),
+  maxStake: z
+    .number()
+    .int("El stake máximo debe ser un número entero")
+    .min(0)
+    .optional(),
 });
 
 /**

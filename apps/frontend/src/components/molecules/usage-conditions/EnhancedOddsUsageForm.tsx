@@ -20,7 +20,10 @@ import {
   BetTextRestrictionsFields,
   type BetRestrictionsPaths,
 } from "@/components/molecules/BetRestrictionsBlock";
-import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
+import {
+  TimeframeForm,
+  type TimeframePaths,
+} from "@/components/molecules/TimeframeForm";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { toFiniteNumber } from "@/utils/numberHelpers";
 
@@ -209,4 +212,3 @@ export function EnhancedOddsUsageForm<T extends FieldValues>({
     </div>
   );
 }
-

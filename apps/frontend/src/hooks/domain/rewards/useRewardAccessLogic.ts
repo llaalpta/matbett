@@ -15,12 +15,16 @@ type RewardAccessLogicParams = {
   rewardStatus?: RewardServerModel["status"] | string;
   claimMethod?: RewardServerModel["claimMethod"] | string;
   qualifyConditionStatuses?: Array<
-    RewardServerModel["qualifyConditions"][number]["status"] | string | undefined
+    | RewardServerModel["qualifyConditions"][number]["status"]
+    | string
+    | undefined
   >;
   promotion?: PromotionServerModel | null;
   phaseId?: string;
   promotionStatus?: NonNullable<PromotionServerModel>["status"] | string;
-  phaseStatus?: NonNullable<PromotionServerModel>["phases"][number]["status"] | string;
+  phaseStatus?:
+    | NonNullable<PromotionServerModel>["phases"][number]["status"]
+    | string;
   usageTimeframe?: unknown;
   promotionTimeframe?: unknown;
   anchorOccurrences?: AnchorOccurrences;
@@ -66,10 +70,12 @@ export function useRewardAccessLogic({
 
     const parsedUsageTimeframe = TimeframeSchema.safeParse(usageTimeframe);
     const parsedPromotionTimeframe = TimeframeSchema.safeParse(
-      promotionTimeframe ?? promotion?.timeframe,
+      promotionTimeframe ?? promotion?.timeframe
     );
     const usageTimeframeState = evaluateTimeframeState({
-      timeframe: parsedUsageTimeframe.success ? parsedUsageTimeframe.data : null,
+      timeframe: parsedUsageTimeframe.success
+        ? parsedUsageTimeframe.data
+        : null,
       promotionTimeframe: parsedPromotionTimeframe.success
         ? parsedPromotionTimeframe.data
         : null,
@@ -86,8 +92,12 @@ export function useRewardAccessLogic({
       qualifyConditionStatuses,
       usageTimeframeState,
     });
-    const structureLockedReason = joinReasonMessages(lifecycle.structureReasons);
-    const betEntryDisabledReason = joinReasonMessages(lifecycle.betEntry.reasons);
+    const structureLockedReason = joinReasonMessages(
+      lifecycle.structureReasons
+    );
+    const betEntryDisabledReason = joinReasonMessages(
+      lifecycle.betEntry.reasons
+    );
 
     return {
       supportsBetUsage: lifecycle.supportsBetUsage,

@@ -120,7 +120,9 @@ export function getBetOperationRoleDescription({
   return "Apuesta registrada";
 }
 
-export function getBetOperationBetSummary(args: BetOperationRoleDescriptionArgs) {
+export function getBetOperationBetSummary(
+  args: BetOperationRoleDescriptionArgs
+) {
   const shouldUseRoleLabel = !!args.strategy && args.strategy.kind !== "NONE";
 
   return {
@@ -144,14 +146,18 @@ export function getBetEventSummary(bet: BetListItem) {
     return "Sin evento";
   }
 
-  return [firstEvent.eventName, firstEvent.marketName].filter(Boolean).join(" · ");
+  return [firstEvent.eventName, firstEvent.marketName]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function getBetPromotionRoleLabel(role: BetPromotionContext["role"]) {
   return role === "QUALIFICATION" ? "Calificación" : "Uso";
 }
 
-export function getBetPromotionSummary(context: BetPromotionContext | null | undefined) {
+export function getBetPromotionSummary(
+  context: BetPromotionContext | null | undefined
+) {
   if (!context) {
     return {
       primary: "Sin promoción",
@@ -169,7 +175,9 @@ export function getBetPromotionSummary(context: BetPromotionContext | null | und
     primary: [
       context.promotionName,
       compactPhaseLabel ?? null,
-      context.rewardType ? getLabel(rewardTypeOptions, context.rewardType) : "Recompensa",
+      context.rewardType
+        ? getLabel(rewardTypeOptions, context.rewardType)
+        : "Recompensa",
       getBetPromotionRoleLabel(context.role),
     ]
       .filter(Boolean)
@@ -184,5 +192,5 @@ export function getBetBalanceTone(balance: number | null | undefined) {
     return "neutral" as const;
   }
 
-  return balance > 0 ? "positive" as const : "negative" as const;
+  return balance > 0 ? ("positive" as const) : ("negative" as const);
 }

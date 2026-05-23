@@ -18,7 +18,8 @@ export const roundToDecimals = (value: number, fractionDigits = 2): number => {
   return Math.round(value * multiplier) / multiplier;
 };
 
-export const roundToCents = (value: number): number => roundToDecimals(value, 2);
+export const roundToCents = (value: number): number =>
+  roundToDecimals(value, 2);
 
 export const isPositiveNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;

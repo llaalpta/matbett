@@ -12,8 +12,13 @@ import {
   type BetStatus,
   type StrategyKind,
 } from "@matbett/shared";
-import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-table";
-import { Eye, Pencil, Plus, ReceiptText, Rows3, Trash2 } from "lucide-react";
+import type {
+  ColumnDef,
+  PaginationState,
+  Row,
+  SortingState,
+} from "@tanstack/react-table";
+import { Plus, ReceiptText, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -33,18 +38,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
 import { useBetBatches, useDeleteBetBatch } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
-import { cn } from "@/lib/utils";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
   formatDateTime,
   formatFixedPercentage,
   formatSignedCurrencyAmount,
 } from "@/utils/formatters";
+
+import { BetMetricValue } from "./BetMetricValue";
+import { BetOperationActions } from "./BetOperationActions";
 
 type BatchFilters = {
   status: BetStatus | "ALL";
@@ -59,12 +69,17 @@ const defaultFilters: BatchFilters = {
 };
 
 function isBetStatusFilter(value: string): value is BatchFilters["status"] {
-  return value === "ALL" || betStatusOptions.some((option) => option.value === value);
+  return (
+    value === "ALL" || betStatusOptions.some((option) => option.value === value)
+  );
 }
 
-function isStrategyKindFilter(value: string): value is BatchFilters["strategyKind"] {
+function isStrategyKindFilter(
+  value: string
+): value is BatchFilters["strategyKind"] {
   return (
-    value === "ALL" || strategyKindOptions.some((option) => option.value === value)
+    value === "ALL" ||
+    strategyKindOptions.some((option) => option.value === value)
   );
 }
 
@@ -76,7 +91,9 @@ function getStrategySummary(batch: BetBatchSummary) {
   if (batch.strategy.kind === "NONE") {
     return {
       primary: getLabel(betLineModeOptions, batch.operation.lineMode),
-      secondary: scenarioLabel?.primary ?? getLabel(strategyKindOptions, batch.strategy.kind),
+      secondary:
+        scenarioLabel?.primary ??
+        getLabel(strategyKindOptions, batch.strategy.kind),
     };
   }
 
@@ -111,27 +128,103 @@ function getUniqueStatuses(statuses: readonly string[]) {
   return [...new Set(statuses)];
 }
 
-function BatchValue({
-  value,
-  tone = "neutral",
-  className,
+function BetBatchMobileRow({
+  row,
+  bookmakerAccountLabelById,
+  deleteDisabled,
+  onDelete,
 }: {
-  value: string;
-  tone?: "positive" | "negative" | "neutral";
-  className?: string;
+  row: Row<BetBatchSummary>;
+  bookmakerAccountLabelById: Map<string, string>;
+  deleteDisabled: boolean;
+  onDelete: () => void;
 }) {
+  const batch = row.original;
+  const strategy = getStrategySummary(batch);
+
   return (
-    <div
-      className={cn(
-        compactTableCellClassName("money"),
-        tone === "positive" && "text-emerald-600 dark:text-emerald-400",
-        tone === "negative" && "text-red-600 dark:text-red-400",
-        tone === "neutral" && "text-foreground",
-        className
-      )}
-    >
-      {value}
-    </div>
+    <article className="border-border/70 bg-background rounded-md border p-2 text-xs">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate font-medium" title={strategy.primary}>
+            {strategy.primary}
+          </div>
+          <div
+            className="text-muted-foreground mt-0.5 truncate text-[11px]"
+            title={strategy.secondary}
+          >
+            {strategy.secondary}
+          </div>
+        </div>
+        <div className="shrink-0">
+          <BetOperationActions
+            batchId={batch.id}
+            deleteDisabled={deleteDisabled}
+            onDelete={onDelete}
+          />
+        </div>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {getUniqueStatuses(batch.statuses).map((status) => (
+          <StatusBadge
+            key={`${batch.id}-${status}`}
+            status={status}
+            label={getLabel(betStatusOptions, status)}
+          />
+        ))}
+        <span className="text-muted-foreground text-[11px]">
+          {formatDateTime(batch.createdAt)}
+        </span>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
+        <div>
+          <div className="text-muted-foreground">Apuestas</div>
+          <BetMetricValue
+            value={String(batch.legsCount)}
+            className="min-w-0 text-left"
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Beneficio</div>
+          <BetMetricValue
+            value={formatSignedCurrencyAmount(batch.profit)}
+            className="min-w-0 text-left"
+            tone={
+              batch.profit > 0
+                ? "positive"
+                : batch.profit < 0
+                  ? "negative"
+                  : "neutral"
+            }
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Riesgo</div>
+          <BetMetricValue
+            value={formatSignedCurrencyAmount(batch.risk)}
+            className="min-w-0 text-left"
+            tone={
+              batch.risk < 0
+                ? "negative"
+                : batch.risk > 0
+                  ? "positive"
+                  : "neutral"
+            }
+          />
+        </div>
+        <div>
+          <div className="text-muted-foreground">Cuentas</div>
+          <div
+            className="truncate"
+            title={getBatchAccountSummary(batch, bookmakerAccountLabelById)}
+          >
+            {getBatchAccountSummary(batch, bookmakerAccountLabelById)}
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -144,9 +237,8 @@ export default function BetBatchListPageContent() {
     pageSize: 20,
   });
   const [filters, setFilters] = useState<BatchFilters>(defaultFilters);
-  const [batchPendingDelete, setBatchPendingDelete] = useState<BetBatchSummary | null>(
-    null
-  );
+  const [batchPendingDelete, setBatchPendingDelete] =
+    useState<BetBatchSummary | null>(null);
 
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
@@ -164,7 +256,8 @@ export default function BetBatchListPageContent() {
         : filters.bookmakerAccountId,
   };
 
-  const { data, isLoading, error, isFetching, refetch } = useBetBatches(queryInput);
+  const { data, isLoading, error, isFetching, refetch } =
+    useBetBatches(queryInput);
   const deleteBatch = useDeleteBetBatch();
   const { data: bookmakerAccountsData } = useBookmakerAccounts({
     pageIndex: 0,
@@ -192,8 +285,9 @@ export default function BetBatchListPageContent() {
         accessorKey: "createdAt",
         header: "Registrado",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date", { minWidth: 132 }) },
         cell: ({ row }) => (
-          <div className="min-w-[140px]">
+          <div>
             <div className="font-medium tabular-nums">
               {formatDateTime(row.original.createdAt)}
             </div>
@@ -206,13 +300,19 @@ export default function BetBatchListPageContent() {
       {
         id: "strategy",
         header: "Estrategia",
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 180 }) },
         cell: ({ row }) => {
           const strategy = getStrategySummary(row.original);
 
           return (
-            <div className="min-w-[180px]">
-              <div className="font-medium">{strategy.primary}</div>
-              <div className="text-muted-foreground mt-1 text-xs">
+            <div>
+              <div className="truncate font-medium" title={strategy.primary}>
+                {strategy.primary}
+              </div>
+              <div
+                className="text-muted-foreground mt-1 truncate text-xs"
+                title={strategy.secondary}
+              >
                 {strategy.secondary}
               </div>
             </div>
@@ -222,17 +322,36 @@ export default function BetBatchListPageContent() {
       {
         id: "accounts",
         header: "Cuentas",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 170 }) },
         cell: ({ row }) => (
-          <div className="min-w-[200px] text-sm">
+          <div
+            className="truncate text-sm"
+            title={getBatchAccountSummary(
+              row.original,
+              bookmakerAccountLabelById
+            )}
+          >
             {getBatchAccountSummary(row.original, bookmakerAccountLabelById)}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "legsCount",
+        header: "Apuestas",
+        enableSorting: false,
+        meta: { table: dataTableColumnMeta("count") },
+        cell: ({ row }) => (
+          <div className="text-right font-medium tabular-nums">
+            {row.original.legsCount}
           </div>
         ),
       },
       {
         id: "statuses",
         header: "Estados",
+        meta: { table: dataTableColumnMeta("status", { minWidth: 150 }) },
         cell: ({ row }) => (
-          <div className="flex min-w-[170px] flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1">
             {getUniqueStatuses(row.original.statuses).map((status) => (
               <StatusBadge
                 key={`${row.original.id}-${status}`}
@@ -244,34 +363,38 @@ export default function BetBatchListPageContent() {
         ),
       },
       {
-        accessorKey: "legsCount",
-        header: "Apuestas",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <div className="text-right font-medium tabular-nums">
-            {row.original.legsCount}
-          </div>
-        ),
-      },
-      {
         accessorKey: "profit",
-        header: "Profit",
+        header: "Beneficio",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <BatchValue
+          <BetMetricValue
             value={formatSignedCurrencyAmount(row.original.profit)}
-            tone={row.original.profit > 0 ? "positive" : row.original.profit < 0 ? "negative" : "neutral"}
+            tone={
+              row.original.profit > 0
+                ? "positive"
+                : row.original.profit < 0
+                  ? "negative"
+                  : "neutral"
+            }
           />
         ),
       },
       {
         accessorKey: "risk",
-        header: "Risk",
+        header: "Riesgo",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <BatchValue
+          <BetMetricValue
             value={formatSignedCurrencyAmount(row.original.risk)}
-            tone={row.original.risk < 0 ? "negative" : row.original.risk > 0 ? "positive" : "neutral"}
+            tone={
+              row.original.risk < 0
+                ? "negative"
+                : row.original.risk > 0
+                  ? "positive"
+                  : "neutral"
+            }
           />
         ),
       },
@@ -279,8 +402,9 @@ export default function BetBatchListPageContent() {
         accessorKey: "yield",
         header: "Yield",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("percent") },
         cell: ({ row }) => (
-          <BatchValue
+          <BetMetricValue
             value={formatFixedPercentage(row.original.yield)}
             className={compactTableCellClassName("percent")}
           />
@@ -289,45 +413,16 @@ export default function BetBatchListPageContent() {
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions") },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-1">
-            <Link href={`/bets/batches/${row.original.id}`}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                title="Ver operación"
-                aria-label="Ver operación"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href={`/bets/${row.original.id}`}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 w-8 p-0"
-                title="Editar operación"
-                aria-label="Editar operación"
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-              title="Eliminar operación"
-              aria-label="Eliminar operación"
-              onClick={() => {
-                clearApiError();
-                setBatchPendingDelete(row.original);
-              }}
-              disabled={deleteBatch.isPending}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
+          <BetOperationActions
+            batchId={row.original.id}
+            deleteDisabled={deleteBatch.isPending}
+            onDelete={() => {
+              clearApiError();
+              setBatchPendingDelete(row.original);
+            }}
+          />
         ),
       },
     ],
@@ -428,7 +523,9 @@ export default function BetBatchListPageContent() {
         meta={
           <>
             <span>{meta?.rowCount ?? 0} operaciones</span>
-            <span>{isFetching ? "Actualizando datos..." : "Datos sincronizados"}</span>
+            <span>
+              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
+            </span>
           </>
         }
       />
@@ -449,11 +546,22 @@ export default function BetBatchListPageContent() {
         rowCount={meta?.rowCount}
         pageCount={meta?.pageCount}
         isLoading={isLoading}
+        renderMobileRow={(row) => (
+          <BetBatchMobileRow
+            row={row}
+            bookmakerAccountLabelById={bookmakerAccountLabelById}
+            deleteDisabled={deleteBatch.isPending}
+            onDelete={() => {
+              clearApiError();
+              setBatchPendingDelete(row.original);
+            }}
+          />
+        )}
         toolbar={
           <FilterBar>
             <div className="grid flex-1 gap-3 md:grid-cols-3 xl:grid-cols-4">
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Estado
                 </div>
                 <Select
@@ -461,7 +569,10 @@ export default function BetBatchListPageContent() {
                   value={filters.status}
                   onValueChange={handleStatusFilterChange}
                 >
-                  <SelectTrigger className="w-full" aria-label="Filtrar por estado">
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Filtrar por estado"
+                  >
                     <SelectValue placeholder="Todos los estados" />
                   </SelectTrigger>
                   <SelectContent>
@@ -476,7 +587,7 @@ export default function BetBatchListPageContent() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Cobertura
                 </div>
                 <Select
@@ -502,7 +613,7 @@ export default function BetBatchListPageContent() {
               </div>
 
               <div className="space-y-1 md:col-span-2 xl:col-span-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Cuenta
                 </div>
                 <Select
@@ -536,7 +647,10 @@ export default function BetBatchListPageContent() {
                 onClick={() => {
                   setFilters(defaultFilters);
                   setSorting([{ id: "createdAt", desc: true }]);
-                  setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+                  setPagination({
+                    pageIndex: 0,
+                    pageSize: pagination.pageSize,
+                  });
                 }}
               >
                 Limpiar filtros

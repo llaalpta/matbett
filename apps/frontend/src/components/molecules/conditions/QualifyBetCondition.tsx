@@ -158,7 +158,10 @@ export function QualifyBetCondition<T extends FieldValues>({
       </FormFieldGrid>
 
       {!contributesToRewardValue ? (
-        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={gridDensity}
+          align={isCompact ? "end" : "start"}
+        >
           <InputField<T>
             control={control}
             name={paths.targetStake}
@@ -174,7 +177,10 @@ export function QualifyBetCondition<T extends FieldValues>({
         </FormFieldGrid>
       ) : (
         <div className={isCompact ? "space-y-2" : "space-y-4"}>
-          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+          <FormFieldGrid
+            density={gridDensity}
+            align={isCompact ? "end" : "start"}
+          >
             <InputField<T>
               control={control}
               name={paths.returnPercentage}
@@ -223,7 +229,10 @@ export function QualifyBetCondition<T extends FieldValues>({
       )}
 
       <div className={isCompact ? "space-y-3" : "space-y-4"}>
-        <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+        <FormFieldGrid
+          density={gridDensity}
+          align={isCompact ? "end" : "start"}
+        >
           <InputField<T>
             control={control}
             name={paths.maxAttempts}
@@ -261,7 +270,10 @@ export function QualifyBetCondition<T extends FieldValues>({
         />
 
         {allowMultipleBets ? (
-          <FormFieldGrid density={gridDensity} align={isCompact ? "end" : "start"}>
+          <FormFieldGrid
+            density={gridDensity}
+            align={isCompact ? "end" : "start"}
+          >
             <InputField<T>
               control={control}
               name={paths.multipleMinSelections}

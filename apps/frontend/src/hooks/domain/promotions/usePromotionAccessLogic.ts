@@ -38,12 +38,14 @@ export function usePromotionAccessLogic({
         rewards: phase.rewards?.map((reward) => ({
           rewardStatus: reward.status,
           qualifyConditionStatuses: reward.qualifyConditions?.map(
-            (condition) => condition.status,
+            (condition) => condition.status
           ),
         })),
       })),
     });
-    const structureLockedReason = joinReasonMessages(lifecycle.structureReasons);
+    const structureLockedReason = joinReasonMessages(
+      lifecycle.structureReasons
+    );
 
     return {
       isStructureEditable: lifecycle.canEditStructure,

@@ -33,7 +33,7 @@ const formatLifecycleReasons = (reasons: Array<{ message: string }>) =>
 
 const getDisabledStatusReasons = <TStatus extends string>(
   options: Array<{ value: TStatus; enabled: boolean; reasons: Array<{ message: string }> }>,
-  status: TStatus | undefined,
+  status: TStatus | undefined
 ) => {
   if (!status) {
     return [];
@@ -47,7 +47,7 @@ function compareNullableDates(
   left: Date | null | undefined,
   right: Date | null | undefined,
   direction: 'asc' | 'desc',
-  options: { nullsLast?: boolean } = {},
+  options: { nullsLast?: boolean } = {}
 ) {
   if (!left && !right) {
     return 0;
@@ -71,9 +71,7 @@ function compareNullableDates(
     return -1;
   }
 
-  return direction === 'asc'
-    ? left.getTime() - right.getTime()
-    : right.getTime() - left.getTime();
+  return direction === 'asc' ? left.getTime() - right.getTime() : right.getTime() - left.getTime();
 }
 
 /**
@@ -115,14 +113,12 @@ export class PromotionService implements IPromotionService {
         phaseStatus: phase.status,
         rewards: phase.rewards.map((reward) => ({
           rewardStatus: reward.status,
-          qualifyConditionStatuses: reward.qualifyConditions.map(
-            (condition) => condition.status,
-          ),
+          qualifyConditionStatuses: reward.qualifyConditions.map((condition) => condition.status),
         })),
       });
       const phaseStatusDisabledReasons = getDisabledStatusReasons(
         phaseLifecycle.statusOptions,
-        phase.status,
+        phase.status
       );
 
       if (phaseStatusDisabledReasons.length > 0) {
@@ -137,15 +133,13 @@ export class PromotionService implements IPromotionService {
         phaseStatus: phase.status,
         rewards: phase.rewards.map((reward) => ({
           rewardStatus: reward.status,
-          qualifyConditionStatuses: reward.qualifyConditions.map(
-            (condition) => condition.status,
-          ),
+          qualifyConditionStatuses: reward.qualifyConditions.map((condition) => condition.status),
         })),
       })),
     });
     const promotionStatusDisabledReasons = getDisabledStatusReasons(
       promotionLifecycle.statusOptions,
-      input.status,
+      input.status
     );
 
     if (promotionStatusDisabledReasons.length > 0) {
@@ -200,11 +194,7 @@ export class PromotionService implements IPromotionService {
         existing.userId,
         validated.bookmakerAccountId
       );
-      const updateInput = toPromotionUpdateInput(
-        validated,
-        existing.id,
-        bookmakerAccount
-      );
+      const updateInput = toPromotionUpdateInput(validated, existing.id, bookmakerAccount);
       const updated = await this.repository.update(id, updateInput, tx);
 
       return toPromotionEntity(updated);
@@ -215,13 +205,9 @@ export class PromotionService implements IPromotionService {
     existing: PromotionWithRelations,
     incoming: Promotion
   ): void {
-    const incomingPhaseIds = new Set(
-      incoming.phases.map((phase) => phase.id).filter(Boolean)
-    );
+    const incomingPhaseIds = new Set(incoming.phases.map((phase) => phase.id).filter(Boolean));
 
-    const removedPhases = existing.phases.filter(
-      (phase) => !incomingPhaseIds.has(phase.id)
-    );
+    const removedPhases = existing.phases.filter((phase) => !incomingPhaseIds.has(phase.id));
 
     for (const phase of removedPhases) {
       if (phase.rewards.length > 0) {
@@ -242,13 +228,18 @@ export class PromotionService implements IPromotionService {
    * @param input - Parameters for pagination, filters, and sorting.
    * @returns A paginated response of promotion entities.
    */
-  async list(userId: string, input: PromotionListInput): Promise<PaginatedResponse<PromotionEntity>> {
+  async list(
+    userId: string,
+    input: PromotionListInput
+  ): Promise<PaginatedResponse<PromotionEntity>> {
     const { pageIndex, pageSize, status, bookmakerAccountId, sorting, globalFilter } = input;
 
     const where: Prisma.PromotionWhereInput = { userId };
     if (status) {
       const parsedStatus = PromotionStatusSchema.safeParse(status);
-      if (parsedStatus.success) {where.status = parsedStatus.data;}
+      if (parsedStatus.success) {
+        where.status = parsedStatus.data;
+      }
     }
     if (bookmakerAccountId) {
       where.bookmakerAccountId = bookmakerAccountId;
@@ -273,8 +264,7 @@ export class PromotionService implements IPromotionService {
 
     const sortId = sorting?.[0]?.id;
     const sortDirection = sorting?.[0]?.desc ? 'desc' : 'asc';
-    const requiresCustomTemporalSort =
-      sortId === 'timeframeStart' || sortId === 'timeframeEnd';
+    const requiresCustomTemporalSort = sortId === 'timeframeStart' || sortId === 'timeframeEnd';
 
     let orderBy: Prisma.PromotionOrderByWithRelationInput = { createdAt: 'desc' };
     if (sorting && sorting.length > 0 && sorting[0]) {
@@ -285,56 +275,52 @@ export class PromotionService implements IPromotionService {
       }
     }
 
-    const [promotions, total, betSummaries, depositSummaries, rewardSummaries] = await prisma.$transaction(async (tx) => {
-      const promoPromise = this.repository.findMany(
-        requiresCustomTemporalSort
-          ? { where }
-          : { where, orderBy, skip: pageIndex * pageSize, take: pageSize },
-        tx,
-      );
-      const totalPromise = this.repository.count({ where }, tx);
-      const promotionsResult = await promoPromise;
-      const promotionIds = promotionsResult.map((promotion) => promotion.id);
-      const betSummariesPromise = this.repository.getBetOperationalSummaries(
-        promotionIds,
-        tx,
-      );
-      const depositSummariesPromise = this.repository.getDepositCountsByPromotionIds(
-        promotionIds,
-        tx,
-      );
-      const rewardSummariesPromise = this.repository.getRewardOperationalSummariesByPromotionIds(
-        promotionIds,
-        tx,
-      );
+    const [promotions, total, betSummaries, depositSummaries, rewardSummaries] =
+      await prisma.$transaction(async (tx) => {
+        const promoPromise = this.repository.findMany(
+          requiresCustomTemporalSort
+            ? { where }
+            : { where, orderBy, skip: pageIndex * pageSize, take: pageSize },
+          tx
+        );
+        const totalPromise = this.repository.count({ where }, tx);
+        const promotionsResult = await promoPromise;
+        const promotionIds = promotionsResult.map((promotion) => promotion.id);
+        const betSummariesPromise = this.repository.getBetOperationalSummaries(promotionIds, tx);
+        const depositSummariesPromise = this.repository.getDepositCountsByPromotionIds(
+          promotionIds,
+          tx
+        );
+        const rewardSummariesPromise = this.repository.getRewardOperationalSummariesByPromotionIds(
+          promotionIds,
+          tx
+        );
 
-      const [totalResult, betSummariesResult, depositSummariesResult, rewardSummariesResult] = await Promise.all([
-        totalPromise,
-        betSummariesPromise,
-        depositSummariesPromise,
-        rewardSummariesPromise,
-      ]);
+        const [totalResult, betSummariesResult, depositSummariesResult, rewardSummariesResult] =
+          await Promise.all([
+            totalPromise,
+            betSummariesPromise,
+            depositSummariesPromise,
+            rewardSummariesPromise,
+          ]);
 
-      return [
-        promotionsResult,
-        totalResult,
-        betSummariesResult,
-        depositSummariesResult,
-        rewardSummariesResult,
-      ];
-    });
+        return [
+          promotionsResult,
+          totalResult,
+          betSummariesResult,
+          depositSummariesResult,
+          rewardSummariesResult,
+        ];
+      });
 
     const betSummaryByPromotionId = new Map(
-      betSummaries.map((summary) => [summary.promotionId, summary]),
+      betSummaries.map((summary) => [summary.promotionId, summary])
     );
     const depositSummaryByPromotionId = new Map(
-      depositSummaries.map((summary) => [summary.promotionId, summary]),
+      depositSummaries.map((summary) => [summary.promotionId, summary])
     );
     const rewardSummaryByPromotionAndRewardId = new Map(
-      rewardSummaries.map((summary) => [
-        `${summary.promotionId}:${summary.rewardId}`,
-        summary,
-      ]),
+      rewardSummaries.map((summary) => [`${summary.promotionId}:${summary.rewardId}`, summary])
     );
     let promotionEntities = promotions.map((promotion: PromotionWithRelations) => {
       const entity = toPromotionEntity(promotion);
@@ -345,15 +331,14 @@ export class PromotionService implements IPromotionService {
         ...phase,
         rewards: phase.rewards.map((reward) => {
           const rewardSummary = rewardSummaryByPromotionAndRewardId.get(
-            `${promotion.id}:${reward.id}`,
+            `${promotion.id}:${reward.id}`
           );
           const totalStake = rewardSummary?.totalStake ?? 0;
 
           return {
             ...reward,
             totalStake,
-            aggregateYield:
-              totalStake > 0 ? (reward.totalBalance / totalStake) * 100 : 0,
+            aggregateYield: totalStake > 0 ? (reward.totalBalance / totalStake) * 100 : 0,
           };
         }),
       }));
@@ -377,8 +362,8 @@ export class PromotionService implements IPromotionService {
           sortId === 'timeframeStart' ? left.timeframeStart : left.timeframeEnd,
           sortId === 'timeframeStart' ? right.timeframeStart : right.timeframeEnd,
           sortDirection,
-          { nullsLast: sortId === 'timeframeEnd' },
-        ),
+          { nullsLast: sortId === 'timeframeEnd' }
+        )
       );
     }
 
@@ -401,7 +386,9 @@ export class PromotionService implements IPromotionService {
    */
   async getById(id: string): Promise<PromotionEntity | null> {
     const promotion = await this.repository.findById(id);
-    if (!promotion) {return null;}
+    if (!promotion) {
+      return null;
+    }
     return toPromotionEntity(promotion);
   }
 
@@ -434,13 +421,9 @@ export class PromotionService implements IPromotionService {
     return generateAnchorOccurrences(promotion);
   }
 
-  async getAvailableQualifyConditions(
-    promotionId: string
-  ): Promise<QualifyConditionEntity[]> {
+  async getAvailableQualifyConditions(promotionId: string): Promise<QualifyConditionEntity[]> {
     const conditions =
-      await this.repository.findAvailableQualifyConditionsByPromotionId(
-        promotionId
-      );
+      await this.repository.findAvailableQualifyConditionsByPromotionId(promotionId);
 
     if (!conditions) {
       throw new AppError('Promotion not found', 404);

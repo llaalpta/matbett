@@ -1,19 +1,19 @@
 import type {
   AnchorOccurrences,
   Timeframe,
-} from '../../schemas/timeframe.schema';
+} from "../../schemas/timeframe.schema";
 
 export type TimeframeEvaluationState =
-  | 'before_start'
-  | 'within'
-  | 'after_end'
-  | 'unresolved';
+  | "before_start"
+  | "within"
+  | "after_end"
+  | "unresolved";
 
 export type TimeframeEvaluationReason =
-  | 'missing_timeframe'
-  | 'missing_anchor_occurrence'
-  | 'missing_promotion_timeframe'
-  | 'recursive_promotion_timeframe';
+  | "missing_timeframe"
+  | "missing_anchor_occurrence"
+  | "missing_promotion_timeframe"
+  | "recursive_promotion_timeframe";
 
 export type TimeframeEvaluation = {
   state: TimeframeEvaluationState;
@@ -33,7 +33,7 @@ export type EvaluateTimeframeInput = {
 const unresolved = (
   reason: TimeframeEvaluationReason,
 ): TimeframeEvaluation => ({
-  state: 'unresolved',
+  state: "unresolved",
   resolved: false,
   start: null,
   end: null,
@@ -47,9 +47,9 @@ function addDays(baseDate: Date, offsetDays: number) {
 }
 
 function resolveRelativeWindow(
-  timeframe: Extract<Timeframe, { mode: 'RELATIVE' }>,
+  timeframe: Extract<Timeframe, { mode: "RELATIVE" }>,
   anchorOccurrences?: AnchorOccurrences,
-): Pick<TimeframeEvaluation, 'start' | 'end'> | null {
+): Pick<TimeframeEvaluation, "start" | "end"> | null {
   const occurrence = anchorOccurrences?.find(
     (candidate) =>
       candidate.entityType === timeframe.anchor.entityType &&
@@ -68,13 +68,16 @@ function resolveRelativeWindow(
   };
 }
 
-function evaluateWindow(window: {
-  start: Date | null;
-  end: Date | null;
-}, now: Date): TimeframeEvaluation {
+function evaluateWindow(
+  window: {
+    start: Date | null;
+    end: Date | null;
+  },
+  now: Date,
+): TimeframeEvaluation {
   if (window.start && now < window.start) {
     return {
-      state: 'before_start',
+      state: "before_start",
       resolved: true,
       start: window.start,
       end: window.end,
@@ -83,7 +86,7 @@ function evaluateWindow(window: {
 
   if (window.end && now > window.end) {
     return {
-      state: 'after_end',
+      state: "after_end",
       resolved: true,
       start: window.start,
       end: window.end,
@@ -91,7 +94,7 @@ function evaluateWindow(window: {
   }
 
   return {
-    state: 'within',
+    state: "within",
     resolved: true,
     start: window.start,
     end: window.end,
@@ -102,14 +105,19 @@ function evaluateTimeframeInternal(
   input: EvaluateTimeframeInput,
   isNestedPromotionResolution = false,
 ): TimeframeEvaluation {
-  const { timeframe, promotionTimeframe, anchorOccurrences, now = new Date() } = input;
+  const {
+    timeframe,
+    promotionTimeframe,
+    anchorOccurrences,
+    now = new Date(),
+  } = input;
 
   if (!timeframe) {
-    return unresolved('missing_timeframe');
+    return unresolved("missing_timeframe");
   }
 
   switch (timeframe.mode) {
-    case 'ABSOLUTE':
+    case "ABSOLUTE":
       return evaluateWindow(
         {
           start: timeframe.start,
@@ -117,19 +125,22 @@ function evaluateTimeframeInternal(
         },
         now,
       );
-    case 'RELATIVE': {
+    case "RELATIVE": {
       const window = resolveRelativeWindow(timeframe, anchorOccurrences);
       if (!window) {
-        return unresolved('missing_anchor_occurrence');
+        return unresolved("missing_anchor_occurrence");
       }
       return evaluateWindow(window, now);
     }
-    case 'PROMOTION':
+    case "PROMOTION":
       if (!promotionTimeframe) {
-        return unresolved('missing_promotion_timeframe');
+        return unresolved("missing_promotion_timeframe");
       }
-      if (isNestedPromotionResolution && promotionTimeframe.mode === 'PROMOTION') {
-        return unresolved('recursive_promotion_timeframe');
+      if (
+        isNestedPromotionResolution &&
+        promotionTimeframe.mode === "PROMOTION"
+      ) {
+        return unresolved("recursive_promotion_timeframe");
       }
       return evaluateTimeframeInternal(
         {
@@ -141,7 +152,7 @@ function evaluateTimeframeInternal(
         true,
       );
     default:
-      return unresolved('missing_timeframe');
+      return unresolved("missing_timeframe");
   }
 }
 

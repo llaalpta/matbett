@@ -36,7 +36,7 @@ export function BetBatchScenarioOutcomeTable({
 }: BetBatchScenarioOutcomeTableProps) {
   return (
     <div className="max-w-full overflow-x-auto rounded-md border [contain:layout_paint]">
-      <Table className="w-full min-w-[720px] border-separate border-spacing-0 text-xs table-fixed">
+      <Table className="w-full min-w-[720px] table-fixed border-separate border-spacing-0 text-xs">
         <colgroup>
           <col className="w-[240px]" />
           <col className="w-[160px]" />
@@ -50,7 +50,9 @@ export function BetBatchScenarioOutcomeTable({
             <TableHead className={numericHeadClassName}>
               Balance estimado
             </TableHead>
-            <TableHead className={numericHeadClassName}>Yield estimado</TableHead>
+            <TableHead className={numericHeadClassName}>
+              Yield estimado
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -85,7 +87,9 @@ function ScenarioResultRow({
 }) {
   return (
     <TableRow className="hover:bg-muted/20">
-      <TableCell className={cn(cellClassName, "font-medium")}>{label}</TableCell>
+      <TableCell className={cn(cellClassName, "font-medium")}>
+        {label}
+      </TableCell>
       <TableCell className={cn(numericCellClassName, "font-semibold")}>
         {formatCurrencyAmount(turnover)}
       </TableCell>

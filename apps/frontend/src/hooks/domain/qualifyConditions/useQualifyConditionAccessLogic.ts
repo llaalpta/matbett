@@ -21,7 +21,9 @@ type QualifyConditionAccessLogicParams = {
   promotion?: PromotionServerModel | null;
   rewardStatus?: RewardServerModel["status"] | string;
   promotionStatus?: NonNullable<PromotionServerModel>["status"] | string;
-  phaseStatus?: NonNullable<PromotionServerModel>["phases"][number]["status"] | string;
+  phaseStatus?:
+    | NonNullable<PromotionServerModel>["phases"][number]["status"]
+    | string;
   timeframe?: unknown;
   promotionTimeframe?: unknown;
   anchorOccurrences?: AnchorOccurrences;
@@ -40,13 +42,19 @@ const resolveParentContexts = (
 
   const parentContexts: Array<{
     rewardStatus?: RewardServerModel["status"] | string;
-    phaseStatus?: NonNullable<PromotionServerModel>["phases"][number]["status"] | string;
+    phaseStatus?:
+      | NonNullable<PromotionServerModel>["phases"][number]["status"]
+      | string;
     promotionStatus?: NonNullable<PromotionServerModel>["status"] | string;
   }> = [];
 
   for (const phase of promotion.phases) {
     for (const reward of phase.rewards) {
-      if (reward.qualifyConditions.some((condition) => condition.id === conditionId)) {
+      if (
+        reward.qualifyConditions.some(
+          (condition) => condition.id === conditionId
+        )
+      ) {
         parentContexts.push({
           rewardStatus: reward.status,
           phaseStatus: phase.status,
@@ -81,7 +89,9 @@ const getDefinitionLockedReason = (reasons: LifecycleReason[]) => {
     (reason) => reason.code === "condition_not_open"
   );
 
-  return joinReasonMessages(ownDefinitionReason ? [ownDefinitionReason] : reasons);
+  return joinReasonMessages(
+    ownDefinitionReason ? [ownDefinitionReason] : reasons
+  );
 };
 
 export function useQualifyConditionAccessLogic({
@@ -114,7 +124,7 @@ export function useQualifyConditionAccessLogic({
 
     const parsedTimeframe = TimeframeSchema.safeParse(timeframe);
     const parsedPromotionTimeframe = TimeframeSchema.safeParse(
-      promotionTimeframe ?? promotion?.timeframe,
+      promotionTimeframe ?? promotion?.timeframe
     );
     const timeframeState = evaluateTimeframeState({
       timeframe: parsedTimeframe.success ? parsedTimeframe.data : null,
@@ -144,15 +154,17 @@ export function useQualifyConditionAccessLogic({
       supportsBetRegistration: lifecycle.supportsBetRegistration,
       supportsDepositRegistration: lifecycle.supportsDepositRegistration,
       canRegisterTrackingAction: lifecycle.trackingAction.enabled,
-      trackingActionDisabledReason:
-        joinReasonMessages(lifecycle.trackingAction.reasons),
+      trackingActionDisabledReason: joinReasonMessages(
+        lifecycle.trackingAction.reasons
+      ),
       trackingActionReasons: lifecycle.trackingAction.reasons,
       canLaunchBetEntry: lifecycle.betEntry.enabled,
       betEntryDisabledReason: joinReasonMessages(lifecycle.betEntry.reasons),
       betEntryReasons: lifecycle.betEntry.reasons,
       canLaunchDepositEntry: lifecycle.depositEntry.enabled,
-      depositEntryDisabledReason:
-        joinReasonMessages(lifecycle.depositEntry.reasons),
+      depositEntryDisabledReason: joinReasonMessages(
+        lifecycle.depositEntry.reasons
+      ),
       depositEntryReasons: lifecycle.depositEntry.reasons,
       isDefinitionEditable: lifecycle.canEditStructure,
       definitionLockedReason: getDefinitionLockedReason(

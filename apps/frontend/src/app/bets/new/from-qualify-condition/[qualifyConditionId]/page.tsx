@@ -18,8 +18,14 @@ import { useBetNewFromQualifyConditionContext } from "@/hooks/domain/bets/useBet
 export default function NewBetFromQualifyConditionPage() {
   const params = useParams<{ qualifyConditionId: string }>();
   const qualifyConditionId = params.qualifyConditionId;
-  const { initialContext, isLoading, isError, error, unavailableReason, retry } =
-    useBetNewFromQualifyConditionContext(qualifyConditionId);
+  const {
+    initialContext,
+    isLoading,
+    isError,
+    error,
+    unavailableReason,
+    retry,
+  } = useBetNewFromQualifyConditionContext(qualifyConditionId);
 
   if (isLoading) {
     return <LoadingState label="Cargando contexto de condición..." />;

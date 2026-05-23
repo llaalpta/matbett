@@ -4,7 +4,10 @@ import type { AnchorCatalog, AnchorOccurrences } from "@matbett/shared";
 import { FieldValues, Path, useFormContext } from "react-hook-form";
 
 import { InputField } from "@/components/atoms";
-import { TimeframeForm, type TimeframePaths } from "@/components/molecules/TimeframeForm";
+import {
+  TimeframeForm,
+  type TimeframePaths,
+} from "@/components/molecules/TimeframeForm";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 
 export interface CasinoSpinsUsageFormPaths<T extends FieldValues> {
@@ -63,4 +66,3 @@ export function CasinoSpinsUsageForm<T extends FieldValues>({
     </div>
   );
 }
-

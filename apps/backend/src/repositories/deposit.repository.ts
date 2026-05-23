@@ -69,7 +69,7 @@ export class DepositRepository {
       skip?: number;
       take?: number;
     },
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<DepositWithRelations[]> {
     const where: Prisma.DepositWhereInput = {
       userId,
@@ -88,7 +88,7 @@ export class DepositRepository {
   async count(
     userId: string,
     where: Prisma.DepositWhereInput = {},
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     return tx.deposit.count({
       where: {
@@ -100,7 +100,7 @@ export class DepositRepository {
 
   async findById(
     id: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<DepositWithRelations | null> {
     return tx.deposit.findUnique({
       where: { id },
@@ -110,7 +110,7 @@ export class DepositRepository {
 
   async create(
     data: Prisma.DepositCreateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<DepositWithRelations> {
     return tx.deposit.create({
       data,
@@ -121,7 +121,7 @@ export class DepositRepository {
   async update(
     id: string,
     data: Prisma.DepositUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<DepositWithRelations> {
     return tx.deposit.update({
       where: { id },
@@ -130,10 +130,7 @@ export class DepositRepository {
     });
   }
 
-  async delete(
-    id: string,
-    tx: Prisma.TransactionClient = prisma,
-  ): Promise<DepositWithRelations> {
+  async delete(id: string, tx: Prisma.TransactionClient = prisma): Promise<DepositWithRelations> {
     return tx.deposit.delete({
       where: { id },
       include: depositInclude,
@@ -143,7 +140,7 @@ export class DepositRepository {
   async findBookmakerAccountSnapshotForUser(
     userId: string,
     bookmakerAccountId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<{ id: string; bookmaker: string } | null> {
     return tx.bookmakerAccount.findFirst({
       where: {
@@ -160,7 +157,7 @@ export class DepositRepository {
   async incrementBookmakerRealBalance(
     bookmakerAccountId: string,
     amountDelta: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<number> {
     if (amountDelta === 0) {
       return 0;
@@ -182,7 +179,7 @@ export class DepositRepository {
 
   async findContextualParticipationByQualifyCondition(
     qualifyConditionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<{ id: string } | null> {
     return tx.depositParticipation.findFirst({
       where: {
@@ -196,7 +193,7 @@ export class DepositRepository {
 
   async findDepositQualifyConditionForSync(
     qualifyConditionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<DepositQualifyConditionForSync | null> {
     return tx.rewardQualifyCondition.findUnique({
       where: { id: qualifyConditionId },
@@ -207,7 +204,7 @@ export class DepositRepository {
   async updateQualifyCondition(
     qualifyConditionId: string,
     data: Prisma.RewardQualifyConditionUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<void> {
     await tx.rewardQualifyCondition.update({
       where: { id: qualifyConditionId },
@@ -218,7 +215,7 @@ export class DepositRepository {
   async updateRewardValue(
     rewardId: string,
     value: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<void> {
     await tx.reward.update({
       where: { id: rewardId },
@@ -229,7 +226,7 @@ export class DepositRepository {
   async incrementRewardsTotalBalance(
     rewardIds: string[],
     amountDelta: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<void> {
     if (rewardIds.length === 0 || amountDelta === 0) {
       return;
@@ -252,7 +249,7 @@ export class DepositRepository {
   async incrementPhasesTotalBalance(
     phaseIds: string[],
     amountDelta: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<void> {
     if (phaseIds.length === 0 || amountDelta === 0) {
       return;
@@ -275,7 +272,7 @@ export class DepositRepository {
   async incrementPromotionsTotalBalance(
     promotionIds: string[],
     amountDelta: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<void> {
     if (promotionIds.length === 0 || amountDelta === 0) {
       return;

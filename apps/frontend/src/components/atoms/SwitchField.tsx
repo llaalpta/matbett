@@ -66,8 +66,10 @@ export function SwitchField<
               className={cn(
                 "space-y-2",
                 // Aplicar estilos warning/error al contenedor
-                visualState === "warning" && "border border-warning bg-warning/10 rounded-md p-2",
-                visualState === "error" && "border border-destructive bg-destructive/10 rounded-md p-2",
+                visualState === "warning" &&
+                  "border-warning bg-warning/10 rounded-md border p-2",
+                visualState === "error" &&
+                  "border-destructive bg-destructive/10 rounded-md border p-2",
                 containerClassName
               )}
             >
@@ -97,7 +99,7 @@ export function SwitchField<
                       className="cursor-pointer"
                     />
                     {description && (
-                      <FormDescription className="text-sm text-muted-foreground">
+                      <FormDescription className="text-muted-foreground text-sm">
                         {description}
                       </FormDescription>
                     )}

@@ -3,7 +3,7 @@
  * Define procedures para operaciones CRUD de recompensas
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 import {
   createPaginatedResponseSchema,
   CreateRewardInputSchema,
@@ -11,9 +11,9 @@ import {
   RewardListInputSchema,
   RewardRelatedTrackingSchema,
   UpdateRewardInputSchema,
-} from '@matbett/shared';
+} from "@matbett/shared";
 
-import { publicProcedure, router } from '../trpc';
+import { publicProcedure, router } from "../trpc";
 
 /**
  * Router de recompensas con procedures tipados
@@ -73,11 +73,13 @@ export const rewardRouter = router({
   /**
    * Eliminar recompensa
    */
-  delete: publicProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
-    // Asumimos que el rewardService tiene un delete
-    await ctx.rewardService.delete(input.id);
-    return { success: true };
-  }),
+  delete: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      // Asumimos que el rewardService tiene un delete
+      await ctx.rewardService.delete(input.id);
+      return { success: true };
+    }),
 
   // [TODO]: Podría haber procedimientos para actualizar el tracking de uso, cumplir condiciones, etc.
 });

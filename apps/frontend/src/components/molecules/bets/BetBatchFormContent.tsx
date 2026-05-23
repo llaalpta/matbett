@@ -4,7 +4,7 @@ import type { UpdateBetsBatch } from "@matbett/shared";
 import { useFormContext } from "react-hook-form";
 
 import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
+import { FormActionBar } from "@/components/molecules/FormActionBar";
 import { useBetAdjustmentAvailabilitySync } from "@/hooks/domain/bets/useBetAdjustmentAvailabilitySync";
 import { useCombinedMainOddsSync } from "@/hooks/domain/bets/useCombinedMainOddsSync";
 import { useSingleMatchedBettingSelectionSync } from "@/hooks/domain/bets/useSingleMatchedBettingSelectionSync";
@@ -22,6 +22,7 @@ type BetBatchFormContentProps = Pick<
   | "mode"
   | "initialContext"
   | "onSubmit"
+  | "onDiscard"
   | "isLoading"
   | "apiErrorMessage"
   | "onDismissApiError"
@@ -35,6 +36,7 @@ export function BetBatchFormContent({
   mode,
   initialContext,
   onSubmit,
+  onDiscard,
   isLoading = false,
   apiErrorMessage,
   onDismissApiError,
@@ -42,11 +44,7 @@ export function BetBatchFormContent({
   hasBookmakerAccountsLoaded,
   defaultBookmakerAccountId,
 }: BetBatchFormContentProps) {
-  const form = useFormContext<
-    BetBatchFormValues,
-    undefined,
-    UpdateBetsBatch
-  >();
+  const form = useFormContext<BetBatchFormValues, undefined, UpdateBetsBatch>();
   const { formRef, validationBannerRef, focusFirstInvalidField } =
     useFormInvalidSubmitFocus();
 
@@ -74,9 +72,7 @@ export function BetBatchFormContent({
         errorMessage={apiErrorMessage}
         onDismissError={onDismissApiError}
       />
-      <BetBatchEntryContextBanner
-        initialContext={initialContext}
-      />
+      <BetBatchEntryContextBanner initialContext={initialContext} />
 
       <BetBatchSetupSection
         mode={mode}
@@ -85,15 +81,14 @@ export function BetBatchFormContent({
       <BetBatchLegsSection mode={mode} bookmakerAccounts={bookmakerAccounts} />
       <BetBatchSummarySection />
 
-      <div className="sticky bottom-0 z-10 flex justify-end border-t bg-background/95 py-3 backdrop-blur">
-        <Button type="submit" size="sm" disabled={isLoading}>
-          {isLoading
-            ? "Guardando..."
-            : mode === "create"
-              ? "Registrar operación"
-              : "Guardar cambios"}
-        </Button>
-      </div>
+      <FormActionBar
+        onDiscard={onDiscard}
+        isLoading={isLoading}
+        saveLabel={
+          mode === "create" ? "Registrar operación" : "Guardar cambios"
+        }
+        discardLabel="Descartar"
+      />
     </form>
   );
 }

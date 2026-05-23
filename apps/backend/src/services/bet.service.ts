@@ -124,8 +124,7 @@ const isActivePromotionStatus = (status: string) => status === 'ACTIVE';
 const isActivePhaseStatus = (status: string) => status === 'ACTIVE';
 const isQualifyConditionStatusOpen = (status: string) =>
   status === 'PENDING' || status === 'QUALIFYING';
-const isRewardStatusUsableInBet = (status: string) =>
-  status === 'RECEIVED' || status === 'IN_USE';
+const isRewardStatusUsableInBet = (status: string) => status === 'RECEIVED' || status === 'IN_USE';
 
 export class BetService implements IBetService {
   private readonly repository: BetRepository;
@@ -136,37 +135,29 @@ export class BetService implements IBetService {
     this.trackingService = new TrackingService();
   }
 
-  async registerBetsBatch(
-    userId: string,
-    input: RegisterBetsBatch,
-  ): Promise<BetRegistrationBatch> {
+  async registerBetsBatch(userId: string, input: RegisterBetsBatch): Promise<BetRegistrationBatch> {
     const validated = RegisterBetsBatchSchema.parse(input);
     validateCreateCalculationTargetContributes(validated);
 
     return prisma.$transaction(async (tx) => {
       const references = await this.resolveReferences(tx, userId, validated.legs);
 
-      const batch = await this.repository.createBatch(
-        toBetBatchCreateInput(validated, userId),
-        tx,
-      );
+      const batch = await this.repository.createBatch(toBetBatchCreateInput(validated, userId), tx);
 
       const createdParticipationIdsByKey = new Map<string, string>();
 
-      for (const leg of validated.legs) {
-        await this.createBetWithParticipations(
-          tx,
-          userId,
-          batch.id,
-          leg,
-          references,
-          createdParticipationIdsByKey,
-        );
-      }
+      await this.createBetsWithParticipations(
+        tx,
+        userId,
+        batch.id,
+        validated.legs,
+        references,
+        createdParticipationIdsByKey
+      );
 
       const calculationParticipationId = this.resolveCreateTargetParticipationId(
         validated,
-        createdParticipationIdsByKey,
+        createdParticipationIdsByKey
       );
 
       const updatedBatch = await this.repository.updateBatch(
@@ -174,13 +165,10 @@ export class BetService implements IBetService {
         {
           calculationParticipationId,
         },
-        tx,
+        tx
       );
 
-      await this.trackingService.recalculate(tx, {
-        qualifyConditionIds: collectQualifyConditionIds(validated.legs),
-        usageTrackingIds: collectUsageTrackingIds(validated.legs),
-      });
+      await this.recalculateTrackingForLegs(tx, validated.legs);
 
       return BetRegistrationBatchSchema.parse(toBetBatchEntity(updatedBatch));
     });
@@ -189,7 +177,7 @@ export class BetService implements IBetService {
   async updateBatch(
     userId: string,
     batchId: string,
-    input: UpdateBetsBatch,
+    input: UpdateBetsBatch
   ): Promise<BetRegistrationBatch> {
     const validated = UpdateBetsBatchSchema.parse(input);
     validateUpdateCalculationTargetContributes(validated);
@@ -207,28 +195,14 @@ export class BetService implements IBetService {
       const diff = toBetBatchUpdateDiff(existing, validated);
       const createdParticipationIdsByKey = new Map<string, string>();
 
-      await this.repository.deleteBets(diff.deletes, tx);
-
-      for (const update of diff.updates) {
-        await this.updateBetWithParticipations(
-          tx,
-          batchId,
-          update,
-          references,
-          createdParticipationIdsByKey,
-        );
-      }
-
-      for (const create of diff.creates) {
-        await this.createBetWithParticipations(
-          tx,
-          userId,
-          batchId,
-          create.input,
-          references,
-          createdParticipationIdsByKey,
-        );
-      }
+      await this.applyBetBatchDiff(
+        tx,
+        userId,
+        batchId,
+        diff,
+        references,
+        createdParticipationIdsByKey
+      );
 
       const refreshed = await this.repository.findBatchByIdForUser(batchId, userId, tx);
       if (!refreshed) {
@@ -238,13 +212,13 @@ export class BetService implements IBetService {
       const calculationParticipationId = this.resolveUpdateTargetParticipationId(
         refreshed,
         validated,
-        createdParticipationIdsByKey,
+        createdParticipationIdsByKey
       );
 
       await this.repository.updateBatch(
         batchId,
         toBetBatchUpdateInput(validated, calculationParticipationId),
-        tx,
+        tx
       );
 
       const finalBatch = await this.repository.findBatchByIdForUser(batchId, userId, tx);
@@ -252,27 +226,13 @@ export class BetService implements IBetService {
         throw new AppError('Bet batch not found after update', 404);
       }
 
-      const nextTargets = extractTrackingTargets(finalBatch);
-
-      await this.trackingService.recalculate(tx, {
-        qualifyConditionIds: unique([
-          ...previousTargets.qualifyConditionIds,
-          ...nextTargets.qualifyConditionIds,
-        ]),
-        usageTrackingIds: unique([
-          ...previousTargets.usageTrackingIds,
-          ...nextTargets.usageTrackingIds,
-        ]),
-      });
+      await this.recalculateTrackingForBatchTransition(tx, previousTargets, finalBatch);
 
       return BetRegistrationBatchSchema.parse(toBetBatchEntity(finalBatch));
     });
   }
 
-  async deleteBatch(
-    userId: string,
-    batchId: string,
-  ): Promise<DeleteBetBatchResult> {
+  async deleteBatch(userId: string, batchId: string): Promise<DeleteBetBatchResult> {
     return prisma.$transaction(async (tx) => {
       const existing = await this.repository.findBatchByIdForUser(batchId, userId, tx);
       if (!existing) {
@@ -290,17 +250,14 @@ export class BetService implements IBetService {
     });
   }
 
-  async getBatch(
-    userId: string,
-    batchId: string,
-  ): Promise<BetRegistrationBatch | null> {
+  async getBatch(userId: string, batchId: string): Promise<BetRegistrationBatch | null> {
     const batch = await this.repository.findBatchByIdForUser(batchId, userId);
     return batch ? BetRegistrationBatchSchema.parse(toBetBatchEntity(batch)) : null;
   }
 
   async listBatches(
     userId: string,
-    input: BetBatchListInput,
+    input: BetBatchListInput
   ): Promise<PaginatedResponse<BetBatchSummary>> {
     const where = buildBatchWhereInput(input);
     const orderBy = buildBatchOrderBy(input);
@@ -314,7 +271,7 @@ export class BetService implements IBetService {
           skip: input.pageIndex * input.pageSize,
           take: input.pageSize,
         },
-        tx,
+        tx
       );
       const totalPromise = this.repository.countBatchesForUser(userId, where, tx);
 
@@ -332,10 +289,7 @@ export class BetService implements IBetService {
     };
   }
 
-  async listBets(
-    userId: string,
-    input: BetListInput,
-  ): Promise<PaginatedResponse<BetListItem>> {
+  async listBets(userId: string, input: BetListInput): Promise<PaginatedResponse<BetListItem>> {
     const where = buildBetWhereInput(input);
     const orderBy = buildBetOrderBy(input);
 
@@ -348,7 +302,7 @@ export class BetService implements IBetService {
           skip: input.pageIndex * input.pageSize,
           take: input.pageSize,
         },
-        tx,
+        tx
       );
       const totalPromise = this.repository.countBetsForUser(userId, where, tx);
 
@@ -369,7 +323,7 @@ export class BetService implements IBetService {
   async listBetsByPromotion(
     userId: string,
     promotionId: string,
-    input: BetListInput,
+    input: BetListInput
   ): Promise<PaginatedResponse<BetListItem>> {
     return this.listBets(userId, {
       ...input,
@@ -380,7 +334,7 @@ export class BetService implements IBetService {
   async listBetsByQualifyCondition(
     userId: string,
     qualifyConditionId: string,
-    input: BetListInput,
+    input: BetListInput
   ): Promise<PaginatedResponse<BetListItem>> {
     return this.listBets(userId, {
       ...input,
@@ -391,7 +345,7 @@ export class BetService implements IBetService {
   async listBetsByUsageTracking(
     userId: string,
     usageTrackingId: string,
-    input: BetListInput,
+    input: BetListInput
   ): Promise<PaginatedResponse<BetListItem>> {
     return this.listBets(userId, {
       ...input,
@@ -401,11 +355,11 @@ export class BetService implements IBetService {
 
   async getAvailablePromotionContexts(
     userId: string,
-    bookmakerAccountId: string,
+    bookmakerAccountId: string
   ): Promise<AvailablePromotionContexts> {
     const bookmakerAccount = await this.repository.findBookmakerAccountForUser(
       userId,
-      bookmakerAccountId,
+      bookmakerAccountId
     );
 
     if (!bookmakerAccount) {
@@ -415,11 +369,11 @@ export class BetService implements IBetService {
     const [rewardUsageContexts, qualifyTrackingContexts] = await Promise.all([
       this.repository.findAvailableRewardUsageTrackingsForBookmakerAccount(
         userId,
-        bookmakerAccountId,
+        bookmakerAccountId
       ),
       this.repository.findAvailableQualifyTrackingConditionsForBookmakerAccount(
         userId,
-        bookmakerAccountId,
+        bookmakerAccountId
       ),
     ]);
 
@@ -469,13 +423,13 @@ export class BetService implements IBetService {
         byStatus.map((entry) => [
           entry.status,
           typeof entry._count === 'object' && entry._count ? (entry._count._all ?? 0) : 0,
-        ]),
+        ])
       ),
       byBookmaker: Object.fromEntries(
         byBookmaker.map((entry) => [
           entry.bookmakerAccountId,
           typeof entry._count === 'object' && entry._count ? (entry._count._all ?? 0) : 0,
-        ]),
+        ])
       ),
     });
   }
@@ -483,40 +437,28 @@ export class BetService implements IBetService {
   private async resolveReferences(
     tx: Prisma.TransactionClient,
     userId: string,
-    legs: Array<{ bookmakerAccountId: string; participations: PromotionParticipationInput[] }>,
+    legs: Array<{ bookmakerAccountId: string; participations: PromotionParticipationInput[] }>
   ): Promise<ResolvedReferences> {
     const bookmakerAccountIds = unique(legs.map((leg) => leg.bookmakerAccountId));
     const qualifyConditionIds = unique(
       legs.flatMap((leg) =>
         leg.participations
           .filter((participation) => participation.kind === 'QUALIFY_TRACKING')
-          .map((participation) => participation.qualifyConditionId),
-      ),
+          .map((participation) => participation.qualifyConditionId)
+      )
     );
     const usageTrackingIds = unique(
       legs.flatMap((leg) =>
         leg.participations
           .filter((participation) => participation.kind === 'REWARD_USAGE')
-          .map((participation) => participation.usageTrackingId),
-      ),
+          .map((participation) => participation.usageTrackingId)
+      )
     );
 
     const [bookmakerAccounts, qualifyConditions, usageTrackings] = await Promise.all([
-      this.repository.findReferenceBookmakerAccountsForUser(
-        userId,
-        bookmakerAccountIds,
-        tx,
-      ),
-      this.repository.findReferenceQualifyConditionsForUser(
-        userId,
-        qualifyConditionIds,
-        tx,
-      ),
-      this.repository.findReferenceUsageTrackingsForUser(
-        userId,
-        usageTrackingIds,
-        tx,
-      ),
+      this.repository.findReferenceBookmakerAccountsForUser(userId, bookmakerAccountIds, tx),
+      this.repository.findReferenceQualifyConditionsForUser(userId, qualifyConditionIds, tx),
+      this.repository.findReferenceUsageTrackingsForUser(userId, usageTrackingIds, tx),
     ]);
 
     if (bookmakerAccounts.length !== bookmakerAccountIds.length) {
@@ -530,9 +472,7 @@ export class BetService implements IBetService {
     }
 
     return {
-      bookmakerAccounts: new Map(
-        bookmakerAccounts.map((account) => [account.id, account]),
-      ),
+      bookmakerAccounts: new Map(bookmakerAccounts.map((account) => [account.id, account])),
       qualifyConditions: new Map(
         qualifyConditions.map((condition) => [
           condition.id,
@@ -559,7 +499,7 @@ export class BetService implements IBetService {
               },
             })),
           },
-        ]),
+        ])
       ),
       usageTrackings: new Map(
         usageTrackings.map((tracking) => [
@@ -587,14 +527,14 @@ export class BetService implements IBetService {
               },
             },
           },
-        ]),
+        ])
       ),
     };
   }
 
   private requireBookmakerAccount(
     references: ResolvedReferences,
-    bookmakerAccountId: string,
+    bookmakerAccountId: string
   ): ResolvedBookmakerAccount {
     const bookmakerAccount = references.bookmakerAccounts.get(bookmakerAccountId);
     if (!bookmakerAccount) {
@@ -607,46 +547,46 @@ export class BetService implements IBetService {
   private resolveParticipationContext(
     references: ResolvedReferences,
     participation: PromotionParticipationInput,
-    bookmakerAccountId: string,
+    bookmakerAccountId: string
   ): ResolvedParticipationContext {
     if (participation.kind === 'QUALIFY_TRACKING') {
       const qualifyCondition = references.qualifyConditions.get(participation.qualifyConditionId);
       if (!qualifyCondition) {
         throw new BadRequestError(
-          `Qualify condition ${participation.qualifyConditionId} does not exist.`,
+          `Qualify condition ${participation.qualifyConditionId} does not exist.`
         );
       }
 
       if (qualifyCondition.type === 'DEPOSIT') {
-        throw new BadRequestError('DEPOSIT qualify conditions are not valid for bet participations.');
+        throw new BadRequestError(
+          'DEPOSIT qualify conditions are not valid for bet participations.'
+        );
       }
 
       if (qualifyCondition.promotion.bookmakerAccountId !== bookmakerAccountId) {
         throw new BadRequestError(
-          'The qualify condition promotion account does not match the bet account.',
+          'The qualify condition promotion account does not match the bet account.'
         );
       }
 
       if (!isActivePromotionStatus(qualifyCondition.promotion.status)) {
         throw new BadRequestError(
-          'Cannot register bet tracking for a qualify condition whose promotion is not ACTIVE.',
+          'Cannot register bet tracking for a qualify condition whose promotion is not ACTIVE.'
         );
       }
 
       if (!isQualifyConditionStatusOpen(qualifyCondition.status)) {
         throw new BadRequestError(
-          'Cannot register bet tracking for a qualify condition outside PENDING or QUALIFYING status.',
+          'Cannot register bet tracking for a qualify condition outside PENDING or QUALIFYING status.'
         );
       }
 
-      const rewardsById = new Map(
-        qualifyCondition.rewards.map((reward) => [reward.id, reward]),
-      );
+      const rewardsById = new Map(qualifyCondition.rewards.map((reward) => [reward.id, reward]));
 
       for (const rewardId of participation.rewardIds) {
         if (!rewardsById.has(rewardId)) {
           throw new BadRequestError(
-            `Reward ${rewardId} is not linked to qualify condition ${participation.qualifyConditionId}.`,
+            `Reward ${rewardId} is not linked to qualify condition ${participation.qualifyConditionId}.`
           );
         }
       }
@@ -654,25 +594,25 @@ export class BetService implements IBetService {
       const calculationReward = rewardsById.get(participation.calculationRewardId);
       if (!calculationReward) {
         throw new BadRequestError(
-          `calculationRewardId ${participation.calculationRewardId} is not linked to qualify condition ${participation.qualifyConditionId}.`,
+          `calculationRewardId ${participation.calculationRewardId} is not linked to qualify condition ${participation.qualifyConditionId}.`
         );
       }
 
       if (calculationReward.type !== participation.rewardType) {
         throw new BadRequestError(
-          `rewardType mismatch for qualify condition ${participation.qualifyConditionId}.`,
+          `rewardType mismatch for qualify condition ${participation.qualifyConditionId}.`
         );
       }
 
       if (calculationReward.status !== 'QUALIFYING') {
         throw new BadRequestError(
-          'Cannot register bet tracking because the linked reward is no longer QUALIFYING.',
+          'Cannot register bet tracking because the linked reward is no longer QUALIFYING.'
         );
       }
 
       if (!isActivePhaseStatus(calculationReward.phase.status)) {
         throw new BadRequestError(
-          'Cannot register bet tracking because the linked phase is not ACTIVE.',
+          'Cannot register bet tracking because the linked phase is not ACTIVE.'
         );
       }
 
@@ -684,44 +624,40 @@ export class BetService implements IBetService {
 
     const usageTracking = references.usageTrackings.get(participation.usageTrackingId);
     if (!usageTracking) {
-      throw new BadRequestError(
-        `Usage tracking ${participation.usageTrackingId} does not exist.`,
-      );
+      throw new BadRequestError(`Usage tracking ${participation.usageTrackingId} does not exist.`);
     }
 
     if (usageTracking.reward.id !== participation.rewardId) {
       throw new BadRequestError(
-        `rewardId ${participation.rewardId} does not match usageTracking ${participation.usageTrackingId}.`,
+        `rewardId ${participation.rewardId} does not match usageTracking ${participation.usageTrackingId}.`
       );
     }
 
     if (usageTracking.reward.type !== participation.rewardType) {
       throw new BadRequestError(
-        `rewardType mismatch for usageTracking ${participation.usageTrackingId}.`,
+        `rewardType mismatch for usageTracking ${participation.usageTrackingId}.`
       );
     }
 
     if (usageTracking.reward.promotion.bookmakerAccountId !== bookmakerAccountId) {
-      throw new BadRequestError(
-        'The reward promotion account does not match the bet account.',
-      );
+      throw new BadRequestError('The reward promotion account does not match the bet account.');
     }
 
     if (!isRewardStatusUsableInBet(usageTracking.reward.status)) {
       throw new BadRequestError(
-        'Cannot register bet usage because the reward is not in RECEIVED or IN_USE status.',
+        'Cannot register bet usage because the reward is not in RECEIVED or IN_USE status.'
       );
     }
 
     if (!isActivePromotionStatus(usageTracking.reward.promotion.status)) {
       throw new BadRequestError(
-        'Cannot register bet usage because the reward promotion is not ACTIVE.',
+        'Cannot register bet usage because the reward promotion is not ACTIVE.'
       );
     }
 
     if (!isActivePhaseStatus(usageTracking.reward.phase.status)) {
       throw new BadRequestError(
-        'Cannot register bet usage because the reward phase is not ACTIVE.',
+        'Cannot register bet usage because the reward phase is not ACTIVE.'
       );
     }
 
@@ -733,7 +669,7 @@ export class BetService implements IBetService {
 
   private resolveCreateTargetParticipationId(
     input: RegisterBetsBatch,
-    createdParticipationIdsByKey: Map<string, string>,
+    createdParticipationIdsByKey: Map<string, string>
   ): string | null {
     const target = input.calculation.target;
     if (!target) {
@@ -743,7 +679,7 @@ export class BetService implements IBetService {
     const calculationParticipationId = createdParticipationIdsByKey.get(target.participationKey);
     if (!calculationParticipationId) {
       throw new BadRequestError(
-        `Target participationKey ${target.participationKey} was not created.`,
+        `Target participationKey ${target.participationKey} was not created.`
       );
     }
 
@@ -753,7 +689,7 @@ export class BetService implements IBetService {
   private resolveUpdateTargetParticipationId(
     finalBatch: BetBatchWithRelations,
     input: UpdateBetsBatch,
-    createdParticipationIdsByKey: Map<string, string>,
+    createdParticipationIdsByKey: Map<string, string>
   ): string | null {
     const target = input.calculation.target;
     if (!target) {
@@ -767,7 +703,7 @@ export class BetService implements IBetService {
 
       if (!targetParticipation) {
         throw new BadRequestError(
-          `Target participationId ${target.participationId} does not exist in the final batch.`,
+          `Target participationId ${target.participationId} does not exist in the final batch.`
         );
       }
 
@@ -781,7 +717,7 @@ export class BetService implements IBetService {
     const createdParticipationId = createdParticipationIdsByKey.get(target.participationKey!);
     if (!createdParticipationId) {
       throw new BadRequestError(
-        `Target participationKey ${target.participationKey} does not resolve to a new participation.`,
+        `Target participationKey ${target.participationKey} does not resolve to a new participation.`
       );
     }
 
@@ -794,12 +730,9 @@ export class BetService implements IBetService {
     batchId: string,
     leg: BetLegInput | UpdateBetLegInput,
     references: ResolvedReferences,
-    createdParticipationIdsByKey: CreatedParticipationIdsByKey,
+    createdParticipationIdsByKey: CreatedParticipationIdsByKey
   ) {
-    const bet = await this.repository.createBet(
-      toBetCreateInput(leg, userId, batchId),
-      tx,
-    );
+    const bet = await this.repository.createBet(toBetCreateInput(leg, userId, batchId), tx);
 
     await this.createParticipationsForBet(
       tx,
@@ -808,8 +741,87 @@ export class BetService implements IBetService {
       leg.bookmakerAccountId,
       leg.participations,
       references,
-      createdParticipationIdsByKey,
+      createdParticipationIdsByKey
     );
+  }
+
+  private async createBetsWithParticipations(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    batchId: string,
+    legs: Array<BetLegInput | UpdateBetLegInput>,
+    references: ResolvedReferences,
+    createdParticipationIdsByKey: CreatedParticipationIdsByKey
+  ) {
+    for (const leg of legs) {
+      await this.createBetWithParticipations(
+        tx,
+        userId,
+        batchId,
+        leg,
+        references,
+        createdParticipationIdsByKey
+      );
+    }
+  }
+
+  private async applyBetBatchDiff(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    batchId: string,
+    diff: ReturnType<typeof toBetBatchUpdateDiff>,
+    references: ResolvedReferences,
+    createdParticipationIdsByKey: CreatedParticipationIdsByKey
+  ) {
+    await this.repository.deleteBets(diff.deletes, tx);
+
+    for (const update of diff.updates) {
+      await this.updateBetWithParticipations(
+        tx,
+        batchId,
+        update,
+        references,
+        createdParticipationIdsByKey
+      );
+    }
+
+    await this.createBetsWithParticipations(
+      tx,
+      userId,
+      batchId,
+      diff.creates.map((create) => create.input),
+      references,
+      createdParticipationIdsByKey
+    );
+  }
+
+  private async recalculateTrackingForLegs(
+    tx: Prisma.TransactionClient,
+    legs: Array<BetLegInput | UpdateBetLegInput>
+  ) {
+    await this.trackingService.recalculate(tx, {
+      qualifyConditionIds: collectQualifyConditionIds(legs),
+      usageTrackingIds: collectUsageTrackingIds(legs),
+    });
+  }
+
+  private async recalculateTrackingForBatchTransition(
+    tx: Prisma.TransactionClient,
+    previousTargets: ReturnType<typeof extractTrackingTargets>,
+    finalBatch: BetBatchWithRelations
+  ) {
+    const nextTargets = extractTrackingTargets(finalBatch);
+
+    await this.trackingService.recalculate(tx, {
+      qualifyConditionIds: unique([
+        ...previousTargets.qualifyConditionIds,
+        ...nextTargets.qualifyConditionIds,
+      ]),
+      usageTrackingIds: unique([
+        ...previousTargets.usageTrackingIds,
+        ...nextTargets.usageTrackingIds,
+      ]),
+    });
   }
 
   private async updateBetWithParticipations(
@@ -817,27 +829,27 @@ export class BetService implements IBetService {
     batchId: string,
     update: BetLegUpdateDiff,
     references: ResolvedReferences,
-    createdParticipationIdsByKey: CreatedParticipationIdsByKey,
+    createdParticipationIdsByKey: CreatedParticipationIdsByKey
   ) {
     await this.repository.updateBet(update.betId, toBetUpdateInput(update.input), tx);
     await this.repository.deleteParticipations(update.participationUpdates.deletes, tx);
 
     const bookmakerAccount = this.requireBookmakerAccount(
       references,
-      update.input.bookmakerAccountId,
+      update.input.bookmakerAccountId
     );
 
     for (const participationUpdate of update.participationUpdates.updates) {
       const resolvedContext = this.resolveParticipationContext(
         references,
         participationUpdate.input,
-        bookmakerAccount.id,
+        bookmakerAccount.id
       );
 
       await this.repository.updateParticipation(
         participationUpdate.id,
         toBetParticipationUpdateInput(participationUpdate.input, resolvedContext),
-        tx,
+        tx
       );
     }
 
@@ -848,7 +860,7 @@ export class BetService implements IBetService {
       update.input.bookmakerAccountId,
       update.participationUpdates.creates,
       references,
-      createdParticipationIdsByKey,
+      createdParticipationIdsByKey
     );
   }
 
@@ -859,18 +871,15 @@ export class BetService implements IBetService {
     bookmakerAccountId: string,
     participations: PromotionParticipationInput[],
     references: ResolvedReferences,
-    createdParticipationIdsByKey: CreatedParticipationIdsByKey,
+    createdParticipationIdsByKey: CreatedParticipationIdsByKey
   ) {
-    const bookmakerAccount = this.requireBookmakerAccount(
-      references,
-      bookmakerAccountId,
-    );
+    const bookmakerAccount = this.requireBookmakerAccount(references, bookmakerAccountId);
 
     for (const participation of participations) {
       const resolvedContext = this.resolveParticipationContext(
         references,
         participation,
-        bookmakerAccount.id,
+        bookmakerAccount.id
       );
       const createdParticipation = await this.repository.createParticipation(
         toBetParticipationCreateInput(participation, {
@@ -879,20 +888,14 @@ export class BetService implements IBetService {
           promotionId: resolvedContext.promotionId,
           phaseId: resolvedContext.phaseId,
         }),
-        tx,
+        tx
       );
 
-      createdParticipationIdsByKey.set(
-        participation.participationKey,
-        createdParticipation.id,
-      );
+      createdParticipationIdsByKey.set(participation.participationKey, createdParticipation.id);
     }
   }
 
-  private validateUpdateIdentifiers(
-    existing: BetBatchWithRelations,
-    input: UpdateBetsBatch,
-  ) {
+  private validateUpdateIdentifiers(existing: BetBatchWithRelations, input: UpdateBetsBatch) {
     const existingBetsById = new Map(existing.bets.map((bet) => [bet.id, bet]));
 
     for (const leg of input.legs) {
@@ -902,13 +905,11 @@ export class BetService implements IBetService {
 
       const existingBet = existingBetsById.get(leg.betId);
       if (!existingBet) {
-        throw new BadRequestError(
-          `betId ${leg.betId} does not belong to batch ${existing.id}.`,
-        );
+        throw new BadRequestError(`betId ${leg.betId} does not belong to batch ${existing.id}.`);
       }
 
       const existingParticipationIds = new Set(
-        existingBet.participations.map((participation) => participation.id),
+        existingBet.participations.map((participation) => participation.id)
       );
 
       for (const participation of leg.participations) {
@@ -916,13 +917,11 @@ export class BetService implements IBetService {
           continue;
         }
 
-        const participationId = extractPersistedParticipationId(
-          participation.participationKey,
-        );
+        const participationId = extractPersistedParticipationId(participation.participationKey);
 
         if (!existingParticipationIds.has(participationId)) {
           throw new BadRequestError(
-            `participationKey ${participation.participationKey} does not belong to bet ${leg.betId}.`,
+            `participationKey ${participation.participationKey} does not belong to bet ${leg.betId}.`
           );
         }
       }
@@ -998,7 +997,7 @@ function isRewardUsageTrackingUsable(context: BetAvailableRewardUsageTracking) {
     case 'FREEBET': {
       const usageTracking = FreeBetUsageTrackingSchema.safeParse(context.usageData);
       const usageConditions = FreeBetUsageConditionsSchema.safeParse(
-        context.reward.usageConditions,
+        context.reward.usageConditions
       );
 
       if (!usageTracking.success || !usageConditions.success) {
@@ -1009,24 +1008,17 @@ function isRewardUsageTrackingUsable(context: BetAvailableRewardUsageTracking) {
         usageConditions.data.mustUseComplete ||
         usageConditions.data.allowMultipleBets === false
       ) {
-        return (
-          usageTracking.data.totalUsed === 0 &&
-          usageTracking.data.remainingBalance > 0
-        );
+        return usageTracking.data.totalUsed === 0 && usageTracking.data.remainingBalance > 0;
       }
 
       return usageTracking.data.remainingBalance > 0;
     }
     case 'BET_BONUS_ROLLOVER': {
-      const usageTracking = BonusRolloverUsageTrackingSchema.safeParse(
-        context.usageData,
-      );
+      const usageTracking = BonusRolloverUsageTrackingSchema.safeParse(context.usageData);
       return !usageTracking.success || usageTracking.data.remainingRollover > 0;
     }
     case 'CASINO_SPINS': {
-      const usageTracking = CasinoSpinsUsageTrackingSchema.safeParse(
-        context.usageData,
-      );
+      const usageTracking = CasinoSpinsUsageTrackingSchema.safeParse(context.usageData);
       return !usageTracking.success || usageTracking.data.remainingSpins > 0;
     }
     default:
@@ -1044,7 +1036,7 @@ function isRewardUsageTrackingAvailable(context: BetAvailableRewardUsageTracking
 }
 
 function buildBatchOrderBy(
-  input: BetBatchListInput,
+  input: BetBatchListInput
 ): Prisma.BetRegistrationBatchOrderByWithRelationInput {
   const sort = input.sorting?.[0];
   if (!sort) {
@@ -1052,7 +1044,13 @@ function buildBatchOrderBy(
   }
 
   const direction = sort.desc ? 'desc' : 'asc';
-  if (sort.id === 'profit' || sort.id === 'risk' || sort.id === 'yield' || sort.id === 'createdAt' || sort.id === 'updatedAt') {
+  if (
+    sort.id === 'profit' ||
+    sort.id === 'risk' ||
+    sort.id === 'yield' ||
+    sort.id === 'createdAt' ||
+    sort.id === 'updatedAt'
+  ) {
     return { [sort.id]: direction };
   }
 
@@ -1104,9 +1102,7 @@ function buildBetWhereInput(input: BetListInput): Prisma.BetWhereInput {
   return where;
 }
 
-function buildBetOrderBy(
-  input: BetListInput,
-): Prisma.BetOrderByWithRelationInput {
+function buildBetOrderBy(input: BetListInput): Prisma.BetOrderByWithRelationInput {
   const sort = input.sorting?.[0];
   if (!sort) {
     return { placedAt: 'desc' };
@@ -1131,26 +1127,26 @@ function buildBetOrderBy(
 }
 
 function collectQualifyConditionIds(
-  legs: Array<{ participations: PromotionParticipationInput[] }>,
+  legs: Array<{ participations: PromotionParticipationInput[] }>
 ): string[] {
   return unique(
     legs.flatMap((leg) =>
       leg.participations
         .filter((participation) => participation.kind === 'QUALIFY_TRACKING')
-        .map((participation) => participation.qualifyConditionId),
-    ),
+        .map((participation) => participation.qualifyConditionId)
+    )
   );
 }
 
 function collectUsageTrackingIds(
-  legs: Array<{ participations: PromotionParticipationInput[] }>,
+  legs: Array<{ participations: PromotionParticipationInput[] }>
 ): string[] {
   return unique(
     legs.flatMap((leg) =>
       leg.participations
         .filter((participation) => participation.kind === 'REWARD_USAGE')
-        .map((participation) => participation.usageTrackingId),
-    ),
+        .map((participation) => participation.usageTrackingId)
+    )
   );
 }
 
@@ -1160,15 +1156,15 @@ function extractTrackingTargets(batch: BetBatchWithRelations) {
       batch.bets.flatMap((bet) =>
         bet.participations
           .map((participation) => participation.qualifyConditionId)
-          .filter((value): value is string => value !== null),
-      ),
+          .filter((value): value is string => value !== null)
+      )
     ),
     usageTrackingIds: unique(
       batch.bets.flatMap((bet) =>
         bet.participations
           .map((participation) => participation.usageTrackingId)
-          .filter((value): value is string => value !== null),
-      ),
+          .filter((value): value is string => value !== null)
+      )
     ),
   };
 }

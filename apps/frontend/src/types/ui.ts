@@ -3,11 +3,9 @@
 // Tipos exclusivos del Frontend para manejo de estado visual y formularios
 // =============================================
 
-import type { 
-  RewardQualifyConditionRole
-} from '@matbett/shared';
+import type { RewardQualifyConditionRole } from "@matbett/shared";
 
-import type { RewardQualifyConditionFormData } from './hooks';
+import type { RewardQualifyConditionFormData } from "./hooks";
 
 // =============================================
 // PROMOTION CONTEXT (UI)
@@ -34,15 +32,15 @@ export interface QualifyConditionContext extends BasePromotionContext {
 
 export type RewardDepositQualifyConditionFormData = Extract<
   RewardQualifyConditionFormData,
-  { type: 'DEPOSIT' }
+  { type: "DEPOSIT" }
 >;
 
 export type RewardBetQualifyConditionFormData = Extract<
   RewardQualifyConditionFormData,
-  { type: 'BET' }
+  { type: "BET" }
 >;
 
 export type RewardLossesCashbackQualifyConditionFormData = Extract<
   RewardQualifyConditionFormData,
-  { type: 'LOSSES_CASHBACK' }
+  { type: "LOSSES_CASHBACK" }
 >;

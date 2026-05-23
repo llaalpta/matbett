@@ -54,8 +54,9 @@ export default function NewPromotionPage() {
   if (bookmakerAccountsError) {
     return (
       <PageContent variant="form">
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-          No se pudieron cargar las cuentas necesarias para registrar promociones.
+        <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-lg border p-6 text-sm">
+          No se pudieron cargar las cuentas necesarias para registrar
+          promociones.
         </div>
       </PageContent>
     );
@@ -68,8 +69,8 @@ export default function NewPromotionPage() {
           <CardHeader>
             <CardTitle>Necesitas una cuenta</CardTitle>
             <CardDescription>
-              Las promociones deben quedar asociadas a una cuenta real del usuario.
-              Crea una cuenta antes de continuar.
+              Las promociones deben quedar asociadas a una cuenta real del
+              usuario. Crea una cuenta antes de continuar.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex gap-3">

@@ -6,10 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 
 import { QualifyConditionStandaloneForm } from "@/components/organisms/QualifyConditionStandaloneForm";
 import { Button } from "@/components/ui/button";
-import {
-  DetailGrid,
-  DetailRow,
-} from "@/components/ui/detail-grid";
+import { DetailGrid, DetailRow } from "@/components/ui/detail-grid";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { usePromotion } from "@/hooks/api/usePromotions";
@@ -56,18 +53,22 @@ export default function QualifyConditionCreateFromRewardPage() {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold">Contexto</h2>
-        <DetailGrid className="rounded-md border bg-card p-4">
+        <DetailGrid className="bg-card rounded-md border p-4">
           <DetailRow
             label="Promoción"
-            value={isLoading ? "Cargando..." : promotion?.name ?? "No disponible"}
+            value={
+              isLoading ? "Cargando..." : (promotion?.name ?? "No disponible")
+            }
           />
           <DetailRow
             label="Fase"
-            value={isLoading ? "Cargando..." : phase?.name ?? "No disponible"}
+            value={isLoading ? "Cargando..." : (phase?.name ?? "No disponible")}
           />
           <DetailRow
             label="Recompensa"
-            value={isLoading ? "Cargando..." : reward?.type ?? "No disponible"}
+            value={
+              isLoading ? "Cargando..." : (reward?.type ?? "No disponible")
+            }
           />
         </DetailGrid>
       </section>

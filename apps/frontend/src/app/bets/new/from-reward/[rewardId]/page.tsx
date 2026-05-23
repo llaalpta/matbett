@@ -18,8 +18,14 @@ import { useBetNewFromRewardContext } from "@/hooks/domain/bets/useBetNewFromRew
 export default function NewBetFromRewardPage() {
   const params = useParams<{ rewardId: string }>();
   const rewardId = params.rewardId;
-  const { initialContext, isLoading, isError, error, unavailableReason, retry } =
-    useBetNewFromRewardContext(rewardId);
+  const {
+    initialContext,
+    isLoading,
+    isError,
+    error,
+    unavailableReason,
+    retry,
+  } = useBetNewFromRewardContext(rewardId);
 
   if (isLoading) {
     return <LoadingState label="Cargando contexto de recompensa..." />;

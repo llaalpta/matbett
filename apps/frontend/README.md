@@ -61,6 +61,7 @@ Default URL: `http://localhost:3000`.
 - Root docs index: `../../docs/README.md`
 - Promotion persistence logic: `../../docs/promotion-logic.md`
 - Feedback standard: `../../docs/frontend-feedback-pattern.md`
+- Template foundation: `../../docs/frontend-template-foundation.md`
 - Visual direction: `../../docs/frontend-visual-direction.md`
 - UI consolidation plan: `../../docs/ui-consolidation-plan.md`
 - Calculation reference: `./docs/matched-betting-calculations.md`

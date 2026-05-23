@@ -30,10 +30,7 @@ export class TrackingService {
     this.repository = new TrackingRepository();
   }
 
-  async recalculate(
-    tx: Prisma.TransactionClient,
-    targets: TrackingTargets,
-  ): Promise<void> {
+  async recalculate(tx: Prisma.TransactionClient, targets: TrackingTargets): Promise<void> {
     const affectedRewardIds = new Set<string>();
 
     for (const qualifyConditionId of targets.qualifyConditionIds) {
@@ -59,11 +56,11 @@ export class TrackingService {
 
   private async recalculateQualifyCondition(
     tx: Prisma.TransactionClient,
-    qualifyConditionId: string,
+    qualifyConditionId: string
   ): Promise<string[]> {
     const condition = await this.repository.findQualifyConditionForRecalculation(
       qualifyConditionId,
-      tx,
+      tx
     );
 
     if (!condition) {
@@ -72,16 +69,11 @@ export class TrackingService {
 
     const participations = await this.repository.findQualifyTrackingParticipations(
       qualifyConditionId,
-      tx,
+      tx
     );
     const totals = aggregateBetMetrics(participations.map((participation) => participation.bet));
     const resolution = resolveQualifyConditionResolution(condition, participations);
-    const trackingData = buildQualifyTrackingData(
-      condition,
-      participations,
-      totals,
-      resolution,
-    );
+    const trackingData = buildQualifyTrackingData(condition, participations, totals, resolution);
 
     await this.repository.updateQualifyConditionTracking(
       qualifyConditionId,
@@ -89,7 +81,7 @@ export class TrackingService {
         balance: totals.balance,
         trackingData: toInputJson(trackingData),
       },
-      tx,
+      tx
     );
 
     return condition.rewards.map((reward) => reward.id);
@@ -97,11 +89,11 @@ export class TrackingService {
 
   private async recalculateUsageTracking(
     tx: Prisma.TransactionClient,
-    usageTrackingId: string,
+    usageTrackingId: string
   ): Promise<string | null> {
     const usageTracking = await this.repository.findUsageTrackingForRecalculation(
       usageTrackingId,
-      tx,
+      tx
     );
 
     if (!usageTracking) {
@@ -110,24 +102,26 @@ export class TrackingService {
 
     const participations = await this.repository.findUsageTrackingParticipations(
       usageTrackingId,
-      tx,
+      tx
     );
 
     await this.syncUsageParticipationSnapshots(tx, usageTracking.type, participations);
 
     const trackedParticipations = participations.filter(
-      (participation) => participation.contributesToTracking,
+      (participation) => participation.contributesToTracking
     );
-    const totals = aggregateBetMetrics(trackedParticipations.map((participation) => participation.bet));
+    const totals = aggregateBetMetrics(
+      trackedParticipations.map((participation) => participation.bet)
+    );
     const totalUsed = trackedParticipations.reduce(
       (sum, participation) => sum + participation.bet.stake,
-      0,
+      0
     );
     const usageData = buildUsageTrackingData(
       usageTracking,
       trackedParticipations,
       totals,
-      totalUsed,
+      totalUsed
     );
 
     await this.repository.updateUsageTracking(
@@ -136,7 +130,7 @@ export class TrackingService {
         balance: totals.balance,
         usageData: toInputJson(usageData),
       },
-      tx,
+      tx
     );
 
     return usageTracking.rewardId;
@@ -145,7 +139,7 @@ export class TrackingService {
   private async syncUsageParticipationSnapshots(
     tx: Prisma.TransactionClient,
     usageTrackingType: string,
-    participations: TrackingBetParticipation[],
+    participations: TrackingBetParticipation[]
   ): Promise<void> {
     for (const participation of participations) {
       await this.repository.updateParticipationUsageMetrics(
@@ -155,26 +149,23 @@ export class TrackingService {
           rolloverContribution:
             usageTrackingType === 'BET_BONUS_ROLLOVER' ? participation.bet.stake : 0,
         },
-        tx,
+        tx
       );
     }
   }
 
   private async recalculateRewardBalances(
     tx: Prisma.TransactionClient,
-    rewardIds: string[],
+    rewardIds: string[]
   ): Promise<void> {
-    const rewards = await this.repository.findRewardsForBalanceRecalculation(
-      rewardIds,
-      tx,
-    );
+    const rewards = await this.repository.findRewardsForBalanceRecalculation(rewardIds, tx);
     const phaseIds = new Set<string>();
     const promotionIds = new Set<string>();
 
     for (const reward of rewards) {
       const qualifyBalance = reward.qualifyConditions.reduce(
         (sum, qualifyCondition) => sum + qualifyCondition.balance,
-        0,
+        0
       );
       const usageBalance = reward.usageTracking?.balance ?? 0;
       const totalBalance = qualifyBalance + usageBalance;
@@ -191,39 +182,38 @@ export class TrackingService {
 
   private async recalculatePhaseBalances(
     tx: Prisma.TransactionClient,
-    phaseIds: string[],
+    phaseIds: string[]
   ): Promise<void> {
     for (const phaseId of phaseIds) {
       const phaseRewards = await this.repository.findRewardBalancesByPhaseId(phaseId, tx);
       await this.repository.updatePhaseTotalBalance(
         phaseId,
         phaseRewards.reduce((sum, reward) => sum + reward.totalBalance, 0),
-        tx,
+        tx
       );
     }
   }
 
   private async recalculatePromotionBalances(
     tx: Prisma.TransactionClient,
-    promotionIds: string[],
+    promotionIds: string[]
   ): Promise<void> {
     for (const promotionId of promotionIds) {
       const phases = await this.repository.findPhaseBalancesByPromotionId(promotionId, tx);
       await this.repository.updatePromotionTotalBalance(
         promotionId,
         phases.reduce((sum, phase) => sum + phase.totalBalance, 0),
-        tx,
+        tx
       );
     }
   }
-
 }
 
 function buildQualifyTrackingData(
   condition: TrackingQualifyCondition,
   participations: TrackingBetParticipation[],
   totals: ReturnType<typeof aggregateBetMetrics>,
-  resolution: QualifyConditionResolution,
+  resolution: QualifyConditionResolution
 ): Prisma.JsonObject {
   if (condition.type === 'BET') {
     return {
@@ -238,17 +228,16 @@ function buildQualifyTrackingData(
   if (condition.type === 'LOSSES_CASHBACK') {
     const totalStakes = participations.reduce(
       (sum, participation) => sum + participation.bet.stake,
-      0,
+      0
     );
     const totalWinnings = participations.reduce(
-      (sum, participation) =>
-        sum + (participation.bet.profit > 0 ? participation.bet.profit : 0),
-      0,
+      (sum, participation) => sum + (participation.bet.profit > 0 ? participation.bet.profit : 0),
+      0
     );
     const totalLosses = participations.reduce(
       (sum, participation) =>
         sum + (participation.bet.profit < 0 ? Math.abs(participation.bet.profit) : 0),
-      0,
+      0
     );
 
     return {
@@ -268,7 +257,7 @@ function buildQualifyTrackingData(
 
 function resolveQualifyConditionResolution(
   condition: TrackingQualifyCondition,
-  participations: TrackingBetParticipation[],
+  participations: TrackingBetParticipation[]
 ): QualifyConditionResolution {
   if (condition.type !== 'BET') {
     return {};
@@ -282,7 +271,7 @@ function resolveQualifyConditionResolution(
 
   const betConditions = parsedConditions.data;
   const successfulParticipation = participations.find((participation) =>
-    doesBetSatisfyQualifyCondition(participation.bet, betConditions),
+    doesBetSatisfyQualifyCondition(participation.bet, betConditions)
   );
   if (successfulParticipation) {
     return {
@@ -295,7 +284,7 @@ function resolveQualifyConditionResolution(
 
 function doesBetSatisfyQualifyCondition(
   bet: TrackingBetParticipation['bet'],
-  betConditions: ReturnType<typeof BetConditionsSpecificSchema.parse>,
+  betConditions: ReturnType<typeof BetConditionsSpecificSchema.parse>
 ) {
   if (
     betConditions.oddsRestriction?.minOdds !== undefined &&
@@ -349,7 +338,6 @@ function doesBetSatisfyQualifyCondition(
   }
 }
 
-
 function isStakeNotReturned(typeSpecificFields: unknown): boolean {
   const parsed = FreeBetTypeSpecificFieldsSchema.safeParse(typeSpecificFields);
   return parsed.success ? parsed.data.stakeNotReturned : true;
@@ -362,7 +350,7 @@ function getRequiredRollover(usageConditions: unknown, rewardValue: number): num
 
 function getRemainingSpins(usageConditions: unknown, usedSpins: number): number {
   const parsed = CasinoSpinsUsageConditionsSchema.safeParse(usageConditions);
-  const totalSpins = parsed.success ? parsed.data.spinsCount ?? 0 : 0;
+  const totalSpins = parsed.success ? (parsed.data.spinsCount ?? 0) : 0;
   return Math.max(totalSpins - usedSpins, 0);
 }
 
@@ -370,7 +358,7 @@ function buildUsageTrackingData(
   usageTracking: TrackingUsageTracking,
   trackedParticipations: TrackingBetParticipation[],
   totals: ReturnType<typeof aggregateBetMetrics>,
-  totalUsed: number,
+  totalUsed: number
 ) {
   switch (usageTracking.type) {
     case 'FREEBET': {
@@ -389,11 +377,11 @@ function buildUsageTrackingData(
       const rolloverProgress = trackedParticipations.reduce(
         (sum, participation) =>
           sum + (participation.rolloverContribution ?? participation.bet.stake),
-        0,
+        0
       );
       const requiredRollover = getRequiredRollover(
         usageTracking.reward.usageConditions,
-        usageTracking.reward.value,
+        usageTracking.reward.value
       );
 
       return {
@@ -425,7 +413,7 @@ function buildUsageTrackingData(
     case 'CASINO_SPINS': {
       const remainingSpins = getRemainingSpins(
         usageTracking.reward.usageConditions,
-        trackedParticipations.length,
+        trackedParticipations.length
       );
 
       return {
@@ -451,7 +439,7 @@ function aggregateBetMetrics(
     profit: number;
     risk: number;
     yield: number;
-  }>,
+  }>
 ) {
   const totalRisk = bets.reduce((sum, bet) => sum + bet.risk, 0);
   const totalProfit = bets.reduce((sum, bet) => sum + bet.profit, 0);
@@ -465,9 +453,7 @@ function aggregateBetMetrics(
   };
 }
 
-function toTrackingBetRef(
-  bet: TrackingBetParticipation['bet'],
-): Prisma.JsonObject {
+function toTrackingBetRef(bet: TrackingBetParticipation['bet']): Prisma.JsonObject {
   return {
     betId: bet.id,
     batchId: bet.batchId,

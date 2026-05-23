@@ -3,17 +3,17 @@
  * Defines procedures for CRUD operations on deposits
  */
 
-import { z } from 'zod';
-import { 
-  DepositSchema, 
+import { z } from "zod";
+import {
+  DepositSchema,
   DeleteDepositResultSchema,
-  DepositEntitySchema, 
+  DepositEntitySchema,
   UpdateDepositInputSchema,
   DepositListInputSchema,
-  createPaginatedResponseSchema 
-} from '@matbett/shared';
+  createPaginatedResponseSchema,
+} from "@matbett/shared";
 
-import { publicProcedure, router } from '../trpc';
+import { publicProcedure, router } from "../trpc";
 
 /**
  * tRPC router for deposits with typed procedures

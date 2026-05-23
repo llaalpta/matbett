@@ -65,9 +65,11 @@ function buildInitialParticipation(
       kind: "QUALIFY_TRACKING",
       rewardType: initialContext.initialParticipation.rewardType,
       contributesToTracking: true,
-      qualifyConditionId: initialContext.initialParticipation.qualifyConditionId,
+      qualifyConditionId:
+        initialContext.initialParticipation.qualifyConditionId,
       rewardIds: initialContext.initialParticipation.rewardIds,
-      calculationRewardId: initialContext.initialParticipation.calculationRewardId,
+      calculationRewardId:
+        initialContext.initialParticipation.calculationRewardId,
     };
   }
 
@@ -139,7 +141,9 @@ function buildBetBatchEditorDefaults(
             1,
             initialContext?.bookmakerAccountId ?? defaultBookmakerAccountId
           ),
-          participations: contextualParticipation ? [contextualParticipation] : [],
+          participations: contextualParticipation
+            ? [contextualParticipation]
+            : [],
         },
       ],
       profit: 0,
@@ -152,18 +156,19 @@ function buildBetBatchEditorDefaults(
     operation: initialData.operation,
     strategy: initialData.strategy,
     calculation:
-      initialData.strategy.kind === "HEDGE" && initialData.calculationParticipationId
-      ? {
-          scenarioId: initialData.scenarioId,
-          target: {
-            participationKey: toPersistedParticipationKey(
-              initialData.calculationParticipationId
-            ),
+      initialData.strategy.kind === "HEDGE" &&
+      initialData.calculationParticipationId
+        ? {
+            scenarioId: initialData.scenarioId,
+            target: {
+              participationKey: toPersistedParticipationKey(
+                initialData.calculationParticipationId
+              ),
+            },
+          }
+        : {
+            scenarioId: initialData.scenarioId,
           },
-        }
-      : {
-          scenarioId: initialData.scenarioId,
-        },
     events: initialData.events,
     profit: initialData.profit,
     risk: initialData.risk,
@@ -215,7 +220,10 @@ function buildSelections(
   existingSelections?: BetSelection[]
 ) {
   const byEventIndex = new Map(
-    (existingSelections ?? []).map((selection) => [selection.eventIndex, selection])
+    (existingSelections ?? []).map((selection) => [
+      selection.eventIndex,
+      selection,
+    ])
   );
 
   if (!isCombined) {

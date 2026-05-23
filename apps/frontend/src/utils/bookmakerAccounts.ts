@@ -22,7 +22,9 @@ type BookmakerAccountWithIdLike = BookmakerAccountTypeCarrier & {
 function isBookmakerAccountType(
   accountType: string
 ): accountType is BookmakerAccountType {
-  return bookmakerAccountTypeOptions.some((option) => option.value === accountType);
+  return bookmakerAccountTypeOptions.some(
+    (option) => option.value === accountType
+  );
 }
 
 export function getBookmakerAccountTypeLabel(

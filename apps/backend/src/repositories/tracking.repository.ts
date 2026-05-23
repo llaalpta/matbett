@@ -73,7 +73,7 @@ export type TrackingRewardBalance = Prisma.RewardGetPayload<{
 export class TrackingRepository {
   async findQualifyConditionForRecalculation(
     qualifyConditionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<TrackingQualifyCondition | null> {
     return tx.rewardQualifyCondition.findUnique({
       where: { id: qualifyConditionId },
@@ -83,7 +83,7 @@ export class TrackingRepository {
 
   async findQualifyTrackingParticipations(
     qualifyConditionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<TrackingBetParticipation[]> {
     return tx.betParticipation.findMany({
       where: {
@@ -101,7 +101,7 @@ export class TrackingRepository {
   async updateQualifyConditionTracking(
     qualifyConditionId: string,
     data: Prisma.RewardQualifyConditionUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.rewardQualifyCondition.update({
       where: { id: qualifyConditionId },
@@ -111,7 +111,7 @@ export class TrackingRepository {
 
   async findUsageTrackingForRecalculation(
     usageTrackingId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<TrackingUsageTracking | null> {
     return tx.rewardUsageTracking.findUnique({
       where: { id: usageTrackingId },
@@ -121,7 +121,7 @@ export class TrackingRepository {
 
   async findUsageTrackingParticipations(
     usageTrackingId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<TrackingBetParticipation[]> {
     return tx.betParticipation.findMany({
       where: {
@@ -138,7 +138,7 @@ export class TrackingRepository {
   async updateParticipationUsageMetrics(
     participationId: string,
     data: Prisma.BetParticipationUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.betParticipation.update({
       where: { id: participationId },
@@ -149,7 +149,7 @@ export class TrackingRepository {
   async updateUsageTracking(
     usageTrackingId: string,
     data: Prisma.RewardUsageTrackingUncheckedUpdateInput,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.rewardUsageTracking.update({
       where: { id: usageTrackingId },
@@ -159,7 +159,7 @@ export class TrackingRepository {
 
   async findRewardsForBalanceRecalculation(
     rewardIds: string[],
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<TrackingRewardBalance[]> {
     if (rewardIds.length === 0) {
       return [];
@@ -178,7 +178,7 @@ export class TrackingRepository {
   async updateRewardTotalBalance(
     rewardId: string,
     totalBalance: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.reward.update({
       where: { id: rewardId },
@@ -190,7 +190,7 @@ export class TrackingRepository {
 
   async findRewardBalancesByPhaseId(
     phaseId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<Array<{ totalBalance: number }>> {
     return tx.reward.findMany({
       where: { phaseId },
@@ -203,7 +203,7 @@ export class TrackingRepository {
   async updatePhaseTotalBalance(
     phaseId: string,
     totalBalance: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.phase.update({
       where: { id: phaseId },
@@ -215,7 +215,7 @@ export class TrackingRepository {
 
   async findPhaseBalancesByPromotionId(
     promotionId: string,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ): Promise<Array<{ totalBalance: number }>> {
     return tx.phase.findMany({
       where: { promotionId },
@@ -228,7 +228,7 @@ export class TrackingRepository {
   async updatePromotionTotalBalance(
     promotionId: string,
     totalBalance: number,
-    tx: Prisma.TransactionClient = prisma,
+    tx: Prisma.TransactionClient = prisma
   ) {
     return tx.promotion.update({
       where: { id: promotionId },

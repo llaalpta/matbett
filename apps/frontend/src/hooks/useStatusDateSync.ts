@@ -1,10 +1,22 @@
-import type { PromotionEntity, QualifyConditionEntity, RewardEntity } from "@matbett/shared";
+import type {
+  PromotionEntity,
+  QualifyConditionEntity,
+  RewardEntity,
+} from "@matbett/shared";
 import { useEffect } from "react";
-import { type Control, type Path, type UseFormSetValue, useWatch } from "react-hook-form";
+import {
+  type Control,
+  type Path,
+  type UseFormSetValue,
+  useWatch,
+} from "react-hook-form";
 
 import type { PromotionFormData, RewardFormData } from "@/types/hooks";
 
-type PromotionPhaseDates = Pick<PromotionEntity, "activatedAt" | "completedAt" | "expiredAt">;
+type PromotionPhaseDates = Pick<
+  PromotionEntity,
+  "activatedAt" | "completedAt" | "expiredAt"
+>;
 type RewardDates = Pick<
   RewardEntity,
   | "qualifyConditionsFulfilledAt"
@@ -23,7 +35,10 @@ type NextDateProps<ServerDates> = {
   status: unknown;
   currentDate: unknown;
   serverDates?: ServerDates;
-  resolveDate: (status: unknown, serverDates?: ServerDates) => Date | null | undefined;
+  resolveDate: (
+    status: unknown,
+    serverDates?: ServerDates
+  ) => Date | null | undefined;
 };
 
 function parseDateValue(value: unknown): Date | undefined {

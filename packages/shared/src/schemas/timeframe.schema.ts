@@ -1,15 +1,15 @@
 /**
  * Timeframe Schemas
  */
-import { z } from 'zod';
+import { z } from "zod";
 import {
   EntityTypeSchema,
   RewardAnchorEventSchema,
   PhaseAnchorEventSchema,
   PromotionAnchorEventSchema,
   QualifyConditionAnchorEventSchema,
-} from './enums';
-import { jsonDate, requiredNumber } from './utils';
+} from "./enums";
+import { jsonDate, requiredNumber } from "./utils";
 
 export const AnchorEventSchema = z.union([
   RewardAnchorEventSchema,
@@ -18,7 +18,7 @@ export const AnchorEventSchema = z.union([
   QualifyConditionAnchorEventSchema,
 ]);
 
-export const AnchorRefTypeSchema = z.enum(['client', 'persisted']);
+export const AnchorRefTypeSchema = z.enum(["client", "persisted"]);
 
 export const TimeframeAnchorRefSchema = z.object({
   entityType: EntityTypeSchema,
@@ -28,34 +28,34 @@ export const TimeframeAnchorRefSchema = z.object({
 });
 
 export const BoundedAbsoluteTimeframeSchema = z.object({
-  mode: z.literal('ABSOLUTE'),
+  mode: z.literal("ABSOLUTE"),
   start: jsonDate(),
   end: jsonDate(),
 });
 
 export const AbsoluteTimeframeSchema = z.object({
-  mode: z.literal('ABSOLUTE'),
+  mode: z.literal("ABSOLUTE"),
   start: jsonDate(),
   end: jsonDate().nullable().optional(),
 });
 
 export const RelativeTimeframeSchema = z.object({
-  mode: z.literal('RELATIVE'),
+  mode: z.literal("RELATIVE"),
   anchor: TimeframeAnchorRefSchema,
   offsetDays: requiredNumber(1),
 });
 
 export const PromotionTimeframeSchema = z.object({
-  mode: z.literal('PROMOTION'),
+  mode: z.literal("PROMOTION"),
 });
 
-export const TimeframeSchema = z.discriminatedUnion('mode', [
+export const TimeframeSchema = z.discriminatedUnion("mode", [
   AbsoluteTimeframeSchema,
   RelativeTimeframeSchema,
   PromotionTimeframeSchema,
 ]);
 
-export const BoundedTimeframeSchema = z.discriminatedUnion('mode', [
+export const BoundedTimeframeSchema = z.discriminatedUnion("mode", [
   BoundedAbsoluteTimeframeSchema,
   RelativeTimeframeSchema,
   PromotionTimeframeSchema,
@@ -78,9 +78,11 @@ export const RewardCatalogEventSchema = BaseCatalogEventSchema.extend({
   event: RewardAnchorEventSchema,
 });
 
-export const QualifyConditionCatalogEventSchema = BaseCatalogEventSchema.extend({
-  event: QualifyConditionAnchorEventSchema,
-});
+export const QualifyConditionCatalogEventSchema = BaseCatalogEventSchema.extend(
+  {
+    event: QualifyConditionAnchorEventSchema,
+  },
+);
 
 export const AnchorCatalogEventSchema = z.union([
   PromotionCatalogEventSchema,
@@ -95,9 +97,10 @@ const BaseCatalogEntitySchema = z.object({
   entityLabel: z.string(),
 });
 
-export const PromotionAnchorCatalogEntitySchema = BaseCatalogEntitySchema.extend({
-  events: z.array(PromotionCatalogEventSchema),
-});
+export const PromotionAnchorCatalogEntitySchema =
+  BaseCatalogEntitySchema.extend({
+    events: z.array(PromotionCatalogEventSchema),
+  });
 
 export const PhaseAnchorCatalogEntitySchema = BaseCatalogEntitySchema.extend({
   events: z.array(PhaseCatalogEventSchema),
@@ -107,9 +110,10 @@ export const RewardAnchorCatalogEntitySchema = BaseCatalogEntitySchema.extend({
   events: z.array(RewardCatalogEventSchema),
 });
 
-export const QualifyConditionAnchorCatalogEntitySchema = BaseCatalogEntitySchema.extend({
-  events: z.array(QualifyConditionCatalogEventSchema),
-});
+export const QualifyConditionAnchorCatalogEntitySchema =
+  BaseCatalogEntitySchema.extend({
+    events: z.array(QualifyConditionCatalogEventSchema),
+  });
 
 export const AnchorCatalogEntitySchema = z.union([
   PromotionAnchorCatalogEntitySchema,
@@ -119,30 +123,30 @@ export const AnchorCatalogEntitySchema = z.union([
 ]);
 
 export const PromotionAnchorCatalogByTypeSchema = z.object({
-  entityType: z.literal('PROMOTION'),
+  entityType: z.literal("PROMOTION"),
   entityTypeLabel: z.string(),
   entities: z.array(PromotionAnchorCatalogEntitySchema),
 });
 
 export const PhaseAnchorCatalogByTypeSchema = z.object({
-  entityType: z.literal('PHASE'),
+  entityType: z.literal("PHASE"),
   entityTypeLabel: z.string(),
   entities: z.array(PhaseAnchorCatalogEntitySchema),
 });
 
 export const RewardAnchorCatalogByTypeSchema = z.object({
-  entityType: z.literal('REWARD'),
+  entityType: z.literal("REWARD"),
   entityTypeLabel: z.string(),
   entities: z.array(RewardAnchorCatalogEntitySchema),
 });
 
 export const QualifyConditionAnchorCatalogByTypeSchema = z.object({
-  entityType: z.literal('QUALIFY_CONDITION'),
+  entityType: z.literal("QUALIFY_CONDITION"),
   entityTypeLabel: z.string(),
   entities: z.array(QualifyConditionAnchorCatalogEntitySchema),
 });
 
-export const AnchorCatalogByTypeSchema = z.discriminatedUnion('entityType', [
+export const AnchorCatalogByTypeSchema = z.discriminatedUnion("entityType", [
   PromotionAnchorCatalogByTypeSchema,
   PhaseAnchorCatalogByTypeSchema,
   RewardAnchorCatalogByTypeSchema,
@@ -160,7 +164,9 @@ export const AnchorOccurrencesSchema = z.array(AnchorOccurrenceSchema);
 export type AnchorEvent = z.infer<typeof AnchorEventSchema>;
 export type AnchorRefType = z.infer<typeof AnchorRefTypeSchema>;
 export type TimeframeAnchorRef = z.infer<typeof TimeframeAnchorRefSchema>;
-export type BoundedAbsoluteTimeframe = z.infer<typeof BoundedAbsoluteTimeframeSchema>;
+export type BoundedAbsoluteTimeframe = z.infer<
+  typeof BoundedAbsoluteTimeframeSchema
+>;
 export type AbsoluteTimeframe = z.infer<typeof AbsoluteTimeframeSchema>;
 export type RelativeTimeframe = z.infer<typeof RelativeTimeframeSchema>;
 export type PromotionTimeframe = z.infer<typeof PromotionTimeframeSchema>;

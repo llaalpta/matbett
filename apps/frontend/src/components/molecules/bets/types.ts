@@ -18,6 +18,7 @@ export type BetBatchFormProps = {
   initialData?: BetBatchServerModel;
   initialContext?: BetBatchInitialContext;
   onSubmit: (data: UpdateBetsBatch) => Promise<void> | void;
+  onDiscard: () => void;
   isLoading?: boolean;
   apiErrorMessage?: string | null;
   onDismissApiError?: () => void;

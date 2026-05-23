@@ -42,7 +42,9 @@ export const buildPromotionRewardPaths = (
     ),
     status: promotionPath.path(`${rewardBasePath}.status`),
     statusDate: promotionPath.path(`${rewardBasePath}.statusDate`),
-    claimRestrictions: promotionPath.path(`${rewardBasePath}.claimRestrictions`),
+    claimRestrictions: promotionPath.path(
+      `${rewardBasePath}.claimRestrictions`
+    ),
     withdrawalRestrictions: promotionPath.path(
       `${rewardBasePath}.withdrawalRestrictions`
     ),

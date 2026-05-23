@@ -10,11 +10,24 @@ import {
   functionalUpdate,
   type PaginationState,
   type Row,
+  type RowData,
   type SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight } from "lucide-react";
-import { Fragment, type ReactNode, useId, useMemo, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  ChevronsLeft,
+  ChevronsRight,
+} from "lucide-react";
+import {
+  Fragment,
+  type CSSProperties,
+  type ReactNode,
+  useId,
+  useMemo,
+  useState,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -28,6 +41,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+
+import {
+  type DataTableColumnMeta,
+  resolveDataTableColumnMeta,
+} from "./table-cell-layout";
+
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData extends RowData, TValue> {
+    table?: DataTableColumnMeta;
+  }
+}
 
 type DataTableProps<TData> = {
   columns: Array<ColumnDef<TData>>;
@@ -84,7 +109,8 @@ export function DataTable<TData>({
 
   const totalPages = Math.max(
     1,
-    pageCount ?? Math.ceil((rowCount ?? data.length) / resolvedPagination.pageSize)
+    pageCount ??
+      Math.ceil((rowCount ?? data.length) / resolvedPagination.pageSize)
   );
 
   const handleExpandedChange: OnChangeFn<ExpandedState> = (updater) => {
@@ -95,7 +121,9 @@ export function DataTable<TData>({
         return nextExpanded;
       }
 
-      const expandedEntries = Object.entries(nextExpanded).filter(([, isExpanded]) => isExpanded);
+      const expandedEntries = Object.entries(nextExpanded).filter(
+        ([, isExpanded]) => isExpanded
+      );
 
       if (expandedEntries.length <= 1) {
         return nextExpanded;
@@ -141,14 +169,41 @@ export function DataTable<TData>({
 
   const visibleHeaders = useMemo(
     () =>
-      table
-        .getFlatHeaders()
-        .filter((header) => header.column.getIsVisible()).length || 1,
+      table.getFlatHeaders().filter((header) => header.column.getIsVisible())
+        .length || 1,
     [table]
   );
   const rows = table.getRowModel().rows;
   const cellPaddingClassName =
     variant === "embedded" ? "px-2 py-1" : "px-2.5 py-1.5";
+  const visibleLeafColumns = table
+    .getAllLeafColumns()
+    .filter((column) => column.getIsVisible());
+  const resolvedColumnMetaById = useMemo(
+    () =>
+      new Map(
+        visibleLeafColumns.map((column) => [
+          column.id,
+          resolveDataTableColumnMeta(column.columnDef.meta?.table),
+        ])
+      ),
+    [visibleLeafColumns]
+  );
+  const totalColumnWeight = Math.max(
+    1,
+    visibleLeafColumns.reduce((sum, column) => {
+      return sum + (resolvedColumnMetaById.get(column.id)?.weight ?? 1);
+    }, 0)
+  );
+  const totalColumnMinWidth = visibleLeafColumns.reduce((sum, column) => {
+    return sum + (resolvedColumnMetaById.get(column.id)?.minWidth ?? 120);
+  }, 0);
+  const tableStyle: CSSProperties & {
+    "--data-table-min-width": string;
+  } = {
+    "--data-table-min-width": `${totalColumnMinWidth}px`,
+    minWidth: "min(100%, var(--data-table-min-width))",
+  };
 
   if (isLoading && data.length === 0) {
     return <LoadingState label="Cargando registros..." />;
@@ -159,7 +214,7 @@ export function DataTable<TData>({
       className={cn(
         "space-y-2.5",
         fitViewport &&
-          "xl:flex xl:min-h-0 xl:shrink xl:flex-col xl:space-y-0 xl:gap-2.5",
+          "xl:flex xl:min-h-0 xl:shrink xl:flex-col xl:gap-2.5 xl:space-y-0",
         className
       )}
     >
@@ -177,122 +232,171 @@ export function DataTable<TData>({
             renderMobileRow && "hidden xl:block",
             fitViewport && "xl:min-h-0 xl:shrink xl:overflow-auto"
           )}
+          style={tableStyle}
           className={cn(
-            "min-w-full border-collapse",
+            "min-w-full table-fixed border-collapse",
             variant === "embedded" ? "text-xs" : "text-[13px]",
             tableClassName
           )}
         >
-            <TableHeader className="bg-muted/40">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow
-                  key={headerGroup.id}
-                  className="border-border/70 border-b hover:bg-transparent"
-                >
-                  {headerGroup.headers.map((header, headerIndex) => {
-                    if (header.isPlaceholder) {
-                      return null;
-                    }
+          <colgroup>
+            {visibleLeafColumns.map((column) => {
+              const columnMeta = resolvedColumnMetaById.get(column.id);
+              const widthPercent =
+                ((columnMeta?.weight ?? 1) / totalColumnWeight) * 100;
 
-                    const canSort = header.column.getCanSort();
-                    const sortingState = header.column.getIsSorted();
+              return (
+                <col
+                  key={column.id}
+                  style={{
+                    width: `${widthPercent}%`,
+                    minWidth: columnMeta?.minWidth,
+                    maxWidth: columnMeta?.maxWidth,
+                  }}
+                />
+              );
+            })}
+          </colgroup>
+          <TableHeader className="bg-muted/40">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow
+                key={headerGroup.id}
+                className="border-border/70 border-b hover:bg-transparent"
+              >
+                {headerGroup.headers.map((header, headerIndex) => {
+                  if (header.isPlaceholder) {
+                    return null;
+                  }
 
-                    return (
-                      <TableHead
-                        key={header.id}
-                        colSpan={header.colSpan}
-                        className={cn(
-                          "text-muted-foreground h-auto text-left text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap",
-                          fitViewport && "sticky top-0 z-10 bg-muted",
-                          cellPaddingClassName,
-                          headerIndex > 0 && "border-l border-border/40"
-                        )}
-                      >
-                        {canSort ? (
-                          <button
-                            type="button"
-                            className="flex items-center gap-1 whitespace-nowrap transition-colors hover:text-foreground"
-                            onClick={header.column.getToggleSortingHandler()}
+                  const canSort = header.column.getCanSort();
+                  const sortingState = header.column.getIsSorted();
+                  const columnMeta = resolvedColumnMetaById.get(
+                    header.column.id
+                  );
+
+                  return (
+                    <TableHead
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      className={cn(
+                        "text-muted-foreground h-auto min-w-0 overflow-hidden text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap",
+                        columnMeta?.align === "right" && "text-right",
+                        columnMeta?.align === "center" && "text-center",
+                        columnMeta?.align === "left" && "text-left",
+                        fitViewport && "bg-muted sticky top-0 z-10",
+                        cellPaddingClassName,
+                        headerIndex > 0 && "border-border/40 border-l"
+                      )}
+                    >
+                      {canSort ? (
+                        <button
+                          type="button"
+                          className={cn(
+                            "hover:text-foreground flex min-w-0 items-center gap-1 whitespace-nowrap transition-colors",
+                            columnMeta?.align === "right" && "ml-auto",
+                            columnMeta?.align === "center" && "mx-auto"
+                          )}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          <span
+                            className={cn(
+                              "min-w-0",
+                              columnMeta?.truncate && "truncate"
+                            )}
                           >
                             {flexRender(
                               header.column.columnDef.header,
                               header.getContext()
                             )}
-                            {sortingState === "asc" ? (
-                              <ChevronUp className="h-3.5 w-3.5" />
-                            ) : sortingState === "desc" ? (
-                              <ChevronDown className="h-3.5 w-3.5" />
-                            ) : null}
-                          </button>
-                        ) : (
-                          flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )
-                        )}
-                      </TableHead>
-                    );
-                  })}
-                </TableRow>
-              ))}
-            </TableHeader>
-
-            <TableBody>
-              {rows.length === 0 ? (
-                <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={visibleHeaders} className="px-3 py-6">
-                    {emptyState ?? (
-                      <EmptyState
-                        title="No hay registros"
-                        description="Ajusta los filtros o crea un nuevo registro."
-                        className="min-h-[180px] border-none px-0 py-0"
-                      />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.map((row) => (
-                  <Fragment key={row.id}>
-                    <TableRow
-                      className={cn(
-                        "border-border/60 border-b last:border-b-0",
-                        row.getIsExpanded()
-                          ? "border-sky-200/80 bg-sky-50/70 dark:border-sky-800/70 dark:bg-sky-950/20"
-                          : "hover:bg-muted/20"
+                          </span>
+                          {sortingState === "asc" ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : sortingState === "desc" ? (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          ) : null}
+                        </button>
+                      ) : (
+                        flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )
                       )}
-                    >
-                      {row.getVisibleCells().map((cell, cellIndex) => (
-                        <TableCell
-                          key={cell.id}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={visibleHeaders} className="px-3 py-6">
+                  {emptyState ?? (
+                    <EmptyState
+                      title="No hay registros"
+                      description="Ajusta los filtros o crea un nuevo registro."
+                      className="min-h-[180px] border-none px-0 py-0"
+                    />
+                  )}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <Fragment key={row.id}>
+                  <TableRow
+                    className={cn(
+                      "border-border/60 border-b last:border-b-0",
+                      row.getIsExpanded()
+                        ? "border-sky-200/80 bg-sky-50/70 dark:border-sky-800/70 dark:bg-sky-950/20"
+                        : "hover:bg-muted/20"
+                    )}
+                  >
+                    {row.getVisibleCells().map((cell, cellIndex) => (
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          "min-w-0 overflow-hidden align-top",
+                          cellPaddingClassName,
+                          cellIndex > 0 && "border-border/40 border-l"
+                        )}
+                      >
+                        <div
                           className={cn(
-                            "align-top",
-                            cellPaddingClassName,
-                            cellIndex > 0 && "border-l border-border/40"
+                            "min-w-0 overflow-hidden",
+                            resolvedColumnMetaById.get(cell.column.id)
+                              ?.truncate && "truncate",
+                            resolvedColumnMetaById.get(cell.column.id)
+                              ?.align === "right" && "text-right",
+                            resolvedColumnMetaById.get(cell.column.id)
+                              ?.align === "center" && "text-center"
                           )}
                         >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </div>
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {row.getIsExpanded() && renderExpandedRow ? (
+                    <TableRow className="bg-sky-50/55 hover:bg-sky-50/55 dark:bg-sky-950/15 dark:hover:bg-sky-950/15">
+                      <TableCell
+                        colSpan={visibleHeaders}
+                        className={cn(
+                          "border-b border-sky-200/70 dark:border-sky-800/60",
+                          cellPaddingClassName
+                        )}
+                      >
+                        <div className="ml-5">{renderExpandedRow(row)}</div>
+                      </TableCell>
                     </TableRow>
-                    {row.getIsExpanded() && renderExpandedRow ? (
-                      <TableRow className="bg-sky-50/55 hover:bg-sky-50/55 dark:bg-sky-950/15 dark:hover:bg-sky-950/15">
-                        <TableCell
-                          colSpan={visibleHeaders}
-                          className={cn(
-                            "border-sky-200/70 border-b dark:border-sky-800/60",
-                            cellPaddingClassName
-                          )}
-                        >
-                          <div className="ml-5">
-                            {renderExpandedRow(row)}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : null}
-                  </Fragment>
-                ))
-              )}
-            </TableBody>
+                  ) : null}
+                </Fragment>
+              ))
+            )}
+          </TableBody>
         </Table>
 
         {renderMobileRow ? (
@@ -324,112 +428,116 @@ export function DataTable<TData>({
 
         {showFooter ? (
           <div className="bg-card flex flex-col gap-2.5 border-t px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-muted-foreground text-xs">
-            Mostrando {data.length} de {rowCount ?? data.length} registros
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {onPaginationChange ? (
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor={pageSizeSelectId}
-                  className="text-muted-foreground text-[11px] font-medium"
-                >
-                  Filas
-                </label>
-                <select
-                  id={pageSizeSelectId}
-                  name="pageSize"
-                  aria-label="Filas por página"
-                  className="border-input bg-background h-8 rounded-md border px-2 text-[13px]"
-                  value={resolvedPagination.pageSize}
-                  onChange={(event) => {
-                    onPaginationChange({
-                      pageIndex: 0,
-                      pageSize: Number(event.target.value),
-                    });
-                  }}
-                >
-                  {pageSizeOptions.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
-
-            <div className="flex flex-wrap items-center gap-1">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  onPaginationChange?.({
-                    ...resolvedPagination,
-                    pageIndex: 0,
-                  })
-                }
-                disabled={!onPaginationChange || resolvedPagination.pageIndex === 0}
-              >
-                <ChevronsLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  onPaginationChange?.({
-                    ...resolvedPagination,
-                    pageIndex: Math.max(0, resolvedPagination.pageIndex - 1),
-                  })
-                }
-                disabled={!onPaginationChange || resolvedPagination.pageIndex === 0}
-              >
-                Anterior
-              </Button>
-              <div className="text-muted-foreground min-w-[120px] text-center text-[11px] font-medium">
-                Página {resolvedPagination.pageIndex + 1} de {totalPages}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  onPaginationChange?.({
-                    ...resolvedPagination,
-                    pageIndex: Math.min(
-                      totalPages - 1,
-                      resolvedPagination.pageIndex + 1
-                    ),
-                  })
-                }
-                disabled={
-                  !onPaginationChange ||
-                  resolvedPagination.pageIndex >= totalPages - 1
-                }
-              >
-                Siguiente
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  onPaginationChange?.({
-                    ...resolvedPagination,
-                    pageIndex: Math.max(0, totalPages - 1),
-                  })
-                }
-                disabled={
-                  !onPaginationChange ||
-                  resolvedPagination.pageIndex >= totalPages - 1
-                }
-              >
-                <ChevronsRight className="h-4 w-4" />
-              </Button>
+            <div className="text-muted-foreground text-xs">
+              Mostrando {data.length} de {rowCount ?? data.length} registros
             </div>
-          </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              {onPaginationChange ? (
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor={pageSizeSelectId}
+                    className="text-muted-foreground text-[11px] font-medium"
+                  >
+                    Filas
+                  </label>
+                  <select
+                    id={pageSizeSelectId}
+                    name="pageSize"
+                    aria-label="Filas por página"
+                    className="border-input bg-background h-8 rounded-md border px-2 text-[13px]"
+                    value={resolvedPagination.pageSize}
+                    onChange={(event) => {
+                      onPaginationChange({
+                        pageIndex: 0,
+                        pageSize: Number(event.target.value),
+                      });
+                    }}
+                  >
+                    {pageSizeOptions.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap items-center gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    onPaginationChange?.({
+                      ...resolvedPagination,
+                      pageIndex: 0,
+                    })
+                  }
+                  disabled={
+                    !onPaginationChange || resolvedPagination.pageIndex === 0
+                  }
+                >
+                  <ChevronsLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    onPaginationChange?.({
+                      ...resolvedPagination,
+                      pageIndex: Math.max(0, resolvedPagination.pageIndex - 1),
+                    })
+                  }
+                  disabled={
+                    !onPaginationChange || resolvedPagination.pageIndex === 0
+                  }
+                >
+                  Anterior
+                </Button>
+                <div className="text-muted-foreground min-w-[120px] text-center text-[11px] font-medium">
+                  Página {resolvedPagination.pageIndex + 1} de {totalPages}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    onPaginationChange?.({
+                      ...resolvedPagination,
+                      pageIndex: Math.min(
+                        totalPages - 1,
+                        resolvedPagination.pageIndex + 1
+                      ),
+                    })
+                  }
+                  disabled={
+                    !onPaginationChange ||
+                    resolvedPagination.pageIndex >= totalPages - 1
+                  }
+                >
+                  Siguiente
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    onPaginationChange?.({
+                      ...resolvedPagination,
+                      pageIndex: Math.max(0, totalPages - 1),
+                    })
+                  }
+                  disabled={
+                    !onPaginationChange ||
+                    resolvedPagination.pageIndex >= totalPages - 1
+                  }
+                >
+                  <ChevronsRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           </div>
         ) : null}
       </div>

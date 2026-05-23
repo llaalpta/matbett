@@ -1,13 +1,7 @@
 import type { QualifyConditionEntity } from "@matbett/shared";
-import {
-  getLabel,
-  rewardTypeOptions,
-} from "@matbett/shared";
+import { getLabel, rewardTypeOptions } from "@matbett/shared";
 
-import {
-  formatCurrencyAmount,
-  formatPhaseContextLabel,
-} from "./formatters";
+import { formatCurrencyAmount, formatPhaseContextLabel } from "./formatters";
 
 export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
   primary: string;
@@ -20,7 +14,9 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
             primary: [
               `Min ${formatCurrencyAmount(condition.conditions.minAmount ?? 0)}`,
               `${condition.conditions.bonusPercentage ?? 0}% bonus`,
-              condition.conditions.firstDepositOnly ? "Solo primer depósito" : null,
+              condition.conditions.firstDepositOnly
+                ? "Solo primer depósito"
+                : null,
             ]
               .filter(Boolean)
               .join(" · "),
@@ -29,7 +25,9 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
         : {
             primary: [
               `Objetivo ${formatCurrencyAmount(condition.conditions.targetAmount ?? 0)}`,
-              condition.conditions.firstDepositOnly ? "Solo primer depósito" : null,
+              condition.conditions.firstDepositOnly
+                ? "Solo primer depósito"
+                : null,
             ]
               .filter(Boolean)
               .join(" · "),
@@ -43,7 +41,8 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
               condition.conditions.oddsRestriction?.minOdds
                 ? `Cuota mín. ${condition.conditions.oddsRestriction.minOdds.toFixed(2)}`
                 : null,
-              condition.conditions.allowRetries && condition.conditions.maxAttempts
+              condition.conditions.allowRetries &&
+              condition.conditions.maxAttempts
                 ? `${condition.conditions.maxAttempts} intento(s)`
                 : condition.conditions.allowRetries
                   ? "Con reintentos"
@@ -59,7 +58,8 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
               condition.conditions.oddsRestriction?.minOdds
                 ? `Cuota mín. ${condition.conditions.oddsRestriction.minOdds.toFixed(2)}`
                 : null,
-              condition.conditions.allowRetries && condition.conditions.maxAttempts
+              condition.conditions.allowRetries &&
+              condition.conditions.maxAttempts
                 ? `${condition.conditions.maxAttempts} intento(s)`
                 : condition.conditions.allowRetries
                   ? "Con reintentos"
@@ -81,7 +81,9 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
   }
 }
 
-export function getQualifyConditionParentSummary(condition: QualifyConditionEntity) {
+export function getQualifyConditionParentSummary(
+  condition: QualifyConditionEntity
+) {
   const primaryReward = condition.linkedRewards[0];
 
   if (!primaryReward) {

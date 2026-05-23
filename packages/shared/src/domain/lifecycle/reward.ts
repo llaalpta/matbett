@@ -6,15 +6,15 @@ import {
   type QualifyConditionStatus,
   type RewardStatus,
   type RewardType,
-} from '../../options';
+} from "../../options";
 
 import type {
   LifecycleActionPolicy,
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from './types';
-import type { TimeframeEvaluation } from './timeframe';
+} from "./types";
+import type { TimeframeEvaluation } from "./timeframe";
 
 export type RewardLifecyclePolicyInput = {
   isPersisted: boolean;
@@ -23,7 +23,9 @@ export type RewardLifecyclePolicyInput = {
   claimMethod?: ClaimMethod | string;
   promotionStatus?: PromotionStatus | string;
   phaseStatus?: PhaseStatus | string;
-  qualifyConditionStatuses?: Array<QualifyConditionStatus | string | null | undefined>;
+  qualifyConditionStatuses?: Array<
+    QualifyConditionStatus | string | null | undefined
+  >;
   usageTimeframeState?: TimeframeEvaluation;
   isTerminalForWarnings?: boolean;
 };
@@ -38,21 +40,21 @@ export type RewardLifecyclePolicy = {
   supportsBetUsage: boolean;
 };
 
-const rewardBetUsageTypes = new Set<RewardType>([
-  'FREEBET',
-  'CASHBACK_FREEBET',
-  'BET_BONUS_ROLLOVER',
-  'BET_BONUS_NO_ROLLOVER',
-  'ENHANCED_ODDS',
+const rewardBetUsageTypes = new Set<string>([
+  "FREEBET",
+  "CASHBACK_FREEBET",
+  "BET_BONUS_ROLLOVER",
+  "BET_BONUS_NO_ROLLOVER",
+  "ENHANCED_ODDS",
 ]);
 
-const manualClaimMethods = new Set<ClaimMethod>([
-  'MANUAL_CLICK',
-  'MANUAL_CODE',
-  'CUSTOMER_SERVICE',
+const manualClaimMethods = new Set<string>([
+  "MANUAL_CLICK",
+  "MANUAL_CODE",
+  "CUSTOMER_SERVICE",
 ]);
 
-const qcOpenStatuses = new Set<QualifyConditionStatus>(['PENDING', 'QUALIFYING']);
+const qcOpenStatuses = new Set<string>(["PENDING", "QUALIFYING"]);
 
 function dedupeReasons(reasons: LifecycleReason[]): LifecycleReason[] {
   const seen = new Set<string>();
@@ -66,43 +68,56 @@ function dedupeReasons(reasons: LifecycleReason[]): LifecycleReason[] {
   });
 }
 
-function isStructureOpenPromotionStatus(status: RewardLifecyclePolicyInput['promotionStatus']) {
-  return status === undefined || status === 'NOT_STARTED' || status === 'ACTIVE';
+function isStructureOpenPromotionStatus(
+  status: RewardLifecyclePolicyInput["promotionStatus"],
+) {
+  return (
+    status === undefined || status === "NOT_STARTED" || status === "ACTIVE"
+  );
 }
 
-function isStructureOpenPhaseStatus(status: RewardLifecyclePolicyInput['phaseStatus']) {
-  return status === undefined || status === 'NOT_STARTED' || status === 'ACTIVE';
+function isStructureOpenPhaseStatus(
+  status: RewardLifecyclePolicyInput["phaseStatus"],
+) {
+  return (
+    status === undefined || status === "NOT_STARTED" || status === "ACTIVE"
+  );
 }
 
-function isRewardBetUsageSupported(rewardType: RewardLifecyclePolicyInput['rewardType']) {
+function isRewardBetUsageSupported(
+  rewardType: RewardLifecyclePolicyInput["rewardType"],
+) {
   if (!rewardType) {
     return false;
   }
 
-  return rewardBetUsageTypes.has(rewardType as RewardType);
+  return rewardBetUsageTypes.has(rewardType);
 }
 
-function isRewardUsableInBetStatus(status: RewardLifecyclePolicyInput['rewardStatus']) {
-  return status === 'RECEIVED' || status === 'IN_USE';
+function isRewardUsableInBetStatus(
+  status: RewardLifecyclePolicyInput["rewardStatus"],
+) {
+  return status === "RECEIVED" || status === "IN_USE";
 }
 
 function areAllQualifyConditionsFulfilled(
-  qualifyConditionStatuses: RewardLifecyclePolicyInput['qualifyConditionStatuses'],
+  qualifyConditionStatuses: RewardLifecyclePolicyInput["qualifyConditionStatuses"],
 ) {
   return (
     Array.isArray(qualifyConditionStatuses) &&
     qualifyConditionStatuses.length > 0 &&
-    qualifyConditionStatuses.every((status) => status === 'FULFILLED')
+    qualifyConditionStatuses.every((status) => status === "FULFILLED")
   );
 }
 
 function areAllQualifyConditionsOpenForRewardReopen(
-  qualifyConditionStatuses: RewardLifecyclePolicyInput['qualifyConditionStatuses'],
+  qualifyConditionStatuses: RewardLifecyclePolicyInput["qualifyConditionStatuses"],
 ) {
   return (
     Array.isArray(qualifyConditionStatuses) &&
     qualifyConditionStatuses.every(
-      (status) => status === undefined || status === null || qcOpenStatuses.has(status as QualifyConditionStatus),
+      (status) =>
+        status === undefined || status === null || qcOpenStatuses.has(status),
     )
   );
 }
@@ -120,58 +135,58 @@ function buildRewardStatusOptionReasons(
   );
 
   switch (status) {
-    case 'QUALIFYING':
+    case "QUALIFYING":
       if (!isStructureOpenPromotionStatus(input.promotionStatus)) {
         reasons.push({
-          code: 'promotion_not_open',
+          code: "promotion_not_open",
           message:
-            'La promoción padre debe estar en un estado abierto para volver la recompensa a Calificando.',
+            "La promoción padre debe estar en un estado abierto para volver la recompensa a Calificando.",
         });
       }
       if (!isStructureOpenPhaseStatus(input.phaseStatus)) {
         reasons.push({
-          code: 'phase_not_open',
+          code: "phase_not_open",
           message:
-            'La fase padre debe estar en un estado abierto para volver la recompensa a Calificando.',
+            "La fase padre debe estar en un estado abierto para volver la recompensa a Calificando.",
         });
       }
       if (!allQualifyConditionsOpen) {
         reasons.push({
-          code: 'qualify_conditions_not_open',
+          code: "qualify_conditions_not_open",
           message:
-            'Todas las condiciones de calificación deben estar Pendiente o Calificando para volver la recompensa a Calificando.',
+            "Todas las condiciones de calificación deben estar Pendiente o Calificando para volver la recompensa a Calificando.",
         });
       }
       break;
-    case 'PENDING_TO_CLAIM':
-    case 'CLAIMED':
+    case "PENDING_TO_CLAIM":
+    case "CLAIMED":
       if (!allQualifyConditionsFulfilled) {
         reasons.push({
-          code: 'qualify_conditions_not_fulfilled',
+          code: "qualify_conditions_not_fulfilled",
           message:
-            'Todas las condiciones de calificación deben estar Cumplidas para avanzar este estado de la recompensa.',
+            "Todas las condiciones de calificación deben estar Cumplidas para avanzar este estado de la recompensa.",
         });
       }
-      if (!manualClaimMethods.has((input.claimMethod ?? '') as ClaimMethod)) {
+      if (!manualClaimMethods.has(input.claimMethod ?? "")) {
         reasons.push({
-          code: 'manual_claim_required',
+          code: "manual_claim_required",
           message:
-            'Este estado solo está disponible para recompensas con método de reclamación manual.',
+            "Este estado solo está disponible para recompensas con método de reclamación manual.",
         });
       }
       break;
-    case 'RECEIVED':
-    case 'IN_USE':
-    case 'USED':
+    case "RECEIVED":
+    case "IN_USE":
+    case "USED":
       if (!allQualifyConditionsFulfilled) {
         reasons.push({
-          code: 'qualify_conditions_not_fulfilled',
+          code: "qualify_conditions_not_fulfilled",
           message:
-            'Todas las condiciones de calificación deben estar Cumplidas para avanzar este estado de la recompensa.',
+            "Todas las condiciones de calificación deben estar Cumplidas para avanzar este estado de la recompensa.",
         });
       }
       break;
-    case 'EXPIRED':
+    case "EXPIRED":
       break;
     default:
       break;
@@ -180,41 +195,47 @@ function buildRewardStatusOptionReasons(
   return dedupeReasons(reasons);
 }
 
-function buildRewardWarnings(input: RewardLifecyclePolicyInput): LifecycleWarning[] {
+function buildRewardWarnings(
+  input: RewardLifecyclePolicyInput,
+): LifecycleWarning[] {
   const warnings: LifecycleWarning[] = [];
   const qualifyConditionStatuses = input.qualifyConditionStatuses ?? [];
-  const isTerminal = input.isTerminalForWarnings ??
-    (input.rewardStatus === 'USED' || input.rewardStatus === 'EXPIRED');
+  const isTerminal =
+    input.isTerminalForWarnings ??
+    (input.rewardStatus === "USED" || input.rewardStatus === "EXPIRED");
 
-  if (qualifyConditionStatuses.some((status) => status === 'FAILED')) {
+  if (qualifyConditionStatuses.some((status) => status === "FAILED")) {
     warnings.push({
-      code: 'child_qc_failed',
+      code: "child_qc_failed",
       message:
-        'Hay condiciones de calificación en estado Fallida; revisa si la recompensa debe seguir en su estado actual.',
+        "Hay condiciones de calificación en estado Fallida; revisa si la recompensa debe seguir en su estado actual.",
     });
   }
 
-  if (qualifyConditionStatuses.some((status) => status === 'EXPIRED')) {
+  if (qualifyConditionStatuses.some((status) => status === "EXPIRED")) {
     warnings.push({
-      code: 'child_qc_expired',
+      code: "child_qc_expired",
       message:
-        'Hay condiciones de calificación en estado Expirada; revisa si la recompensa debe seguir en su estado actual.',
+        "Hay condiciones de calificación en estado Expirada; revisa si la recompensa debe seguir en su estado actual.",
     });
   }
 
-  if (input.usageTimeframeState?.state === 'after_end' && !isTerminal) {
+  if (input.usageTimeframeState?.state === "after_end" && !isTerminal) {
     warnings.push({
-      code: 'outside_usage_timeframe',
+      code: "outside_usage_timeframe",
       message:
-        'La recompensa está fuera de su periodo de uso, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.',
+        "La recompensa está fuera de su periodo de uso, pero su estado sigue abierto. Revisa si debes actualizar manualmente el estado.",
     });
   }
 
-  if (input.usageTimeframeState?.state === 'before_start' && input.rewardStatus === 'IN_USE') {
+  if (
+    input.usageTimeframeState?.state === "before_start" &&
+    input.rewardStatus === "IN_USE"
+  ) {
     warnings.push({
-      code: 'usage_before_start',
+      code: "usage_before_start",
       message:
-        'La recompensa figura En uso antes del inicio de su periodo de uso. Revisa si debes actualizar manualmente el estado.',
+        "La recompensa figura En uso antes del inicio de su periodo de uso. Revisa si debes actualizar manualmente el estado.",
     });
   }
 
@@ -229,25 +250,25 @@ export function getRewardLifecyclePolicy(
   if (input.isPersisted) {
     if (!isStructureOpenPromotionStatus(input.promotionStatus)) {
       structureReasons.push({
-        code: 'promotion_not_open',
+        code: "promotion_not_open",
         message:
-          'La promoción ya no está en una fase editable; la configuración de la recompensa no se puede modificar.',
+          "La promoción ya no está en una fase editable; la configuración de la recompensa no se puede modificar.",
       });
     }
 
     if (!isStructureOpenPhaseStatus(input.phaseStatus)) {
       structureReasons.push({
-        code: 'phase_not_open',
+        code: "phase_not_open",
         message:
-          'La fase ya no está en un estado editable; la configuración de la recompensa no se puede modificar.',
+          "La fase ya no está en un estado editable; la configuración de la recompensa no se puede modificar.",
       });
     }
 
-    if (input.rewardStatus !== 'QUALIFYING') {
+    if (input.rewardStatus !== "QUALIFYING") {
       structureReasons.push({
-        code: 'reward_not_qualifying',
+        code: "reward_not_qualifying",
         message:
-          'La configuración solo se puede editar mientras la recompensa está en estado Calificando.',
+          "La configuración solo se puede editar mientras la recompensa está en estado Calificando.",
       });
     }
   }
@@ -270,17 +291,17 @@ export function getRewardLifecyclePolicy(
   if (supportsBetUsage) {
     if (!input.isPersisted) {
       betEntryReasons.push({
-        code: 'reward_not_persisted',
+        code: "reward_not_persisted",
         message:
-          'Guarda la recompensa primero para poder usarla en el registro contextual.',
+          "Guarda la recompensa primero para poder usarla en el registro contextual.",
       });
     }
 
     if (!isRewardUsableInBetStatus(input.rewardStatus)) {
       betEntryReasons.push({
-        code: 'reward_not_usable_in_bet',
+        code: "reward_not_usable_in_bet",
         message:
-          'La recompensa solo se puede usar en apuestas cuando está Recibida o En uso.',
+          "La recompensa solo se puede usar en apuestas cuando está Recibida o En uso.",
       });
     }
   }

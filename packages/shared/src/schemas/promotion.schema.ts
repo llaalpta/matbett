@@ -2,7 +2,7 @@
  * Promotion Schema
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 import {
   BookmakerAccountTypeSchema,
@@ -13,11 +13,14 @@ import {
   BetParticipationKindSchema,
   LegRoleSchema,
   RewardTypeSchema,
-} from './enums';
-import { AbsoluteTimeframeSchema } from './timeframe.schema';
-import { PhaseSchema, PhaseEntitySchema } from './phase.schema';
-import { QualifyConditionSchema, QualifyConditionEntitySchema } from './qualify-condition.schema';
-import { FilterValueSchema } from './pagination.schema'; // Importar filtro seguro
+} from "./enums";
+import { AbsoluteTimeframeSchema } from "./timeframe.schema";
+import { PhaseSchema, PhaseEntitySchema } from "./phase.schema";
+import {
+  QualifyConditionSchema,
+  QualifyConditionEntitySchema,
+} from "./qualify-condition.schema";
+import { FilterValueSchema } from "./pagination.schema"; // Importar filtro seguro
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS
@@ -51,11 +54,13 @@ const PromotionStateTimestampsSchema = z.object({
 export const PromotionSchema = z.object({
   id: z.string().optional(),
   clientId: z.string().uuid().optional(),
-  name: z.string().min(1, 'El nombre es requerido'),
+  name: z.string().min(1, "El nombre es requerido"),
   description: z.string().nullish(),
-  bookmakerAccountId: z.string().min(1, 'Selecciona una cuenta para la promoción'),
+  bookmakerAccountId: z
+    .string()
+    .min(1, "Selecciona una cuenta para la promoción"),
   status: PromotionStatusSchema,
-  
+
   // Fecha genérica asociada al estado actual
   statusDate: z.date(),
 
@@ -74,28 +79,27 @@ export const PromotionSchema = z.object({
  * Schema de OUTPUT - Con PhaseEntitySchema que incluye tracking en rewards/qualifyConditions
  * Usado para outputs del backend (lo que devuelven los endpoints)
  */
-export const PromotionEntitySchema = PromotionSchema
-  .extend({
-    bookmakerAccountId: z.string().optional(),
-    bookmaker: z.string().min(1),
-    bookmakerAccountIdentifier: z.string().min(1).optional(),
-    bookmakerAccountType: BookmakerAccountTypeSchema.optional(),
-    id: z.string(),
-    status: PromotionStatusSchema,
-    userId: z.string(),
-    totalBalance: z.number(),
-    totalLegs: z.number().int().min(0).optional(),
-    totalDeposits: z.number().int().min(0).optional(),
-    totalStake: z.number().min(0).optional(),
-    aggregateYield: z.number().optional(),
-    timeframeStart: z.date().nullable().optional(),
-    timeframeEnd: z.date().nullable().optional(),
-    // Sobrescribir con PhaseEntitySchema (que incluye tracking en nested entities)
-    phases: z.array(PhaseEntitySchema).min(1),
-    availableQualifyConditions: z.array(QualifyConditionEntitySchema),
-    ...PromotionStateTimestampsSchema.shape,
-    ...AuditTimestampsSchema.shape,
-  });
+export const PromotionEntitySchema = PromotionSchema.extend({
+  bookmakerAccountId: z.string().optional(),
+  bookmaker: z.string().min(1),
+  bookmakerAccountIdentifier: z.string().min(1).optional(),
+  bookmakerAccountType: BookmakerAccountTypeSchema.optional(),
+  id: z.string(),
+  status: PromotionStatusSchema,
+  userId: z.string(),
+  totalBalance: z.number(),
+  totalLegs: z.number().int().min(0).optional(),
+  totalDeposits: z.number().int().min(0).optional(),
+  totalStake: z.number().min(0).optional(),
+  aggregateYield: z.number().optional(),
+  timeframeStart: z.date().nullable().optional(),
+  timeframeEnd: z.date().nullable().optional(),
+  // Sobrescribir con PhaseEntitySchema (que incluye tracking en nested entities)
+  phases: z.array(PhaseEntitySchema).min(1),
+  availableQualifyConditions: z.array(QualifyConditionEntitySchema),
+  ...PromotionStateTimestampsSchema.shape,
+  ...AuditTimestampsSchema.shape,
+});
 
 // =============================================
 // INPUT SCHEMAS (para tRPC)
@@ -109,7 +113,9 @@ export const PromotionListInputSchema = z.object({
   pageIndex: z.number().min(0).default(0),
   pageSize: z.number().min(1).max(100).default(20),
   sorting: z.array(z.object({ id: z.string(), desc: z.boolean() })).optional(),
-  columnFilters: z.array(z.object({ id: z.string(), value: FilterValueSchema })).optional(),
+  columnFilters: z
+    .array(z.object({ id: z.string(), value: FilterValueSchema }))
+    .optional(),
   globalFilter: z.string().optional(),
   // Filtros específicos para promociones
   status: z.string().optional(),
@@ -172,8 +178,8 @@ export const PromotionBetsQuerySchema = z.object({
   qualifyConditionId: z.string().optional(),
   batchId: z.string().optional(),
   groupBy: z
-    .enum(['NONE', 'REWARD', 'QUALIFY_CONDITION', 'BATCH'])
-    .default('NONE'),
+    .enum(["NONE", "REWARD", "QUALIFY_CONDITION", "BATCH"])
+    .default("NONE"),
 });
 
 // =============================================
@@ -182,9 +188,13 @@ export const PromotionBetsQuerySchema = z.object({
 
 export type Promotion = z.infer<typeof PromotionSchema>;
 export type PromotionEntity = z.infer<typeof PromotionEntitySchema>;
-export type PromotionBetParticipation = z.infer<typeof PromotionBetParticipationSchema>;
+export type PromotionBetParticipation = z.infer<
+  typeof PromotionBetParticipationSchema
+>;
 export type PromotionBetsSummary = z.infer<typeof PromotionBetsSummarySchema>;
-export type PromotionEntityWithBets = z.infer<typeof PromotionEntityWithBetsSchema>;
+export type PromotionEntityWithBets = z.infer<
+  typeof PromotionEntityWithBetsSchema
+>;
 export type PromotionBetsQuery = z.infer<typeof PromotionBetsQuerySchema>;
 export type PromotionListInput = z.infer<typeof PromotionListInputSchema>;
 export type UpdatePromotionInput = z.infer<typeof UpdatePromotionInputSchema>;

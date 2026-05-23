@@ -90,16 +90,53 @@ blocked by a preinstall guard, backend scripts invoke pnpm directly, and the
 Chrome DevTools MCP config uses a pinned repo dependency executed by pnpm,
 replacing the old ephemeral package-runner call.
 
+The MVP cleanup strategy is now documented in
+`docs/mvp-cleanup-strategy.md`. Phase 1 technical baseline is closed: global
+TypeScript, lint, recursive format check, and `git diff --check` pass through
+pnpm. `packages/shared` and `packages/api` now expose `format` and
+`format:check` scripts, `packages/shared` participates in the root `pnpm ts`
+gate, and shared lifecycle/display helpers no longer rely on forbidden type
+assertions.
+
+The Bets vertical review is documented in `docs/bets-vertical-review.md`.
+Phase 2 is closed as a moderate cleanup pass: bet create/edit now uses the
+shared fixed `FormActionBar` with page-level bottom reserve, bet metric
+rendering is centralized in a feature-scoped component, repeated operation
+actions are centralized, and `BetService` create/update flows now delegate
+duplicated persistence and tracking recalculation subflows to cohesive private
+helpers. Public API, Prisma, shared schema contracts, and calculation scenario
+coverage were intentionally left unchanged.
+
+A follow-up responsive bug in the bet operation form is closed: compact field
+primitives now constrain long select/date/input values inside their assigned
+space, the editable bet table switches to its adapted row layout until the
+workspace is wide enough for dense columns, and `/bets/batches` now orders
+`Apuestas` before `Estados`. If the same overlap pattern appears outside Bets,
+reuse the primitive-level shrink/truncation rules before adding local widths.
+
+The frontend template foundation is now documented in
+`docs/frontend-template-foundation.md`. The first reusable table-layout step is
+underway: `PageContent fitViewport` is the full-width index workspace, default
+detail pages keep a broad readable maximum, and `DataTable` can read reusable
+column sizing intent from `ColumnDef.meta.table`. Bets is the first rollout for
+the fluid table pattern; remaining verticals should migrate after the behavior
+is accepted in runtime.
+
 ## Next Milestone
 
-Return to `docs/bet-registration-implementation-plan.md` and continue the
-remaining matched-betting scenario work.
+Start the Deposits vertical review from `docs/mvp-cleanup-strategy.md`.
 
 Recommended order:
 
-1. Revisit remaining bet calculation scenarios after the table/detail system is
-   stable.
-2. Add tests after the UI and scenario behavior have settled.
+1. Inventory standalone deposit creation/editing, deposit participation in
+   qualification tracking, locked contextual editing, account balance effects,
+   and deposit list/detail presentation.
+2. Classify what to keep, extract, move, rewrite small, or defer across
+   frontend routes/components/hooks, shared schemas/domain helpers, and backend
+   router/service/repository/transformer files.
+3. Reuse the operation action, metric, disabled-state, and detail-section
+   patterns established in Bets where they fit naturally.
+4. Re-run the global quality gates after concrete Deposits cleanup changes.
 
 ## Active UI Follow-Ups
 
@@ -130,9 +167,9 @@ Recommended order:
   balance/activity summary, not a CRUD card grid. Continue only with concrete
   real-data issues in totals, activity counts, search/filter behavior, deletion
   safety, or mobile cards.
-- Bet operation form: treat `/bets/new` as accepted baseline. `Profit`, `risk`,
-  and `yield` are estimated metrics; `Cálculo estimado` only shows possible
-  outcomes for coverage scenarios.
+- Bet operation form: treat `/bets/new` as accepted baseline. `Beneficio`,
+  `Riesgo`, and `yield` are estimated metrics; `Cálculo estimado` only shows
+  possible outcomes for coverage scenarios.
 - Table primitives: keep `DataTable`, `StatusBadge`, `FilterBar`, empty/loading
   states, and action cells as the canonical UI foundation.
 - Compact comparable table cells should use `compactTableCellClassName` instead
@@ -153,8 +190,8 @@ Recommended order:
 
 ## Active Functional Follow-Ups
 
-- Continue remaining matched-betting calculation scenarios only after the current
-  table/content pass is accepted.
+- Continue remaining matched-betting calculation scenarios only after the MVP
+  cleanup verticals are accepted.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by

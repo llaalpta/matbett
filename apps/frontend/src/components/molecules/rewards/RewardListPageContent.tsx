@@ -1,6 +1,11 @@
 "use client";
 
-import type { RewardEntity, RewardListInput, RewardStatus, RewardType } from "@matbett/shared";
+import type {
+  RewardEntity,
+  RewardListInput,
+  RewardStatus,
+  RewardType,
+} from "@matbett/shared";
 import {
   getRewardNextQualifyDeadline,
   getLabel,
@@ -14,13 +19,7 @@ import type {
   Row,
   SortingState,
 } from "@tanstack/react-table";
-import {
-  ArrowRightLeft,
-  Eye,
-  FolderKanban,
-  Gift,
-  Rows3,
-} from "lucide-react";
+import { ArrowRightLeft, Eye, FolderKanban, Gift, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -80,11 +79,17 @@ const defaultFilters: RewardFilters = {
 };
 
 function isRewardStatusFilter(value: string): value is RewardFilters["status"] {
-  return value === "ALL" || rewardStatusOptions.some((option) => option.value === value);
+  return (
+    value === "ALL" ||
+    rewardStatusOptions.some((option) => option.value === value)
+  );
 }
 
 function isRewardTypeFilter(value: string): value is RewardFilters["type"] {
-  return value === "ALL" || rewardTypeOptions.some((option) => option.value === value);
+  return (
+    value === "ALL" ||
+    rewardTypeOptions.some((option) => option.value === value)
+  );
 }
 
 function getRewardPhaseSummary(
@@ -93,8 +98,7 @@ function getRewardPhaseSummary(
 ) {
   const promotion = promotionDataById.get(reward.promotionId ?? "");
   const phases = promotion?.promotion?.phases ?? [];
-  const phaseIndex =
-    phases.findIndex((phase) => phase.id === reward.phaseId);
+  const phaseIndex = phases.findIndex((phase) => phase.id === reward.phaseId);
   const resolvedPhaseName =
     phaseIndex >= 0
       ? phases[phaseIndex]?.name?.trim()
@@ -126,7 +130,9 @@ function RewardActions({
     rewardType: reward.type,
     rewardStatus: reward.status,
     claimMethod: reward.claimMethod,
-    qualifyConditionStatuses: reward.qualifyConditions.map((condition) => condition.status),
+    qualifyConditionStatuses: reward.qualifyConditions.map(
+      (condition) => condition.status
+    ),
     promotion: promotion?.promotion ?? null,
     phaseId: reward.phaseId,
     usageTimeframe: reward.usageConditions.timeframe,
@@ -149,7 +155,11 @@ function RewardActions({
       ) : null}
       {rewardAccess.supportsBetUsage ? (
         <Link
-          href={rewardAccess.canLaunchBetEntry ? `/bets/new/from-reward/${reward.id}` : "#"}
+          href={
+            rewardAccess.canLaunchBetEntry
+              ? `/bets/new/from-reward/${reward.id}`
+              : "#"
+          }
           aria-disabled={!rewardAccess.canLaunchBetEntry}
           onClick={(event) => {
             if (!rewardAccess.canLaunchBetEntry) {
@@ -161,7 +171,9 @@ function RewardActions({
             variant="ghost"
             size="sm"
             className="h-7 w-7 p-0"
-            title={rewardAccess.betEntryDisabledReason || "Registrar uso en apuesta"}
+            title={
+              rewardAccess.betEntryDisabledReason || "Registrar uso en apuesta"
+            }
             aria-label="Registrar uso en apuesta"
             disabled={!rewardAccess.canLaunchBetEntry}
           >
@@ -200,10 +212,13 @@ function RewardMobileRow({
   const usageSummary = getRewardUsageSummary(reward);
 
   return (
-    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <article className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate font-medium" title={promotionSummary.primary}>
+          <div
+            className="truncate font-medium"
+            title={promotionSummary.primary}
+          >
             {promotionSummary.primary}
           </div>
           <div
@@ -255,7 +270,9 @@ function RewardMobileRow({
 }
 
 export default function RewardListPageContent() {
-  const [sorting, setSorting] = useState<SortingState>([{ id: "nextQualifyDeadline", desc: false }]);
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "nextQualifyDeadline", desc: false },
+  ]);
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 20,
@@ -266,7 +283,10 @@ export default function RewardListPageContent() {
     pageIndex: 0,
     pageSize: 100,
   });
-  const promotions = useMemo(() => promotionsQuery.data?.data ?? [], [promotionsQuery.data]);
+  const promotions = useMemo(
+    () => promotionsQuery.data?.data ?? [],
+    [promotionsQuery.data]
+  );
 
   const queryInput: RewardListInput = {
     pageIndex: pagination.pageIndex,
@@ -274,11 +294,13 @@ export default function RewardListPageContent() {
     sorting,
     status: filters.status === "ALL" ? undefined : filters.status,
     type: filters.type === "ALL" ? undefined : filters.type,
-    promotionId: filters.promotionId === "ALL" ? undefined : filters.promotionId,
+    promotionId:
+      filters.promotionId === "ALL" ? undefined : filters.promotionId,
     globalFilter: filters.globalFilter.trim() || undefined,
   };
 
-  const { data, isLoading, error, isFetching, refetch } = useRewards(queryInput);
+  const { data, isLoading, error, isFetching, refetch } =
+    useRewards(queryInput);
 
   const rewards = data?.data ?? [];
   const meta = data?.meta;
@@ -311,7 +333,10 @@ export default function RewardListPageContent() {
           );
 
           return (
-            <div className="min-w-[180px] max-w-[240px] truncate font-medium" title={summary.primary}>
+            <div
+              className="max-w-[240px] min-w-[180px] truncate font-medium"
+              title={summary.primary}
+            >
               {summary.primary}
             </div>
           );
@@ -325,7 +350,10 @@ export default function RewardListPageContent() {
           const summary = getRewardIdentitySummary(row.original);
 
           return (
-            <div className="min-w-[120px] max-w-[150px] truncate font-medium" title={summary.primary}>
+            <div
+              className="max-w-[150px] min-w-[120px] truncate font-medium"
+              title={summary.primary}
+            >
               {summary.primary}
             </div>
           );
@@ -361,8 +389,13 @@ export default function RewardListPageContent() {
         header: "Calificación hasta",
         enableSorting: true,
         cell: ({ row }) => {
-          const promotion = promotionDataById.get(row.original.promotionId ?? "")?.promotion;
-          const deadline = getRewardNextQualifyDeadline(row.original, promotion);
+          const promotion = promotionDataById.get(
+            row.original.promotionId ?? ""
+          )?.promotion;
+          const deadline = getRewardNextQualifyDeadline(
+            row.original,
+            promotion
+          );
           const label =
             deadline.state === "date" && deadline.date
               ? formatDate(deadline.date)
@@ -375,7 +408,10 @@ export default function RewardListPageContent() {
                     : "Sin resolver";
 
           return (
-            <div className={compactTableCellClassName("date", "font-medium")} title={label}>
+            <div
+              className={compactTableCellClassName("date", "font-medium")}
+              title={label}
+            >
               {label}
             </div>
           );
@@ -388,7 +424,10 @@ export default function RewardListPageContent() {
           const summary = getRewardQualifySummary(row.original);
 
           return (
-            <div className="min-w-[92px] max-w-[110px] truncate font-medium" title={summary.primary}>
+            <div
+              className="max-w-[110px] min-w-[92px] truncate font-medium"
+              title={summary.primary}
+            >
               {summary.primary}
             </div>
           );
@@ -399,7 +438,9 @@ export default function RewardListPageContent() {
         header: "Uso hasta",
         enableSorting: true,
         cell: ({ row }) => {
-          const promotion = promotionDataById.get(row.original.promotionId ?? "")?.promotion;
+          const promotion = promotionDataById.get(
+            row.original.promotionId ?? ""
+          )?.promotion;
           const usageWindow = resolveTimeframeWindow(
             row.original.usageConditions.timeframe,
             promotion
@@ -424,7 +465,10 @@ export default function RewardListPageContent() {
           const summary = getRewardUsageSummary(row.original);
 
           return (
-            <div className="min-w-[155px] max-w-[210px] truncate font-medium" title={summary.primary}>
+            <div
+              className="max-w-[210px] min-w-[155px] truncate font-medium"
+              title={summary.primary}
+            >
               {summary.primary}
             </div>
           );
@@ -494,7 +538,9 @@ export default function RewardListPageContent() {
         meta={
           <>
             <span>{meta?.rowCount ?? 0} recompensas</span>
-            <span>{isFetching ? "Actualizando datos..." : "Datos sincronizados"}</span>
+            <span>
+              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
+            </span>
           </>
         }
       />
@@ -520,7 +566,7 @@ export default function RewardListPageContent() {
               <div className="space-y-1 xl:col-span-2">
                 <label
                   htmlFor="rewardSearch"
-                  className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
                 >
                   Buscar
                 </label>
@@ -540,7 +586,7 @@ export default function RewardListPageContent() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Estado
                 </div>
                 <Select
@@ -554,7 +600,10 @@ export default function RewardListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 >
-                  <SelectTrigger className="w-full" aria-label="Filtrar recompensas por estado">
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Filtrar recompensas por estado"
+                  >
                     <SelectValue placeholder="Todos los estados" />
                   </SelectTrigger>
                   <SelectContent>
@@ -569,7 +618,7 @@ export default function RewardListPageContent() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Tipo
                 </div>
                 <Select
@@ -583,7 +632,10 @@ export default function RewardListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 >
-                  <SelectTrigger className="w-full" aria-label="Filtrar recompensas por tipo">
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Filtrar recompensas por tipo"
+                  >
                     <SelectValue placeholder="Todos los tipos" />
                   </SelectTrigger>
                   <SelectContent>
@@ -598,7 +650,7 @@ export default function RewardListPageContent() {
               </div>
 
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Promoción
                 </div>
                 <Select
@@ -612,7 +664,10 @@ export default function RewardListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 >
-                  <SelectTrigger className="w-full" aria-label="Filtrar recompensas por promoción">
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Filtrar recompensas por promoción"
+                  >
                     <SelectValue placeholder="Todas las promociones" />
                   </SelectTrigger>
                   <SelectContent>
@@ -635,7 +690,10 @@ export default function RewardListPageContent() {
                 onClick={() => {
                   setFilters(defaultFilters);
                   setSorting([{ id: "nextQualifyDeadline", desc: false }]);
-                  setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+                  setPagination({
+                    pageIndex: 0,
+                    pageSize: pagination.pageSize,
+                  });
                 }}
               >
                 Limpiar filtros

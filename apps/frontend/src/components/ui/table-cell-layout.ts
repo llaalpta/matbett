@@ -1,13 +1,129 @@
 import { cn } from "@/lib/utils";
 
-type CompactTableCellKind = "date" | "time" | "money" | "odds" | "percent";
+export type CompactTableCellKind =
+  | "date"
+  | "time"
+  | "money"
+  | "odds"
+  | "percent";
+
+export type DataTableColumnKind =
+  | "identity"
+  | "description"
+  | "status"
+  | "date"
+  | "time"
+  | "money"
+  | "odds"
+  | "percent"
+  | "count"
+  | "actions";
+
+export type DataTableColumnAlign = "left" | "center" | "right";
+
+export type DataTableColumnMeta = {
+  kind?: DataTableColumnKind;
+  minWidth?: number;
+  maxWidth?: number;
+  weight?: number;
+  align?: DataTableColumnAlign;
+  truncate?: boolean;
+};
+
+export type ResolvedDataTableColumnMeta = Required<
+  Pick<DataTableColumnMeta, "minWidth" | "weight" | "align" | "truncate">
+> &
+  Pick<DataTableColumnMeta, "kind" | "maxWidth">;
+
+const dataTableColumnDefaults: Record<
+  DataTableColumnKind,
+  ResolvedDataTableColumnMeta
+> = {
+  identity: {
+    kind: "identity",
+    minWidth: 180,
+    weight: 1.8,
+    align: "left",
+    truncate: true,
+  },
+  description: {
+    kind: "description",
+    minWidth: 160,
+    weight: 1.4,
+    align: "left",
+    truncate: true,
+  },
+  status: {
+    kind: "status",
+    minWidth: 112,
+    weight: 0.8,
+    align: "left",
+    truncate: false,
+  },
+  date: {
+    kind: "date",
+    minWidth: 80,
+    weight: 0.55,
+    align: "left",
+    truncate: true,
+  },
+  time: {
+    kind: "time",
+    minWidth: 72,
+    weight: 0.5,
+    align: "left",
+    truncate: true,
+  },
+  money: {
+    kind: "money",
+    minWidth: 80,
+    weight: 0.6,
+    align: "right",
+    truncate: false,
+  },
+  odds: {
+    kind: "odds",
+    minWidth: 64,
+    weight: 0.45,
+    align: "right",
+    truncate: false,
+  },
+  percent: {
+    kind: "percent",
+    minWidth: 72,
+    weight: 0.5,
+    align: "right",
+    truncate: false,
+  },
+  count: {
+    kind: "count",
+    minWidth: 72,
+    weight: 0.45,
+    align: "right",
+    truncate: false,
+  },
+  actions: {
+    kind: "actions",
+    minWidth: 88,
+    weight: 0.55,
+    align: "right",
+    truncate: false,
+  },
+};
+
+const fallbackDataTableColumnMeta: ResolvedDataTableColumnMeta = {
+  minWidth: 120,
+  weight: 1,
+  align: "left",
+  truncate: true,
+};
 
 const compactTableCellWidthClassName: Record<CompactTableCellKind, string> = {
-  date: "w-[80px] min-w-[80px] max-w-[80px]",
-  time: "w-[72px] min-w-[72px] max-w-[72px]",
-  money: "w-[80px] min-w-[80px] max-w-[80px]",
-  odds: "w-[64px] min-w-[64px] max-w-[64px]",
-  percent: "w-[72px] min-w-[72px] max-w-[72px]",
+  date: "min-w-[80px]",
+  time: "min-w-[72px]",
+  money: "min-w-[80px]",
+  odds: "min-w-[64px]",
+  percent: "min-w-[72px]",
 };
 
 export function compactTableCellClassName(
@@ -20,4 +136,26 @@ export function compactTableCellClassName(
     kind === "date" || kind === "time" ? "truncate" : "text-right font-medium",
     className
   );
+}
+
+export function resolveDataTableColumnMeta(
+  meta?: DataTableColumnMeta
+): ResolvedDataTableColumnMeta {
+  const preset = meta?.kind ? dataTableColumnDefaults[meta.kind] : undefined;
+
+  return {
+    ...fallbackDataTableColumnMeta,
+    ...preset,
+    ...meta,
+  };
+}
+
+export function dataTableColumnMeta(
+  kind: DataTableColumnKind,
+  overrides: Omit<DataTableColumnMeta, "kind"> = {}
+): DataTableColumnMeta {
+  return {
+    kind,
+    ...overrides,
+  };
 }

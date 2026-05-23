@@ -36,8 +36,8 @@ export function BetBatchSetupSection({
   const events = useWatch({ control: form.control, name: "events" }) ?? [];
 
   return (
-    <section className="overflow-hidden rounded-lg border bg-card">
-      <div className="border-b bg-muted/20 px-3 py-2">
+    <section className="bg-card overflow-hidden rounded-lg border">
+      <div className="bg-muted/20 border-b px-3 py-2">
         <h3 className="text-sm font-semibold">Configuración de la operación</h3>
       </div>
 
@@ -128,7 +128,6 @@ export function BetBatchSetupSection({
             </FormFieldGrid>
           </div>
         ))}
-
       </div>
     </section>
   );

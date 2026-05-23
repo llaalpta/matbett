@@ -1,17 +1,14 @@
 "use client";
 
 import type { BetListInput, BetListItem, BetStatus } from "@matbett/shared";
-import {
-  betStatusOptions,
-  getLabel,
-} from "@matbett/shared";
+import { betStatusOptions, getLabel } from "@matbett/shared";
 import type {
   ColumnDef,
   PaginationState,
   Row,
   SortingState,
 } from "@tanstack/react-table";
-import { Eye, Pencil, Plus, ReceiptText, Rows3 } from "lucide-react";
+import { Plus, ReceiptText, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -31,10 +28,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
 import { useFlatBets } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
-import { cn } from "@/lib/utils";
 import {
   getBetBalanceTone,
   getBetEventSummary,
@@ -51,6 +50,9 @@ import {
 } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
+import { BetMetricValue } from "./BetMetricValue";
+import { BetOperationActions } from "./BetOperationActions";
+
 type BetFilters = {
   status: BetStatus | "ALL";
   bookmakerAccountId: string | "ALL";
@@ -66,7 +68,9 @@ const defaultFilters: BetFilters = {
 };
 
 function isBetStatusFilter(value: string): value is BetFilters["status"] {
-  return value === "ALL" || betStatusOptions.some((option) => option.value === value);
+  return (
+    value === "ALL" || betStatusOptions.some((option) => option.value === value)
+  );
 }
 
 function toStartOfDay(dateValue: string) {
@@ -75,30 +79,6 @@ function toStartOfDay(dateValue: string) {
 
 function toEndOfDay(dateValue: string) {
   return dateValue ? new Date(`${dateValue}T23:59:59.999`) : undefined;
-}
-
-function BetValue({
-  value,
-  tone = "neutral",
-  className,
-}: {
-  value: string;
-  tone?: "positive" | "negative" | "neutral";
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        compactTableCellClassName("money"),
-        tone === "positive" && "text-emerald-600 dark:text-emerald-400",
-        tone === "negative" && "text-red-600 dark:text-red-400",
-        tone === "neutral" && "text-foreground",
-        className
-      )}
-    >
-      {value}
-    </div>
-  );
 }
 
 function BetMobileRow({
@@ -112,7 +92,7 @@ function BetMobileRow({
   const promotionSummary = getBetPromotionSummary(bet.promotionContext);
 
   return (
-    <article className="rounded-md border border-border/70 bg-background p-2 text-xs">
+    <article className="border-border/70 bg-background rounded-md border p-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div
@@ -128,29 +108,8 @@ function BetMobileRow({
             {promotionSummary.primary}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          <Link href={`/bets/batches/${bet.batchId}`}>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0"
-              title="Ver operación"
-              aria-label="Ver operación"
-            >
-              <Eye className="h-4 w-4" />
-            </Button>
-          </Link>
-          <Link href={`/bets/${bet.batchId}`}>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0"
-              title="Editar operación"
-              aria-label="Editar operación"
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </Link>
+        <div className="shrink-0">
+          <BetOperationActions batchId={bet.batchId} />
         </div>
       </div>
 
@@ -171,21 +130,21 @@ function BetMobileRow({
       <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">
         <div>
           <div className="text-muted-foreground">Stake</div>
-          <BetValue
+          <BetMetricValue
             value={formatCurrencyAmount(bet.stake)}
             className="min-w-0 text-left"
           />
         </div>
         <div>
           <div className="text-muted-foreground">Cuota</div>
-          <BetValue
+          <BetMetricValue
             value={formatFixedNumber(bet.odds)}
             className="min-w-0 text-left"
           />
         </div>
         <div>
           <div className="text-muted-foreground">Balance</div>
-          <BetValue
+          <BetMetricValue
             value={
               bet.balance === null || bet.balance === undefined
                 ? "-"
@@ -241,7 +200,8 @@ export default function BetFlatListPageContent() {
     placedTo: toEndOfDay(filters.placedTo),
   };
 
-  const { data, isLoading, error, isFetching, refetch } = useFlatBets(queryInput);
+  const { data, isLoading, error, isFetching, refetch } =
+    useFlatBets(queryInput);
   const bookmakerAccounts = bookmakerAccountsData?.data;
 
   const bookmakerAccountLabelById = useMemo(
@@ -264,8 +224,12 @@ export default function BetFlatListPageContent() {
         accessorKey: "placedAt",
         header: "Fecha",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => (
-          <div className={compactTableCellClassName("date", "font-medium")} title={formatDate(row.original.placedAt)}>
+          <div
+            className={compactTableCellClassName("date", "font-medium")}
+            title={formatDate(row.original.placedAt)}
+          >
             {formatDate(row.original.placedAt)}
           </div>
         ),
@@ -273,6 +237,7 @@ export default function BetFlatListPageContent() {
       {
         id: "placedTime",
         header: "Hora",
+        meta: { table: dataTableColumnMeta("time") },
         cell: ({ row }) => (
           <div className={compactTableCellClassName("time")}>
             {formatTime(row.original.placedAt)}
@@ -282,23 +247,26 @@ export default function BetFlatListPageContent() {
       {
         id: "selection",
         header: "Apuesta",
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 190 }) },
         cell: ({ row }) => (
           <div
-            className="min-w-[220px] max-w-[290px] truncate font-medium"
+            className="truncate font-medium"
             title={`${getBetSelectionSummary(row.original)} · ${getBetEventSummary(row.original)}`}
           >
-            {getBetSelectionSummary(row.original)} · {getBetEventSummary(row.original)}
+            {getBetSelectionSummary(row.original)} ·{" "}
+            {getBetEventSummary(row.original)}
           </div>
         ),
       },
       {
         id: "promotion",
         header: "Promoción",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 170 }) },
         cell: ({ row }) => {
           const summary = getBetPromotionSummary(row.original.promotionContext);
 
           return (
-            <div className="min-w-[200px] max-w-[260px] truncate font-medium" title={summary.primary}>
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -307,9 +275,10 @@ export default function BetFlatListPageContent() {
       {
         id: "account",
         header: "Casa / cuenta",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 160 }) },
         cell: ({ row }) => (
           <div
-            className="min-w-[170px] max-w-[220px] truncate font-normal"
+            className="truncate font-normal"
             title={
               bookmakerAccountLabelById.get(row.original.bookmakerAccountId) ??
               row.original.bookmakerAccountId
@@ -324,6 +293,7 @@ export default function BetFlatListPageContent() {
         accessorKey: "status",
         header: "Estado",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -339,14 +309,18 @@ export default function BetFlatListPageContent() {
         accessorKey: "stake",
         header: "Stake",
         enableSorting: true,
-        cell: ({ row }) => <BetValue value={formatCurrencyAmount(row.original.stake)} />,
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => (
+          <BetMetricValue value={formatCurrencyAmount(row.original.stake)} />
+        ),
       },
       {
         accessorKey: "odds",
         header: "Cuota",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("odds") },
         cell: ({ row }) => (
-          <BetValue
+          <BetMetricValue
             value={formatFixedNumber(row.original.odds)}
             className={compactTableCellClassName("odds")}
           />
@@ -356,10 +330,12 @@ export default function BetFlatListPageContent() {
         accessorKey: "balance",
         header: "Balance",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <BetValue
+          <BetMetricValue
             value={
-              row.original.balance === null || row.original.balance === undefined
+              row.original.balance === null ||
+              row.original.balance === undefined
                 ? "-"
                 : formatSignedCurrencyAmount(row.original.balance)
             }
@@ -370,31 +346,9 @@ export default function BetFlatListPageContent() {
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions") },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-0.5">
-            <Link href={`/bets/batches/${row.original.batchId}`}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0"
-                title="Ver operación"
-                aria-label="Ver operación"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href={`/bets/${row.original.batchId}`}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 w-7 p-0"
-                title="Editar operación"
-                aria-label="Editar operación"
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
+          <BetOperationActions batchId={row.original.batchId} />
         ),
       },
     ],
@@ -440,7 +394,9 @@ export default function BetFlatListPageContent() {
         meta={
           <>
             <span>{meta?.rowCount ?? 0} apuestas</span>
-            <span>{isFetching ? "Actualizando datos..." : "Datos sincronizados"}</span>
+            <span>
+              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
+            </span>
           </>
         }
       />
@@ -465,7 +421,7 @@ export default function BetFlatListPageContent() {
           <FilterBar>
             <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
               <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Estado
                 </div>
                 <Select
@@ -480,7 +436,10 @@ export default function BetFlatListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 >
-                  <SelectTrigger className="w-full" aria-label="Filtrar bets por estado">
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Filtrar apuestas por estado"
+                  >
                     <SelectValue placeholder="Todos los estados" />
                   </SelectTrigger>
                   <SelectContent>
@@ -495,7 +454,7 @@ export default function BetFlatListPageContent() {
               </div>
 
               <div className="space-y-1 xl:col-span-2">
-                <div className="text-muted-foreground text-xs font-medium uppercase tracking-[0.06em]">
+                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
                   Casa / cuenta
                 </div>
                 <Select
@@ -511,7 +470,7 @@ export default function BetFlatListPageContent() {
                 >
                   <SelectTrigger
                     className="w-full"
-                    aria-label="Filtrar bets por casa y cuenta"
+                    aria-label="Filtrar apuestas por casa y cuenta"
                   >
                     <SelectValue placeholder="Todas las cuentas" />
                   </SelectTrigger>
@@ -529,7 +488,7 @@ export default function BetFlatListPageContent() {
               <div className="space-y-1">
                 <label
                   htmlFor="betPlacedFrom"
-                  className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
                 >
                   Desde
                 </label>
@@ -551,7 +510,7 @@ export default function BetFlatListPageContent() {
               <div className="space-y-1">
                 <label
                   htmlFor="betPlacedTo"
-                  className="text-muted-foreground block text-xs font-medium uppercase tracking-[0.06em]"
+                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
                 >
                   Hasta
                 </label>
@@ -579,7 +538,10 @@ export default function BetFlatListPageContent() {
                 onClick={() => {
                   setFilters(defaultFilters);
                   setSorting([{ id: "placedAt", desc: true }]);
-                  setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+                  setPagination({
+                    pageIndex: 0,
+                    pageSize: pagination.pageSize,
+                  });
                 }}
               >
                 Limpiar filtros

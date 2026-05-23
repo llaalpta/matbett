@@ -39,7 +39,9 @@ export function BetBatchEntryContextBanner({
               : "Entrada contextual desde recompensa"}
           </CardTitle>
           <Badge variant="outline">
-            {initialContext.entryType === "qualify-condition" ? "Condición" : "Recompensa"}
+            {initialContext.entryType === "qualify-condition"
+              ? "Condición"
+              : "Recompensa"}
           </Badge>
           <Badge variant="secondary">Contexto aplicado</Badge>
         </div>
@@ -78,9 +80,9 @@ export function BetBatchEntryContextBanner({
           )}
         </div>
 
-        <p className="text-sm text-muted-foreground">
-          La cuenta y la primera participación contextual ya se han precargado en
-          el formulario.
+        <p className="text-muted-foreground text-sm">
+          La cuenta y la primera participación contextual ya se han precargado
+          en el formulario.
         </p>
 
         {initialContext.returnHref ? (

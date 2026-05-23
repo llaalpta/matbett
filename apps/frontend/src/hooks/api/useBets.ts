@@ -7,7 +7,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useTRPC } from "@/lib/trpc";
 
-function collectBatchRelatedIds(batch: BetRegistrationBatch | null | undefined) {
+function collectBatchRelatedIds(
+  batch: BetRegistrationBatch | null | undefined
+) {
   const bookmakerAccountIds = new Set<string>();
   const promotionIds = new Set<string>();
   const rewardIds = new Set<string>();
@@ -44,12 +46,8 @@ function invalidateBetDerivedQueries(
   trpc: ReturnType<typeof useTRPC>,
   batch: BetRegistrationBatch | null | undefined
 ) {
-  const {
-    bookmakerAccountIds,
-    promotionIds,
-    rewardIds,
-    qualifyConditionIds,
-  } = collectBatchRelatedIds(batch);
+  const { bookmakerAccountIds, promotionIds, rewardIds, qualifyConditionIds } =
+    collectBatchRelatedIds(batch);
 
   queryClient.invalidateQueries({
     queryKey: trpc.promotion.list.queryKey(),
@@ -240,9 +238,10 @@ export const useUpdateBetBatch = () => {
   return useMutation({
     ...trpc.bet.updateBatch.mutationOptions({
       onSuccess: (result, variables) => {
-        const cachedBatch = queryClient.getQueryData<BetRegistrationBatch | null>(
-          trpc.bet.getBatch.queryKey({ id: variables.id })
-        );
+        const cachedBatch =
+          queryClient.getQueryData<BetRegistrationBatch | null>(
+            trpc.bet.getBatch.queryKey({ id: variables.id })
+          );
 
         queryClient.invalidateQueries({
           queryKey: trpc.bet.listBatches.queryKey(),
@@ -271,9 +270,10 @@ export const useDeleteBetBatch = () => {
   return useMutation({
     ...trpc.bet.deleteBatch.mutationOptions({
       onSuccess: (_, variables) => {
-        const cachedBatch = queryClient.getQueryData<BetRegistrationBatch | null>(
-          trpc.bet.getBatch.queryKey({ id: variables.id })
-        );
+        const cachedBatch =
+          queryClient.getQueryData<BetRegistrationBatch | null>(
+            trpc.bet.getBatch.queryKey({ id: variables.id })
+          );
 
         queryClient.invalidateQueries({
           queryKey: trpc.bet.listBatches.queryKey(),

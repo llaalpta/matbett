@@ -23,7 +23,9 @@ export function RewardQualifyConditionsTable({
     <section className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold">Condiciones de calificación</h2>
+          <h2 className="text-base font-semibold">
+            Condiciones de calificación
+          </h2>
           <p className="text-muted-foreground text-sm">
             Revisión y tracking de las condiciones vinculadas a esta recompensa.
           </p>

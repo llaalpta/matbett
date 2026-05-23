@@ -121,7 +121,10 @@ export function useBetLegCardLogic({
   const mainSelection =
     allLegs.find((candidate) => candidate.legRole === "MAIN")?.selections?.[0]
       ?.selection ?? "";
-  const isSingleMatchedLayout = isSingleMatchedBettingLayout(operation, strategy);
+  const isSingleMatchedLayout = isSingleMatchedBettingLayout(
+    operation,
+    strategy
+  );
   const derivedHedge1Selection = deriveOpposedSelectionLabel(mainSelection);
   const sharedEvent = events[0];
   const hideGenericSelections =

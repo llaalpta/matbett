@@ -148,7 +148,8 @@ const buildDraftAnchorCatalog = (
         entityRefType: qcRefData.entityRefType,
         entityRef: qcRefData.entityRef,
         entityLabel:
-          qc.description?.trim() || `Pool condición ${poolIndex + 1} (${qc.type})`,
+          qc.description?.trim() ||
+          `Pool condición ${poolIndex + 1} (${qc.type})`,
         events: qualifyEvents,
       });
     }
@@ -195,9 +196,7 @@ const buildDerivedRemovedRefs = (
   }
 
   const currentPhaseIds = new Set(
-    (formValues.phases ?? [])
-      .map((phase) => phase?.id)
-      .filter(Boolean)
+    (formValues.phases ?? []).map((phase) => phase?.id).filter(Boolean)
   );
   const currentRewardIds = new Set(
     (formValues.phases ?? [])
@@ -238,7 +237,9 @@ const buildDerivedRemovedRefs = (
     for (const reward of phase.rewards ?? []) {
       for (const qc of reward.qualifyConditions ?? []) {
         if (qc.id && !currentQcIds.has(qc.id)) {
-          removed.add(buildAnchorRefKey("QUALIFY_CONDITION", "persisted", qc.id));
+          removed.add(
+            buildAnchorRefKey("QUALIFY_CONDITION", "persisted", qc.id)
+          );
         }
       }
     }
@@ -271,7 +272,10 @@ export const usePromotionLogic = (
 
     const data = getValues();
     if (data.name !== undefined && data.name !== null) {
-      setValue("phases.0.name", data.name, { shouldValidate: true, shouldDirty: true });
+      setValue("phases.0.name", data.name, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
     }
     if (data.description !== undefined && data.description !== null) {
       setValue("phases.0.description", data.description, {
@@ -286,7 +290,10 @@ export const usePromotionLogic = (
       });
     }
     if (data.status !== undefined && data.status !== null) {
-      setValue("phases.0.status", data.status, { shouldValidate: true, shouldDirty: true });
+      setValue("phases.0.status", data.status, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
     }
     if (data.statusDate !== undefined && data.statusDate !== null) {
       setValue("phases.0.statusDate", data.statusDate, {
@@ -442,4 +449,3 @@ export const usePromotionLogic = (
     handleDescriptionChange,
   };
 };
-

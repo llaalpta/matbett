@@ -30,7 +30,8 @@ export function useTimeframeDependencyNotice<T extends FieldValues>(
     if (
       timeframeMode !== "RELATIVE" ||
       typeof anchorEntityType !== "string" ||
-      (anchorEntityRefType !== "client" && anchorEntityRefType !== "persisted") ||
+      (anchorEntityRefType !== "client" &&
+        anchorEntityRefType !== "persisted") ||
       typeof anchorEntityRef !== "string" ||
       anchorEntityRef.length === 0 ||
       typeof anchorEvent !== "string" ||

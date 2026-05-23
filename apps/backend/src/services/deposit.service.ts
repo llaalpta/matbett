@@ -48,18 +48,9 @@ export class DepositService implements IDepositService {
     this.repository = new DepositRepository();
   }
 
-  async list(
-    userId: string,
-    input: DepositListInput,
-  ): Promise<PaginatedResponse<DepositEntity>> {
-    const {
-      pageIndex,
-      pageSize,
-      bookmakerAccountId,
-      qualifyConditionId,
-      sorting,
-      globalFilter,
-    } = input;
+  async list(userId: string, input: DepositListInput): Promise<PaginatedResponse<DepositEntity>> {
+    const { pageIndex, pageSize, bookmakerAccountId, qualifyConditionId, sorting, globalFilter } =
+      input;
     const where: Prisma.DepositWhereInput = { userId };
 
     if (bookmakerAccountId) {
@@ -113,7 +104,7 @@ export class DepositService implements IDepositService {
           skip: pageIndex * pageSize,
           take: pageSize,
         },
-        tx,
+        tx
       );
       const countPromise = this.repository.count(userId, where, tx);
 
@@ -176,24 +167,24 @@ export class DepositService implements IDepositService {
       const nextBookmakerAccount = await this.resolveBookmakerAccountSnapshot(
         tx,
         existing.userId,
-        nextBookmakerAccountId,
+        nextBookmakerAccountId
       );
       const nextAmount = validatedData.amount ?? existing.amount;
       const nextDate = validatedData.date ?? existing.date;
       const nextCode =
-        validatedData.code !== undefined ? validatedData.code : existing.code ?? undefined;
+        validatedData.code !== undefined ? validatedData.code : (existing.code ?? undefined);
 
       let contextualCondition: DepositQualifyConditionForSync | null = null;
       if (contextual) {
         contextualCondition = await this.requireDepositQualifyCondition(
           tx,
-          contextual.qualifyConditionId,
+          contextual.qualifyConditionId
         );
         this.assertContextualDepositTrackingEditable(contextualCondition);
         this.assertDepositConditionAccount(
           contextualCondition,
           nextBookmakerAccount.id,
-          'The deposit account does not match the promotion account for this qualify condition.',
+          'The deposit account does not match the promotion account for this qualify condition.'
         );
       }
 
@@ -202,7 +193,7 @@ export class DepositService implements IDepositService {
         existing.bookmakerAccountId,
         existing.amount,
         nextBookmakerAccount.id,
-        nextAmount,
+        nextAmount
       );
 
       const updatePayload = toDepositUpdateInput({
@@ -218,16 +209,12 @@ export class DepositService implements IDepositService {
       const updatedDeposit = await this.repository.update(id, updatePayload, tx);
 
       if (contextual && contextualCondition) {
-        await this.syncDepositQualifyConditionState(
-          tx,
-          contextualCondition,
-          {
-            depositId: updatedDeposit.id,
-            amount: updatedDeposit.amount,
-            date: updatedDeposit.date,
-            code: updatedDeposit.code ?? undefined,
-          },
-        );
+        await this.syncDepositQualifyConditionState(tx, contextualCondition, {
+          depositId: updatedDeposit.id,
+          amount: updatedDeposit.amount,
+          date: updatedDeposit.date,
+          code: updatedDeposit.code ?? undefined,
+        });
       }
 
       return toDepositEntity(updatedDeposit);
@@ -250,7 +237,7 @@ export class DepositService implements IDepositService {
       if (contextual) {
         const contextualCondition = await this.requireDepositQualifyCondition(
           tx,
-          contextual.qualifyConditionId,
+          contextual.qualifyConditionId
         );
         this.assertContextualDepositTrackingEditable(contextualCondition);
         await this.syncDepositQualifyConditionState(tx, contextualCondition, null);
@@ -265,15 +252,12 @@ export class DepositService implements IDepositService {
     });
   }
 
-  private async createIndependentDeposit(
-    data: Deposit,
-    userId: string,
-  ): Promise<DepositEntity> {
+  private async createIndependentDeposit(data: Deposit, userId: string): Promise<DepositEntity> {
     return prisma.$transaction(async (tx) => {
       const bookmakerAccount = await this.resolveBookmakerAccountSnapshot(
         tx,
         userId,
-        data.bookmakerAccountId,
+        data.bookmakerAccountId
       );
       const prismaData = toDepositCreateInput(data, userId, bookmakerAccount);
       const newDeposit = await this.repository.create(prismaData, tx);
@@ -287,40 +271,35 @@ export class DepositService implements IDepositService {
   private async createContextualDeposit(
     data: Deposit,
     userId: string,
-    context: QualifyTrackingDepositParticipation,
+    context: QualifyTrackingDepositParticipation
   ): Promise<DepositEntity> {
     return prisma.$transaction(async (tx) => {
       const bookmakerAccount = await this.resolveBookmakerAccountSnapshot(
         tx,
         userId,
-        data.bookmakerAccountId,
+        data.bookmakerAccountId
       );
-      const existingContextual = await this.repository.findContextualParticipationByQualifyCondition(
-        context.qualifyConditionId,
-        tx,
-      );
+      const existingContextual =
+        await this.repository.findContextualParticipationByQualifyCondition(
+          context.qualifyConditionId,
+          tx
+        );
 
       if (existingContextual) {
         throw new BadRequestError(
-          'This qualify condition already has a qualifying deposit. Edit the existing deposit instead.',
+          'This qualify condition already has a qualifying deposit. Edit the existing deposit instead.'
         );
       }
 
-      const condition = await this.requireDepositQualifyCondition(
-        tx,
-        context.qualifyConditionId,
-      );
+      const condition = await this.requireDepositQualifyCondition(tx, context.qualifyConditionId);
       this.assertContextualDepositTrackingEditable(condition);
       this.assertDepositConditionAccount(
         condition,
         bookmakerAccount.id,
-        'The deposit account must match the promotion account linked to this qualify condition.',
+        'The deposit account must match the promotion account linked to this qualify condition.'
       );
 
-      const { rewardRef, resolvedPhaseId } = resolveContextRewardReference(
-        condition,
-        context,
-      );
+      const { rewardRef, resolvedPhaseId } = resolveContextRewardReference(condition, context);
 
       const newDeposit = await this.repository.create(
         {
@@ -341,20 +320,16 @@ export class DepositService implements IDepositService {
             },
           },
         },
-        tx,
+        tx
       );
 
       await this.updateBookmakerBalance(tx, newDeposit.bookmakerAccountId, newDeposit.amount);
-      await this.syncDepositQualifyConditionState(
-        tx,
-        condition,
-        {
-          depositId: newDeposit.id,
-          amount: newDeposit.amount,
-          date: newDeposit.date,
-          code: newDeposit.code ?? undefined,
-        },
-      );
+      await this.syncDepositQualifyConditionState(tx, condition, {
+        depositId: newDeposit.id,
+        amount: newDeposit.amount,
+        date: newDeposit.date,
+        code: newDeposit.code ?? undefined,
+      });
 
       return toDepositEntity(newDeposit);
     });
@@ -363,18 +338,16 @@ export class DepositService implements IDepositService {
   private async resolveBookmakerAccountSnapshot(
     tx: Prisma.TransactionClient,
     userId: string,
-    bookmakerAccountId: string,
+    bookmakerAccountId: string
   ) {
     const bookmakerAccount = await this.repository.findBookmakerAccountSnapshotForUser(
       userId,
       bookmakerAccountId,
-      tx,
+      tx
     );
 
     if (!bookmakerAccount) {
-      throw new BadRequestError(
-        `Bookmaker account ${bookmakerAccountId} not found for this user.`,
-      );
+      throw new BadRequestError(`Bookmaker account ${bookmakerAccountId} not found for this user.`);
     }
 
     return bookmakerAccount;
@@ -383,12 +356,12 @@ export class DepositService implements IDepositService {
   private async updateBookmakerBalance(
     tx: Prisma.TransactionClient,
     bookmakerAccountId: string,
-    amountDelta: number,
+    amountDelta: number
   ) {
     const updatedCount = await this.repository.incrementBookmakerRealBalance(
       bookmakerAccountId,
       amountDelta,
-      tx,
+      tx
     );
 
     if (amountDelta !== 0 && updatedCount === 0) {
@@ -401,14 +374,10 @@ export class DepositService implements IDepositService {
     currentBookmakerAccountId: string,
     currentAmount: number,
     nextBookmakerAccountId: string,
-    nextAmount: number,
+    nextAmount: number
   ) {
     if (currentBookmakerAccountId === nextBookmakerAccountId) {
-      await this.updateBookmakerBalance(
-        tx,
-        currentBookmakerAccountId,
-        nextAmount - currentAmount,
-      );
+      await this.updateBookmakerBalance(tx, currentBookmakerAccountId, nextAmount - currentAmount);
       return;
     }
 
@@ -418,11 +387,11 @@ export class DepositService implements IDepositService {
 
   private async requireDepositQualifyCondition(
     tx: Prisma.TransactionClient,
-    qualifyConditionId: string,
+    qualifyConditionId: string
   ): Promise<DepositQualifyConditionForSync> {
     const condition = await this.repository.findDepositQualifyConditionForSync(
       qualifyConditionId,
-      tx,
+      tx
     );
 
     if (!condition) {
@@ -438,16 +407,14 @@ export class DepositService implements IDepositService {
   private assertDepositConditionAccount(
     condition: DepositQualifyConditionForSync,
     bookmakerAccountId: string,
-    mismatchMessage: string,
+    mismatchMessage: string
   ) {
     if (condition.promotion.bookmakerAccountId !== bookmakerAccountId) {
       throw new BadRequestError(mismatchMessage);
     }
   }
 
-  private assertContextualDepositTrackingEditable(
-    condition: DepositQualifyConditionForSync,
-  ) {
+  private assertContextualDepositTrackingEditable(condition: DepositQualifyConditionForSync) {
     const lifecycle = getQualifyConditionLifecyclePolicy({
       isPersisted: true,
       conditionType: condition.type,
@@ -463,20 +430,17 @@ export class DepositService implements IDepositService {
       return;
     }
 
-    const reason = lifecycle.depositEntry.reasons
-      .map((item) => item.message)
-      .join(' ');
+    const reason = lifecycle.depositEntry.reasons.map((item) => item.message).join(' ');
 
     throw new BadRequestError(
-      reason ||
-        'No se puede modificar este depósito porque el tracking contextual está bloqueado.',
+      reason || 'No se puede modificar este depósito porque el tracking contextual está bloqueado.'
     );
   }
 
   private async syncDepositQualifyConditionState(
     tx: Prisma.TransactionClient,
     condition: DepositQualifyConditionForSync,
-    depositData: DepositTrackingSnapshot | null,
+    depositData: DepositTrackingSnapshot | null
   ) {
     const conditionData = DepositQualifyConditionSchema.parse(condition.conditions);
     const nextBalance = depositData?.amount ?? 0;
@@ -486,33 +450,31 @@ export class DepositService implements IDepositService {
       condition.id,
       {
         balance: nextBalance,
-        trackingData: depositData
-          ? buildDepositTrackingData(depositData)
-          : Prisma.DbNull,
+        trackingData: depositData ? buildDepositTrackingData(depositData) : Prisma.DbNull,
       },
-      tx,
+      tx
     );
 
     await this.repository.incrementRewardsTotalBalance(
       condition.rewards.map((reward) => reward.id),
       balanceDelta,
-      tx,
+      tx
     );
     await this.repository.incrementPhasesTotalBalance(
       unique(condition.rewards.map((reward) => reward.phaseId)),
       balanceDelta,
-      tx,
+      tx
     );
     await this.repository.incrementPromotionsTotalBalance(
       unique(condition.rewards.map((reward) => reward.promotionId)),
       balanceDelta,
-      tx,
+      tx
     );
 
     const calculatedRewardValue = calculateDepositConditionRewardValue(
       conditionData,
       condition,
-      depositData?.amount ?? null,
+      depositData?.amount ?? null
     );
 
     if (!calculatedRewardValue) {
@@ -522,26 +484,26 @@ export class DepositService implements IDepositService {
     await this.repository.updateRewardValue(
       calculatedRewardValue.rewardId,
       calculatedRewardValue.value,
-      tx,
+      tx
     );
   }
 }
 
 function isQualifyTrackingParticipation(
-  participation: DepositParticipation,
+  participation: DepositParticipation
 ): participation is QualifyTrackingDepositParticipation {
   return participation.role === 'QUALIFY_TRACKING';
 }
 
 function extractContextParticipation(
-  participations: Deposit['participations'] | undefined,
+  participations: Deposit['participations'] | undefined
 ): QualifyTrackingDepositParticipation | null {
   if (!participations || participations.length === 0) {
     return null;
   }
 
   const contextual = participations.filter((participation) =>
-    isQualifyTrackingParticipation(participation),
+    isQualifyTrackingParticipation(participation)
   );
 
   if (contextual.length === 0) {
@@ -549,9 +511,7 @@ function extractContextParticipation(
   }
 
   if (contextual.length > 1) {
-    throw new BadRequestError(
-      'Only one QUALIFY_TRACKING participation is supported per deposit.',
-    );
+    throw new BadRequestError('Only one QUALIFY_TRACKING participation is supported per deposit.');
   }
 
   return contextual[0] ?? null;
@@ -559,7 +519,7 @@ function extractContextParticipation(
 
 function resolveContextRewardReference(
   condition: DepositQualifyConditionForSync,
-  context: QualifyTrackingDepositParticipation,
+  context: QualifyTrackingDepositParticipation
 ) {
   const rewardRef = context.rewardId
     ? condition.rewards.find((reward) => reward.id === context.rewardId)
@@ -567,12 +527,12 @@ function resolveContextRewardReference(
 
   if (!rewardRef) {
     throw new BadRequestError(
-      'The participation rewardId is not linked to this qualify condition.',
+      'The participation rewardId is not linked to this qualify condition.'
     );
   }
   if (context.promotionId !== rewardRef.promotionId) {
     throw new BadRequestError(
-      'Participation promotionId does not match qualify condition hierarchy.',
+      'Participation promotionId does not match qualify condition hierarchy.'
     );
   }
   if (context.phaseId && context.phaseId !== rewardRef.phaseId) {
@@ -585,9 +545,7 @@ function resolveContextRewardReference(
   };
 }
 
-function buildDepositTrackingData(
-  depositData: DepositTrackingSnapshot,
-) {
+function buildDepositTrackingData(depositData: DepositTrackingSnapshot) {
   return {
     type: 'DEPOSIT',
     qualifyingDepositId: depositData.depositId,
@@ -606,14 +564,14 @@ function buildDepositTrackingData(
 function calculateDepositConditionRewardValue(
   conditionData: ReturnType<typeof DepositQualifyConditionSchema.parse>,
   condition: DepositQualifyConditionForSync,
-  depositAmount: number | null,
+  depositAmount: number | null
 ) {
   if (!conditionData.conditions.contributesToRewardValue) {
     return null;
   }
 
   const rewardToUpdate = condition.rewards.find(
-    (reward) => reward.valueType === 'CALCULATED_FROM_CONDITIONS',
+    (reward) => reward.valueType === 'CALCULATED_FROM_CONDITIONS'
   );
   if (!rewardToUpdate) {
     return null;
@@ -623,20 +581,13 @@ function calculateDepositConditionRewardValue(
   const bonusPercentage = conditionData.conditions.bonusPercentage;
   const maxBonusAmount = conditionData.conditions.maxBonusAmount;
 
-  if (
-    minAmount === undefined ||
-    bonusPercentage === undefined ||
-    maxBonusAmount === undefined
-  ) {
+  if (minAmount === undefined || bonusPercentage === undefined || maxBonusAmount === undefined) {
     throw new BadRequestError('Deposit condition bonus fields are required.');
   }
 
   let calculatedValue = 0;
   if (depositAmount !== null && depositAmount >= minAmount) {
-    const effectiveAmount = Math.min(
-      depositAmount,
-      conditionData.conditions.maxAmount || Infinity,
-    );
+    const effectiveAmount = Math.min(depositAmount, conditionData.conditions.maxAmount || Infinity);
     calculatedValue = Math.min((effectiveAmount * bonusPercentage) / 100, maxBonusAmount);
   }
 

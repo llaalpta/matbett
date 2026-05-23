@@ -47,12 +47,11 @@ export function QualifyConditionStandaloneForm({
   const paths = buildQualifyConditionStandalonePaths(p);
   const primaryLinkedReward = initialData?.linkedRewards?.[0];
 
-  const { anchorCatalog, anchorOccurrences } = useQualifyConditionStandaloneLogic(
-    {
+  const { anchorCatalog, anchorOccurrences } =
+    useQualifyConditionStandaloneLogic({
       control: form.control,
       promotionId,
-    }
-  );
+    });
 
   const handleSubmit = async (data: RewardQualifyConditionFormData) => {
     clearApiError();

@@ -1,13 +1,14 @@
 "use client";
 
-import { activationMethodOptions, type AnchorCatalog, type AnchorOccurrences } from "@matbett/shared";
+import {
+  activationMethodOptions,
+  type AnchorCatalog,
+  type AnchorOccurrences,
+} from "@matbett/shared";
 import { Trash2 } from "lucide-react";
 import React from "react";
 
-import {
-  StatusSelectField,
-  TypographyH3,
-} from "@/components/atoms";
+import { StatusSelectField, TypographyH3 } from "@/components/atoms";
 import { InputField } from "@/components/atoms/InputField";
 import { SelectField } from "@/components/atoms/SelectField";
 import { TextareaField } from "@/components/atoms/TextareaField";
@@ -15,7 +16,11 @@ import { EntityLifecycleSummary } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { FormSectionCard } from "@/components/ui/form-section-card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { usePhaseAccessLogic } from "@/hooks/domain/promotions/usePhaseAccessLogic";
 import { usePhaseLogic } from "@/hooks/domain/promotions/usePhaseLogic";
 import type { PromotionFormData, PhaseServerModel } from "@/types/hooks";
@@ -77,17 +82,17 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
   });
   const rewards = phaseServerData?.rewards ?? [];
   const canAddReward =
-    Boolean(promotionId && phaseServerData?.id) && phaseAccess.isStructureEditable;
-  const addRewardDisabledReason =
-    !phaseServerData?.id
-      ? "Guarda la promoción primero para añadir recompensas a esta fase."
-      : phaseAccess.structureLockedReason;
+    Boolean(promotionId && phaseServerData?.id) &&
+    phaseAccess.isStructureEditable;
+  const addRewardDisabledReason = !phaseServerData?.id
+    ? "Guarda la promoción primero para añadir recompensas a esta fase."
+    : phaseAccess.structureLockedReason;
   const structureAccessState = !phaseAccess.isStructureEditable
-      ? {
-          label: "Bloqueada",
-          reason: phaseAccess.structureLockedReason ?? readOnlyFallbackReason,
-          summaryOnly: true,
-        }
+    ? {
+        label: "Bloqueada",
+        reason: phaseAccess.structureLockedReason ?? readOnlyFallbackReason,
+        summaryOnly: true,
+      }
     : undefined;
   const structureLock = structureAccessState
     ? {
@@ -117,40 +122,40 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
 
       {!isSimplified ? (
         <div className="flex items-center justify-between">
-        <TypographyH3>
-          {`F${phaseIndex + 1}`}
-        </TypographyH3>
-        {(onRemove || removeDisabledReason) ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={!onRemove || !phaseAccess.isStructureEditable}
-                  onClick={() => {
-                    if (!onRemove || !phaseAccess.isStructureEditable) {
-                      return;
+          <TypographyH3>{`F${phaseIndex + 1}`}</TypographyH3>
+          {onRemove || removeDisabledReason ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={!onRemove || !phaseAccess.isStructureEditable}
+                    onClick={() => {
+                      if (!onRemove || !phaseAccess.isStructureEditable) {
+                        return;
+                      }
+                      onRemove();
+                    }}
+                    className={
+                      onRemove
+                        ? "text-destructive hover:text-destructive/90"
+                        : "text-muted-foreground"
                     }
-                    onRemove();
-                  }}
-                  className={
-                    onRemove
-                      ? "text-destructive hover:text-destructive/90"
-                      : "text-muted-foreground"
-                  }
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Eliminar fase
-                </Button>
-              </span>
-            </TooltipTrigger>
-            {removeDisabledReason ? (
-              <TooltipContent sideOffset={6}>{removeDisabledReason}</TooltipContent>
-            ) : null}
-          </Tooltip>
-        ) : null}
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Eliminar fase
+                  </Button>
+                </span>
+              </TooltipTrigger>
+              {removeDisabledReason ? (
+                <TooltipContent sideOffset={6}>
+                  {removeDisabledReason}
+                </TooltipContent>
+              ) : null}
+            </Tooltip>
+          ) : null}
         </div>
       ) : (
         <TypographyH3>Fase principal</TypographyH3>
@@ -161,7 +166,10 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
         description="Nombre, descripción y activación de esta fase."
         accessState={structureAccessState}
       >
-        <fieldset disabled={!phaseAccess.isStructureEditable} className="space-y-3">
+        <fieldset
+          disabled={!phaseAccess.isStructureEditable}
+          className="space-y-3"
+        >
           <InputField<PromotionFormData>
             name={namePath}
             label="Nombre de la fase"
@@ -227,11 +235,7 @@ export const PhaseForm: React.FC<PhaseFormProps> = ({
         </fieldset>
       </FormSectionCard>
 
-      <div className="space-y-3">
-        {renderRewardsSection()}
-      </div>
+      <div className="space-y-3">{renderRewardsSection()}</div>
     </div>
   );
 };
-
-
