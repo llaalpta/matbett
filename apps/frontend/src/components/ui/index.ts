@@ -16,5 +16,6 @@ export * from "./detail-grid";
 export * from "./data-table";
 export * from "./table";
 export * from "./table-cell-layout";
+export * from "./table-metric-value";
 export * from "./form-field-grid";
 export * from "./form-section-card";

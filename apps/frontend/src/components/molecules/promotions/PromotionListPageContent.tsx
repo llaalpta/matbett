@@ -52,7 +52,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
+import { TableMetricValue } from "@/components/ui/table-metric-value";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { usePromotions } from "@/hooks/api/usePromotions";
 import { cn } from "@/lib/utils";
@@ -90,30 +94,6 @@ function isPromotionStatusFilter(
   return (
     value === "ALL" ||
     promotionStatusOptions.some((option) => option.value === value)
-  );
-}
-
-function MetricValue({
-  value,
-  tone = "neutral",
-  className,
-}: {
-  value: string;
-  tone?: "positive" | "negative" | "neutral";
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        compactTableCellClassName("money"),
-        tone === "positive" && "text-emerald-600 dark:text-emerald-400",
-        tone === "negative" && "text-red-600 dark:text-red-400",
-        tone === "neutral" && "text-foreground",
-        className
-      )}
-    >
-      {value}
-    </div>
   );
 }
 
@@ -291,7 +271,7 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
                     </div>
                   </TableCell>
                   <TableCell className={cellClassName}>
-                    <MetricValue
+                    <TableMetricValue
                       value={formatCurrencyAmount(reward.value ?? 0)}
                     />
                   </TableCell>
@@ -322,12 +302,12 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
                     </div>
                   </TableCell>
                   <TableCell className={cellClassName}>
-                    <MetricValue
+                    <TableMetricValue
                       value={formatCurrencyAmount(reward.totalStake ?? 0)}
                     />
                   </TableCell>
                   <TableCell className={cellClassName}>
-                    <MetricValue
+                    <TableMetricValue
                       value={formatCurrencyAmount(reward.totalBalance)}
                       tone={
                         reward.totalBalance > 0
@@ -339,9 +319,8 @@ function PromotionExpandedPanel({ promotion }: { promotion: PromotionEntity }) {
                     />
                   </TableCell>
                   <TableCell className={cellClassName}>
-                    <MetricValue
+                    <TableMetricValue
                       value={formatFixedPercentage(reward.aggregateYield ?? 0)}
-                      className={compactTableCellClassName("percent")}
                     />
                   </TableCell>
                   <TableCell className={cellClassName}>
@@ -475,7 +454,7 @@ function PromotionMobileRow({
         </div>
         <div>
           <div className="text-muted-foreground">Balance</div>
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(promotion.totalBalance)}
             className="min-w-0 text-left"
             tone={
@@ -552,6 +531,7 @@ export default function PromotionListPageContent() {
       {
         id: "expand",
         header: "",
+        meta: { table: dataTableColumnMeta("actions", { minWidth: 56 }) },
         cell: ({ row }) =>
           flattenPromotionRewards(row.original).length > 0 ? (
             <Button
@@ -587,6 +567,7 @@ export default function PromotionListPageContent() {
         accessorKey: "timeframeStart",
         header: "Inicio",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => (
           <div
             className={compactTableCellClassName("date", "font-medium")}
@@ -606,6 +587,7 @@ export default function PromotionListPageContent() {
         accessorKey: "timeframeEnd",
         header: "Fin",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date", { minWidth: 112 }) },
         cell: ({ row }) => {
           const label = row.original.timeframeEnd
             ? formatDate(row.original.timeframeEnd)
@@ -622,11 +604,9 @@ export default function PromotionListPageContent() {
         accessorKey: "name",
         header: "Promoción",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 220 }) },
         cell: ({ row }) => (
-          <div
-            className="max-w-[320px] min-w-[220px] truncate font-medium"
-            title={row.original.name}
-          >
+          <div className="truncate font-medium" title={row.original.name}>
             {row.original.name}
           </div>
         ),
@@ -634,9 +614,10 @@ export default function PromotionListPageContent() {
       {
         id: "account",
         header: "Casa / cuenta",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 190 }) },
         cell: ({ row }) => (
           <div
-            className="max-w-[240px] min-w-[190px] truncate font-normal"
+            className="truncate font-normal"
             title={
               bookmakerAccountLabelById.get(
                 row.original.bookmakerAccountId ?? ""
@@ -655,6 +636,7 @@ export default function PromotionListPageContent() {
         accessorKey: "status",
         header: "Estado",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -670,6 +652,7 @@ export default function PromotionListPageContent() {
         id: "rewardsCount",
         header: "Recompensas",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count", { minWidth: 108 }) },
         cell: ({ row }) => (
           <div className="text-center font-medium tabular-nums">
             {getPromotionRewardCount(row.original)}
@@ -680,6 +663,7 @@ export default function PromotionListPageContent() {
         accessorKey: "totalLegs",
         header: "Apuestas realizadas",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count", { minWidth: 128 }) },
         cell: ({ row }) => (
           <div className="text-center font-medium tabular-nums">
             {row.original.totalLegs ?? 0}
@@ -690,6 +674,7 @@ export default function PromotionListPageContent() {
         accessorKey: "totalDeposits",
         header: "Depósitos",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <div className="text-center font-medium tabular-nums">
             {row.original.totalDeposits ?? 0}
@@ -700,8 +685,9 @@ export default function PromotionListPageContent() {
         accessorKey: "totalStake",
         header: "Stake",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(row.original.totalStake ?? 0)}
           />
         ),
@@ -710,8 +696,9 @@ export default function PromotionListPageContent() {
         accessorKey: "totalBalance",
         header: "Balance",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(row.original.totalBalance)}
             tone={
               row.original.totalBalance > 0
@@ -727,16 +714,17 @@ export default function PromotionListPageContent() {
         accessorKey: "aggregateYield",
         header: "Yield",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("percent") },
         cell: ({ row }) => (
-          <MetricValue
+          <TableMetricValue
             value={formatFixedPercentage(row.original.aggregateYield ?? 0)}
-            className={compactTableCellClassName("percent")}
           />
         ),
       },
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions", { minWidth: 64 }) },
         cell: ({ row }) => (
           <div className="flex justify-end gap-0.5">
             <Link href={`/promotions/${row.original.id}`}>

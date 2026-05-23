@@ -38,10 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  compactTableCellClassName,
-  dataTableColumnMeta,
-} from "@/components/ui/table-cell-layout";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { useBetBatches, useDeleteBetBatch } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
@@ -285,7 +282,7 @@ export default function BetBatchListPageContent() {
         accessorKey: "createdAt",
         header: "Registrado",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("date", { minWidth: 132 }) },
+        meta: { table: dataTableColumnMeta("date", { minWidth: 156 }) },
         cell: ({ row }) => (
           <div>
             <div className="font-medium tabular-nums">
@@ -404,10 +401,7 @@ export default function BetBatchListPageContent() {
         enableSorting: true,
         meta: { table: dataTableColumnMeta("percent") },
         cell: ({ row }) => (
-          <BetMetricValue
-            value={formatFixedPercentage(row.original.yield)}
-            className={compactTableCellClassName("percent")}
-          />
+          <BetMetricValue value={formatFixedPercentage(row.original.yield)} />
         ),
       },
       {

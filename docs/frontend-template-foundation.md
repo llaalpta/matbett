@@ -42,8 +42,17 @@ tables, feedback, and responsive rules should remain portable.
 - `DataTable` owns column sizing, alignment, truncation wrappers, header/footer,
   pagination, empty/loading states, desktop table rendering, and mobile-row
   fallback.
+- `DataTable` treats the sum of configured column minimums as a real table
+  minimum. Wide workspaces fill the available width; insufficient viewports use
+  internal table overflow or the mobile-row fallback instead of clipping cell
+  contents.
 - Text columns should truncate inside their assigned cell. Numeric columns
-  should stay compact and comparable.
+  should stay compact, right-aligned, and comparable.
+- Use `TableMetricValue` for domain-free numeric table values such as money,
+  odds, percentages, counts, and balances. Do not add `min-w-*` inside metric
+  cells rendered by `DataTable`; the column meta owns width.
+- Keep `compactTableCellClassName` for manual or embedded tables that do not
+  participate in `DataTable` column meta.
 - Primary index routes should provide `renderMobileRow` when the table would be
   too dense on narrow screens.
 

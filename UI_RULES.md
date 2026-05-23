@@ -136,12 +136,20 @@ This is a finance/ops tool. It is not a marketing product.
   workspace width, and truncate long content with ellipsis inside the cell.
 - Compact numeric/date/status/action columns should stay comparable and avoid
   expanding just because the viewport is wide.
-- Compact comparable columns such as `Fecha`, `Hora`, `Stake`, `Cuota`,
-  `Balance`, `Valor`, `Importe`, and `Yield` should use the shared
-  `compactTableCellClassName` helper instead of ad hoc `min-w-*` classes.
-  Target minimums are intentionally tight: dates and monetary amounts around
-  `80px`, time around `72px`, odds around `64px`, and percentages around
-  `72px`.
+- In `DataTable`, comparable columns such as `Fecha`, `Hora`, `Stake`,
+  `Cuota`, `Balance`, `Valor`, `Importe`, `Yield`, counters, and actions
+  should declare their intent through `dataTableColumnMeta`; do not add local
+  `min-w-*`, `max-w-*`, or fixed `w-*` classes inside the cell unless a
+  specific embedded layout requires it.
+- `DataTable` must respect the sum of configured column minimums as a real
+  table minimum. Wide desktops should see the table use the workspace without
+  default horizontal scroll; viewports that cannot fit the minimum should use
+  internal table overflow or mobile cards instead of clipping numeric values.
+- Use `TableMetricValue` for comparable numeric values rendered inside
+  `DataTable`. Metrics should be right-aligned, tabular, single-line, and not
+  impose internal `min-w-*` values that conflict with the table column.
+- Keep `compactTableCellClassName` for manual or embedded tables that do not use
+  `DataTable` column meta.
 - Date and time should be separated when the time is operationally relevant.
   For lifecycle/timeframe views, prefer explicit deadline columns such as
   `Inicio`, `Fin`, `Calificación hasta`, and `Uso hasta`.

@@ -39,7 +39,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
+import { TableMetricValue } from "@/components/ui/table-metric-value";
 import { usePromotions } from "@/hooks/api/usePromotions";
 import { useRewards } from "@/hooks/api/useRewards";
 import { useRewardAccessLogic } from "@/hooks/domain/rewards/useRewardAccessLogic";
@@ -326,6 +330,7 @@ export default function RewardListPageContent() {
       {
         id: "promotion",
         header: "Promoción",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 180 }) },
         cell: ({ row }) => {
           const summary = getRewardPromotionSummary(
             row.original,
@@ -333,10 +338,7 @@ export default function RewardListPageContent() {
           );
 
           return (
-            <div
-              className="max-w-[240px] min-w-[180px] truncate font-medium"
-              title={summary.primary}
-            >
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -346,14 +348,12 @@ export default function RewardListPageContent() {
         accessorKey: "type",
         header: "Tipo de recompensa",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 140 }) },
         cell: ({ row }) => {
           const summary = getRewardIdentitySummary(row.original);
 
           return (
-            <div
-              className="max-w-[150px] min-w-[120px] truncate font-medium"
-              title={summary.primary}
-            >
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -363,6 +363,7 @@ export default function RewardListPageContent() {
         accessorKey: "status",
         header: "Estado",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -378,16 +379,18 @@ export default function RewardListPageContent() {
         accessorKey: "value",
         header: "Valor",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <div className={compactTableCellClassName("money")}>
-            {formatCurrencyAmount(row.original.value ?? 0)}
-          </div>
+          <TableMetricValue
+            value={formatCurrencyAmount(row.original.value ?? 0)}
+          />
         ),
       },
       {
         accessorKey: "nextQualifyDeadline",
         header: "Calificación hasta",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date", { minWidth: 132 }) },
         cell: ({ row }) => {
           const promotion = promotionDataById.get(
             row.original.promotionId ?? ""
@@ -420,14 +423,12 @@ export default function RewardListPageContent() {
       {
         id: "qualify",
         header: "Condiciones",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 112 }) },
         cell: ({ row }) => {
           const summary = getRewardQualifySummary(row.original);
 
           return (
-            <div
-              className="max-w-[110px] min-w-[92px] truncate font-medium"
-              title={summary.primary}
-            >
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -437,6 +438,7 @@ export default function RewardListPageContent() {
         accessorKey: "usageTimeframeEnd",
         header: "Uso hasta",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date", { minWidth: 112 }) },
         cell: ({ row }) => {
           const promotion = promotionDataById.get(
             row.original.promotionId ?? ""
@@ -461,14 +463,12 @@ export default function RewardListPageContent() {
       {
         id: "usage",
         header: "Uso",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 155 }) },
         cell: ({ row }) => {
           const summary = getRewardUsageSummary(row.original);
 
           return (
-            <div
-              className="max-w-[210px] min-w-[155px] truncate font-medium"
-              title={summary.primary}
-            >
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -478,24 +478,24 @@ export default function RewardListPageContent() {
         accessorKey: "totalBalance",
         header: "Balance",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <div
-            className={[
-              compactTableCellClassName("money"),
+          <TableMetricValue
+            value={formatCurrencyAmount(row.original.totalBalance)}
+            tone={
               row.original.totalBalance > 0
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "positive"
                 : row.original.totalBalance < 0
-                  ? "text-red-600 dark:text-red-400"
-                  : "text-foreground",
-            ].join(" ")}
-          >
-            {formatCurrencyAmount(row.original.totalBalance)}
-          </div>
+                  ? "negative"
+                  : "neutral"
+            }
+          />
         ),
       },
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions") },
         cell: ({ row }) => (
           <RewardActions
             reward={row.original}

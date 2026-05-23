@@ -189,12 +189,6 @@ export function DataTable<TData>({
       ),
     [visibleLeafColumns]
   );
-  const totalColumnWeight = Math.max(
-    1,
-    visibleLeafColumns.reduce((sum, column) => {
-      return sum + (resolvedColumnMetaById.get(column.id)?.weight ?? 1);
-    }, 0)
-  );
   const totalColumnMinWidth = visibleLeafColumns.reduce((sum, column) => {
     return sum + (resolvedColumnMetaById.get(column.id)?.minWidth ?? 120);
   }, 0);
@@ -202,7 +196,7 @@ export function DataTable<TData>({
     "--data-table-min-width": string;
   } = {
     "--data-table-min-width": `${totalColumnMinWidth}px`,
-    minWidth: "min(100%, var(--data-table-min-width))",
+    minWidth: "max(100%, var(--data-table-min-width))",
   };
 
   if (isLoading && data.length === 0) {
@@ -242,14 +236,13 @@ export function DataTable<TData>({
           <colgroup>
             {visibleLeafColumns.map((column) => {
               const columnMeta = resolvedColumnMetaById.get(column.id);
-              const widthPercent =
-                ((columnMeta?.weight ?? 1) / totalColumnWeight) * 100;
+              const columnWidth = columnMeta?.minWidth ?? 120;
 
               return (
                 <col
                   key={column.id}
                   style={{
-                    width: `${widthPercent}%`,
+                    width: columnWidth,
                     minWidth: columnMeta?.minWidth,
                     maxWidth: columnMeta?.maxWidth,
                   }}

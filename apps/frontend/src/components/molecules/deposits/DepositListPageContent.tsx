@@ -26,7 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
+import { TableMetricValue } from "@/components/ui/table-metric-value";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDepositsList } from "@/hooks/api/useDeposits";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
@@ -51,10 +55,7 @@ function DepositContextCell({ deposit }: { deposit: DepositEntity }) {
   const summary = getDepositPromotionSummary(deposit);
 
   return (
-    <div
-      className="max-w-[260px] min-w-[200px] truncate font-medium"
-      title={summary.primary}
-    >
+    <div className="truncate font-medium" title={summary.primary}>
       {summary.primary}
     </div>
   );
@@ -176,6 +177,7 @@ export default function DepositListPageContent() {
         accessorKey: "date",
         header: "Fecha",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => (
           <div className={compactTableCellClassName("date", "font-medium")}>
             {formatDate(row.original.date)}
@@ -185,6 +187,7 @@ export default function DepositListPageContent() {
       {
         id: "depositTime",
         header: "Hora",
+        meta: { table: dataTableColumnMeta("time") },
         cell: ({ row }) => (
           <div className={compactTableCellClassName("time")}>
             {formatTime(row.original.date)}
@@ -195,8 +198,9 @@ export default function DepositListPageContent() {
         accessorKey: "code",
         header: "Código",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 140 }) },
         cell: ({ row }) => (
-          <div className="min-w-[140px] font-mono text-xs">
+          <div className="truncate font-mono text-xs">
             {row.original.code ?? "Sin código"}
           </div>
         ),
@@ -204,24 +208,25 @@ export default function DepositListPageContent() {
       {
         id: "promotion",
         header: "Promoción",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 200 }) },
         cell: ({ row }) => <DepositContextCell deposit={row.original} />,
       },
       {
         accessorKey: "amount",
         header: "Importe",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <div className={compactTableCellClassName("money")}>
-            {formatCurrencyAmount(row.original.amount)}
-          </div>
+          <TableMetricValue value={formatCurrencyAmount(row.original.amount)} />
         ),
       },
       {
         id: "account",
         header: "Casa / cuenta",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 180 }) },
         cell: ({ row }) => (
           <div
-            className="max-w-[230px] min-w-[180px] truncate font-normal"
+            className="truncate font-normal"
             title={
               bookmakerAccountLabelById.get(
                 row.original.bookmakerAccountId ?? ""
@@ -239,6 +244,7 @@ export default function DepositListPageContent() {
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions") },
         cell: ({ row }) => (
           <div className="flex justify-end gap-0.5">
             <Link href={`/deposits/${row.original.id}`}>

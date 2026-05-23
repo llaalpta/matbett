@@ -1,9 +1,9 @@
-"use client";
+import {
+  TableMetricValue,
+  type TableMetricTone,
+} from "@/components/ui/table-metric-value";
 
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
-import { cn } from "@/lib/utils";
-
-export type BetMetricTone = "positive" | "negative" | "neutral";
+export type BetMetricTone = TableMetricTone;
 
 type BetMetricValueProps = {
   value: string;
@@ -12,29 +12,11 @@ type BetMetricValueProps = {
   compact?: boolean;
 };
 
-const toneClassName: Record<BetMetricTone, string> = {
-  positive: "text-emerald-600 dark:text-emerald-400",
-  negative: "text-red-600 dark:text-red-400",
-  neutral: "text-foreground",
-};
-
 export function BetMetricValue({
   value,
   tone = "neutral",
   className,
-  compact = true,
+  compact: _compact = true,
 }: BetMetricValueProps) {
-  return (
-    <div
-      className={cn(
-        compact
-          ? compactTableCellClassName("money")
-          : "text-right font-medium whitespace-nowrap tabular-nums",
-        toneClassName[tone],
-        className
-      )}
-    >
-      {value}
-    </div>
-  );
+  return <TableMetricValue value={value} tone={tone} className={className} />;
 }

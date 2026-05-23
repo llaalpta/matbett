@@ -47,7 +47,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
 import { useBetsByQualifyCondition } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDepositsByQualifyCondition } from "@/hooks/api/useDeposits";
@@ -558,6 +561,7 @@ export function QualifyConditionOperationalTable({
       {
         id: "expand",
         header: "",
+        meta: { table: dataTableColumnMeta("actions", { minWidth: 56 }) },
         cell: ({ row }) =>
           row.original.trackingStats.totalParticipations > 0 ? (
             <Button
@@ -593,6 +597,7 @@ export function QualifyConditionOperationalTable({
         accessorKey: "timeframeStart",
         header: "Inicio",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => (
           <div
             className={compactTableCellClassName("date")}
@@ -612,6 +617,7 @@ export function QualifyConditionOperationalTable({
         accessorKey: "timeframeEnd",
         header: "Fin",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => (
           <div
             className={compactTableCellClassName("date")}
@@ -633,14 +639,12 @@ export function QualifyConditionOperationalTable({
       baseColumns.push({
         id: "parent",
         header: "Promoción / recompensa",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 180 }) },
         cell: ({ row }) => {
           const summary = getQualifyConditionParentSummary(row.original);
 
           return (
-            <div
-              className="max-w-[260px] min-w-[180px] truncate"
-              title={summary.primary}
-            >
+            <div className="truncate" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -653,9 +657,10 @@ export function QualifyConditionOperationalTable({
         accessorKey: "type",
         header: "Tipo",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 112 }) },
         cell: ({ row }) => (
           <div
-            className="max-w-[128px] min-w-[88px] truncate"
+            className="truncate"
             title={getLabel(qualifyConditionTypeOptions, row.original.type)}
           >
             {getLabel(qualifyConditionTypeOptions, row.original.type)}
@@ -665,14 +670,12 @@ export function QualifyConditionOperationalTable({
       {
         id: "details",
         header: "Detalles de la condición",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 190 }) },
         cell: ({ row }) => {
           const summary = getQualifyConditionSummary(row.original);
 
           return (
-            <div
-              className="max-w-[280px] min-w-[190px] truncate"
-              title={summary.primary}
-            >
+            <div className="truncate" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -682,6 +685,7 @@ export function QualifyConditionOperationalTable({
         accessorKey: "status",
         header: "Estado",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -696,11 +700,12 @@ export function QualifyConditionOperationalTable({
       {
         id: "tracking",
         header: "Progreso",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 128 }) },
         cell: ({ row }) => {
           const summary = getQualifyTrackingSummary(row.original);
 
           return (
-            <div className="max-w-[160px] min-w-[110px]">
+            <div className="min-w-0">
               <div className="truncate" title={summary.label}>
                 {summary.label}
               </div>
@@ -711,6 +716,7 @@ export function QualifyConditionOperationalTable({
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions") },
         cell: ({ row }) => (
           <QualifyConditionActions
             condition={row.original}

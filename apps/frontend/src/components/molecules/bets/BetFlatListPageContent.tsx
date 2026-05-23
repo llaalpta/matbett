@@ -320,10 +320,7 @@ export default function BetFlatListPageContent() {
         enableSorting: true,
         meta: { table: dataTableColumnMeta("odds") },
         cell: ({ row }) => (
-          <BetMetricValue
-            value={formatFixedNumber(row.original.odds)}
-            className={compactTableCellClassName("odds")}
-          />
+          <BetMetricValue value={formatFixedNumber(row.original.odds)} />
         ),
       },
       {

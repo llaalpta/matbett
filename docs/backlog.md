@@ -114,13 +114,15 @@ workspace is wide enough for dense columns, and `/bets/batches` now orders
 `Apuestas` before `Estados`. If the same overlap pattern appears outside Bets,
 reuse the primitive-level shrink/truncation rules before adding local widths.
 
-The frontend template foundation is now documented in
-`docs/frontend-template-foundation.md`. The first reusable table-layout step is
-underway: `PageContent fitViewport` is the full-width index workspace, default
-detail pages keep a broad readable maximum, and `DataTable` can read reusable
-column sizing intent from `ColumnDef.meta.table`. Bets is the first rollout for
-the fluid table pattern; remaining verticals should migrate after the behavior
-is accepted in runtime.
+The frontend template foundation is documented in
+`docs/frontend-template-foundation.md`. The reusable table-layout rollout is now
+closed for the primary index routes: `PageContent fitViewport` is the full-width
+index workspace, default detail pages keep a broad readable maximum, `DataTable`
+reads reusable column sizing intent from `ColumnDef.meta.table`, and
+`TableMetricValue` renders comparable numeric values without introducing
+internal width conflicts. `/bets`, `/bets/batches`, `/deposits`,
+`/bookmaker-accounts`, `/promotions`, `/rewards`, and `/qualify-conditions`
+use the shared foundation.
 
 ## Next Milestone
 
@@ -170,10 +172,12 @@ Recommended order:
 - Bet operation form: treat `/bets/new` as accepted baseline. `Beneficio`,
   `Riesgo`, and `yield` are estimated metrics; `Cálculo estimado` only shows
   possible outcomes for coverage scenarios.
-- Table primitives: keep `DataTable`, `StatusBadge`, `FilterBar`, empty/loading
-  states, and action cells as the canonical UI foundation.
-- Compact comparable table cells should use `compactTableCellClassName` instead
-  of local one-off `min-w-*` widths.
+- Table primitives: keep `DataTable`, `ColumnDef.meta.table`,
+  `TableMetricValue`, `StatusBadge`, `FilterBar`, empty/loading states, and
+  action cells as the canonical UI foundation for operational indexes.
+- Compact comparable table cells in `DataTable` should declare intent with
+  `dataTableColumnMeta`. Keep `compactTableCellClassName` for manual or
+  embedded tables that do not use column meta.
 - Layout primitives: keep `PageContent` as the canonical route/page-content
   wrapper. Do not reintroduce `container mx-auto` or page-level padding inside
   routes; the shell owns workspace padding, left alignment, viewport height,

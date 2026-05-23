@@ -31,7 +31,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
+import { TableMetricValue } from "@/components/ui/table-metric-value";
 import {
   useBookmakerAccounts,
   useDeleteBookmakerAccount,
@@ -72,15 +76,11 @@ function getAccountStats(account: BookmakerAccountEntity) {
 }
 
 function NumericCell({ value }: { value: string }) {
-  return <div className={compactTableCellClassName("money")}>{value}</div>;
+  return <TableMetricValue value={value} />;
 }
 
 function CountCell({ value }: { value: number }) {
-  return (
-    <div className="min-w-[72px] text-right whitespace-nowrap tabular-nums">
-      {value}
-    </div>
-  );
+  return <TableMetricValue value={value} />;
 }
 
 function AccountMobileRow({ row }: { row: Row<BookmakerAccountEntity> }) {
@@ -216,11 +216,12 @@ export default function BookmakerAccountsPage() {
         accessorKey: "bookmaker",
         header: "Casa / cuenta",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 190 }) },
         cell: ({ row }) => {
           const accountLabel = formatBookmakerAccountLabel(row.original);
 
           return (
-            <div className="max-w-[260px] min-w-[190px]">
+            <div className="min-w-0">
               <div className="truncate font-medium" title={accountLabel}>
                 {row.original.bookmaker}
               </div>
@@ -238,6 +239,7 @@ export default function BookmakerAccountsPage() {
         accessorKey: "accountType",
         header: "Tipo",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <Badge variant="outline">
             {getBookmakerAccountTypeLabel(row.original.accountType)}
@@ -248,6 +250,7 @@ export default function BookmakerAccountsPage() {
         accessorKey: "realBalance",
         header: "Saldo real",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <NumericCell value={formatCurrencyAmount(row.original.realBalance)} />
         ),
@@ -256,6 +259,7 @@ export default function BookmakerAccountsPage() {
         accessorKey: "bonusBalance",
         header: "Saldo bono",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <NumericCell
             value={formatCurrencyAmount(row.original.bonusBalance)}
@@ -266,6 +270,7 @@ export default function BookmakerAccountsPage() {
         accessorKey: "freebetBalance",
         header: "Saldo freebet",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <NumericCell
             value={formatCurrencyAmount(row.original.freebetBalance)}
@@ -276,6 +281,7 @@ export default function BookmakerAccountsPage() {
         id: "totalBalance",
         header: "Total",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <NumericCell
             value={formatCurrencyAmount(getAccountTotalBalance(row.original))}
@@ -286,6 +292,7 @@ export default function BookmakerAccountsPage() {
         id: "promotionCount",
         header: "Promos",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <CountCell value={getAccountStats(row.original).promotionCount} />
         ),
@@ -294,6 +301,7 @@ export default function BookmakerAccountsPage() {
         id: "betBatchCount",
         header: "Operaciones",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count", { minWidth: 96 }) },
         cell: ({ row }) => (
           <CountCell value={getAccountStats(row.original).betBatchCount} />
         ),
@@ -302,6 +310,7 @@ export default function BookmakerAccountsPage() {
         id: "betCount",
         header: "Apuestas",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <CountCell value={getAccountStats(row.original).betCount} />
         ),
@@ -310,6 +319,7 @@ export default function BookmakerAccountsPage() {
         id: "depositCount",
         header: "Depósitos",
         enableSorting: false,
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <CountCell value={getAccountStats(row.original).depositCount} />
         ),
@@ -318,6 +328,7 @@ export default function BookmakerAccountsPage() {
         accessorKey: "updatedAt",
         header: "Actualizada",
         enableSorting: true,
+        meta: { table: dataTableColumnMeta("date", { minWidth: 112 }) },
         cell: ({ row }) => (
           <div className={compactTableCellClassName("date", "text-xs")}>
             <div>{formatDate(row.original.updatedAt)}</div>
@@ -330,6 +341,7 @@ export default function BookmakerAccountsPage() {
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions") },
         cell: ({ row }) => (
           <div className="flex justify-end gap-0.5">
             <Link href={`/bookmaker-accounts/${row.original.id}/edit`}>
