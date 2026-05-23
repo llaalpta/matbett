@@ -221,10 +221,19 @@ function QualifyConditionActions({
   const trackingReasons = lifecycle.trackingAction.reasons.map(
     (reason) => reason.message
   );
-  const trackingTooltip = getTrackingActionTooltip(trackingReasons);
+  const hasDepositTracking =
+    condition.type === "DEPOSIT" &&
+    condition.trackingStats.depositParticipations > 0;
+  const depositAlreadyRegisteredReason =
+    "Esta condición de calificación ya tiene un depósito registrado. Edita o elimina ese depósito para registrar otro.";
+  const actionReasons = hasDepositTracking
+    ? [...trackingReasons, depositAlreadyRegisteredReason]
+    : trackingReasons;
+  const trackingTooltip = getTrackingActionTooltip(actionReasons);
 
   const canRegisterBet = lifecycle.betEntry.enabled;
-  const canRegisterDeposit = lifecycle.depositEntry.enabled;
+  const canRegisterDeposit =
+    lifecycle.depositEntry.enabled && !hasDepositTracking;
   const canOpenDepositModal =
     condition.type === "DEPOSIT" &&
     canRegisterDeposit &&

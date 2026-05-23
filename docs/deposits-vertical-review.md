@@ -46,9 +46,6 @@ Covered areas:
 
 ## Follow-Ups
 
-- Contextual deposit creation still needs a live eligible deposit condition. The
-  current dataset only exposed blocked or already fulfilled deposit conditions
-  during this pass.
 - If more deposit-specific tracking UI grows, consider moving the remaining
   deposit molecules into `components/molecules/deposits` after the next vertical
   establishes the same pattern.
@@ -72,6 +69,22 @@ Covered areas:
     `dev_fixture_reward_tracking_deposit` renders disabled fields and one
     primary lifecycle reason; the form lock badge points to the summary instead
     of duplicating the full reason.
-  - Contextual creation: blocked by available fixture state; no eligible
-    pending/qualifying deposit condition was available without creating a larger
-    promotion/reward/condition fixture.
+  - Contextual creation: a minimal QA promotion/phase/reward/deposit-condition
+    fixture was created for `QA UI Review 2026-05-23`. The condition action
+    opened the deposit modal with the account preselected, amount/code entry
+    stayed stable while typing, submit created the deposit, and the condition
+    moved to `1/1 depósito`.
+  - `/deposits`: the contextual deposit appeared with the promotion context
+    `QA UI Review 2026-05-23 Contextual Promotion · F1 · Freebet ·
+    Calificación`.
+  - `/deposits/[id]`: the contextual deposit detail loaded and a no-op save
+    returned `Depósito actualizado.`
+  - `/bookmaker-accounts`: the contextual account reflected `12.34 €` real
+    balance after the contextual create flow.
+  - `/qualify-conditions`: after the contextual deposit exists, the row disables
+    `Registrar depósito` with a single visible reason instead of letting the
+    backend reject a duplicate registration.
+  - The runtime pass exposed and fixed two defects: `DepositModal` now memoizes
+    derived initial data so typing does not reset modal fields, and
+    `DepositService` parses deposit-condition payloads with the nested deposit
+    condition schema used by persisted condition data.

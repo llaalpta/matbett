@@ -130,14 +130,16 @@ shared fixed form action bar, deposit account option loading is centralized in a
 domain hook, locked contextual deposit editing avoids duplicate blocking copy,
 and direct deposit read/update/delete service methods validate user ownership
 internally. Runtime QA with Chrome DevTools MCP passed for list, standalone
-create/edit, account balance reflection, narrow viewport behavior, and blocked
-contextual edit messaging. Contextual deposit creation remains blocked by the
-current fixture state because no eligible pending/qualifying deposit condition was
-available.
+create/edit, contextual deposit creation from an eligible condition, contextual
+deposit detail save, account balance reflection, narrow viewport behavior,
+duplicate contextual registration blocking, and blocked contextual edit
+messaging.
 
 ## Next Milestone
 
-Plan the next MVP cleanup vertical from `docs/mvp-cleanup-strategy.md`.
+Plan the next MVP cleanup vertical from `docs/mvp-cleanup-strategy.md`. The
+recommended next phase is the Rewards and Qualification Conditions vertical,
+because deposits and bets now both rely on those lifecycle/context patterns.
 
 Recommended order:
 
@@ -147,8 +149,9 @@ Recommended order:
    and backend service boundaries before editing.
 3. Reuse the form action bar, table foundation, disabled-state, domain hook, and
    detail-section patterns already established.
-4. Keep contextual deposit creation as a runtime QA follow-up when a real
-   eligible deposit qualification condition exists.
+4. Treat reward detail, reward creation from phase, condition detail, and
+   condition creation from reward as one reviewed vertical so terminology,
+   lifecycle reasons, and contextual actions stay consistent.
 
 ## Active UI Follow-Ups
 

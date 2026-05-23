@@ -3,7 +3,7 @@
  * Business logic for deposits, including complex transactional effects.
  */
 import {
-  DepositQualifyConditionSchema,
+  DepositConditionsSchema,
   DepositSchema,
   DeleteDepositResultSchema,
   getQualifyConditionLifecyclePolicy,
@@ -442,7 +442,7 @@ export class DepositService implements IDepositService {
     condition: DepositQualifyConditionForSync,
     depositData: DepositTrackingSnapshot | null
   ) {
-    const conditionData = DepositQualifyConditionSchema.parse(condition.conditions);
+    const conditionData = DepositConditionsSchema.parse(condition.conditions);
     const nextBalance = depositData?.amount ?? 0;
     const balanceDelta = nextBalance - condition.balance;
 
@@ -562,11 +562,11 @@ function buildDepositTrackingData(depositData: DepositTrackingSnapshot) {
 }
 
 function calculateDepositConditionRewardValue(
-  conditionData: ReturnType<typeof DepositQualifyConditionSchema.parse>,
+  conditionData: ReturnType<typeof DepositConditionsSchema.parse>,
   condition: DepositQualifyConditionForSync,
   depositAmount: number | null
 ) {
-  if (!conditionData.conditions.contributesToRewardValue) {
+  if (!conditionData.contributesToRewardValue) {
     return null;
   }
 
@@ -577,9 +577,9 @@ function calculateDepositConditionRewardValue(
     return null;
   }
 
-  const minAmount = conditionData.conditions.minAmount;
-  const bonusPercentage = conditionData.conditions.bonusPercentage;
-  const maxBonusAmount = conditionData.conditions.maxBonusAmount;
+  const minAmount = conditionData.minAmount;
+  const bonusPercentage = conditionData.bonusPercentage;
+  const maxBonusAmount = conditionData.maxBonusAmount;
 
   if (minAmount === undefined || bonusPercentage === undefined || maxBonusAmount === undefined) {
     throw new BadRequestError('Deposit condition bonus fields are required.');
@@ -587,7 +587,7 @@ function calculateDepositConditionRewardValue(
 
   let calculatedValue = 0;
   if (depositAmount !== null && depositAmount >= minAmount) {
-    const effectiveAmount = Math.min(depositAmount, conditionData.conditions.maxAmount || Infinity);
+    const effectiveAmount = Math.min(depositAmount, conditionData.maxAmount || Infinity);
     calculatedValue = Math.min((effectiveAmount * bonusPercentage) / 100, maxBonusAmount);
   }
 

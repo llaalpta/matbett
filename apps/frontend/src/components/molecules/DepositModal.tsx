@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
@@ -68,15 +68,18 @@ export function DepositModal({
   const [depositAmount, setDepositAmount] = useState(0);
 
   const isUpdate = Boolean(depositId);
-  const formInitialData =
-    existingDeposit ||
-    (context?.bookmakerAccountId
-      ? {
-          ...initialData,
-          bookmakerAccountId:
-            initialData?.bookmakerAccountId ?? context.bookmakerAccountId,
-        }
-      : initialData);
+  const formInitialData = useMemo(
+    () =>
+      existingDeposit ||
+      (context?.bookmakerAccountId
+        ? {
+            ...initialData,
+            bookmakerAccountId:
+              initialData?.bookmakerAccountId ?? context.bookmakerAccountId,
+          }
+        : initialData),
+    [context?.bookmakerAccountId, existingDeposit, initialData]
+  );
 
   const handleSubmit = async (depositData: DepositFormData) => {
     const basePayload = {
