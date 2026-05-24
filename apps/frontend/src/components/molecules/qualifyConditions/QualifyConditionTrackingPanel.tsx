@@ -4,6 +4,7 @@ import type { QualifyConditionEntity } from "@matbett/shared";
 
 import { BetTrackingTable } from "@/components/molecules/bets/BetTrackingTable";
 import { DepositTrackingTable } from "@/components/molecules/deposits/DepositTrackingTable";
+import { operationalTextClassNames } from "@/components/ui/typography";
 import { useBetsByQualifyCondition } from "@/hooks/api/useBets";
 import { useDepositsByQualifyCondition } from "@/hooks/api/useDeposits";
 
@@ -48,7 +49,7 @@ export function QualifyConditionTrackingPanel({
 
     return (
       <div className="space-y-1.5">
-        <div className="text-muted-foreground px-0.5 text-[11px] font-medium tracking-[0.03em]">
+        <div className={operationalTextClassNames.microLabel}>
           Depósitos relacionados
         </div>
         <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
@@ -76,7 +77,7 @@ export function QualifyConditionTrackingPanel({
 
   return (
     <div className="space-y-1.5">
-      <div className="text-muted-foreground px-0.5 text-[11px] font-medium tracking-[0.03em]">
+      <div className={operationalTextClassNames.microLabel}>
         Apuestas relacionadas
       </div>
       <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">

@@ -35,6 +35,13 @@ tables, feedback, and responsive rules should remain portable.
 ## Tables
 
 - `DataTable` is the reusable operational table base.
+- `DataTable variant="embedded"` is the canonical base for related-activity,
+  expanded-row, and detail-section tables. Use `surface="plain"` when a parent
+  panel/card already owns the border, and keep `surface="bordered"` only when
+  the table needs to stand alone.
+- `DataTable mobileBreakpoint` controls where desktop table rows switch to the
+  mobile row renderer. Dense primary tables usually stay at `xl`; smaller
+  embedded tables such as operation events can switch earlier.
 - Views configure columns through TanStack `ColumnDef.meta.table`; they should
   not duplicate table sizing mechanics in cell JSX.
 - Column meta describes intent: identity, description, status, date, datetime,
@@ -56,11 +63,39 @@ tables, feedback, and responsive rules should remain portable.
   force a cell, input, or select past its assigned column.
 - Use `TableMetricValue` for domain-free numeric table values such as money,
   odds, percentages, counts, and balances. Do not add `min-w-*` inside metric
-  cells rendered by `DataTable`; the column meta owns width.
+  cells rendered by `DataTable`; the column meta owns width. Use
+  `layout="inline"` only for non-table trailing metrics in dashboard/list rows.
 - Keep `compactTableCellClassName` for manual or embedded tables that do not
   participate in `DataTable` column meta.
 - Primary index routes should provide `renderMobileRow` when the table would be
   too dense on narrow screens.
+
+## Secondary Surfaces
+
+- Use `OperationalSection`, `OperationalList`, and `OperationalListItem` for
+  domain-free dashboard/detail lists where rows need a text area plus a trailing
+  metric or status.
+- Related bets/deposits, promotion rewards, reward activity, qualification
+  condition expanded rows, and bet operation event/leg tables should reuse
+  `DataTable variant="embedded"` rather than local shadcn `Table` markup.
+- Expanded-row content should avoid double borders and independent horizontal
+  scroll wrappers. The parent panel owns the surface; the embedded table owns
+  column sizing and mobile fallback.
+
+## Typography And Navigation
+
+- Use `operationalTextClassNames` for shared UI text roles: section title,
+  section description, table header/body, row primary/secondary, micro label,
+  and metric emphasis.
+- Section titles in operational surfaces should stay compact
+  (`text-sm font-semibold`). Reserve larger headings for page headers and form
+  section cards.
+- Table headers should use the shared muted 11px semibold style; table bodies
+  use `text-[13px]` by default and `text-xs` for embedded tables.
+- Navigation IA is: `Inicio` first, then `Operativa` (`Apuestas`, `Depósitos`,
+  `Cuentas`), then `Ciclo promocional` (`Promociones`, `Recompensas`,
+  `Condiciones de calificación`). Mobile navigation is the same order,
+  flattened horizontally with the active item scrolled into view.
 
 ## Forms
 

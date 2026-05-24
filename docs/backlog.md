@@ -167,24 +167,20 @@ their assigned cells. Chrome DevTools MCP runtime checks passed on the main
 index routes, `/bets/new`, and promotion expanded rewards with no console
 errors or failed fetches observed during the pass.
 
+The secondary UI surfaces, typography, and navigation pass is closed. Embedded
+tables now reuse `DataTable variant="embedded"` with `surface` and
+`mobileBreakpoint` options, related reward activity shows both usage and
+qualification contexts, reward-related deposits appear in the same activity
+section, bet batch events/legs no longer use local table markup, and
+`Inicio`/navigation use the agreed operational IA. Chrome DevTools MCP runtime
+checks passed on `Inicio`, batch detail, promotion expansion, qualification
+condition expansion, and reward detail with no console errors or failed fetches
+observed during the pass.
+
 ## Next Milestone
 
-Plan the remaining UI polish pass before returning to matched-betting scenario
-work. The new pass should focus on secondary render surfaces and global visual
-consistency that were identified after the column-width audit.
-
-Recommended order:
-
-1. Define one reusable visual contract for secondary/embedded tables, expanded
-   rows, detail cards, and dashboard cards.
-2. Apply it to condition expanded rows, reward-related activity, promotion
-   reward tables, bet batch events/legs, and active promotions on `Inicio`.
-3. Normalize table/card typography, font sizes, weights, and numeric emphasis.
-4. Rework navigation labels/grouping if the agreed information architecture
-   changes.
-5. Verify with Chrome DevTools MCP, then return to
-   `docs/bet-registration-implementation-plan.md` for matched-betting scenario
-   work once the MVP UI baseline is accepted.
+Return to `docs/bet-registration-implementation-plan.md` and plan the next
+matched-betting scenario work from the now-closed MVP UI baseline.
 
 ## Active UI Follow-Ups
 
@@ -245,12 +241,12 @@ Recommended order:
   betting scenario work resumes.
 - Global table column widths: phase 6 is closed for the primary reusable column
   sizing foundation. Continue only for concrete table-specific regressions found
-  during the remaining secondary-surface polish pass.
-- Secondary UI surfaces: review expanded rows, internal/detail tables, dashboard
-  cards, and navigation/type scale before the MVP UI baseline is considered
-  fully closed. The current known examples are condition related bets/deposits,
-  reward related bets as qualification vs usage, promotion reward tables, batch
-  event/leg tables, active promotions on `Inicio`, and sidebar grouping/copy.
+  in future work.
+- Secondary UI surfaces and navigation: phase 7 is closed. `DataTable
+variant="embedded"`, `surface`, `mobileBreakpoint`, `TableMetricValue
+layout="inline"`, `OperationalSection`, `OperationalList`, and shared
+  typography roles are the current reusable foundation. Continue only for
+  concrete table/card/navigation regressions found in future work.
 
 ## Active Functional Follow-Ups
 

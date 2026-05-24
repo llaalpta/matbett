@@ -42,7 +42,7 @@ Operational activity:
 - An `apuesta` can participate in the use of a `recompensa`.
 - A `depósito` can be registered without promotional context.
 - A `depósito` can participate in fulfilling a deposit-based `condición de
-  calificación`.
+calificación`.
 
 Tracking recalculates metrics and balances. Tracking must not silently change
 lifecycle statuses.
@@ -103,7 +103,6 @@ Each vertical is reviewed with the same sequence.
 2. Classify
 
    Use these labels:
-
    - `Keep`: correct, readable, and well placed.
    - `Extract`: reusable or currently making the file hard to read.
    - `Move`: correct behavior but wrong architectural layer.
@@ -268,6 +267,33 @@ Expected cleanup themes:
 - Preserve mobile row/card adaptations for narrow viewports.
 - Use ellipsis/truncation inside cells when content exceeds the assigned column
   space.
+- Do not change domain behavior or matched-betting formulas in this phase.
+
+### 7. Secondary Surfaces, Typography, And Navigation
+
+Run this after the column-width audit and before returning to matched-betting
+scenario work.
+
+Review:
+
+- expanded-row renderers inside operational tables
+- detail-page related activity tables
+- bet batch event and leg tables
+- start page operational lists/cards
+- sidebar and mobile navigation IA
+- table/card typography and numeric emphasis
+
+Expected cleanup themes:
+
+- Use `DataTable variant="embedded"` for nested/secondary tables instead of
+  local table markup.
+- Use `DataTable surface` and `mobileBreakpoint` to avoid double borders and
+  table-specific horizontal-scroll wrappers.
+- Keep dashboard/list rows on a `minmax(0, 1fr) + max-content` layout so
+  trailing status/metrics do not consume text width.
+- Normalize reusable text roles through the shared typography foundation.
+- Keep navigation grouped around `Inicio`, `Operativa`, and
+  `Ciclo promocional`.
 - Do not change domain behavior or matched-betting formulas in this phase.
 
 ## Visual System Rules

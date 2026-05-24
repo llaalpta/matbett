@@ -8,6 +8,7 @@ import { DepositTrackingTable } from "@/components/molecules/deposits/DepositTra
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
+import { operationalTextClassNames } from "@/components/ui/typography";
 import { useBetsByQualifyCondition } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useDepositsByQualifyCondition } from "@/hooks/api/useDeposits";
@@ -58,8 +59,8 @@ export function QualifyConditionTrackingSection({
     <section className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <p className="text-muted-foreground text-sm">
+          <h2 className={operationalTextClassNames.sectionTitle}>{title}</h2>
+          <p className={operationalTextClassNames.sectionDescription}>
             Tracking registrado manualmente para esta condición de calificación.
           </p>
         </div>
@@ -78,9 +79,7 @@ export function QualifyConditionTrackingSection({
       ) : condition.type === "DEPOSIT" ? (
         deposits.length > 0 ? (
           <div className="bg-card overflow-hidden rounded-md border">
-            <div className="overflow-x-auto">
-              <DepositTrackingTable deposits={deposits} />
-            </div>
+            <DepositTrackingTable deposits={deposits} />
           </div>
         ) : (
           <EmptyState
@@ -91,12 +90,10 @@ export function QualifyConditionTrackingSection({
         )
       ) : bets.length > 0 ? (
         <div className="bg-card overflow-hidden rounded-md border">
-          <div className="overflow-x-auto">
-            <BetTrackingTable
-              bets={bets}
-              bookmakerAccountLabelById={bookmakerAccountLabelById}
-            />
-          </div>
+          <BetTrackingTable
+            bets={bets}
+            bookmakerAccountLabelById={bookmakerAccountLabelById}
+          />
         </div>
       ) : (
         <EmptyState

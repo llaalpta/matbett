@@ -12,26 +12,19 @@ import {
   strategyTypeOptions,
   type BetRegistrationBatch,
 } from "@matbett/shared";
+import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
 import { FormSectionCard } from "@/components/ui/form-section-card";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
-import { cn } from "@/lib/utils";
 import { getBetLineModeLabel, getBetOperationBetSummary } from "@/utils/bets";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
@@ -47,12 +40,8 @@ import { BetMetricValue } from "./BetMetricValue";
 
 type Participation =
   BetRegistrationBatch["legs"][number]["participations"][number];
-
-const tableHeadClassName =
-  "text-muted-foreground h-auto border-l border-border/30 px-2 py-1.5 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
-const numericHeadClassName = cn(tableHeadClassName, "text-right");
-const tableCellClassName =
-  "border-l border-border/30 px-2 py-1.5 align-top first:border-l-0";
+type BatchEvent = BetRegistrationBatch["events"][number];
+type BatchLeg = BetRegistrationBatch["legs"][number];
 
 function getBatchPresentation(batch: BetRegistrationBatch) {
   const scenarioLabel = batch.scenarioId
@@ -257,6 +246,209 @@ export function BetBatchDetailPageContent({
       ),
     [bookmakerAccountsData]
   );
+  const eventColumns = useMemo<Array<ColumnDef<BatchEvent>>>(
+    () => [
+      {
+        id: "event",
+        header: "Evento",
+        meta: { table: dataTableColumnMeta("identity") },
+        cell: ({ row }) => (
+          <div
+            className="min-w-0 truncate font-medium"
+            title={row.original.eventName}
+          >
+            {row.original.eventName}
+          </div>
+        ),
+      },
+      {
+        id: "market",
+        header: "Mercado",
+        meta: { table: dataTableColumnMeta("description") },
+        cell: ({ row }) => (
+          <div className="min-w-0 truncate" title={row.original.marketName}>
+            {row.original.marketName}
+          </div>
+        ),
+      },
+      {
+        id: "options",
+        header: "Opciones",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 128 }) },
+        cell: ({ row }) => getLabel(optionsOptions, row.original.eventOptions),
+      },
+      {
+        id: "date",
+        header: "Fecha",
+        meta: { table: dataTableColumnMeta("date") },
+        cell: ({ row }) =>
+          row.original.eventDate ? formatDate(row.original.eventDate) : "-",
+      },
+      {
+        id: "time",
+        header: "Hora",
+        meta: { table: dataTableColumnMeta("time") },
+        cell: ({ row }) =>
+          row.original.eventDate ? formatTime(row.original.eventDate) : "-",
+      },
+    ],
+    []
+  );
+  const legColumns = useMemo<Array<ColumnDef<BatchLeg>>>(
+    () => [
+      {
+        id: "bet",
+        header: "Apuesta",
+        meta: { table: dataTableColumnMeta("identity") },
+        cell: ({ row }) => {
+          const roleSummary = getBetOperationBetSummary({
+            index: row.index,
+            operation: batch.operation,
+            role: row.original.legRole,
+            strategy: batch.strategy,
+          });
+
+          return (
+            <div className="min-w-0">
+              <div className="font-medium">{roleSummary.label}</div>
+              <div className="text-muted-foreground truncate text-[11px]">
+                {roleSummary.description}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: "account",
+        header: "Cuenta",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 150 }) },
+        cell: ({ row }) => {
+          const accountLabel =
+            bookmakerAccountLabelById.get(row.original.bookmakerAccountId) ??
+            row.original.bookmakerAccountId;
+
+          return (
+            <div className="min-w-0 truncate" title={accountLabel}>
+              {accountLabel}
+            </div>
+          );
+        },
+      },
+      {
+        id: "status",
+        header: "Estado",
+        meta: { table: dataTableColumnMeta("status") },
+        cell: ({ row }) => (
+          <StatusBadge
+            status={row.original.status}
+            label={getLabel(betStatusOptions, row.original.status)}
+          />
+        ),
+      },
+      {
+        id: "selection",
+        header: "Selección",
+        meta: { table: dataTableColumnMeta("description", { weight: 1.5 }) },
+        cell: ({ row }) => (
+          <div className="min-w-0 space-y-1">
+            {row.original.selections.map((selection, selectionIndex) => (
+              <div
+                key={`${selection.eventIndex}-${selectionIndex}`}
+                className="truncate"
+                title={selection.selection}
+              >
+                Evento {selection.eventIndex + 1}: {selection.selection}
+                {selection.odds
+                  ? ` · ${formatFixedNumber(selection.odds)}`
+                  : ""}
+              </div>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "stake",
+        header: "Stake",
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => (
+          <BetMetricValue value={formatCurrencyAmount(row.original.stake)} />
+        ),
+      },
+      {
+        id: "odds",
+        header: "Cuota",
+        meta: { table: dataTableColumnMeta("odds") },
+        cell: ({ row }) => (
+          <BetMetricValue value={formatFixedNumber(row.original.odds)} />
+        ),
+      },
+      {
+        id: "profit",
+        header: "Beneficio est.",
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => (
+          <BetMetricValue
+            value={formatSignedCurrencyAmount(row.original.profit)}
+            tone={
+              row.original.profit > 0
+                ? "positive"
+                : row.original.profit < 0
+                  ? "negative"
+                  : "neutral"
+            }
+          />
+        ),
+      },
+      {
+        id: "risk",
+        header: "Riesgo est.",
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => (
+          <BetMetricValue
+            value={formatSignedCurrencyAmount(row.original.risk)}
+            tone={
+              row.original.risk < 0
+                ? "negative"
+                : row.original.risk > 0
+                  ? "positive"
+                  : "neutral"
+            }
+          />
+        ),
+      },
+      {
+        id: "yield",
+        header: "Yield est.",
+        meta: { table: dataTableColumnMeta("percent") },
+        cell: ({ row }) => (
+          <BetMetricValue value={formatFixedPercentage(row.original.yield)} />
+        ),
+      },
+      {
+        id: "context",
+        header: "Contexto",
+        meta: { table: dataTableColumnMeta("description", { minWidth: 160 }) },
+        cell: ({ row }) => (
+          <div className="min-w-0 space-y-1">
+            {row.original.participations.length > 0 ? (
+              row.original.participations.map((participation) => (
+                <div
+                  key={participation.id}
+                  className="truncate"
+                  title={getParticipationLabel(participation)}
+                >
+                  {getParticipationLabel(participation)}
+                </div>
+              ))
+            ) : (
+              <span className="text-muted-foreground">Sin promoción</span>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [batch.operation, batch.strategy, bookmakerAccountLabelById]
+  );
 
   return (
     <PageContent>
@@ -319,248 +511,53 @@ export function BetBatchDetailPageContent({
         title={`Evento${batch.events.length > 1 ? "s" : ""} de la operación`}
         description="Mercados y selecciones base que contextualizan las apuestas registradas."
       >
-        <div className="space-y-2 md:hidden">
-          {batch.events.map((event, index) => (
+        <DataTable
+          columns={eventColumns}
+          data={batch.events}
+          getRowId={(event, index) => `${event.eventName}-${index}`}
+          variant="embedded"
+          surface="plain"
+          mobileBreakpoint="md"
+          showFooter={false}
+          renderMobileRow={(row) => (
             <EventMobileCard
-              key={`${event.eventName}-${index}-mobile`}
-              event={event}
-              index={index}
+              key={`${row.original.eventName}-${row.index}-mobile`}
+              event={row.original}
+              index={row.index}
             />
-          ))}
-        </div>
-        <Table
-          className="min-w-full table-fixed text-xs"
-          containerClassName="hidden md:block"
-        >
-          <colgroup>
-            <col />
-            <col />
-            <col className="w-[128px]" />
-            <col className="w-[96px]" />
-            <col className="w-[80px]" />
-          </colgroup>
-          <TableHeader className="bg-muted/25">
-            <TableRow className="border-b hover:bg-transparent">
-              <TableHead className={tableHeadClassName}>Evento</TableHead>
-              <TableHead className={tableHeadClassName}>Mercado</TableHead>
-              <TableHead className={tableHeadClassName}>Opciones</TableHead>
-              <TableHead className={tableHeadClassName}>Fecha</TableHead>
-              <TableHead className={tableHeadClassName}>Hora</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {batch.events.map((event, index) => (
-              <TableRow
-                key={`${event.eventName}-${index}`}
-                className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
-              >
-                <TableCell className={tableCellClassName}>
-                  <div
-                    className="min-w-0 truncate font-medium"
-                    title={event.eventName}
-                  >
-                    {event.eventName}
-                  </div>
-                </TableCell>
-                <TableCell className={tableCellClassName}>
-                  <div className="min-w-0 truncate" title={event.marketName}>
-                    {event.marketName}
-                  </div>
-                </TableCell>
-                <TableCell className={tableCellClassName}>
-                  {getLabel(optionsOptions, event.eventOptions)}
-                </TableCell>
-                <TableCell className={tableCellClassName}>
-                  <div className={compactTableCellClassName("date")}>
-                    {event.eventDate ? formatDate(event.eventDate) : "-"}
-                  </div>
-                </TableCell>
-                <TableCell className={tableCellClassName}>
-                  <div className={compactTableCellClassName("time")}>
-                    {event.eventDate ? formatTime(event.eventDate) : "-"}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+          )}
+        />
       </FormSectionCard>
 
       <FormSectionCard
         title="Apuestas de la operación"
         description="Vista plana de las apuestas registradas dentro de esta operación."
       >
-        <div className="space-y-2 xl:hidden">
-          {batch.legs.map((leg, index) => {
+        <DataTable
+          columns={legColumns}
+          data={batch.legs}
+          getRowId={(leg) => leg.id}
+          variant="embedded"
+          surface="plain"
+          mobileBreakpoint="xl"
+          showFooter={false}
+          renderMobileRow={(row) => {
             const accountLabel =
-              bookmakerAccountLabelById.get(leg.bookmakerAccountId) ??
-              leg.bookmakerAccountId;
+              bookmakerAccountLabelById.get(row.original.bookmakerAccountId) ??
+              row.original.bookmakerAccountId;
 
             return (
               <LegMobileCard
-                key={`${leg.id}-mobile`}
-                leg={leg}
-                index={index}
+                key={`${row.original.id}-mobile`}
+                leg={row.original}
+                index={row.index}
                 operation={batch.operation}
                 strategy={batch.strategy}
                 accountLabel={accountLabel}
               />
             );
-          })}
-        </div>
-        <Table
-          className="min-w-full table-fixed text-xs"
-          containerClassName="hidden xl:block"
-        >
-          <colgroup>
-            <col className="w-[180px]" />
-            <col className="w-[18%]" />
-            <col className="w-[112px]" />
-            <col />
-            <col className="w-[96px]" />
-            <col className="w-[72px]" />
-            <col className="w-[96px]" />
-            <col className="w-[96px]" />
-            <col className="w-[84px]" />
-            <col className="w-[18%]" />
-          </colgroup>
-          <TableHeader className="bg-muted/25">
-            <TableRow className="border-b hover:bg-transparent">
-              <TableHead className={tableHeadClassName}>Apuesta</TableHead>
-              <TableHead className={tableHeadClassName}>Cuenta</TableHead>
-              <TableHead className={tableHeadClassName}>Estado</TableHead>
-              <TableHead className={tableHeadClassName}>Selección</TableHead>
-              <TableHead className={numericHeadClassName}>Stake</TableHead>
-              <TableHead className={numericHeadClassName}>Cuota</TableHead>
-              <TableHead className={numericHeadClassName}>
-                Beneficio est.
-              </TableHead>
-              <TableHead className={numericHeadClassName}>
-                Riesgo est.
-              </TableHead>
-              <TableHead className={numericHeadClassName}>Yield est.</TableHead>
-              <TableHead className={tableHeadClassName}>Contexto</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {batch.legs.map((leg, index) => {
-              const roleSummary = getBetOperationBetSummary({
-                index,
-                operation: batch.operation,
-                role: leg.legRole,
-                strategy: batch.strategy,
-              });
-              const accountLabel =
-                bookmakerAccountLabelById.get(leg.bookmakerAccountId) ??
-                leg.bookmakerAccountId;
-
-              return (
-                <TableRow
-                  key={leg.id}
-                  className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
-                >
-                  <TableCell className={tableCellClassName}>
-                    <div className="min-w-0">
-                      <div className="font-medium">{roleSummary.label}</div>
-                      <div className="text-muted-foreground text-[11px]">
-                        {roleSummary.description}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <div className="min-w-0 truncate" title={accountLabel}>
-                      {accountLabel}
-                    </div>
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <StatusBadge
-                      status={leg.status}
-                      label={getLabel(betStatusOptions, leg.status)}
-                    />
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <div className="min-w-0 space-y-1">
-                      {leg.selections.map((selection, selectionIndex) => (
-                        <div
-                          key={`${selection.eventIndex}-${selectionIndex}`}
-                          className="truncate"
-                          title={selection.selection}
-                        >
-                          Evento {selection.eventIndex + 1}:{" "}
-                          {selection.selection}
-                          {selection.odds
-                            ? ` · ${formatFixedNumber(selection.odds)}`
-                            : ""}
-                        </div>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <BetMetricValue
-                      value={formatCurrencyAmount(leg.stake)}
-                      className={compactTableCellClassName("money")}
-                    />
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <BetMetricValue
-                      value={formatFixedNumber(leg.odds)}
-                      className={compactTableCellClassName("odds")}
-                    />
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <BetMetricValue
-                      value={formatSignedCurrencyAmount(leg.profit)}
-                      tone={
-                        leg.profit > 0
-                          ? "positive"
-                          : leg.profit < 0
-                            ? "negative"
-                            : "neutral"
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <BetMetricValue
-                      value={formatSignedCurrencyAmount(leg.risk)}
-                      tone={
-                        leg.risk < 0
-                          ? "negative"
-                          : leg.risk > 0
-                            ? "positive"
-                            : "neutral"
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <BetMetricValue
-                      value={formatFixedPercentage(leg.yield)}
-                      className={compactTableCellClassName("percent")}
-                    />
-                  </TableCell>
-                  <TableCell className={tableCellClassName}>
-                    <div className="min-w-0 space-y-1">
-                      {leg.participations.length > 0 ? (
-                        leg.participations.map((participation) => (
-                          <div
-                            key={participation.id}
-                            className="truncate"
-                            title={getParticipationLabel(participation)}
-                          >
-                            {getParticipationLabel(participation)}
-                          </div>
-                        ))
-                      ) : (
-                        <span className="text-muted-foreground">
-                          Sin promoción
-                        </span>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+          }}
+        />
       </FormSectionCard>
     </PageContent>
   );

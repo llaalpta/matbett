@@ -2,21 +2,16 @@
 
 import { getLabel, rewardStatusOptions } from "@matbett/shared";
 import type { PromotionEntity } from "@matbett/shared";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { TableMetricValue } from "@/components/ui/table-metric-value";
-import { cn } from "@/lib/utils";
+import { operationalTextClassNames } from "@/components/ui/typography";
 import {
   formatCurrencyAmount,
   formatFixedPercentage,
@@ -38,10 +33,154 @@ export function PromotionExpandedPanel({
   promotion: PromotionEntity;
 }) {
   const rewardRows = flattenPromotionRewards(promotion);
-  const headerClassName =
-    "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
-  const cellClassName =
-    "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
+  type RewardRow = (typeof rewardRows)[number];
+  const columns: Array<ColumnDef<RewardRow>> = [
+    {
+      id: "type",
+      header: "Tipo",
+      meta: { table: dataTableColumnMeta("identity", { minWidth: 150 }) },
+      cell: ({ row }) => {
+        const rewardTypeLabel = getPromotionRewardTypeLabel(
+          row.original.reward
+        );
+
+        return (
+          <div className="min-w-0 truncate font-medium" title={rewardTypeLabel}>
+            {rewardTypeLabel}
+          </div>
+        );
+      },
+    },
+    {
+      id: "phase",
+      header: "Fase",
+      meta: { table: dataTableColumnMeta("description", { minWidth: 140 }) },
+      cell: ({ row }) => {
+        const phaseSummary = getPromotionPhaseSummary(
+          promotion.name,
+          row.original.phaseName,
+          row.original.phaseIndex
+        );
+
+        return (
+          <div
+            className="min-w-0 truncate font-medium"
+            title={phaseSummary.primary}
+          >
+            {phaseSummary.primary}
+          </div>
+        );
+      },
+    },
+    {
+      id: "value",
+      header: "Valor",
+      meta: { table: dataTableColumnMeta("money") },
+      cell: ({ row }) => (
+        <TableMetricValue
+          value={formatCurrencyAmount(row.original.reward.value ?? 0)}
+        />
+      ),
+    },
+    {
+      id: "status",
+      header: "Estado",
+      meta: { table: dataTableColumnMeta("status") },
+      cell: ({ row }) => (
+        <StatusBadge
+          status={row.original.reward.status}
+          label={getCompactStatusLabel(
+            row.original.reward.status,
+            getLabel(rewardStatusOptions, row.original.reward.status)
+          )}
+          title={getPromotionRewardStatusLabel(row.original.reward)}
+        />
+      ),
+    },
+    {
+      id: "qualify",
+      header: "Calificación",
+      meta: { table: dataTableColumnMeta("description", { minWidth: 130 }) },
+      cell: ({ row }) => {
+        const qualify = getPromotionRewardQualifySummary(row.original.reward);
+
+        return (
+          <div className="min-w-0 truncate font-medium" title={qualify.primary}>
+            {qualify.primary}
+          </div>
+        );
+      },
+    },
+    {
+      id: "usage",
+      header: "Uso",
+      meta: { table: dataTableColumnMeta("description", { weight: 1.2 }) },
+      cell: ({ row }) => {
+        const usage = getPromotionRewardUsageFollowUp(row.original.reward);
+
+        return (
+          <div className="min-w-0 truncate font-medium" title={usage.primary}>
+            {usage.primary}
+          </div>
+        );
+      },
+    },
+    {
+      id: "stake",
+      header: "Stake",
+      meta: { table: dataTableColumnMeta("money") },
+      cell: ({ row }) => (
+        <TableMetricValue
+          value={formatCurrencyAmount(row.original.reward.totalStake ?? 0)}
+        />
+      ),
+    },
+    {
+      id: "balance",
+      header: "Balance",
+      meta: { table: dataTableColumnMeta("money") },
+      cell: ({ row }) => (
+        <TableMetricValue
+          value={formatCurrencyAmount(row.original.reward.totalBalance)}
+          tone={
+            row.original.reward.totalBalance > 0
+              ? "positive"
+              : row.original.reward.totalBalance < 0
+                ? "negative"
+                : "neutral"
+          }
+        />
+      ),
+    },
+    {
+      id: "yield",
+      header: "Yield",
+      meta: { table: dataTableColumnMeta("percent") },
+      cell: ({ row }) => (
+        <TableMetricValue
+          value={formatFixedPercentage(row.original.reward.aggregateYield ?? 0)}
+        />
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
+      cell: ({ row }) => (
+        <Link href={`/rewards/${row.original.reward.id}`}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            title="Abrir recompensa"
+            aria-label="Abrir recompensa"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+        </Link>
+      ),
+    },
+  ];
 
   if (rewardRows.length === 0) {
     return (
@@ -53,148 +192,18 @@ export function PromotionExpandedPanel({
 
   return (
     <div className="space-y-1.5">
-      <div className="text-muted-foreground px-0.5 text-[11px] font-medium tracking-[0.03em]">
+      <div className={operationalTextClassNames.microLabel}>
         Recompensas de la promoción
       </div>
       <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
-        <Table className="min-w-full table-fixed text-xs">
-          <colgroup>
-            <col />
-            <col className="w-[16%]" />
-            <col className="w-[96px]" />
-            <col className="w-[112px]" />
-            <col className="w-[16%]" />
-            <col />
-            <col className="w-[96px]" />
-            <col className="w-[96px]" />
-            <col className="w-[84px]" />
-            <col className="w-[48px]" />
-          </colgroup>
-          <TableHeader className="bg-muted/25">
-            <TableRow className="border-b hover:bg-transparent">
-              <TableHead className={headerClassName}>Tipo</TableHead>
-              <TableHead className={headerClassName}>Fase</TableHead>
-              <TableHead className={cn(headerClassName, "text-right")}>
-                Valor
-              </TableHead>
-              <TableHead className={headerClassName}>Estado</TableHead>
-              <TableHead className={headerClassName}>Calificación</TableHead>
-              <TableHead className={headerClassName}>Uso</TableHead>
-              <TableHead className={cn(headerClassName, "text-right")}>
-                Stake
-              </TableHead>
-              <TableHead className={cn(headerClassName, "text-right")}>
-                Balance
-              </TableHead>
-              <TableHead className={cn(headerClassName, "text-right")}>
-                Yield
-              </TableHead>
-              <TableHead className={headerClassName} />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rewardRows.map(({ phaseId, phaseName, phaseIndex, reward }) => {
-              const qualify = getPromotionRewardQualifySummary(reward);
-              const usage = getPromotionRewardUsageFollowUp(reward);
-              const phaseSummary = getPromotionPhaseSummary(
-                promotion.name,
-                phaseName,
-                phaseIndex
-              );
-              const rewardTypeLabel = getPromotionRewardTypeLabel(reward);
-
-              return (
-                <TableRow
-                  key={`${phaseId}-${reward.id}`}
-                  className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
-                >
-                  <TableCell className={cellClassName}>
-                    <div
-                      className="min-w-0 truncate font-medium"
-                      title={rewardTypeLabel}
-                    >
-                      {rewardTypeLabel}
-                    </div>
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <div
-                      className="min-w-0 truncate font-medium"
-                      title={phaseSummary.primary}
-                    >
-                      {phaseSummary.primary}
-                    </div>
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <TableMetricValue
-                      value={formatCurrencyAmount(reward.value ?? 0)}
-                    />
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <StatusBadge
-                      status={reward.status}
-                      label={getCompactStatusLabel(
-                        reward.status,
-                        getLabel(rewardStatusOptions, reward.status)
-                      )}
-                      title={getPromotionRewardStatusLabel(reward)}
-                    />
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <div
-                      className="min-w-0 truncate font-medium"
-                      title={qualify.primary}
-                    >
-                      {qualify.primary}
-                    </div>
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <div
-                      className="min-w-0 truncate font-medium"
-                      title={usage.primary}
-                    >
-                      {usage.primary}
-                    </div>
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <TableMetricValue
-                      value={formatCurrencyAmount(reward.totalStake ?? 0)}
-                    />
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <TableMetricValue
-                      value={formatCurrencyAmount(reward.totalBalance)}
-                      tone={
-                        reward.totalBalance > 0
-                          ? "positive"
-                          : reward.totalBalance < 0
-                            ? "negative"
-                            : "neutral"
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <TableMetricValue
-                      value={formatFixedPercentage(reward.aggregateYield ?? 0)}
-                    />
-                  </TableCell>
-                  <TableCell className={cellClassName}>
-                    <Link href={`/rewards/${reward.id}`}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 w-7 p-0"
-                        title="Abrir recompensa"
-                        aria-label="Abrir recompensa"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+        <DataTable
+          columns={columns}
+          data={rewardRows}
+          getRowId={(row) => `${row.phaseId}-${row.reward.id}`}
+          variant="embedded"
+          surface="plain"
+          showFooter={false}
+        />
       </div>
     </div>
   );

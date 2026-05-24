@@ -1,20 +1,14 @@
 "use client";
 
 import type { DepositEntity } from "@matbett/shared";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
 import Link from "next/link";
+import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
-import { cn } from "@/lib/utils";
+import { DataTable } from "@/components/ui/data-table";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
   formatCurrencyAmount,
@@ -22,23 +16,20 @@ import {
   formatTime,
 } from "@/utils/formatters";
 
-const headerClassName =
-  "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
-const cellClassName =
-  "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
+type TrackingContextColumn = {
+  header: string;
+  render: (deposit: DepositEntity) => {
+    primary: string;
+    secondary?: string;
+  };
+};
 
 function DepositTrackingMobileCard({
   deposit,
   contextColumn,
 }: {
   deposit: DepositEntity;
-  contextColumn?: {
-    header: string;
-    render: (deposit: DepositEntity) => {
-      primary: string;
-      secondary?: string;
-    };
-  };
+  contextColumn?: TrackingContextColumn;
 }) {
   const contextSummary = contextColumn?.render(deposit);
 
@@ -102,131 +93,132 @@ export function DepositTrackingTable({
   contextColumn,
 }: {
   deposits: DepositEntity[];
-  contextColumn?: {
-    header: string;
-    render: (deposit: DepositEntity) => {
-      primary: string;
-      secondary?: string;
-    };
-  };
+  contextColumn?: TrackingContextColumn;
 }) {
-  return (
-    <>
-      <div className="space-y-2 xl:hidden">
-        {deposits.map((deposit) => (
-          <DepositTrackingMobileCard
-            key={deposit.id}
-            deposit={deposit}
-            contextColumn={contextColumn}
-          />
-        ))}
-      </div>
+  const columns = useMemo<Array<ColumnDef<DepositEntity>>>(
+    () => [
+      {
+        id: "date",
+        header: "Fecha",
+        meta: { table: dataTableColumnMeta("date") },
+        cell: ({ row }) => formatDate(row.original.date),
+      },
+      {
+        id: "time",
+        header: "Hora",
+        meta: { table: dataTableColumnMeta("time") },
+        cell: ({ row }) => formatTime(row.original.date),
+      },
+      ...(contextColumn
+        ? [
+            {
+              id: "context",
+              header: contextColumn.header,
+              meta: {
+                table: dataTableColumnMeta("description", {
+                  minWidth: 150,
+                  weight: 1.2,
+                }),
+              },
+              cell: ({ row }) => {
+                const contextSummary = contextColumn.render(row.original);
 
-      <Table
-        containerClassName="hidden xl:block"
-        className="min-w-full table-fixed text-xs"
-      >
-        <colgroup>
-          <col className="w-[96px]" />
-          <col className="w-[80px]" />
-          {contextColumn ? <col /> : null}
-          <col className="w-[140px]" />
-          <col className="w-[22%]" />
-          <col className="w-[96px]" />
-          <col className="w-[48px]" />
-        </colgroup>
-        <TableHeader className="bg-muted/25">
-          <TableRow className="border-b hover:bg-transparent">
-            <TableHead className={headerClassName}>Fecha</TableHead>
-            <TableHead className={headerClassName}>Hora</TableHead>
-            {contextColumn ? (
-              <TableHead className={headerClassName}>
-                {contextColumn.header}
-              </TableHead>
-            ) : null}
-            <TableHead className={headerClassName}>Código</TableHead>
-            <TableHead className={headerClassName}>Cuenta</TableHead>
-            <TableHead className={cn(headerClassName, "text-right")}>
-              Importe
-            </TableHead>
-            <TableHead className={headerClassName} />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {deposits.map((deposit) => {
-            const contextSummary = contextColumn?.render(deposit);
-
-            return (
-              <TableRow
-                key={deposit.id}
-                className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
-              >
-                <TableCell className={cellClassName}>
-                  <div className={compactTableCellClassName("date")}>
-                    {formatDate(deposit.date)}
-                  </div>
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <div className={compactTableCellClassName("time")}>
-                    {formatTime(deposit.date)}
-                  </div>
-                </TableCell>
-                {contextSummary ? (
-                  <TableCell className={cellClassName}>
-                    <div className="min-w-0">
-                      <div className="truncate" title={contextSummary.primary}>
-                        {contextSummary.primary}
-                      </div>
-                      {contextSummary.secondary ? (
-                        <div
-                          className="text-muted-foreground truncate text-[11px]"
-                          title={contextSummary.secondary}
-                        >
-                          {contextSummary.secondary}
-                        </div>
-                      ) : null}
-                    </div>
-                  </TableCell>
-                ) : null}
-                <TableCell className={cellClassName}>
-                  <div
-                    className="min-w-0 truncate"
-                    title={deposit.code ?? "Sin código"}
-                  >
-                    {deposit.code ?? "Sin código"}
-                  </div>
-                </TableCell>
-                <TableCell className={cn(cellClassName, "font-normal")}>
-                  <div
-                    className="min-w-0 truncate"
-                    title={formatBookmakerAccountLabel(deposit)}
-                  >
-                    {formatBookmakerAccountLabel(deposit)}
-                  </div>
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <div className={compactTableCellClassName("money")}>
-                    {formatCurrencyAmount(deposit.amount)}
-                  </div>
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <Link href={`/deposits/${deposit.id}`}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0"
-                      title="Abrir depósito"
-                      aria-label="Abrir depósito"
+                return (
+                  <div className="min-w-0">
+                    <div
+                      className="truncate font-medium"
+                      title={contextSummary.primary}
                     >
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </Link>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </>
+                      {contextSummary.primary}
+                    </div>
+                    {contextSummary.secondary ? (
+                      <div
+                        className="text-muted-foreground truncate text-[11px]"
+                        title={contextSummary.secondary}
+                      >
+                        {contextSummary.secondary}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              },
+            } satisfies ColumnDef<DepositEntity>,
+          ]
+        : []),
+      {
+        id: "code",
+        header: "Código",
+        meta: { table: dataTableColumnMeta("identity", { minWidth: 140 }) },
+        cell: ({ row }) => (
+          <div
+            className="min-w-0 truncate"
+            title={row.original.code ?? "Sin código"}
+          >
+            {row.original.code ?? "Sin código"}
+          </div>
+        ),
+      },
+      {
+        id: "account",
+        header: "Cuenta",
+        meta: { table: dataTableColumnMeta("description", { weight: 1.4 }) },
+        cell: ({ row }) => {
+          const label = formatBookmakerAccountLabel(row.original);
+
+          return (
+            <div className="min-w-0 truncate" title={label}>
+              {label}
+            </div>
+          );
+        },
+      },
+      {
+        id: "amount",
+        header: "Importe",
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => formatCurrencyAmount(row.original.amount),
+      },
+      {
+        id: "actions",
+        header: "",
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
+        cell: ({ row }) => (
+          <Link href={`/deposits/${row.original.id}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              title="Abrir depósito"
+              aria-label="Abrir depósito"
+            >
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </Link>
+        ),
+      },
+    ],
+    [contextColumn]
+  );
+
+  return (
+    <DataTable
+      columns={columns}
+      data={deposits}
+      variant="embedded"
+      surface="plain"
+      showFooter={false}
+      renderMobileRow={(row) => (
+        <DepositTrackingMobileCard
+          key={row.original.id}
+          deposit={row.original}
+          contextColumn={contextColumn}
+        />
+      )}
+      emptyState={
+        <div className="text-muted-foreground px-3 py-6 text-center text-sm">
+          No hay depósitos registrados.
+        </div>
+      }
+    />
   );
 }

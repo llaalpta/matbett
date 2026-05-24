@@ -46,6 +46,7 @@ import {
   type DataTableColumnMeta,
   resolveDataTableColumnMeta,
 } from "./table-cell-layout";
+import { operationalTextClassNames } from "./typography";
 
 declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -76,7 +77,23 @@ type DataTableProps<TData> = {
   tableClassName?: string;
   showFooter?: boolean;
   variant?: "default" | "embedded";
+  surface?: "bordered" | "plain";
+  mobileBreakpoint?: "sm" | "md" | "lg" | "xl";
 };
+
+const tableVisibilityByBreakpoint = {
+  sm: "hidden sm:block",
+  md: "hidden md:block",
+  lg: "hidden lg:block",
+  xl: "hidden xl:block",
+} as const;
+
+const mobileVisibilityByBreakpoint = {
+  sm: "sm:hidden",
+  md: "md:hidden",
+  lg: "lg:hidden",
+  xl: "xl:hidden",
+} as const;
 
 export function DataTable<TData>({
   columns,
@@ -100,6 +117,8 @@ export function DataTable<TData>({
   tableClassName,
   showFooter = true,
   variant = "default",
+  surface = "bordered",
+  mobileBreakpoint = "xl",
 }: DataTableProps<TData>) {
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const pageSizeSelectId = useId();
@@ -234,20 +253,24 @@ export function DataTable<TData>({
 
       <div
         className={cn(
-          "bg-card overflow-hidden border",
+          "overflow-hidden",
+          surface === "bordered" && "bg-card border",
           fitViewport && "xl:flex xl:min-h-0 xl:shrink xl:flex-col",
-          variant === "default" ? "rounded-lg" : "rounded-md"
+          surface === "bordered" &&
+            (variant === "default" ? "rounded-lg" : "rounded-md")
         )}
       >
         <Table
           containerClassName={cn(
-            renderMobileRow && "hidden xl:block",
+            renderMobileRow && tableVisibilityByBreakpoint[mobileBreakpoint],
             fitViewport && "xl:min-h-0 xl:shrink xl:overflow-auto"
           )}
           style={tableStyle}
           className={cn(
             "min-w-full table-fixed border-collapse",
-            variant === "embedded" ? "text-xs" : "text-[13px]",
+            variant === "embedded"
+              ? operationalTextClassNames.embeddedTableBody
+              : operationalTextClassNames.tableBody,
             tableClassName
           )}
         >
@@ -298,7 +321,7 @@ export function DataTable<TData>({
                       key={header.id}
                       colSpan={header.colSpan}
                       className={cn(
-                        "text-muted-foreground h-auto min-w-0 overflow-hidden text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap",
+                        operationalTextClassNames.tableHeader,
                         columnMeta?.align === "right" && "text-right",
                         columnMeta?.align === "center" && "text-center",
                         columnMeta?.align === "left" && "text-left",
@@ -366,9 +389,7 @@ export function DataTable<TData>({
                   <TableRow
                     className={cn(
                       "border-border/60 border-b last:border-b-0",
-                      row.getIsExpanded()
-                        ? "border-sky-200/80 bg-sky-50/70 dark:border-sky-800/70 dark:bg-sky-950/20"
-                        : "hover:bg-muted/20"
+                      row.getIsExpanded() ? "bg-muted/35" : "hover:bg-muted/20"
                     )}
                   >
                     {row.getVisibleCells().map((cell, cellIndex) => (
@@ -400,15 +421,15 @@ export function DataTable<TData>({
                     ))}
                   </TableRow>
                   {row.getIsExpanded() && renderExpandedRow ? (
-                    <TableRow className="bg-sky-50/55 hover:bg-sky-50/55 dark:bg-sky-950/15 dark:hover:bg-sky-950/15">
+                    <TableRow className="bg-muted/20 hover:bg-muted/20">
                       <TableCell
                         colSpan={visibleHeaders}
                         className={cn(
-                          "border-b border-sky-200/70 dark:border-sky-800/60",
+                          "border-border/60 border-b",
                           cellPaddingClassName
                         )}
                       >
-                        <div className="ml-5">{renderExpandedRow(row)}</div>
+                        <div className="min-w-0">{renderExpandedRow(row)}</div>
                       </TableCell>
                     </TableRow>
                   ) : null}
@@ -419,7 +440,12 @@ export function DataTable<TData>({
         </Table>
 
         {renderMobileRow ? (
-          <div className="space-y-2 p-2 xl:hidden">
+          <div
+            className={cn(
+              "space-y-2 p-2",
+              mobileVisibilityByBreakpoint[mobileBreakpoint]
+            )}
+          >
             {rows.length === 0 ? (
               <div className="px-1 py-4">
                 {emptyState ?? (
@@ -435,7 +461,7 @@ export function DataTable<TData>({
                 <Fragment key={row.id}>
                   {renderMobileRow(row)}
                   {row.getIsExpanded() && renderExpandedRow ? (
-                    <div className="rounded-md border border-sky-200/70 bg-sky-50/55 p-2 dark:border-sky-800/60 dark:bg-sky-950/15">
+                    <div className="border-border/70 bg-muted/20 rounded-md border p-2">
                       {renderExpandedRow(row)}
                     </div>
                   ) : null}

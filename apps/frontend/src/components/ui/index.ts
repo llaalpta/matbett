@@ -19,3 +19,5 @@ export * from "./table-cell-layout";
 export * from "./table-metric-value";
 export * from "./form-field-grid";
 export * from "./form-section-card";
+export * from "./operational-section";
+export * from "./typography";

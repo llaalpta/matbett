@@ -27,17 +27,15 @@ type NavigationGroup = {
   items: NavigationItem[];
 };
 
-const navigationGroups: NavigationGroup[] = [
+const primaryNavigationItems: NavigationItem[] = [
   {
-    label: "General",
-    items: [
-      {
-        href: "/",
-        label: "Inicio",
-        icon: LayoutDashboard,
-      },
-    ],
+    href: "/",
+    label: "Inicio",
+    icon: LayoutDashboard,
   },
+];
+
+const navigationGroups: NavigationGroup[] = [
   {
     label: "Operativa",
     items: [
@@ -59,7 +57,7 @@ const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    label: "Promociones",
+    label: "Ciclo promocional",
     items: [
       {
         href: "/promotions",
@@ -82,6 +80,11 @@ const navigationGroups: NavigationGroup[] = [
   },
 ];
 
+const allNavigationItems = [
+  ...primaryNavigationItems,
+  ...navigationGroups.flatMap((group) => group.items),
+];
+
 function isNavigationItemActive(pathname: string, href: string) {
   if (href === "/") {
     return pathname === href;
@@ -91,17 +94,11 @@ function isNavigationItemActive(pathname: string, href: string) {
 }
 
 function findActiveItem(pathname: string) {
-  for (const group of navigationGroups) {
-    const item = group.items.find((candidate) =>
+  return (
+    allNavigationItems.find((candidate) =>
       isNavigationItemActive(pathname, candidate.href)
-    );
-
-    if (item) {
-      return item;
-    }
-  }
-
-  return null;
+    ) ?? null
+  );
 }
 
 function NavigationLink({
@@ -169,33 +166,35 @@ export function AppNavigation() {
             ref={mobileNavigationRef}
             className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {navigationGroups.flatMap((group) =>
-              group.items.map((item) => (
-                <NavigationLink
-                  key={item.href}
-                  item={item}
-                  pathname={pathname}
-                  mobile
-                />
-              ))
-            )}
+            {allNavigationItems.map((item) => (
+              <NavigationLink
+                key={item.href}
+                item={item}
+                pathname={pathname}
+                mobile
+              />
+            ))}
           </div>
         </div>
       </header>
 
       <aside className="bg-sidebar hidden min-h-0 border-r lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto">
         <div className="border-b px-5 py-5">
-          <Link href="/" className="block">
-            <div className="text-muted-foreground text-[11px] font-semibold tracking-[0.12em] uppercase">
-              MatBett
-            </div>
-            <div className="mt-1 text-lg font-semibold tracking-tight">
-              Control operativo
-            </div>
+          <Link
+            href="/"
+            className="block text-base font-semibold tracking-[0.08em] uppercase"
+          >
+            MatBett
           </Link>
         </div>
 
         <nav className="flex-1 space-y-6 px-4 py-5">
+          <div className="space-y-1">
+            {primaryNavigationItems.map((item) => (
+              <NavigationLink key={item.href} item={item} pathname={pathname} />
+            ))}
+          </div>
+
           {navigationGroups.map((group) => (
             <div key={group.label} className="space-y-2">
               <p className="text-muted-foreground px-2 text-[11px] font-semibold tracking-[0.08em] uppercase">

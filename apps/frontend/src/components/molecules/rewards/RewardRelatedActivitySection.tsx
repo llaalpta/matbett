@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 
 import { BetTrackingTable } from "@/components/molecules/bets/BetTrackingTable";
+import { DepositTrackingTable } from "@/components/molecules/deposits/DepositTrackingTable";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoadingState } from "@/components/ui/loading-state";
+import { operationalTextClassNames } from "@/components/ui/typography";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
 import { useRewardRelatedTracking } from "@/hooks/api/useRewards";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
+import {
+  getRewardRelatedBetContextSummary,
+  getRewardRelatedDepositContextSummary,
+} from "@/utils/rewards";
 
 type RewardRelatedActivitySectionProps = {
   rewardId: string;
@@ -35,22 +42,50 @@ export function RewardRelatedActivitySection({
       formatBookmakerAccountLabel(account),
     ])
   );
-  const usageBets =
-    relatedTrackingQuery.data?.relatedBets.filter(
-      (item) => item.context.role === "USAGE"
-    ) ?? [];
+  const relatedBets = useMemo(
+    () => relatedTrackingQuery.data?.relatedBets ?? [],
+    [relatedTrackingQuery.data?.relatedBets]
+  );
+  const relatedDeposits = useMemo(
+    () => relatedTrackingQuery.data?.relatedDeposits ?? [],
+    [relatedTrackingQuery.data?.relatedDeposits]
+  );
+  const betContextById = useMemo(
+    () =>
+      new Map(
+        relatedBets.map((item) => [
+          item.bet.id,
+          getRewardRelatedBetContextSummary(item),
+        ])
+      ),
+    [relatedBets]
+  );
+  const depositContextById = useMemo(
+    () =>
+      new Map(
+        relatedDeposits.map((item) => [
+          item.deposit.id,
+          getRewardRelatedDepositContextSummary(item),
+        ])
+      ),
+    [relatedDeposits]
+  );
   const canUseReward = canLaunchBetEntry && Boolean(betEntryHref);
   const isLoading =
     relatedTrackingQuery.isLoading || bookmakerAccountsQuery.isLoading;
+  const hasRelatedActivity =
+    relatedBets.length > 0 || relatedDeposits.length > 0;
 
   return (
     <section className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold">Tracking de uso</h2>
-          <p className="text-muted-foreground text-sm">
-            Apuestas registradas para utilizar esta recompensa. El tracking de
-            calificación se revisa en cada condición.
+          <h2 className={operationalTextClassNames.sectionTitle}>
+            Actividad relacionada
+          </h2>
+          <p className={operationalTextClassNames.sectionDescription}>
+            Apuestas y depósitos vinculados a esta recompensa, tanto por uso
+            como por condiciones de calificación.
           </p>
         </div>
 
@@ -73,25 +108,49 @@ export function RewardRelatedActivitySection({
       </div>
 
       {isLoading ? (
-        <LoadingState label="Cargando tracking de uso..." />
+        <LoadingState label="Cargando actividad relacionada..." />
       ) : relatedTrackingQuery.error ? (
         <EmptyState
-          title="No se pudo cargar el tracking de uso"
+          title="No se pudo cargar la actividad relacionada"
           description="Reintenta más tarde o revisa el estado de la conexión."
           className="min-h-[120px]"
         />
-      ) : usageBets.length === 0 ? (
+      ) : !hasRelatedActivity ? (
         <EmptyState
-          title="Sin tracking de uso"
-          description="Las apuestas de uso aparecerán aquí cuando se registren desde esta recompensa."
+          title="Sin actividad relacionada"
+          description="Las apuestas y depósitos aparecerán aquí cuando se registren desde esta recompensa o sus condiciones."
           className="min-h-[120px]"
         />
       ) : (
-        <div className="bg-card overflow-hidden rounded-md border">
-          <BetTrackingTable
-            bets={usageBets.map((item) => item.bet)}
-            bookmakerAccountLabelById={bookmakerAccountLabelById}
-          />
+        <div className="space-y-3">
+          {relatedBets.length > 0 ? (
+            <div className="bg-card overflow-hidden rounded-md border">
+              <BetTrackingTable
+                bets={relatedBets.map((item) => item.bet)}
+                bookmakerAccountLabelById={bookmakerAccountLabelById}
+                contextColumn={{
+                  header: "Contexto",
+                  render: (bet) =>
+                    betContextById.get(bet.id) ?? { primary: "Uso" },
+                }}
+              />
+            </div>
+          ) : null}
+
+          {relatedDeposits.length > 0 ? (
+            <div className="bg-card overflow-hidden rounded-md border">
+              <DepositTrackingTable
+                deposits={relatedDeposits.map((item) => item.deposit)}
+                contextColumn={{
+                  header: "Contexto",
+                  render: (deposit) =>
+                    depositContextById.get(deposit.id) ?? {
+                      primary: "Condición",
+                    },
+                }}
+              />
+            </div>
+          ) : null}
         </div>
       )}
     </section>

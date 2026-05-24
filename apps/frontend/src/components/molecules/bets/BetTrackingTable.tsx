@@ -2,21 +2,15 @@
 
 import type { BetListItem } from "@matbett/shared";
 import { betStatusOptions, getLabel } from "@matbett/shared";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
 import Link from "next/link";
+import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
-import { cn } from "@/lib/utils";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import {
   getBetBalanceTone,
   getBetEventSummary,
@@ -26,12 +20,20 @@ import {
   formatCurrencyAmount,
   formatDate,
   formatFixedNumber,
-  formatTime,
   formatSignedCurrencyAmount,
+  formatTime,
 } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
 import { BetMetricValue } from "./BetMetricValue";
+
+type TrackingContextColumn = {
+  header: string;
+  render: (bet: BetListItem) => {
+    primary: string;
+    secondary?: string;
+  };
+};
 
 function getAccountLabel(
   bet: BetListItem,
@@ -43,11 +45,6 @@ function getAccountLabel(
   );
 }
 
-const headerClassName =
-  "text-muted-foreground h-auto border-l border-border/30 px-2 py-1 text-left text-[11px] font-medium tracking-[0.03em] first:border-l-0";
-const cellClassName =
-  "border-l border-border/30 px-2 py-1 align-top first:border-l-0";
-
 function BetTrackingMobileCard({
   bet,
   bookmakerAccountLabelById,
@@ -55,13 +52,7 @@ function BetTrackingMobileCard({
 }: {
   bet: BetListItem;
   bookmakerAccountLabelById?: Map<string, string>;
-  contextColumn?: {
-    header: string;
-    render: (bet: BetListItem) => {
-      primary: string;
-      secondary?: string;
-    };
-  };
+  contextColumn?: TrackingContextColumn;
 }) {
   const contextSummary = contextColumn?.render(bet);
 
@@ -157,173 +148,185 @@ export function BetTrackingTable({
 }: {
   bets: BetListItem[];
   bookmakerAccountLabelById?: Map<string, string>;
-  contextColumn?: {
-    header: string;
-    render: (bet: BetListItem) => {
-      primary: string;
-      secondary?: string;
-    };
-  };
+  contextColumn?: TrackingContextColumn;
 }) {
-  return (
-    <>
-      <div className="space-y-2 xl:hidden">
-        {bets.map((bet) => (
-          <BetTrackingMobileCard
-            key={bet.id}
-            bet={bet}
-            bookmakerAccountLabelById={bookmakerAccountLabelById}
-            contextColumn={contextColumn}
-          />
-        ))}
-      </div>
+  const columns = useMemo<Array<ColumnDef<BetListItem>>>(
+    () => [
+      {
+        id: "date",
+        header: "Fecha",
+        meta: { table: dataTableColumnMeta("date") },
+        cell: ({ row }) => formatDate(row.original.placedAt),
+      },
+      {
+        id: "time",
+        header: "Hora",
+        meta: { table: dataTableColumnMeta("time") },
+        cell: ({ row }) => formatTime(row.original.placedAt),
+      },
+      {
+        id: "bet",
+        header: "Apuesta",
+        meta: { table: dataTableColumnMeta("description", { weight: 1.8 }) },
+        cell: ({ row }) => {
+          const summary = `${getBetSelectionSummary(row.original)} · ${getBetEventSummary(row.original)}`;
 
-      <Table
-        containerClassName="hidden xl:block"
-        className="min-w-full table-fixed text-xs"
-      >
-        <colgroup>
-          <col className="w-[96px]" />
-          <col className="w-[80px]" />
-          <col />
-          {contextColumn ? <col className="w-[18%]" /> : null}
-          <col className="w-[20%]" />
-          <col className="w-[112px]" />
-          <col className="w-[96px]" />
-          <col className="w-[72px]" />
-          <col className="w-[96px]" />
-          <col className="w-[48px]" />
-        </colgroup>
-        <TableHeader className="bg-muted/25">
-          <TableRow className="border-b hover:bg-transparent">
-            <TableHead className={headerClassName}>Fecha</TableHead>
-            <TableHead className={headerClassName}>Hora</TableHead>
-            <TableHead className={headerClassName}>Apuesta</TableHead>
-            {contextColumn ? (
-              <TableHead className={headerClassName}>
-                {contextColumn.header}
-              </TableHead>
-            ) : null}
-            <TableHead className={headerClassName}>Cuenta</TableHead>
-            <TableHead className={headerClassName}>Estado</TableHead>
-            <TableHead className={cn(headerClassName, "text-right")}>
-              Stake
-            </TableHead>
-            <TableHead className={cn(headerClassName, "text-right")}>
-              Cuota
-            </TableHead>
-            <TableHead className={cn(headerClassName, "text-right")}>
-              Balance
-            </TableHead>
-            <TableHead className={headerClassName} />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {bets.map((bet) => {
-            const contextSummary = contextColumn?.render(bet);
+          return (
+            <div className="min-w-0 truncate font-medium" title={summary}>
+              {summary}
+            </div>
+          );
+        },
+      },
+      ...(contextColumn
+        ? [
+            {
+              id: "context",
+              header: contextColumn.header,
+              meta: {
+                table: dataTableColumnMeta("description", {
+                  minWidth: 150,
+                  weight: 1.1,
+                }),
+              },
+              cell: ({ row }) => {
+                const contextSummary = contextColumn.render(row.original);
 
-            return (
-              <TableRow
-                key={bet.id}
-                className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
-              >
-                <TableCell className={cellClassName}>
-                  <div className={compactTableCellClassName("date")}>
-                    {formatDate(bet.placedAt)}
-                  </div>
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <div className={compactTableCellClassName("time")}>
-                    {formatTime(bet.placedAt)}
-                  </div>
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <div
-                    className="min-w-0 truncate"
-                    title={`${getBetSelectionSummary(bet)} · ${getBetEventSummary(bet)}`}
-                  >
-                    {getBetSelectionSummary(bet)} · {getBetEventSummary(bet)}
-                  </div>
-                </TableCell>
-                {contextSummary ? (
-                  <TableCell className={cellClassName}>
-                    <div className="min-w-0">
-                      <div className="truncate" title={contextSummary.primary}>
-                        {contextSummary.primary}
-                      </div>
-                      {contextSummary.secondary ? (
-                        <div
-                          className="text-muted-foreground truncate text-[11px]"
-                          title={contextSummary.secondary}
-                        >
-                          {contextSummary.secondary}
-                        </div>
-                      ) : null}
-                    </div>
-                  </TableCell>
-                ) : null}
-                <TableCell className={cn(cellClassName, "font-normal")}>
-                  <div
-                    className="min-w-0 truncate"
-                    title={getAccountLabel(bet, bookmakerAccountLabelById)}
-                  >
-                    {getAccountLabel(bet, bookmakerAccountLabelById)}
-                  </div>
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <StatusBadge
-                    status={bet.status}
-                    label={getCompactStatusLabel(
-                      bet.status,
-                      getLabel(betStatusOptions, bet.status)
-                    )}
-                    title={getLabel(betStatusOptions, bet.status)}
-                  />
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <BetMetricValue
-                    value={formatCurrencyAmount(bet.stake)}
-                    className={compactTableCellClassName("money")}
-                    compact={false}
-                  />
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <BetMetricValue
-                    value={formatFixedNumber(bet.odds)}
-                    className={compactTableCellClassName("odds")}
-                    compact={false}
-                  />
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <BetMetricValue
-                    value={
-                      bet.balance === null || bet.balance === undefined
-                        ? "-"
-                        : formatSignedCurrencyAmount(bet.balance)
-                    }
-                    className={compactTableCellClassName("money")}
-                    tone={getBetBalanceTone(bet.balance)}
-                    compact={false}
-                  />
-                </TableCell>
-                <TableCell className={cellClassName}>
-                  <Link href={`/bets/batches/${bet.batchId}`}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0"
-                      title="Ver operación"
-                      aria-label="Ver operación"
+                return (
+                  <div className="min-w-0">
+                    <div
+                      className="truncate font-medium"
+                      title={contextSummary.primary}
                     >
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </Link>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </>
+                      {contextSummary.primary}
+                    </div>
+                    {contextSummary.secondary ? (
+                      <div
+                        className="text-muted-foreground truncate text-[11px]"
+                        title={contextSummary.secondary}
+                      >
+                        {contextSummary.secondary}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              },
+            } satisfies ColumnDef<BetListItem>,
+          ]
+        : []),
+      {
+        id: "account",
+        header: "Cuenta",
+        meta: { table: dataTableColumnMeta("description", { weight: 1.3 }) },
+        cell: ({ row }) => {
+          const label = getAccountLabel(
+            row.original,
+            bookmakerAccountLabelById
+          );
+
+          return (
+            <div className="min-w-0 truncate" title={label}>
+              {label}
+            </div>
+          );
+        },
+      },
+      {
+        id: "status",
+        header: "Estado",
+        meta: { table: dataTableColumnMeta("status") },
+        cell: ({ row }) => (
+          <StatusBadge
+            status={row.original.status}
+            label={getCompactStatusLabel(
+              row.original.status,
+              getLabel(betStatusOptions, row.original.status)
+            )}
+            title={getLabel(betStatusOptions, row.original.status)}
+          />
+        ),
+      },
+      {
+        id: "stake",
+        header: "Stake",
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => (
+          <BetMetricValue
+            value={formatCurrencyAmount(row.original.stake)}
+            compact={false}
+          />
+        ),
+      },
+      {
+        id: "odds",
+        header: "Cuota",
+        meta: { table: dataTableColumnMeta("odds") },
+        cell: ({ row }) => (
+          <BetMetricValue
+            value={formatFixedNumber(row.original.odds)}
+            compact={false}
+          />
+        ),
+      },
+      {
+        id: "balance",
+        header: "Balance",
+        meta: { table: dataTableColumnMeta("money") },
+        cell: ({ row }) => (
+          <BetMetricValue
+            value={
+              row.original.balance === null ||
+              row.original.balance === undefined
+                ? "-"
+                : formatSignedCurrencyAmount(row.original.balance)
+            }
+            tone={getBetBalanceTone(row.original.balance)}
+            compact={false}
+          />
+        ),
+      },
+      {
+        id: "actions",
+        header: "",
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
+        cell: ({ row }) => (
+          <Link href={`/bets/batches/${row.original.batchId}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              title="Ver operación"
+              aria-label="Ver operación"
+            >
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </Link>
+        ),
+      },
+    ],
+    [bookmakerAccountLabelById, contextColumn]
+  );
+
+  return (
+    <DataTable
+      columns={columns}
+      data={bets}
+      variant="embedded"
+      surface="plain"
+      showFooter={false}
+      renderMobileRow={(row) => (
+        <BetTrackingMobileCard
+          key={row.original.id}
+          bet={row.original}
+          bookmakerAccountLabelById={bookmakerAccountLabelById}
+          contextColumn={contextColumn}
+        />
+      )}
+      emptyState={
+        <div className="text-muted-foreground px-3 py-6 text-center text-sm">
+          No hay apuestas registradas.
+        </div>
+      }
+    />
   );
 }

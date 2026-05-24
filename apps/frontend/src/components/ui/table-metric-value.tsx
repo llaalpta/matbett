@@ -5,6 +5,7 @@ export type TableMetricTone = "positive" | "negative" | "neutral";
 type TableMetricValueProps = {
   value: string | number;
   tone?: TableMetricTone;
+  layout?: "cell" | "inline";
   className?: string;
 };
 
@@ -17,12 +18,14 @@ const toneClassName: Record<TableMetricTone, string> = {
 export function TableMetricValue({
   value,
   tone = "neutral",
+  layout = "cell",
   className,
 }: TableMetricValueProps) {
   return (
     <div
       className={cn(
-        "w-full min-w-0 text-right font-medium whitespace-nowrap tabular-nums",
+        "min-w-0 text-right font-medium whitespace-nowrap tabular-nums",
+        layout === "cell" ? "w-full" : "w-auto shrink-0",
         toneClassName[tone],
         className
       )}
