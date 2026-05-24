@@ -41,16 +41,17 @@ export interface IBookmakerAccountService {
     userId: string,
     input: BookmakerAccountListInput,
   ): Promise<PaginatedResponse<BookmakerAccountEntity>>;
-  getById(id: string): Promise<BookmakerAccountEntity>;
+  getById(userId: string, id: string): Promise<BookmakerAccountEntity | null>;
   create(
     data: BookmakerAccount,
     userId: string,
   ): Promise<BookmakerAccountEntity>;
   update(
+    userId: string,
     id: string,
     data: Partial<BookmakerAccount>,
   ): Promise<BookmakerAccountEntity>;
-  delete(id: string): Promise<void>;
+  delete(userId: string, id: string): Promise<void>;
 }
 
 export interface IPromotionService {
@@ -58,13 +59,17 @@ export interface IPromotionService {
     userId: string,
     input: PromotionListInput,
   ): Promise<PaginatedResponse<PromotionEntity>>;
-  getById(id: string): Promise<PromotionEntity | null>;
+  getById(userId: string, id: string): Promise<PromotionEntity | null>;
   create(data: Promotion, userId: string): Promise<PromotionEntity>;
-  update(id: string, data: Promotion): Promise<PromotionEntity>;
-  delete(id: string): Promise<void>;
-  getAnchorCatalog(promotionId: string): Promise<AnchorCatalog>;
-  getAnchorOccurrences(promotionId: string): Promise<AnchorOccurrences>;
+  update(userId: string, id: string, data: Promotion): Promise<PromotionEntity>;
+  delete(userId: string, id: string): Promise<void>;
+  getAnchorCatalog(userId: string, promotionId: string): Promise<AnchorCatalog>;
+  getAnchorOccurrences(
+    userId: string,
+    promotionId: string,
+  ): Promise<AnchorOccurrences>;
   getAvailableQualifyConditions(
+    userId: string,
     promotionId: string,
   ): Promise<QualifyConditionEntity[]>;
 }

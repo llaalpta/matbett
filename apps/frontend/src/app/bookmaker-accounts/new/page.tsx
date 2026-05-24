@@ -32,7 +32,7 @@ export default function NewBookmakerAccountPage() {
   };
 
   return (
-    <PageContent variant="form">
+    <PageContent variant="form" reserveActionBar>
       <PageHeader
         eyebrow="Cuentas"
         title="Nueva cuenta"
@@ -53,6 +53,9 @@ export default function NewBookmakerAccountPage() {
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}
         submitLabel="Crear cuenta"
+        showBackButton
+        backHref="/bookmaker-accounts"
+        backToLabel="Volver a cuentas"
       />
     </PageContent>
   );

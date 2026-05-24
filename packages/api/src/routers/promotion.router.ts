@@ -24,7 +24,7 @@ export const promotionRouter = router({
     .input(z.object({ id: z.string() }))
     .output(PromotionEntitySchema.nullable())
     .query(async ({ ctx, input }) => {
-      return ctx.promotionService.getById(input.id);
+      return ctx.promotionService.getById(ctx.userId, input.id);
     }),
 
   create: publicProcedure
@@ -38,13 +38,13 @@ export const promotionRouter = router({
     .input(UpdatePromotionInputSchema)
     .output(PromotionEntitySchema)
     .mutation(async ({ ctx, input }) => {
-      return ctx.promotionService.update(input.id, input.data);
+      return ctx.promotionService.update(ctx.userId, input.id, input.data);
     }),
 
   delete: publicProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.promotionService.delete(input.id);
+      await ctx.promotionService.delete(ctx.userId, input.id);
       return { success: true };
     }),
 
@@ -52,14 +52,20 @@ export const promotionRouter = router({
     .input(z.object({ promotionId: z.string() }))
     .output(AnchorCatalogSchema)
     .query(async ({ ctx, input }) => {
-      return ctx.promotionService.getAnchorCatalog(input.promotionId);
+      return ctx.promotionService.getAnchorCatalog(
+        ctx.userId,
+        input.promotionId,
+      );
     }),
 
   getAnchorOccurrences: publicProcedure
     .input(z.object({ promotionId: z.string() }))
     .output(AnchorOccurrencesSchema)
     .query(async ({ ctx, input }) => {
-      return ctx.promotionService.getAnchorOccurrences(input.promotionId);
+      return ctx.promotionService.getAnchorOccurrences(
+        ctx.userId,
+        input.promotionId,
+      );
     }),
 
   getAvailableQualifyConditions: publicProcedure
@@ -67,6 +73,7 @@ export const promotionRouter = router({
     .output(z.array(QualifyConditionEntitySchema))
     .query(async ({ ctx, input }) => {
       return ctx.promotionService.getAvailableQualifyConditions(
+        ctx.userId,
         input.promotionId,
       );
     }),

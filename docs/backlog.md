@@ -146,24 +146,35 @@ QA with Chrome DevTools MCP passed for list/detail, reward detail save,
 condition detail save, contextual reward creation, contextual condition
 creation, blocked action reasons, and narrow viewport behavior.
 
+The Promotions, Accounts, and Start Page vertical review is documented in
+`docs/promotions-accounts-start-vertical-review.md`. Promotion and account
+indexes are now split into reusable feature modules, account create/edit forms
+use the shared fixed action bar, promotion/account ownership checks live in
+backend services, account deletion is blocked before persistence when related
+records exist, operational backend errors map to user-appropriate tRPC codes,
+and the start page now shows compact real operational data under the `Inicio`
+navigation label. Runtime QA with Chrome DevTools MCP passed for start page,
+promotion list/detail/create, account list/create/edit, narrow viewport layout,
+and blocked account deletion messaging.
+
 ## Next Milestone
 
-Plan the next MVP cleanup vertical from `docs/mvp-cleanup-strategy.md`. The
-recommended next phase is Promotions, Phases, Accounts, and Start Page, because
-the core operation/context/lifecycle patterns are now stable across bets,
-deposits, rewards, and qualification conditions.
+Plan phase 6 from `docs/mvp-cleanup-strategy.md`: the global operational table
+column width audit. The reusable table foundation is already in place; the next
+pass should tune each table's column intent with real data and confirm the
+desktop/narrow behavior route by route.
 
 Recommended order:
 
-1. Choose the next vertical with the same inventory-first approach used for Bets
-   and Deposits.
-2. Classify keep/extract/move/rewrite/defer across frontend, shared contracts,
-   and backend service boundaries before editing.
-3. Reuse the form action bar, table foundation, disabled-state, domain hook, and
-   detail-section patterns already established.
-4. Decide whether the next pass starts with promotions/phases or with the start
-   page/navigation cleanup, then keep the same runtime QA and documentation
-   closure used by the previous verticals.
+1. Inventory every operational table and embedded/detail table with visible
+   width pressure.
+2. Tune `ColumnDef.meta.table` sizing intent per table while keeping behavior in
+   reusable `DataTable` primitives.
+3. Verify 1920x1080, normal desktop, and narrow viewport behavior through
+   Chrome DevTools MCP.
+4. Update only real remaining follow-ups, then return to
+   `docs/bet-registration-implementation-plan.md` for matched-betting scenario
+   work once the MVP baseline is accepted.
 
 ## Active UI Follow-Ups
 
@@ -186,6 +197,9 @@ Recommended order:
   scenarios. Promotion detail structural pass is complete: single-phase
   promotions hide the implicit phase and phase reward tables include
   qualification, usage, stake, balance, and yield.
+- Start page/navigation: structural pass is complete. `Inicio` now shows a
+  compact real operational panel; continue only with concrete wording,
+  navigation-order, or data-priority issues.
 - Bets and Deposits: structural consistency pass is complete. Deposits use
   `date` as the operational date in list/detail and `createdAt` only as audit
   metadata if needed later. Continue only with concrete real-data column,
@@ -219,6 +233,10 @@ Recommended order:
 - Chrome DevTools MCP runtime QA is closed for this UI consolidation pass.
   Reopen only for concrete regressions or new flows added after the matched-
   betting scenario work resumes.
+- Global table column widths: run the dedicated phase 6 audit before treating
+  the MVP UI baseline as fully closed. Prioritize eliminating unnecessary
+  1920x1080 horizontal scroll, preserving viewport-bounded row scrolling, and
+  keeping ellipsis inside assigned cell space.
 
 ## Active Functional Follow-Ups
 

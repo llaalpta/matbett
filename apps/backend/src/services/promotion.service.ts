@@ -137,12 +137,12 @@ export class PromotionService implements IPromotionService {
    * @param data - The partial data to update.
    * @returns The updated promotion entity.
    */
-  async update(id: string, data: Promotion): Promise<PromotionEntity> {
+  async update(userId: string, id: string, data: Promotion): Promise<PromotionEntity> {
     const validated = PromotionSchema.parse(data);
     this.validatePromotionLifecycle(validated);
 
     return prisma.$transaction(async (tx) => {
-      const existing = await this.repository.findById(id, tx);
+      const existing = await this.repository.findByIdForUser(userId, id, tx);
       if (!existing) {
         throw new AppError('Promotion not found', 404);
       }
@@ -343,8 +343,8 @@ export class PromotionService implements IPromotionService {
    * @param id - The ID of the promotion.
    * @returns The found promotion entity or null.
    */
-  async getById(id: string): Promise<PromotionEntity | null> {
-    const promotion = await this.repository.findById(id);
+  async getById(userId: string, id: string): Promise<PromotionEntity | null> {
+    const promotion = await this.repository.findByIdForUser(userId, id);
     if (!promotion) {
       return null;
     }
@@ -356,33 +356,38 @@ export class PromotionService implements IPromotionService {
    *
    * @param id - The ID of the promotion to delete.
    */
-  async delete(id: string): Promise<void> {
-    const existing = await this.repository.findById(id);
+  async delete(userId: string, id: string): Promise<void> {
+    const existing = await this.repository.findByIdForUser(userId, id);
     if (!existing) {
       throw new AppError('Promotion not found', 404);
     }
     await this.repository.delete(id);
   }
 
-  async getAnchorCatalog(promotionId: string): Promise<AnchorCatalog> {
-    const promotion = await this.repository.findById(promotionId);
+  async getAnchorCatalog(userId: string, promotionId: string): Promise<AnchorCatalog> {
+    const promotion = await this.repository.findByIdForUser(userId, promotionId);
     if (!promotion) {
       throw new AppError('Promotion not found', 404);
     }
     return generateAnchorCatalog(promotion);
   }
 
-  async getAnchorOccurrences(promotionId: string): Promise<AnchorOccurrences> {
-    const promotion = await this.repository.findById(promotionId);
+  async getAnchorOccurrences(userId: string, promotionId: string): Promise<AnchorOccurrences> {
+    const promotion = await this.repository.findByIdForUser(userId, promotionId);
     if (!promotion) {
       throw new AppError('Promotion not found', 404);
     }
     return generateAnchorOccurrences(promotion);
   }
 
-  async getAvailableQualifyConditions(promotionId: string): Promise<QualifyConditionEntity[]> {
-    const conditions =
-      await this.repository.findAvailableQualifyConditionsByPromotionId(promotionId);
+  async getAvailableQualifyConditions(
+    userId: string,
+    promotionId: string
+  ): Promise<QualifyConditionEntity[]> {
+    const conditions = await this.repository.findAvailableQualifyConditionsForUser(
+      userId,
+      promotionId
+    );
 
     if (!conditions) {
       throw new AppError('Promotion not found', 404);

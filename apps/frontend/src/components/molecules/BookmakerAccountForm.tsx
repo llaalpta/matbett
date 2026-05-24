@@ -12,10 +12,11 @@ import { z } from "zod";
 
 import { InputField, SelectField } from "@/components/atoms";
 import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
 import { FormFieldGrid } from "@/components/ui/form-field-grid";
 import { FormSectionCard } from "@/components/ui/form-section-card";
 import { useFormInvalidSubmitFocus } from "@/hooks/useFormInvalidSubmitFocus";
+
+import { FormActionBar } from "./FormActionBar";
 
 type BookmakerAccountFormValues = z.input<typeof BookmakerAccountSchema>;
 
@@ -26,6 +27,9 @@ type BookmakerAccountFormProps = {
   apiErrorMessage?: string | null;
   onDismissApiError?: () => void;
   submitLabel?: string;
+  showBackButton?: boolean;
+  backHref?: string;
+  backToLabel?: string;
 };
 
 export function BookmakerAccountForm({
@@ -35,6 +39,9 @@ export function BookmakerAccountForm({
   apiErrorMessage,
   onDismissApiError,
   submitLabel = "Guardar cuenta",
+  showBackButton = false,
+  backHref,
+  backToLabel,
 }: BookmakerAccountFormProps) {
   const defaultValues = useMemo<BookmakerAccountFormValues>(
     () => ({
@@ -143,11 +150,15 @@ export function BookmakerAccountForm({
           </FormFieldGrid>
         </FormSectionCard>
 
-        <div className="flex justify-end">
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? "Guardando..." : submitLabel}
-          </Button>
-        </div>
+        <FormActionBar
+          onDiscard={() => reset(defaultValues)}
+          isLoading={isLoading}
+          showBackButton={showBackButton}
+          backHref={backHref}
+          backToLabel={backToLabel}
+          saveLabel={submitLabel}
+          discardLabel="Descartar"
+        />
       </form>
     </FormProvider>
   );

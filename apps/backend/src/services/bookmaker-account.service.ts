@@ -143,11 +143,11 @@ export class BookmakerAccountService implements IBookmakerAccountService {
   /**
    * Gets a single bookmaker account by ID
    */
-  async getById(id: string): Promise<BookmakerAccountEntity> {
-    const account = await this.repository.findById(id);
+  async getById(userId: string, id: string): Promise<BookmakerAccountEntity | null> {
+    const account = await this.repository.findByIdForUser(userId, id);
 
     if (!account) {
-      throw new AppError('Bookmaker account not found', 404);
+      return null;
     }
 
     return toBookmakerAccountEntity(account);
@@ -178,8 +178,12 @@ export class BookmakerAccountService implements IBookmakerAccountService {
   /**
    * Updates an existing bookmaker account
    */
-  async update(id: string, data: Partial<BookmakerAccount>): Promise<BookmakerAccountEntity> {
-    const existing = await this.repository.findById(id);
+  async update(
+    userId: string,
+    id: string,
+    data: Partial<BookmakerAccount>
+  ): Promise<BookmakerAccountEntity> {
+    const existing = await this.repository.findByIdForUser(userId, id);
 
     if (!existing) {
       throw new AppError('Bookmaker account not found', 404);
@@ -220,13 +224,31 @@ export class BookmakerAccountService implements IBookmakerAccountService {
   /**
    * Deletes a bookmaker account
    */
-  async delete(id: string): Promise<void> {
-    const existing = await this.repository.findById(id);
+  async delete(userId: string, id: string): Promise<void> {
+    await prisma.$transaction(async (tx) => {
+      const existing = await this.repository.findByIdForUser(userId, id, tx);
 
-    if (!existing) {
-      throw new AppError('Bookmaker account not found', 404);
-    }
+      if (!existing) {
+        throw new AppError('Bookmaker account not found', 404);
+      }
 
-    await this.repository.delete(id);
+      const [promotionCounts, depositCounts, betCounts] = await Promise.all([
+        this.repository.countPromotionsByAccount(userId, [id], tx),
+        this.repository.countDepositsByAccount(userId, [id], tx),
+        this.repository.countBetsByAccount(userId, [id], tx),
+      ]);
+
+      const promotionCount = promotionCounts[0]?._count._all ?? 0;
+      const depositCount = depositCounts[0]?._count._all ?? 0;
+      const betCount = betCounts[0]?._count._all ?? 0;
+
+      if (promotionCount > 0 || depositCount > 0 || betCount > 0) {
+        throw new BadRequestError(
+          `No se puede eliminar la cuenta porque tiene registros relacionados: ${promotionCount} promociones, ${betCount} apuestas y ${depositCount} depósitos. Elimina o reasigna esos registros primero.`
+        );
+      }
+
+      await this.repository.delete(id, tx);
+    });
   }
 }

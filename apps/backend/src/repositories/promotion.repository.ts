@@ -318,6 +318,23 @@ export class PromotionRepository {
     return promotion?.availableQualifyConditions ?? null;
   }
 
+  async findAvailableQualifyConditionsForUser(
+    userId: string,
+    promotionId: string,
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<PromotionWithRelations['availableQualifyConditions'] | null> {
+    const promotion = await tx.promotion.findFirst({
+      where: { id: promotionId, userId },
+      select: {
+        availableQualifyConditions: {
+          include: promotionAvailableQualifyConditionsInclude,
+        },
+      },
+    });
+
+    return promotion?.availableQualifyConditions ?? null;
+  }
+
   async findMany(
     params: FindManyParams = {},
     tx: Prisma.TransactionClient = prisma
@@ -348,6 +365,17 @@ export class PromotionRepository {
   ): Promise<PromotionWithRelations | null> {
     return tx.promotion.findUnique({
       where: { id },
+      include: promotionInclude,
+    });
+  }
+
+  async findByIdForUser(
+    userId: string,
+    id: string,
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<PromotionWithRelations | null> {
+    return tx.promotion.findFirst({
+      where: { id, userId },
       include: promotionInclude,
     });
   }

@@ -241,6 +241,35 @@ Start page/navigation:
 - Remove duplicate actions that lead to the same place without adding context.
 - Keep navigation grouped and predictable.
 
+### 6. Global Table Column Width Audit
+
+Run this after the original vertical cleanup phases are closed.
+
+Review every operational table with real data:
+
+- `/bets`
+- `/bets/batches`
+- `/promotions`
+- `/rewards`
+- `/qualify-conditions`
+- `/deposits`
+- `/bookmaker-accounts`
+- embedded/detail tracking tables that still show visible width problems
+
+Expected cleanup themes:
+
+- Tune `ColumnDef.meta.table` width, min-width, max-width, align, and truncate
+  intent table by table.
+- Keep the sizing behavior reusable in `DataTable`; table views should only
+  configure their column intent.
+- Prefer no default horizontal scroll at 1920x1080 where the table can
+  reasonably fit without hiding critical information.
+- Preserve internal row scrolling for long viewport-bounded index tables.
+- Preserve mobile row/card adaptations for narrow viewports.
+- Use ellipsis/truncation inside cells when content exceeds the assigned column
+  space.
+- Do not change domain behavior or matched-betting formulas in this phase.
+
 ## Visual System Rules
 
 The product should feel like a finance/ops tool:

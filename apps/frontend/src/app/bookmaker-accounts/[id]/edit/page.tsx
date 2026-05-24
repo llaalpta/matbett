@@ -73,7 +73,7 @@ export default function EditBookmakerAccountPage() {
   const accountTypeLabel = getBookmakerAccountTypeLabel(account.accountType);
 
   return (
-    <PageContent variant="form">
+    <PageContent variant="form" reserveActionBar>
       <PageHeader
         eyebrow="Cuentas"
         title="Editar cuenta"
@@ -95,6 +95,9 @@ export default function EditBookmakerAccountPage() {
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}
         submitLabel="Guardar cambios"
+        showBackButton
+        backHref="/bookmaker-accounts"
+        backToLabel="Volver a cuentas"
       />
     </PageContent>
   );

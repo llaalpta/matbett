@@ -129,6 +129,15 @@ export class BookmakerAccountRepository {
     });
   }
 
+  async findByIdForUser(userId: string, id: string, tx: Prisma.TransactionClient = prisma) {
+    return tx.bookmakerAccount.findFirst({
+      where: {
+        id,
+        userId,
+      },
+    });
+  }
+
   async findByUserBookmakerAndIdentifier(
     userId: string,
     bookmaker: string,

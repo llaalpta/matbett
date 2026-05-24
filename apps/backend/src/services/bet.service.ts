@@ -29,6 +29,7 @@ import {
   RegisterBetsBatchSchema,
   RewardTypeSchema,
   UpdateBetsBatchSchema,
+  betStatusOptions,
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
 
@@ -413,18 +414,20 @@ export class BetService implements IBetService {
     const { totalBatches, betAggregate, byStatus, byBookmaker } =
       await this.repository.getDashboardAggregatesForUser(userId);
 
+    const byStatusCounts = Object.fromEntries(betStatusOptions.map((option) => [option.value, 0]));
+
+    for (const entry of byStatus) {
+      byStatusCounts[entry.status] =
+        typeof entry._count === 'object' && entry._count ? (entry._count._all ?? 0) : 0;
+    }
+
     return BetDashboardTotalsSchema.parse({
       totalBatches,
       totalBets: betAggregate._count.id,
       totalProfit: betAggregate._sum.profit ?? 0,
       totalRisk: betAggregate._sum.risk ?? 0,
       averageYield: betAggregate._avg.yield ?? 0,
-      byStatus: Object.fromEntries(
-        byStatus.map((entry) => [
-          entry.status,
-          typeof entry._count === 'object' && entry._count ? (entry._count._all ?? 0) : 0,
-        ])
-      ),
+      byStatus: byStatusCounts,
       byBookmaker: Object.fromEntries(
         byBookmaker.map((entry) => [
           entry.bookmakerAccountId,

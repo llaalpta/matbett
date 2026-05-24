@@ -36,7 +36,10 @@ export const bookmakerAccountRouter = router({
     .input(z.object({ id: z.string() }))
     .output(BookmakerAccountEntitySchema.nullable())
     .query(async ({ ctx, input }) => {
-      const account = await ctx.bookmakerAccountService.getById(input.id);
+      const account = await ctx.bookmakerAccountService.getById(
+        ctx.userId,
+        input.id,
+      );
       return account;
     }),
 
@@ -62,6 +65,7 @@ export const bookmakerAccountRouter = router({
     .output(BookmakerAccountEntitySchema)
     .mutation(async ({ ctx, input }) => {
       const account = await ctx.bookmakerAccountService.update(
+        ctx.userId,
         input.id,
         input.data,
       );
@@ -74,7 +78,7 @@ export const bookmakerAccountRouter = router({
   delete: publicProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await ctx.bookmakerAccountService.delete(input.id);
+      await ctx.bookmakerAccountService.delete(ctx.userId, input.id);
       return { success: true };
     }),
 });

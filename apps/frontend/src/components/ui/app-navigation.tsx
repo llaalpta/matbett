@@ -33,7 +33,7 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       {
         href: "/",
-        label: "Dashboard",
+        label: "Inicio",
         icon: LayoutDashboard,
       },
     ],
