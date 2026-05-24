@@ -177,6 +177,19 @@ checks passed on `Inicio`, batch detail, promotion expansion, qualification
 condition expansion, and reward detail with no console errors or failed fetches
 observed during the pass.
 
+The final MVP UI refinement pass is closed. The duplicated visual detail route
+for bet batches has been removed from the app surface; internal links now open
+the single `/bets/[id]` operation form and the legacy `/bets/batches/[id]`
+route redirects for compatibility. Primary table empty states now distinguish
+between no registered records and no results after filters, action cells use
+shared icon buttons with tooltip-capable disabled states, compact label column
+presets are available for short categorical values, and embedded/subrow tables
+can opt into intrinsic width without losing the shared `DataTable` styling.
+Promotion and reward copy now uses user-facing `registrado` language instead
+of technical persistence wording, reward-less promotion sections avoid empty
+tables, and the promotion end date is shown next to the open-ended checkbox
+only when needed.
+
 ## Next Milestone
 
 Return to `docs/bet-registration-implementation-plan.md` and plan the next
@@ -247,6 +260,11 @@ variant="embedded"`, `surface`, `mobileBreakpoint`, `TableMetricValue
 layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   typography roles are the current reusable foundation. Continue only for
   concrete table/card/navigation regressions found in future work.
+- MVP UI refinement: closed. Keep `/bets/[id]` as the single operation
+  view/edit surface, keep filtered empty states CTA-free, and use
+  `TableActionButton`, `OperationalEmptyState`, `dataTableColumnMeta("label")`,
+  and `DataTable widthMode="intrinsic"` before adding view-local table/action
+  patterns.
 
 ## Active Functional Follow-Ups
 

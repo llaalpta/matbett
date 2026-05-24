@@ -57,7 +57,7 @@ const isRewardValueType = (value: string): value is RewardValueType =>
 
 const compactLabelClassName =
   "text-muted-foreground text-[11px] font-medium leading-none";
-const rewardTextGridClassName = "grid grid-cols-1 gap-2 lg:grid-cols-3";
+const rewardTextGridClassName = "grid grid-cols-1 gap-2";
 const readOnlyFallbackReason = "No se puede modificar con el estado actual.";
 
 type StatusSelectOption = {

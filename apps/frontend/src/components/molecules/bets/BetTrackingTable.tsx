@@ -7,9 +7,9 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import {
   getBetBalanceTone,
@@ -73,16 +73,14 @@ function BetTrackingMobileCard({
             {getAccountLabel(bet, bookmakerAccountLabelById)}
           </div>
         </div>
-        <Link href={`/bets/batches/${bet.batchId}`}>
-          <Button
+        <Link href={`/bets/${bet.batchId}`}>
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Ver operación"
-            aria-label="Ver operación"
-          >
-            <Eye className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            label="Abrir operación"
+            tooltip="Abrir operación"
+            icon={<Eye className="h-4 w-4" aria-hidden="true" />}
+          />
         </Link>
       </div>
 
@@ -290,16 +288,14 @@ export function BetTrackingTable({
         header: "",
         meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => (
-          <Link href={`/bets/batches/${row.original.batchId}`}>
-            <Button
+          <Link href={`/bets/${row.original.batchId}`}>
+            <TableActionButton
               variant="ghost"
               size="sm"
-              className="h-7 w-7 p-0"
-              title="Ver operación"
-              aria-label="Ver operación"
-            >
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            </Button>
+              label="Abrir operación"
+              tooltip="Abrir operación"
+              icon={<Eye className="h-4 w-4" aria-hidden="true" />}
+            />
           </Link>
         ),
       },
@@ -312,6 +308,7 @@ export function BetTrackingTable({
       columns={columns}
       data={bets}
       variant="embedded"
+      widthMode="intrinsic"
       surface="plain"
       showFooter={false}
       renderMobileRow={(row) => (

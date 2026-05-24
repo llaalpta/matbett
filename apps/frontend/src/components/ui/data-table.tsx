@@ -79,6 +79,7 @@ type DataTableProps<TData> = {
   variant?: "default" | "embedded";
   surface?: "bordered" | "plain";
   mobileBreakpoint?: "sm" | "md" | "lg" | "xl";
+  widthMode?: "fill" | "intrinsic";
 };
 
 const tableVisibilityByBreakpoint = {
@@ -119,6 +120,7 @@ export function DataTable<TData>({
   variant = "default",
   surface = "bordered",
   mobileBreakpoint = "xl",
+  widthMode = "fill",
 }: DataTableProps<TData>) {
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const pageSizeSelectId = useId();
@@ -233,7 +235,11 @@ export function DataTable<TData>({
     "--data-table-min-width": string;
   } = {
     "--data-table-min-width": `${totalColumnMinWidth}px`,
-    minWidth: "max(100%, var(--data-table-min-width))",
+    minWidth:
+      widthMode === "fill"
+        ? "max(100%, var(--data-table-min-width))"
+        : "var(--data-table-min-width)",
+    width: widthMode === "intrinsic" ? "var(--data-table-min-width)" : undefined,
   };
 
   if (isLoading && data.length === 0) {
@@ -262,12 +268,14 @@ export function DataTable<TData>({
       >
         <Table
           containerClassName={cn(
+            widthMode === "intrinsic" && "w-fit max-w-full",
             renderMobileRow && tableVisibilityByBreakpoint[mobileBreakpoint],
             fitViewport && "xl:min-h-0 xl:shrink xl:overflow-auto"
           )}
           style={tableStyle}
           className={cn(
-            "min-w-full table-fixed border-collapse",
+            "table-fixed border-collapse",
+            widthMode === "fill" ? "min-w-full" : "w-auto",
             variant === "embedded"
               ? operationalTextClassNames.embeddedTableBody
               : operationalTextClassNames.tableBody,

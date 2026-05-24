@@ -6,8 +6,8 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
@@ -48,15 +48,13 @@ function DepositTrackingMobileCard({
           </div>
         </div>
         <Link href={`/deposits/${deposit.id}`}>
-          <Button
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Abrir depósito"
-            aria-label="Abrir depósito"
-          >
-            <Eye className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            label="Abrir depósito"
+            tooltip="Abrir depósito"
+            icon={<Eye className="h-4 w-4" aria-hidden="true" />}
+          />
         </Link>
       </div>
 
@@ -184,15 +182,13 @@ export function DepositTrackingTable({
         meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => (
           <Link href={`/deposits/${row.original.id}`}>
-            <Button
+            <TableActionButton
               variant="ghost"
               size="sm"
-              className="h-7 w-7 p-0"
-              title="Abrir depósito"
-              aria-label="Abrir depósito"
-            >
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            </Button>
+              label="Abrir depósito"
+              tooltip="Abrir depósito"
+              icon={<Eye className="h-4 w-4" aria-hidden="true" />}
+            />
           </Link>
         ),
       },
@@ -205,6 +201,7 @@ export function DepositTrackingTable({
       columns={columns}
       data={deposits}
       variant="embedded"
+      widthMode="intrinsic"
       surface="plain"
       showFooter={false}
       renderMobileRow={(row) => (

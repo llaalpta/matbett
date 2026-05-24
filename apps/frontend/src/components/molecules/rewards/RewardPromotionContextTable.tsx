@@ -12,10 +12,10 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import { formatPhaseContextLabel } from "@/utils/formatters";
@@ -96,7 +96,7 @@ export function RewardPromotionContextTable({
       {
         accessorKey: "phaseLabel",
         header: "Fase",
-        meta: { table: dataTableColumnMeta("description") },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 88 }) },
         cell: ({ row }) => (
           <div
             className="truncate tabular-nums"
@@ -163,16 +163,14 @@ export function RewardPromotionContextTable({
           <div className="flex justify-end">
             {row.original.promotionId ? (
               <Link href={`/promotions/${row.original.promotionId}`}>
-                <Button
+                <TableActionButton
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0"
-                  aria-label="Abrir promoción"
-                  title="Abrir promoción"
-                >
-                  <Eye className="h-4 w-4" />
-                </Button>
+                  label="Abrir promoción"
+                  tooltip="Abrir promoción"
+                  icon={<Eye className="h-4 w-4" />}
+                />
               </Link>
             ) : null}
           </div>
@@ -197,6 +195,7 @@ export function RewardPromotionContextTable({
         getRowId={(context) => context.id}
         showFooter={false}
         variant="embedded"
+        widthMode="intrinsic"
         emptyState={
           <EmptyState
             title="Sin contexto promocional"

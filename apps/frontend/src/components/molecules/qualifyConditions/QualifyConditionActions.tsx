@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DepositModal } from "@/components/molecules/DepositModal";
-import { Button } from "@/components/ui/button";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import type { RewardDepositQualifyConditionFormData } from "@/types/ui";
 
 import {
@@ -89,44 +89,38 @@ export function QualifyConditionActions({
     <div className="flex justify-end gap-0.5">
       {showRewardAction && primaryReward ? (
         <Link href={`/rewards/${primaryReward.id}`}>
-          <Button
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Abrir recompensa"
-            aria-label="Abrir recompensa"
-          >
-            <Rows3 className="h-4 w-4" />
-          </Button>
+            label="Abrir recompensa"
+            tooltip="Abrir recompensa"
+            icon={<Rows3 className="h-4 w-4" />}
+          />
         </Link>
       ) : null}
       <Link href={`/qualify-conditions/${condition.id}`}>
-        <Button
+        <TableActionButton
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0"
-          title="Abrir detalle"
-          aria-label="Abrir detalle"
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
+          label="Abrir condición"
+          tooltip="Abrir condición"
+          icon={<Eye className="h-4 w-4" />}
+        />
       </Link>
       {condition.type === "DEPOSIT" ? (
         <>
-          <Button
+          <TableActionButton
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title={trackingTooltip || "Registrar depósito"}
-            aria-label="Registrar depósito"
+            label="Registrar depósito"
+            tooltip={trackingTooltip || "Registrar depósito"}
+            icon={<Wallet className="h-4 w-4" />}
             disabled={!canOpenDepositModal}
             onClick={() => {
               setIsDepositModalOpen(true);
             }}
-          >
-            <Wallet className="h-4 w-4" />
-          </Button>
+          />
           {canOpenDepositModal && primaryReward ? (
             <DepositModal
               isOpen={isDepositModalOpen}
@@ -139,30 +133,26 @@ export function QualifyConditionActions({
           ) : null}
         </>
       ) : (
-        <Link
-          href={
-            canRegisterBet
-              ? `/bets/new/from-qualify-condition/${condition.id}`
-              : "#"
-          }
-          aria-disabled={!canRegisterBet}
-          onClick={(event) => {
-            if (!canRegisterBet) {
-              event.preventDefault();
-            }
-          }}
-        >
-          <Button
+        canRegisterBet ? (
+          <Link href={`/bets/new/from-qualify-condition/${condition.id}`}>
+            <TableActionButton
+              variant="ghost"
+              size="sm"
+              label="Registrar apuesta"
+              tooltip="Registrar apuesta"
+              icon={<ArrowRightLeft className="h-4 w-4" />}
+            />
+          </Link>
+        ) : (
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title={trackingTooltip || "Registrar apuesta"}
-            aria-label="Registrar apuesta"
-            disabled={!canRegisterBet}
-          >
-            <ArrowRightLeft className="h-4 w-4" />
-          </Button>
-        </Link>
+            label="Registrar apuesta"
+            tooltip={trackingTooltip || "Registrar apuesta"}
+            icon={<ArrowRightLeft className="h-4 w-4" />}
+            disabled
+          />
+        )
       )}
     </div>
   );

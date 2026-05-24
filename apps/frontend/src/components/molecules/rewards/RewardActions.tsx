@@ -4,7 +4,7 @@ import type { RewardEntity } from "@matbett/shared";
 import { ArrowRightLeft, Eye, Rows3 } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import { useRewardAccessLogic } from "@/hooks/domain/rewards/useRewardAccessLogic";
 
 import type { RewardPromotionSummary } from "./reward-list.types";
@@ -32,55 +32,47 @@ export function RewardActions({ reward, promotion }: RewardActionsProps) {
     <div className="flex justify-end gap-0.5">
       {promotion ? (
         <Link href={`/promotions/${promotion.id}`}>
-          <Button
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Abrir promoción"
-            aria-label="Abrir promoción"
-          >
-            <Rows3 className="h-4 w-4" />
-          </Button>
+            label="Abrir promoción"
+            tooltip="Abrir promoción"
+            icon={<Rows3 className="h-4 w-4" />}
+          />
         </Link>
       ) : null}
       {rewardAccess.supportsBetUsage ? (
-        <Link
-          href={
-            rewardAccess.canLaunchBetEntry
-              ? `/bets/new/from-reward/${reward.id}`
-              : "#"
-          }
-          aria-disabled={!rewardAccess.canLaunchBetEntry}
-          onClick={(event) => {
-            if (!rewardAccess.canLaunchBetEntry) {
-              event.preventDefault();
-            }
-          }}
-        >
-          <Button
+        rewardAccess.canLaunchBetEntry ? (
+          <Link href={`/bets/new/from-reward/${reward.id}`}>
+            <TableActionButton
+              variant="ghost"
+              size="sm"
+              label="Registrar uso en apuesta"
+              tooltip="Registrar uso en apuesta"
+              icon={<ArrowRightLeft className="h-4 w-4" />}
+            />
+          </Link>
+        ) : (
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title={
+            label="Registrar uso en apuesta"
+            tooltip={
               rewardAccess.betEntryDisabledReason || "Registrar uso en apuesta"
             }
-            aria-label="Registrar uso en apuesta"
-            disabled={!rewardAccess.canLaunchBetEntry}
-          >
-            <ArrowRightLeft className="h-4 w-4" />
-          </Button>
-        </Link>
+            icon={<ArrowRightLeft className="h-4 w-4" />}
+            disabled
+          />
+        )
       ) : null}
       <Link href={`/rewards/${reward.id}`}>
-        <Button
+        <TableActionButton
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0"
-          title="Abrir recompensa"
-          aria-label="Abrir recompensa"
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
+          label="Abrir recompensa"
+          tooltip="Abrir recompensa"
+          icon={<Eye className="h-4 w-4" />}
+        />
       </Link>
     </div>
   );

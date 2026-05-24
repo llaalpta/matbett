@@ -14,9 +14,9 @@ import { useMemo, useState } from "react";
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
+import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -155,6 +155,9 @@ export default function DepositListPageContent() {
     useDepositsList(queryInput);
   const deposits = data?.data ?? [];
   const meta = data?.meta;
+  const hasActiveFilters =
+    filters.bookmakerAccountId !== "ALL" ||
+    filters.globalFilter.trim().length > 0;
   const bookmakerAccounts = useMemo(
     () => bookmakerAccountsData?.data ?? [],
     [bookmakerAccountsData]
@@ -282,7 +285,7 @@ export default function DepositListPageContent() {
       <PageHeader
         eyebrow="Operativa"
         title="Depósitos"
-        description="Vista operativa de depósitos persistidos para revisar importe, contexto promocional y cuenta antes de entrar en detalle."
+        description="Listado de depósitos registrados para revisar importe, contexto promocional y cuenta."
         actions={
           <Link href="/deposits/new">
             <Button>
@@ -396,9 +399,10 @@ export default function DepositListPageContent() {
           </FilterBar>
         }
         emptyState={
-          <EmptyState
-            title="No hay depósitos"
-            description="Los depósitos persistidos aparecerán aquí para revisión operativa y acceso rápido a su detalle."
+          <OperationalEmptyState
+            isFiltered={hasActiveFilters}
+            emptyTitle="No hay depósitos"
+            emptyDescription="Los depósitos registrados aparecerán aquí para revisión operativa y acceso rápido a su detalle."
             icon={FolderKanban}
             action={
               <Link href="/deposits/new">

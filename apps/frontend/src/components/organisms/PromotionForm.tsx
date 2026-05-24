@@ -72,10 +72,9 @@ function SinglePhaseRewardsSection({
         title="Recompensas de la promoción"
         description={
           phaseServerData?.rewards?.length
-            ? `${phaseServerData.rewards.length} recompensa${phaseServerData.rewards.length === 1 ? "" : "s"} persistida${phaseServerData.rewards.length === 1 ? "" : "s"}.`
-            : "La promoción todavía no tiene recompensas persistidas."
+            ? `${phaseServerData.rewards.length} recompensa${phaseServerData.rewards.length === 1 ? "" : "s"} registrada${phaseServerData.rewards.length === 1 ? "" : "s"}.`
+            : "La promoción todavía no tiene recompensas registradas."
         }
-        emptyDescription="Guarda la promoción y añade una recompensa desde este contexto."
       />
     </div>
   );

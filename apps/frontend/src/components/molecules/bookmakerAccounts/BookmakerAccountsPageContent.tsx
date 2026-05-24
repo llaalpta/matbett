@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/atoms/ConfirmDialog";
 import { ApiErrorBanner, CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
+import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -55,6 +55,8 @@ export function BookmakerAccountsPageContent() {
   const { notifySuccess } = useApiSuccessToast();
   const accounts = data?.data ?? [];
   const meta = data?.meta;
+  const hasActiveFilters =
+    filters.accountType !== "ALL" || filters.globalFilter.trim().length > 0;
 
   const handleConfirmDelete = async () => {
     if (!pendingDeleteAccount) {
@@ -150,9 +152,10 @@ export function BookmakerAccountsPageContent() {
           />
         }
         emptyState={
-          <EmptyState
-            title="No hay cuentas registradas"
-            description="Crea al menos una cuenta para poder usarla en promociones, apuestas y depósitos."
+          <OperationalEmptyState
+            isFiltered={hasActiveFilters}
+            emptyTitle="No hay cuentas registradas"
+            emptyDescription="Crea al menos una cuenta para poder usarla en promociones, apuestas y depósitos."
             icon={Landmark}
             action={
               <Link href="/bookmaker-accounts/new">

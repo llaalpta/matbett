@@ -1,9 +1,9 @@
 "use client";
 
-import { Eye, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { TableActionButton } from "@/components/ui/table-action-button";
 
 type BetOperationActionsProps = {
   batchId: string;
@@ -18,41 +18,31 @@ export function BetOperationActions({
 }: BetOperationActionsProps) {
   return (
     <div className="flex justify-end gap-1">
-      <Link href={`/bets/batches/${batchId}`}>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 w-8 p-0"
-          title="Ver operación"
-          aria-label="Ver operación"
-        >
-          <Eye className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      </Link>
       <Link href={`/bets/${batchId}`}>
-        <Button
+        <TableActionButton
           variant="ghost"
           size="sm"
-          className="h-8 w-8 p-0"
-          title="Editar operación"
-          aria-label="Editar operación"
-        >
-          <Pencil className="h-4 w-4" aria-hidden="true" />
-        </Button>
+          label="Abrir operación"
+          tooltip="Abrir operación"
+          icon={<Pencil className="h-4 w-4" aria-hidden="true" />}
+        />
       </Link>
       {onDelete ? (
-        <Button
+        <TableActionButton
           type="button"
           variant="ghost"
           size="sm"
           className="text-destructive hover:text-destructive h-8 w-8 p-0"
-          title="Eliminar operación"
-          aria-label="Eliminar operación"
+          label="Eliminar operación"
+          tooltip={
+            deleteDisabled
+              ? "Espera a que termine la eliminación en curso."
+              : "Eliminar operación"
+          }
+          icon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
           onClick={onDelete}
           disabled={deleteDisabled}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-        </Button>
+        />
       ) : null}
     </div>
   );

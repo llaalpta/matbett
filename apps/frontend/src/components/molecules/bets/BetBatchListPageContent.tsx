@@ -26,8 +26,8 @@ import { ConfirmDialog } from "@/components/atoms/ConfirmDialog";
 import { ApiErrorBanner, CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
 import { FilterBar } from "@/components/ui/filter-bar";
+import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
@@ -266,6 +266,10 @@ export default function BetBatchListPageContent() {
   const batches = data?.data ?? [];
   const meta = data?.meta;
   const bookmakerAccounts = bookmakerAccountsData?.data;
+  const hasActiveFilters =
+    filters.status !== "ALL" ||
+    filters.strategyKind !== "ALL" ||
+    filters.bookmakerAccountId !== "ALL";
 
   const bookmakerAccountLabelById = useMemo(
     () =>
@@ -409,7 +413,7 @@ export default function BetBatchListPageContent() {
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { actionSlots: 3 }) },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
         cell: ({ row }) => (
           <BetOperationActions
             batchId={row.original.id}
@@ -655,9 +659,10 @@ export default function BetBatchListPageContent() {
           </FilterBar>
         }
         emptyState={
-          <EmptyState
-            title="No hay operaciones registradas"
-            description="Empieza registrando una operación y usa después esta vista para revisar el conjunto completo de apuestas y resultados."
+          <OperationalEmptyState
+            isFiltered={hasActiveFilters}
+            emptyTitle="No hay operaciones registradas"
+            emptyDescription="Empieza registrando una operación y usa después esta vista para revisar el conjunto completo de apuestas y resultados."
             icon={ReceiptText}
             action={
               <Link href="/bets/new">

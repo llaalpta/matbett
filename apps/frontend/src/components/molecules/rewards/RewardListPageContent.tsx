@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
+import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { usePromotions } from "@/hooks/api/usePromotions";
@@ -54,6 +54,11 @@ export default function RewardListPageContent() {
 
   const rewards = data?.data ?? [];
   const meta = data?.meta;
+  const hasActiveFilters =
+    filters.status !== "ALL" ||
+    filters.type !== "ALL" ||
+    filters.promotionId !== "ALL" ||
+    filters.globalFilter.trim().length > 0;
 
   const promotionDataById = useMemo(
     () =>
@@ -91,7 +96,7 @@ export default function RewardListPageContent() {
       <PageHeader
         eyebrow="Promociones"
         title="Recompensas"
-        description="Vista operativa de recompensas persistidas para revisar su ciclo, calificación, uso y balance antes de entrar en detalle."
+        description="Listado de recompensas registradas para revisar ciclo, calificación, uso y balance."
         actions={
           <Link href="/promotions">
             <Button variant="outline">
@@ -136,9 +141,10 @@ export default function RewardListPageContent() {
           />
         }
         emptyState={
-          <EmptyState
-            title="No hay recompensas"
-            description="Las recompensas persistidas aparecerán aquí para revisión operativa y acceso rápido a su detalle."
+          <OperationalEmptyState
+            isFiltered={hasActiveFilters}
+            emptyTitle="No hay recompensas"
+            emptyDescription="Las recompensas registradas aparecerán aquí para revisión operativa y acceso rápido a su detalle."
             icon={Gift}
             action={
               <Link href="/promotions">

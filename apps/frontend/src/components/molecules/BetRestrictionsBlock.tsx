@@ -269,53 +269,64 @@ export function BetMultipleBetsFields<T extends FieldValues>({
       />
 
       {allowMultiple ? (
-        <FormFieldGrid
-          density={isCompact ? "compact" : "default"}
-          align={isCompact ? "end" : "start"}
-        >
-          {paths.multipleMinSelections ? (
-            <InputField<T>
-              name={paths.multipleMinSelections}
-              label="Número mínimo de selecciones en apuestas combinadas"
-              labelClassName={labelClassName}
-              type="number"
-              placeholder="2"
-              size={isCompact ? "sm" : "md"}
-            />
+        <div className={isCompact ? "space-y-2" : "space-y-4"}>
+          <FormFieldGrid
+            density={isCompact ? "compact" : "default"}
+            align={isCompact ? "end" : "start"}
+          >
+            {paths.multipleMinSelections ? (
+              <InputField<T>
+                name={paths.multipleMinSelections}
+                label="Número mínimo de selecciones en apuestas combinadas"
+                labelClassName={labelClassName}
+                type="number"
+                placeholder="2"
+                size={isCompact ? "sm" : "md"}
+              />
+            ) : null}
+            {paths.multipleMaxSelections ? (
+              <InputField<T>
+                name={paths.multipleMaxSelections}
+                label="Número máximo de selecciones en apuestas combinadas"
+                labelClassName={labelClassName}
+                type="number"
+                placeholder="Sin límite"
+                size={isCompact ? "sm" : "md"}
+              />
+            ) : null}
+          </FormFieldGrid>
+
+          {paths.multipleMinOddsPerSelection ||
+          paths.multipleMaxOddsPerSelection ? (
+            <FormFieldGrid
+              density={isCompact ? "compact" : "default"}
+              align={isCompact ? "end" : "start"}
+            >
+              {paths.multipleMinOddsPerSelection ? (
+                <InputField<T>
+                  name={paths.multipleMinOddsPerSelection}
+                  label="Cuota mínima permitida por selección"
+                  labelClassName={labelClassName}
+                  type="number"
+                  step={0.01}
+                  placeholder="1.20"
+                  size={isCompact ? "sm" : "md"}
+                />
+              ) : null}
+              {paths.multipleMaxOddsPerSelection ? (
+                <InputField<T>
+                  name={paths.multipleMaxOddsPerSelection}
+                  label="Cuota máxima permitida por selección"
+                  labelClassName={labelClassName}
+                  type="number"
+                  step={0.01}
+                  placeholder="Sin límite"
+                  size={isCompact ? "sm" : "md"}
+                />
+              ) : null}
+            </FormFieldGrid>
           ) : null}
-          {paths.multipleMaxSelections ? (
-            <InputField<T>
-              name={paths.multipleMaxSelections}
-              label="Numero máximo de selecciones en apuestas combinadas"
-              labelClassName={labelClassName}
-              type="number"
-              placeholder="Sin límite"
-              size={isCompact ? "sm" : "md"}
-            />
-          ) : null}
-          {paths.multipleMinOddsPerSelection ? (
-            <InputField<T>
-              name={paths.multipleMinOddsPerSelection}
-              label="Cuota mínima permitida por selección en apuestas combinadas"
-              labelClassName={labelClassName}
-              type="number"
-              step={0.01}
-              placeholder="1.20"
-              size={isCompact ? "sm" : "md"}
-            />
-          ) : null}
-          {paths.multipleMaxOddsPerSelection ? (
-            <InputField<T>
-              name={paths.multipleMaxOddsPerSelection}
-              label="Cuota máxima permitida por selección en apuestas combinadas"
-              labelClassName={labelClassName}
-              type="number"
-              step={0.01}
-              placeholder="Sin límite"
-              size={isCompact ? "sm" : "md"}
-            />
-          ) : null}
-        </FormFieldGrid>
+        </div>
       ) : null}
     </div>
   );

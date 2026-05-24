@@ -69,7 +69,6 @@ export default function EditBetPage() {
         data: toUpdatePayload(data),
       });
       notifySuccess("Operación actualizada.");
-      router.push(`/bets/batches/${batchId}`);
     } catch (submitError) {
       setApiError(submitError, "No se pudo actualizar la operación.");
     }
@@ -84,8 +83,8 @@ export default function EditBetPage() {
       <CenteredErrorState
         error={error}
         fallbackMessage="Operación no encontrada."
-        backHref="/bets"
-        backLabel="Volver a apuestas"
+        backHref="/bets/batches"
+        backLabel="Volver a operaciones"
       />
     );
   }
@@ -94,13 +93,13 @@ export default function EditBetPage() {
     <PageContent reserveActionBar>
       <PageHeader
         eyebrow="Operaciones de apuestas"
-        title="Editar operación de apuestas"
-        description="Edita evento, apuestas relacionadas y contexto promocional de la operación."
+        title="Operación de apuestas"
+        description="Consulta y edita evento, apuestas relacionadas y contexto promocional de la operación."
         actions={
-          <Link href={`/bets/batches/${batchId}`}>
+          <Link href="/bets/batches">
             <Button variant="outline">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver al detalle
+              Volver a operaciones
             </Button>
           </Link>
         }
@@ -110,7 +109,7 @@ export default function EditBetPage() {
         mode="edit"
         initialData={batch}
         onSubmit={handleSubmit}
-        onDiscard={() => router.push(`/bets/batches/${batchId}`)}
+        onDiscard={() => router.push("/bets/batches")}
         isLoading={updateBetBatch.isPending}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}

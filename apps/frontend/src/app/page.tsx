@@ -117,7 +117,7 @@ export default function HomePage() {
         <SummaryMetric
           label="Yield medio"
           value={formatFixedPercentage(totals?.averageYield ?? 0)}
-          helper="Según apuestas persistidas"
+          helper="Según apuestas registradas"
         />
         <SummaryMetric
           label="Promociones activas"
@@ -156,8 +156,10 @@ export default function HomePage() {
                     />
                   }
                 >
-                  <div className="truncate font-medium">{promotion.name}</div>
-                  <div className="text-muted-foreground truncate text-xs">
+                  <div className="font-medium leading-snug">
+                    {promotion.name}
+                  </div>
+                  <div className="text-muted-foreground text-xs leading-snug">
                     {promotion.bookmaker}
                     {promotion.timeframeEnd
                       ? ` · fin ${formatDate(promotion.timeframeEnd)}`

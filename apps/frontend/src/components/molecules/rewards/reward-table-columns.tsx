@@ -84,7 +84,7 @@ export function useRewardTableColumns(
         accessorKey: "type",
         header: "Tipo de recompensa",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("identity", { minWidth: 140 }) },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 120 }) },
         cell: ({ row }) => {
           const summary = getRewardIdentitySummary(row.original);
 
@@ -159,7 +159,7 @@ export function useRewardTableColumns(
       {
         id: "qualify",
         header: "Condiciones",
-        meta: { table: dataTableColumnMeta("description", { minWidth: 112 }) },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 88 }) },
         cell: ({ row }) => {
           const summary = getRewardQualifySummary(row.original);
 

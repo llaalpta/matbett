@@ -22,6 +22,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
+import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   compactTableCellClassName,
@@ -119,6 +120,12 @@ export function QualifyConditionOperationalTable({
       )
     : conditions;
   const meta = data?.meta;
+  const hasActiveFilters =
+    showFilters &&
+    (filters.status !== "ALL" ||
+      filters.type !== "ALL" ||
+      filters.promotionId !== "ALL" ||
+      filters.globalFilter.trim().length > 0);
 
   const promotionDataById = useMemo(
     () =>
@@ -239,7 +246,7 @@ export function QualifyConditionOperationalTable({
         accessorKey: "type",
         header: "Tipo",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("identity", { minWidth: 112 }) },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 82 }) },
         cell: ({ row }) => {
           const label = getLabel(
             qualifyConditionTypeOptions,
@@ -286,7 +293,7 @@ export function QualifyConditionOperationalTable({
       {
         id: "tracking",
         header: "Progreso",
-        meta: { table: dataTableColumnMeta("description", { minWidth: 128 }) },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 96 }) },
         cell: ({ row }) => {
           const summary = getQualifyTrackingSummary(row.original);
 
@@ -379,12 +386,14 @@ export function QualifyConditionOperationalTable({
       )}
       toolbar={toolbar}
       variant={variant}
+      widthMode={variant === "embedded" ? "intrinsic" : "fill"}
       showFooter={showFooter}
       emptyState={
         emptyState ?? (
-          <EmptyState
-            title="No hay condiciones de calificación"
-            description="Las condiciones persistidas aparecerán aquí para revisión operativa y acceso rápido a su detalle."
+          <OperationalEmptyState
+            isFiltered={hasActiveFilters}
+            emptyTitle="No hay condiciones de calificación"
+            emptyDescription="Las condiciones registradas aparecerán aquí para revisión operativa y acceso rápido a su detalle."
             icon={FolderKanban}
             action={
               <Link href="/promotions">

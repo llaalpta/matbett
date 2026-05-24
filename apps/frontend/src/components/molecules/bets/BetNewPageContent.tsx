@@ -85,7 +85,7 @@ export function BetNewPageContent({
     try {
       const result = await createBetBatch.mutateAsync(toRegisterPayload(data));
       notifySuccess("Operación de apuestas registrada.");
-      router.push(`/bets/batches/${result.id}`);
+      router.push(`/bets/${result.id}`);
     } catch (error) {
       setApiError(error, "No se pudo registrar la operación.");
     }

@@ -4,7 +4,7 @@ import type { BookmakerAccountEntity } from "@matbett/shared";
 import { Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { TableActionButton } from "@/components/ui/table-action-button";
 
 type AccountActionsProps = {
   account: BookmakerAccountEntity;
@@ -20,29 +20,30 @@ export function AccountActions({
   return (
     <div className="flex justify-end gap-0.5">
       <Link href={`/bookmaker-accounts/${account.id}/edit`}>
-        <Button
+        <TableActionButton
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0"
-          title="Editar cuenta"
-          aria-label="Editar cuenta"
-        >
-          <Pencil className="h-4 w-4" />
-        </Button>
+          label="Editar cuenta"
+          tooltip="Editar cuenta"
+          icon={<Pencil className="h-4 w-4" />}
+        />
       </Link>
       {onDelete ? (
-        <Button
+        <TableActionButton
           type="button"
           variant="ghost"
           size="sm"
           className="text-destructive hover:text-destructive h-7 w-7 p-0"
-          title="Eliminar cuenta"
-          aria-label="Eliminar cuenta"
+          label="Eliminar cuenta"
+          tooltip={
+            isDeleting
+              ? "Espera a que termine la eliminación en curso."
+              : "Eliminar cuenta"
+          }
+          icon={<Trash2 className="h-4 w-4" />}
           onClick={() => onDelete(account)}
           disabled={isDeleting}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        />
       ) : null}
     </div>
   );

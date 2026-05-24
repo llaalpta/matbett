@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
+import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
@@ -52,6 +52,10 @@ export default function PromotionListPageContent() {
 
   const promotions = data?.data ?? [];
   const meta = data?.meta;
+  const hasActiveFilters =
+    filters.status !== "ALL" ||
+    filters.bookmakerAccountId !== "ALL" ||
+    filters.globalFilter.trim().length > 0;
   const bookmakerAccounts = useMemo(
     () => bookmakerAccountsData?.data ?? [],
     [bookmakerAccountsData]
@@ -86,7 +90,7 @@ export default function PromotionListPageContent() {
       <PageHeader
         eyebrow="Promociones"
         title="Promociones"
-        description="Vista operativa de promociones persistidas para comparar estado, recompensas, actividad, stake real, balance y yield antes de entrar en detalle."
+        description="Listado de promociones registradas para comparar estado, recompensas, actividad, stake real, balance y yield."
         actions={
           <Link href="/promotions/new">
             <Button>
@@ -142,9 +146,10 @@ export default function PromotionListPageContent() {
           />
         }
         emptyState={
-          <EmptyState
-            title="No hay promociones"
-            description="Las promociones persistidas aparecerán aquí para revisión operativa y acceso rápido a su detalle."
+          <OperationalEmptyState
+            isFiltered={hasActiveFilters}
+            emptyTitle="No hay promociones"
+            emptyDescription="Las promociones registradas aparecerán aquí para revisión operativa y acceso rápido a su detalle."
             icon={FolderKanban}
             action={
               <Link href="/promotions/new">

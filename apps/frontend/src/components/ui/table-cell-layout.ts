@@ -12,6 +12,7 @@ export type CompactTableCellKind =
 export type DataTableColumnKind =
   | "identity"
   | "description"
+  | "label"
   | "status"
   | "date"
   | "datetime"
@@ -64,6 +65,14 @@ const dataTableColumnDefaults: Record<
     align: "left",
     truncate: true,
     grow: true,
+  },
+  label: {
+    kind: "label",
+    minWidth: 88,
+    weight: 0.55,
+    align: "left",
+    truncate: true,
+    grow: false,
   },
   status: {
     kind: "status",

@@ -20,4 +20,6 @@ export * from "./table-metric-value";
 export * from "./form-field-grid";
 export * from "./form-section-card";
 export * from "./operational-section";
+export * from "./operational-empty-state";
+export * from "./table-action-button";
 export * from "./typography";

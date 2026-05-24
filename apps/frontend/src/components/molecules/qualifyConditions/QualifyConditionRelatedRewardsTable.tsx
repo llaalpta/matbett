@@ -13,10 +13,10 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { formatPhaseContextLabel } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
@@ -50,7 +50,7 @@ export function QualifyConditionRelatedRewardsTable({
       {
         accessorKey: "type",
         header: "Recompensa",
-        meta: { table: dataTableColumnMeta("identity") },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 120 }) },
         cell: ({ row }) => {
           const rewardLabel = getLabel(rewardTypeOptions, row.original.type);
 
@@ -74,7 +74,7 @@ export function QualifyConditionRelatedRewardsTable({
       {
         id: "phase",
         header: "Fase",
-        meta: { table: dataTableColumnMeta("description") },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 88 }) },
         cell: ({ row }) => {
           const phaseLabel = getRewardPhaseLabel(row.original, promotionName);
 
@@ -140,16 +140,14 @@ export function QualifyConditionRelatedRewardsTable({
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Link href={`/rewards/${row.original.id}`}>
-              <Button
+              <TableActionButton
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0"
-                aria-label="Abrir recompensa"
-                title="Abrir recompensa"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
+                label="Abrir recompensa"
+                tooltip="Abrir recompensa"
+                icon={<Eye className="h-4 w-4" />}
+              />
             </Link>
           </div>
         ),
@@ -174,6 +172,7 @@ export function QualifyConditionRelatedRewardsTable({
         getRowId={(reward) => reward.id}
         showFooter={false}
         variant="embedded"
+        widthMode="intrinsic"
         emptyState={
           <EmptyState
             title="Sin recompensas asociadas"

@@ -13,8 +13,8 @@ import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import {
   compactTableCellClassName,
   dataTableColumnMeta,
@@ -37,7 +37,6 @@ type PhaseRewardsTableProps = {
   addRewardDisabledReason?: string;
   title?: string;
   description?: string;
-  emptyDescription?: string;
 };
 
 function MetricValue({
@@ -163,14 +162,13 @@ export function PhaseRewardsTable({
   addRewardDisabledReason,
   title = "Recompensas de la fase",
   description,
-  emptyDescription = "Guarda la fase y añade una recompensa desde este contexto.",
 }: PhaseRewardsTableProps) {
   const columns = useMemo<Array<ColumnDef<RewardEntity>>>(
     () => [
       {
         accessorKey: "type",
         header: "Tipo",
-        meta: { table: dataTableColumnMeta("identity") },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 120 }) },
         cell: ({ row }) => (
           <div className="truncate font-medium">
             {getLabel(rewardTypeOptions, row.original.type)}
@@ -205,7 +203,7 @@ export function PhaseRewardsTable({
       {
         id: "qualifyConditions",
         header: "Condiciones",
-        meta: { table: dataTableColumnMeta("description") },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 88 }) },
         cell: ({ row }) => {
           const summary = getRewardQualifySummary(row.original);
 
@@ -219,7 +217,7 @@ export function PhaseRewardsTable({
       {
         id: "usage",
         header: "Uso",
-        meta: { table: dataTableColumnMeta("description") },
+        meta: { table: dataTableColumnMeta("description", { minWidth: 150 }) },
         cell: ({ row }) => {
           const summary = getRewardUsageSummary(row.original);
 
@@ -269,16 +267,14 @@ export function PhaseRewardsTable({
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Link href={`/rewards/${row.original.id}`}>
-              <Button
+              <TableActionButton
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0"
-                aria-label="Abrir recompensa"
-                title="Abrir recompensa"
-              >
-                <Eye className="h-4 w-4" />
-              </Button>
+                label="Abrir recompensa"
+                tooltip="Abrir recompensa"
+                icon={<Eye className="h-4 w-4" />}
+              />
             </Link>
           </div>
         ),
@@ -288,6 +284,7 @@ export function PhaseRewardsTable({
   );
 
   const canCreate = canAddReward && Boolean(phaseId && promotionId);
+  const canShowAddAction = Boolean(phaseId && promotionId);
 
   return (
     <section className="space-y-3">
@@ -297,8 +294,8 @@ export function PhaseRewardsTable({
           <p className="text-muted-foreground text-sm">
             {description ??
               (rewards.length === 0
-                ? "Fase sin recompensas persistidas."
-                : `${rewards.length} recompensa${rewards.length === 1 ? "" : "s"} persistida${rewards.length === 1 ? "" : "s"}.`)}
+                ? "Fase sin recompensas registradas."
+                : `${rewards.length} recompensa${rewards.length === 1 ? "" : "s"} registrada${rewards.length === 1 ? "" : "s"}.`)}
           </p>
         </div>
 
@@ -311,7 +308,7 @@ export function PhaseRewardsTable({
               Añadir recompensa
             </Button>
           </Link>
-        ) : (
+        ) : canShowAddAction ? (
           <Button
             type="button"
             variant="outline"
@@ -322,24 +319,20 @@ export function PhaseRewardsTable({
             <Plus className="mr-2 h-4 w-4" />
             Añadir recompensa
           </Button>
-        )}
+        ) : null}
       </div>
 
-      <DataTable
-        columns={columns}
-        data={rewards}
-        getRowId={(reward) => reward.id}
-        showFooter={false}
-        variant="embedded"
-        renderMobileRow={(row) => <PhaseRewardMobileRow row={row} />}
-        emptyState={
-          <EmptyState
-            title="Sin recompensas"
-            description={emptyDescription}
-            className="min-h-[120px] border-none px-0 py-0"
-          />
-        }
-      />
+      {rewards.length > 0 ? (
+        <DataTable
+          columns={columns}
+          data={rewards}
+          getRowId={(reward) => reward.id}
+          showFooter={false}
+          variant="embedded"
+          widthMode="intrinsic"
+          renderMobileRow={(row) => <PhaseRewardMobileRow row={row} />}
+        />
+      ) : null}
     </section>
   );
 }

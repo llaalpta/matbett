@@ -242,25 +242,24 @@ export function PromotionBasicInfoForm({
               size="sm"
               required
             />
-            <div className="space-y-2">
+            <label className="text-muted-foreground flex min-h-9 items-center gap-2 text-sm">
+              <Checkbox
+                checked={hasNoTimeframeEnd}
+                onCheckedChange={(checked) => {
+                  handleNoTimeframeEndChange(checked === true);
+                }}
+                disabled={!promotionAccess.isStructureEditable}
+              />
+              Sin fecha de fin
+            </label>
+            {!hasNoTimeframeEnd ? (
               <DateTimeField<PromotionFormData>
                 name="timeframe.end"
                 label="Fecha de finalización de la promoción"
-                disabled={hasNoTimeframeEnd}
                 tooltip="Opcional solo para promociones abiertas. Las fases, condiciones y uso de recompensas mantienen sus propios plazos."
                 size="sm"
               />
-              <label className="text-muted-foreground flex min-h-8 items-center gap-2 text-sm">
-                <Checkbox
-                  checked={hasNoTimeframeEnd}
-                  onCheckedChange={(checked) => {
-                    handleNoTimeframeEndChange(checked === true);
-                  }}
-                  disabled={!promotionAccess.isStructureEditable}
-                />
-                Sin fecha de fin
-              </label>
-            </div>
+            ) : null}
           </FormFieldGrid>
         </fieldset>
       </FormSectionCard>

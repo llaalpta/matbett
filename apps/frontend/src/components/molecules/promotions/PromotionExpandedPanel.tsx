@@ -6,9 +6,9 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TableActionButton } from "@/components/ui/table-action-button";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { TableMetricValue } from "@/components/ui/table-metric-value";
 import { operationalTextClassNames } from "@/components/ui/typography";
@@ -38,7 +38,7 @@ export function PromotionExpandedPanel({
     {
       id: "type",
       header: "Tipo",
-      meta: { table: dataTableColumnMeta("identity", { minWidth: 150 }) },
+      meta: { table: dataTableColumnMeta("label", { minWidth: 120 }) },
       cell: ({ row }) => {
         const rewardTypeLabel = getPromotionRewardTypeLabel(
           row.original.reward
@@ -54,7 +54,7 @@ export function PromotionExpandedPanel({
     {
       id: "phase",
       header: "Fase",
-      meta: { table: dataTableColumnMeta("description", { minWidth: 140 }) },
+      meta: { table: dataTableColumnMeta("label", { minWidth: 88 }) },
       cell: ({ row }) => {
         const phaseSummary = getPromotionPhaseSummary(
           promotion.name,
@@ -100,7 +100,7 @@ export function PromotionExpandedPanel({
     {
       id: "qualify",
       header: "Calificación",
-      meta: { table: dataTableColumnMeta("description", { minWidth: 130 }) },
+      meta: { table: dataTableColumnMeta("label", { minWidth: 96 }) },
       cell: ({ row }) => {
         const qualify = getPromotionRewardQualifySummary(row.original.reward);
 
@@ -114,7 +114,7 @@ export function PromotionExpandedPanel({
     {
       id: "usage",
       header: "Uso",
-      meta: { table: dataTableColumnMeta("description", { weight: 1.2 }) },
+      meta: { table: dataTableColumnMeta("description", { minWidth: 150 }) },
       cell: ({ row }) => {
         const usage = getPromotionRewardUsageFollowUp(row.original.reward);
 
@@ -168,15 +168,13 @@ export function PromotionExpandedPanel({
       meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
       cell: ({ row }) => (
         <Link href={`/rewards/${row.original.reward.id}`}>
-          <Button
+          <TableActionButton
             variant="ghost"
             size="sm"
-            className="h-7 w-7 p-0"
-            title="Abrir recompensa"
-            aria-label="Abrir recompensa"
-          >
-            <Eye className="h-4 w-4" />
-          </Button>
+            label="Abrir recompensa"
+            tooltip="Abrir recompensa"
+            icon={<Eye className="h-4 w-4" />}
+          />
         </Link>
       ),
     },
@@ -185,7 +183,7 @@ export function PromotionExpandedPanel({
   if (rewardRows.length === 0) {
     return (
       <div className="text-muted-foreground px-1 py-1 text-[13px]">
-        Esta promoción todavía no tiene recompensas persistidas.
+        Esta promoción todavía no tiene recompensas registradas.
       </div>
     );
   }
@@ -201,6 +199,7 @@ export function PromotionExpandedPanel({
           data={rewardRows}
           getRowId={(row) => `${row.phaseId}-${row.reward.id}`}
           variant="embedded"
+          widthMode="intrinsic"
           surface="plain"
           showFooter={false}
         />

@@ -144,10 +144,16 @@ The foundational consolidation work has been implemented:
   decorative horizontal scrollbars and scrolls the active item into view; fixed
   form action bars stack their controls on narrow screens; pages with fixed
   actions reserve extra bottom space so content is not covered.
+- Phase 19: Final MVP UI refinement pass. Bet operation detail now resolves to
+  the single `/bets/[id]` edit/view surface, table empty states distinguish
+  filtered no-results from no-records states, action cells use tooltip-capable
+  shared icon buttons, short categorical columns use the compact `label` table
+  preset, embedded tables can use intrinsic width, and promotion/reward forms
+  avoid duplicate empty-table messaging and technical persistence wording.
 
 ## Remaining UI Work
 
-Continue with a consistency pass, not a redesign:
+Continue only with concrete regressions, not a redesign:
 
 1. Review Reward detail:
    - promotional context table added above the form
@@ -210,20 +216,9 @@ Continue with a consistency pass, not a redesign:
 
 ## Current Next Step
 
-Continue the real-data review through the final table/detail pass while
-preserving the normalized layout architecture:
-
-1. Verify page-width, main-scroll, and viewport-table behavior in browser on desktop and narrow
-   widths for Promotions, Rewards, Conditions, Bets, Deposits, and Accounts.
-2. Promotion detail: revisit only if real-data review exposes metric semantics
-   or nested reward readability issues.
-3. Conditions: revisit only if real-data review exposes wording/action issues
-   in context summaries or expanded tracking tables.
-4. Bets, deposits, and accounts: continue only with concrete real-data column,
-   wording, or responsive issues.
-5. Preserve the draft creation path: new promotion creates one empty
-   `NOT_STARTED` phase; rewards and conditions are added contextually after
-   persistence.
+The MVP UI baseline is closed. The next planned project thread is to return to
+`docs/bet-registration-implementation-plan.md` and continue the remaining
+matched-betting scenario work.
 
 ## Notes
 
