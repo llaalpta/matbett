@@ -34,7 +34,7 @@ export function usePromotionTableColumns(
       {
         id: "expand",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { minWidth: 56 }) },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) =>
           flattenPromotionRewards(row.original).length > 0 ? (
             <Button
@@ -90,7 +90,7 @@ export function usePromotionTableColumns(
         accessorKey: "timeframeEnd",
         header: "Fin",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("date", { minWidth: 112 }) },
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => {
           const label = row.original.timeframeEnd
             ? formatDate(row.original.timeframeEnd)
@@ -150,9 +150,9 @@ export function usePromotionTableColumns(
       },
       {
         id: "rewardsCount",
-        header: "Recompensas",
+        header: "Recomp.",
         enableSorting: false,
-        meta: { table: dataTableColumnMeta("count", { minWidth: 108 }) },
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <div className="text-center font-medium tabular-nums">
             {getPromotionRewardCount(row.original)}
@@ -161,9 +161,9 @@ export function usePromotionTableColumns(
       },
       {
         accessorKey: "totalLegs",
-        header: "Apuestas realizadas",
+        header: "Apuestas",
         enableSorting: false,
-        meta: { table: dataTableColumnMeta("count", { minWidth: 128 }) },
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <div className="text-center font-medium tabular-nums">
             {row.original.totalLegs ?? 0}
@@ -224,7 +224,7 @@ export function usePromotionTableColumns(
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { minWidth: 64 }) },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => <PromotionActions promotionId={row.original.id} />,
       },
     ],

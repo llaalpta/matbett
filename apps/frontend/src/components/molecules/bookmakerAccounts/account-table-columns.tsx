@@ -42,7 +42,7 @@ export function useAccountTableColumns({
         accessorKey: "bookmaker",
         header: "Casa / cuenta",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("identity", { minWidth: 190 }) },
+        meta: { table: dataTableColumnMeta("identity") },
         cell: ({ row }) => {
           const accountLabel = formatBookmakerAccountLabel(row.original);
 
@@ -125,9 +125,9 @@ export function useAccountTableColumns({
       },
       {
         id: "betBatchCount",
-        header: "Operaciones",
+        header: "Ops.",
         enableSorting: false,
-        meta: { table: dataTableColumnMeta("count", { minWidth: 96 }) },
+        meta: { table: dataTableColumnMeta("count") },
         cell: ({ row }) => (
           <NumericCell value={getAccountStats(row.original).betBatchCount} />
         ),
@@ -154,9 +154,9 @@ export function useAccountTableColumns({
         accessorKey: "updatedAt",
         header: "Actualizada",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("date", { minWidth: 112 }) },
+        meta: { table: dataTableColumnMeta("datetime") },
         cell: ({ row }) => (
-          <div className={compactTableCellClassName("date", "text-xs")}>
+          <div className={compactTableCellClassName("datetime", "text-xs")}>
             <div>{formatDate(row.original.updatedAt)}</div>
             <div className="text-muted-foreground">
               {formatTime(row.original.updatedAt)}
@@ -167,7 +167,7 @@ export function useAccountTableColumns({
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions") },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
         cell: ({ row }) => (
           <AccountActions
             account={row.original}

@@ -192,6 +192,24 @@ export function DataTable<TData>({
   const totalColumnMinWidth = visibleLeafColumns.reduce((sum, column) => {
     return sum + (resolvedColumnMetaById.get(column.id)?.minWidth ?? 120);
   }, 0);
+  const totalFixedColumnMinWidth = visibleLeafColumns.reduce((sum, column) => {
+    const columnMeta = resolvedColumnMetaById.get(column.id);
+
+    if (columnMeta?.grow) {
+      return sum;
+    }
+
+    return sum + (columnMeta?.minWidth ?? 120);
+  }, 0);
+  const totalGrowColumnWeight = visibleLeafColumns.reduce((sum, column) => {
+    const columnMeta = resolvedColumnMetaById.get(column.id);
+
+    if (!columnMeta?.grow) {
+      return sum;
+    }
+
+    return sum + columnMeta.weight;
+  }, 0);
   const tableStyle: CSSProperties & {
     "--data-table-min-width": string;
   } = {
@@ -237,12 +255,20 @@ export function DataTable<TData>({
             {visibleLeafColumns.map((column) => {
               const columnMeta = resolvedColumnMetaById.get(column.id);
               const columnWidth = columnMeta?.minWidth ?? 120;
+              const growWeight =
+                columnMeta?.grow && totalGrowColumnWeight > 0
+                  ? columnMeta.weight / totalGrowColumnWeight
+                  : 0;
+              const growWidth =
+                columnMeta?.grow && totalGrowColumnWeight > 0
+                  ? `max(${columnWidth}px, calc((100% - ${totalFixedColumnMinWidth}px) * ${growWeight}))`
+                  : `${columnWidth}px`;
 
               return (
                 <col
                   key={column.id}
                   style={{
-                    width: columnWidth,
+                    width: growWidth,
                     minWidth: columnMeta?.minWidth,
                     maxWidth: columnMeta?.maxWidth,
                   }}

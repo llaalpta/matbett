@@ -46,8 +46,10 @@ import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
   formatDateTime,
+  formatDate,
   formatFixedPercentage,
   formatSignedCurrencyAmount,
+  formatTime,
 } from "@/utils/formatters";
 
 import { BetMetricValue } from "./BetMetricValue";
@@ -282,14 +284,14 @@ export default function BetBatchListPageContent() {
         accessorKey: "createdAt",
         header: "Registrado",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("date", { minWidth: 156 }) },
+        meta: { table: dataTableColumnMeta("datetime") },
         cell: ({ row }) => (
           <div>
             <div className="font-medium tabular-nums">
-              {formatDateTime(row.original.createdAt)}
+              {formatDate(row.original.createdAt)}
             </div>
             <div className="text-muted-foreground mt-1 text-[11px]">
-              Operación registrada
+              {formatTime(row.original.createdAt)}
             </div>
           </div>
         ),
@@ -407,7 +409,7 @@ export default function BetBatchListPageContent() {
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions") },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 3 }) },
         cell: ({ row }) => (
           <BetOperationActions
             batchId={row.original.id}

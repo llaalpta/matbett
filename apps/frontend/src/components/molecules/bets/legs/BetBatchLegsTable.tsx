@@ -56,7 +56,7 @@ const responsiveCellClassName =
   "grid grid-cols-[112px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 align-top whitespace-normal 2xl:table-cell 2xl:px-2 2xl:py-1.5";
 const responsiveNumericCellClassName = cn(
   responsiveCellClassName,
-  "2xl:w-[72px] 2xl:text-right"
+  "2xl:text-right"
 );
 
 export function BetBatchLegsTable({
@@ -91,20 +91,20 @@ export function BetBatchLegsTable({
       </div>
 
       <div className="px-3 py-2">
-        <Table className="border-separate border-spacing-0 text-xs 2xl:min-w-[1220px] 2xl:table-fixed">
+        <Table className="border-separate border-spacing-0 text-xs 2xl:table-fixed">
           <colgroup>
             <col className="2xl:w-[116px]" />
-            <col className="2xl:w-[136px]" />
-            <col className="2xl:w-[200px]" />
+            <col className="2xl:w-[180px]" />
+            <col />
+            <col className="2xl:w-[72px]" />
+            <col className="2xl:w-[96px]" />
             <col className="2xl:w-[64px]" />
-            <col className="2xl:w-[72px]" />
-            <col className="2xl:w-[62px]" />
-            <col className="2xl:w-[72px]" />
-            <col className="2xl:w-[72px]" />
-            <col className="2xl:w-[62px]" />
-            <col className="2xl:w-[132px]" />
-            <col className="2xl:w-[158px]" />
-            <col className="2xl:w-[74px]" />
+            <col className="2xl:w-[96px]" />
+            <col className="2xl:w-[96px]" />
+            <col className="2xl:w-[84px]" />
+            <col className="2xl:w-[112px]" />
+            <col className="2xl:w-[116px]" />
+            <col className="2xl:w-[80px]" />
           </colgroup>
           <TableHeader className="hidden 2xl:table-header-group">
             <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">
@@ -255,7 +255,7 @@ function BetBatchLegRow({
           />
         </TableCell>
 
-        <TableCell className={cn(responsiveCellClassName, "2xl:w-[200px]")}>
+        <TableCell className={responsiveCellClassName}>
           <MobileCellLabel>Selección</MobileCellLabel>
           <SelectionCell
             legIndex={legIndex}

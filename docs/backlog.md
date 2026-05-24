@@ -157,24 +157,34 @@ navigation label. Runtime QA with Chrome DevTools MCP passed for start page,
 promotion list/detail/create, account list/create/edit, narrow viewport layout,
 and blocked account deletion messaging.
 
+The global operational table column width audit is closed for the primary
+column-sizing foundation. `DataTable` now distinguishes fixed compact columns
+from growable identity/description columns, supports `datetime` and compact
+`rate` presets, and sizes action columns through explicit `actionSlots`.
+Primary indexes and the currently reviewed manual/embedded tables now avoid
+unnecessary 1920x1080 horizontal scroll and keep long values constrained inside
+their assigned cells. Chrome DevTools MCP runtime checks passed on the main
+index routes, `/bets/new`, and promotion expanded rewards with no console
+errors or failed fetches observed during the pass.
+
 ## Next Milestone
 
-Plan phase 6 from `docs/mvp-cleanup-strategy.md`: the global operational table
-column width audit. The reusable table foundation is already in place; the next
-pass should tune each table's column intent with real data and confirm the
-desktop/narrow behavior route by route.
+Plan the remaining UI polish pass before returning to matched-betting scenario
+work. The new pass should focus on secondary render surfaces and global visual
+consistency that were identified after the column-width audit.
 
 Recommended order:
 
-1. Inventory every operational table and embedded/detail table with visible
-   width pressure.
-2. Tune `ColumnDef.meta.table` sizing intent per table while keeping behavior in
-   reusable `DataTable` primitives.
-3. Verify 1920x1080, normal desktop, and narrow viewport behavior through
-   Chrome DevTools MCP.
-4. Update only real remaining follow-ups, then return to
+1. Define one reusable visual contract for secondary/embedded tables, expanded
+   rows, detail cards, and dashboard cards.
+2. Apply it to condition expanded rows, reward-related activity, promotion
+   reward tables, bet batch events/legs, and active promotions on `Inicio`.
+3. Normalize table/card typography, font sizes, weights, and numeric emphasis.
+4. Rework navigation labels/grouping if the agreed information architecture
+   changes.
+5. Verify with Chrome DevTools MCP, then return to
    `docs/bet-registration-implementation-plan.md` for matched-betting scenario
-   work once the MVP baseline is accepted.
+   work once the MVP UI baseline is accepted.
 
 ## Active UI Follow-Ups
 
@@ -233,10 +243,14 @@ Recommended order:
 - Chrome DevTools MCP runtime QA is closed for this UI consolidation pass.
   Reopen only for concrete regressions or new flows added after the matched-
   betting scenario work resumes.
-- Global table column widths: run the dedicated phase 6 audit before treating
-  the MVP UI baseline as fully closed. Prioritize eliminating unnecessary
-  1920x1080 horizontal scroll, preserving viewport-bounded row scrolling, and
-  keeping ellipsis inside assigned cell space.
+- Global table column widths: phase 6 is closed for the primary reusable column
+  sizing foundation. Continue only for concrete table-specific regressions found
+  during the remaining secondary-surface polish pass.
+- Secondary UI surfaces: review expanded rows, internal/detail tables, dashboard
+  cards, and navigation/type scale before the MVP UI baseline is considered
+  fully closed. The current known examples are condition related bets/deposits,
+  reward related bets as qualification vs usage, promotion reward tables, batch
+  event/leg tables, active promotions on `Inicio`, and sidebar grouping/copy.
 
 ## Active Functional Follow-Ups
 

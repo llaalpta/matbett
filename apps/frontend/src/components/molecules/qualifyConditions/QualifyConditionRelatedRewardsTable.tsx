@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { formatPhaseContextLabel } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
 
@@ -49,11 +50,12 @@ export function QualifyConditionRelatedRewardsTable({
       {
         accessorKey: "type",
         header: "Recompensa",
+        meta: { table: dataTableColumnMeta("identity") },
         cell: ({ row }) => {
           const rewardLabel = getLabel(rewardTypeOptions, row.original.type);
 
           return (
-            <div className="max-w-[220px] min-w-[140px]">
+            <div className="min-w-0">
               <div className="truncate font-medium" title={rewardLabel}>
                 {rewardLabel}
               </div>
@@ -72,14 +74,12 @@ export function QualifyConditionRelatedRewardsTable({
       {
         id: "phase",
         header: "Fase",
+        meta: { table: dataTableColumnMeta("description") },
         cell: ({ row }) => {
           const phaseLabel = getRewardPhaseLabel(row.original, promotionName);
 
           return (
-            <div
-              className="max-w-[140px] min-w-[70px] truncate tabular-nums"
-              title={phaseLabel}
-            >
+            <div className="truncate tabular-nums" title={phaseLabel}>
               {phaseLabel}
             </div>
           );
@@ -88,6 +88,7 @@ export function QualifyConditionRelatedRewardsTable({
       {
         accessorKey: "status",
         header: "Estado recompensa",
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -102,6 +103,7 @@ export function QualifyConditionRelatedRewardsTable({
       {
         accessorKey: "phaseStatus",
         header: "Estado fase",
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.phaseStatus}
@@ -116,6 +118,7 @@ export function QualifyConditionRelatedRewardsTable({
       {
         accessorKey: "promotionStatus",
         header: "Estado promoción",
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.promotionStatus}
@@ -133,6 +136,7 @@ export function QualifyConditionRelatedRewardsTable({
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Link href={`/rewards/${row.original.id}`}>

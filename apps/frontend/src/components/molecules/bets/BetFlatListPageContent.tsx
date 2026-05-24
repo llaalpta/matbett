@@ -343,7 +343,7 @@ export default function BetFlatListPageContent() {
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions") },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
         cell: ({ row }) => (
           <BetOperationActions batchId={row.original.batchId} />
         ),

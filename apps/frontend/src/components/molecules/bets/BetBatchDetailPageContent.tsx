@@ -329,9 +329,16 @@ export function BetBatchDetailPageContent({
           ))}
         </div>
         <Table
-          className="min-w-full text-xs"
+          className="min-w-full table-fixed text-xs"
           containerClassName="hidden md:block"
         >
+          <colgroup>
+            <col />
+            <col />
+            <col className="w-[128px]" />
+            <col className="w-[96px]" />
+            <col className="w-[80px]" />
+          </colgroup>
           <TableHeader className="bg-muted/25">
             <TableRow className="border-b hover:bg-transparent">
               <TableHead className={tableHeadClassName}>Evento</TableHead>
@@ -349,17 +356,14 @@ export function BetBatchDetailPageContent({
               >
                 <TableCell className={tableCellClassName}>
                   <div
-                    className="min-w-[180px] truncate font-medium"
+                    className="min-w-0 truncate font-medium"
                     title={event.eventName}
                   >
                     {event.eventName}
                   </div>
                 </TableCell>
                 <TableCell className={tableCellClassName}>
-                  <div
-                    className="min-w-[160px] truncate"
-                    title={event.marketName}
-                  >
+                  <div className="min-w-0 truncate" title={event.marketName}>
                     {event.marketName}
                   </div>
                 </TableCell>
@@ -405,9 +409,21 @@ export function BetBatchDetailPageContent({
           })}
         </div>
         <Table
-          className="min-w-full text-xs"
+          className="min-w-full table-fixed text-xs"
           containerClassName="hidden xl:block"
         >
+          <colgroup>
+            <col className="w-[180px]" />
+            <col className="w-[18%]" />
+            <col className="w-[112px]" />
+            <col />
+            <col className="w-[96px]" />
+            <col className="w-[72px]" />
+            <col className="w-[96px]" />
+            <col className="w-[96px]" />
+            <col className="w-[84px]" />
+            <col className="w-[18%]" />
+          </colgroup>
           <TableHeader className="bg-muted/25">
             <TableRow className="border-b hover:bg-transparent">
               <TableHead className={tableHeadClassName}>Apuesta</TableHead>
@@ -444,7 +460,7 @@ export function BetBatchDetailPageContent({
                   className="border-border/50 hover:bg-muted/20 border-b last:border-b-0"
                 >
                   <TableCell className={tableCellClassName}>
-                    <div className="min-w-[130px]">
+                    <div className="min-w-0">
                       <div className="font-medium">{roleSummary.label}</div>
                       <div className="text-muted-foreground text-[11px]">
                         {roleSummary.description}
@@ -452,10 +468,7 @@ export function BetBatchDetailPageContent({
                     </div>
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <div
-                      className="max-w-[200px] min-w-[140px] truncate"
-                      title={accountLabel}
-                    >
+                    <div className="min-w-0 truncate" title={accountLabel}>
                       {accountLabel}
                     </div>
                   </TableCell>
@@ -466,7 +479,7 @@ export function BetBatchDetailPageContent({
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <div className="max-w-[260px] min-w-[190px] space-y-1">
+                    <div className="min-w-0 space-y-1">
                       {leg.selections.map((selection, selectionIndex) => (
                         <div
                           key={`${selection.eventIndex}-${selectionIndex}`}
@@ -483,7 +496,10 @@ export function BetBatchDetailPageContent({
                     </div>
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <BetMetricValue value={formatCurrencyAmount(leg.stake)} />
+                    <BetMetricValue
+                      value={formatCurrencyAmount(leg.stake)}
+                      className={compactTableCellClassName("money")}
+                    />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
                     <BetMetricValue
@@ -522,7 +538,7 @@ export function BetBatchDetailPageContent({
                     />
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <div className="max-w-[220px] min-w-[160px] space-y-1">
+                    <div className="min-w-0 space-y-1">
                       {leg.participations.length > 0 ? (
                         leg.participations.map((participation) => (
                           <div

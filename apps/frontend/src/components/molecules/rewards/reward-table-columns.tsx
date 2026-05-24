@@ -126,7 +126,7 @@ export function useRewardTableColumns(
         accessorKey: "nextQualifyDeadline",
         header: "Calificación hasta",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("date", { minWidth: 132 }) },
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => {
           const promotion = promotionDataById.get(
             row.original.promotionId ?? ""
@@ -174,7 +174,7 @@ export function useRewardTableColumns(
         accessorKey: "usageTimeframeEnd",
         header: "Uso hasta",
         enableSorting: true,
-        meta: { table: dataTableColumnMeta("date", { minWidth: 112 }) },
+        meta: { table: dataTableColumnMeta("date") },
         cell: ({ row }) => {
           const promotion = promotionDataById.get(
             row.original.promotionId ?? ""
@@ -231,7 +231,7 @@ export function useRewardTableColumns(
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions") },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 3 }) },
         cell: ({ row }) => (
           <RewardActions
             reward={row.original}

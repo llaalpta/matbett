@@ -124,8 +124,17 @@ export function DepositTrackingTable({
 
       <Table
         containerClassName="hidden xl:block"
-        className="min-w-full text-xs"
+        className="min-w-full table-fixed text-xs"
       >
+        <colgroup>
+          <col className="w-[96px]" />
+          <col className="w-[80px]" />
+          {contextColumn ? <col /> : null}
+          <col className="w-[140px]" />
+          <col className="w-[22%]" />
+          <col className="w-[96px]" />
+          <col className="w-[48px]" />
+        </colgroup>
         <TableHeader className="bg-muted/25">
           <TableRow className="border-b hover:bg-transparent">
             <TableHead className={headerClassName}>Fecha</TableHead>
@@ -164,7 +173,7 @@ export function DepositTrackingTable({
                 </TableCell>
                 {contextSummary ? (
                   <TableCell className={cellClassName}>
-                    <div className="max-w-[150px] min-w-[118px]">
+                    <div className="min-w-0">
                       <div className="truncate" title={contextSummary.primary}>
                         {contextSummary.primary}
                       </div>
@@ -181,7 +190,7 @@ export function DepositTrackingTable({
                 ) : null}
                 <TableCell className={cellClassName}>
                   <div
-                    className="max-w-[140px] min-w-[104px] truncate"
+                    className="min-w-0 truncate"
                     title={deposit.code ?? "Sin código"}
                   >
                     {deposit.code ?? "Sin código"}
@@ -189,7 +198,7 @@ export function DepositTrackingTable({
                 </TableCell>
                 <TableCell className={cn(cellClassName, "font-normal")}>
                   <div
-                    className="max-w-[200px] min-w-[140px] truncate"
+                    className="min-w-0 truncate"
                     title={formatBookmakerAccountLabel(deposit)}
                   >
                     {formatBookmakerAccountLabel(deposit)}

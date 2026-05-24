@@ -36,12 +36,12 @@ export function BetBatchScenarioOutcomeTable({
 }: BetBatchScenarioOutcomeTableProps) {
   return (
     <div className="max-w-full overflow-x-auto rounded-md border [contain:layout_paint]">
-      <Table className="w-full min-w-[720px] table-fixed border-separate border-spacing-0 text-xs">
+      <Table className="w-full table-fixed border-separate border-spacing-0 text-xs">
         <colgroup>
-          <col className="w-[240px]" />
-          <col className="w-[160px]" />
-          <col className="w-[160px]" />
-          <col className="w-[160px]" />
+          <col />
+          <col className="w-[96px]" />
+          <col className="w-[96px]" />
+          <col className="w-[84px]" />
         </colgroup>
         <TableHeader>
           <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">

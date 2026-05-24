@@ -37,8 +37,13 @@ tables, feedback, and responsive rules should remain portable.
 - `DataTable` is the reusable operational table base.
 - Views configure columns through TanStack `ColumnDef.meta.table`; they should
   not duplicate table sizing mechanics in cell JSX.
-- Column meta describes intent: identity, description, status, date, time,
-  money, odds, percent, count, or actions.
+- Column meta describes intent: identity, description, status, date, datetime,
+  time, money, odds, percent, rate, count, or actions.
+- Text-heavy identity/description columns are the only presets that grow by
+  default. Compact operational columns keep fixed minimums so dates, times,
+  metrics, counts, statuses, and actions stay comparable across tables.
+- Action columns must declare their icon capacity through `actionSlots` instead
+  of local `minWidth` values.
 - `DataTable` owns column sizing, alignment, truncation wrappers, header/footer,
   pagination, empty/loading states, desktop table rendering, and mobile-row
   fallback.
@@ -47,7 +52,8 @@ tables, feedback, and responsive rules should remain portable.
   internal table overflow or the mobile-row fallback instead of clipping cell
   contents.
 - Text columns should truncate inside their assigned cell. Numeric columns
-  should stay compact, right-aligned, and comparable.
+  should stay compact, right-aligned, and comparable; long content should never
+  force a cell, input, or select past its assigned column.
 - Use `TableMetricValue` for domain-free numeric table values such as money,
   odds, percentages, counts, and balances. Do not add `min-w-*` inside metric
   cells rendered by `DataTable`; the column meta owns width.

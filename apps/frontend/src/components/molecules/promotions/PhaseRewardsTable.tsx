@@ -15,7 +15,10 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { compactTableCellClassName } from "@/components/ui/table-cell-layout";
+import {
+  compactTableCellClassName,
+  dataTableColumnMeta,
+} from "@/components/ui/table-cell-layout";
 import {
   formatCurrencyAmount,
   formatFixedPercentage,
@@ -167,8 +170,9 @@ export function PhaseRewardsTable({
       {
         accessorKey: "type",
         header: "Tipo",
+        meta: { table: dataTableColumnMeta("identity") },
         cell: ({ row }) => (
-          <div className="min-w-[110px] font-medium">
+          <div className="truncate font-medium">
             {getLabel(rewardTypeOptions, row.original.type)}
           </div>
         ),
@@ -176,6 +180,7 @@ export function PhaseRewardsTable({
       {
         accessorKey: "status",
         header: "Estado",
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) => (
           <StatusBadge
             status={row.original.status}
@@ -190,6 +195,7 @@ export function PhaseRewardsTable({
       {
         accessorKey: "value",
         header: "Valor",
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <div className={compactTableCellClassName("money")}>
             {formatCurrencyAmount(row.original.value ?? 0)}
@@ -199,14 +205,12 @@ export function PhaseRewardsTable({
       {
         id: "qualifyConditions",
         header: "Condiciones",
+        meta: { table: dataTableColumnMeta("description") },
         cell: ({ row }) => {
           const summary = getRewardQualifySummary(row.original);
 
           return (
-            <div
-              className="max-w-[120px] min-w-[86px] truncate font-medium"
-              title={summary.primary}
-            >
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -215,14 +219,12 @@ export function PhaseRewardsTable({
       {
         id: "usage",
         header: "Uso",
+        meta: { table: dataTableColumnMeta("description") },
         cell: ({ row }) => {
           const summary = getRewardUsageSummary(row.original);
 
           return (
-            <div
-              className="max-w-[160px] min-w-[110px] truncate font-medium"
-              title={summary.primary}
-            >
+            <div className="truncate font-medium" title={summary.primary}>
               {summary.primary}
             </div>
           );
@@ -231,6 +233,7 @@ export function PhaseRewardsTable({
       {
         accessorKey: "totalStake",
         header: "Stake",
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <MetricValue
             value={formatCurrencyAmount(row.original.totalStake ?? 0)}
@@ -240,6 +243,7 @@ export function PhaseRewardsTable({
       {
         accessorKey: "totalBalance",
         header: "Balance",
+        meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
           <MetricValue
             value={formatCurrencyAmount(row.original.totalBalance)}
@@ -250,6 +254,7 @@ export function PhaseRewardsTable({
       {
         accessorKey: "aggregateYield",
         header: "Yield",
+        meta: { table: dataTableColumnMeta("percent") },
         cell: ({ row }) => (
           <MetricValue
             value={formatFixedPercentage(row.original.aggregateYield ?? 0)}
@@ -260,6 +265,7 @@ export function PhaseRewardsTable({
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Link href={`/rewards/${row.original.id}`}>

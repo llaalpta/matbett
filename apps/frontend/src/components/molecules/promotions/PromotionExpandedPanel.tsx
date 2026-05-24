@@ -57,7 +57,19 @@ export function PromotionExpandedPanel({
         Recompensas de la promoción
       </div>
       <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
-        <Table className="min-w-full text-xs">
+        <Table className="min-w-full table-fixed text-xs">
+          <colgroup>
+            <col />
+            <col className="w-[16%]" />
+            <col className="w-[96px]" />
+            <col className="w-[112px]" />
+            <col className="w-[16%]" />
+            <col />
+            <col className="w-[96px]" />
+            <col className="w-[96px]" />
+            <col className="w-[84px]" />
+            <col className="w-[48px]" />
+          </colgroup>
           <TableHeader className="bg-muted/25">
             <TableRow className="border-b hover:bg-transparent">
               <TableHead className={headerClassName}>Tipo</TableHead>
@@ -98,7 +110,7 @@ export function PromotionExpandedPanel({
                 >
                   <TableCell className={cellClassName}>
                     <div
-                      className="max-w-[190px] min-w-[150px] truncate font-medium"
+                      className="min-w-0 truncate font-medium"
                       title={rewardTypeLabel}
                     >
                       {rewardTypeLabel}
@@ -106,7 +118,7 @@ export function PromotionExpandedPanel({
                   </TableCell>
                   <TableCell className={cellClassName}>
                     <div
-                      className="max-w-[140px] min-w-[90px] truncate font-medium"
+                      className="min-w-0 truncate font-medium"
                       title={phaseSummary.primary}
                     >
                       {phaseSummary.primary}
@@ -129,7 +141,7 @@ export function PromotionExpandedPanel({
                   </TableCell>
                   <TableCell className={cellClassName}>
                     <div
-                      className="max-w-[110px] min-w-[92px] truncate font-medium"
+                      className="min-w-0 truncate font-medium"
                       title={qualify.primary}
                     >
                       {qualify.primary}
@@ -137,7 +149,7 @@ export function PromotionExpandedPanel({
                   </TableCell>
                   <TableCell className={cellClassName}>
                     <div
-                      className="max-w-[230px] min-w-[168px] truncate font-medium"
+                      className="min-w-0 truncate font-medium"
                       title={usage.primary}
                     >
                       {usage.primary}

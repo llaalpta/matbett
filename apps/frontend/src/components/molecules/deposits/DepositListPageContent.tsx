@@ -244,7 +244,7 @@ export default function DepositListPageContent() {
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions") },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => (
           <div className="flex justify-end gap-0.5">
             <Link href={`/deposits/${row.original.id}`}>

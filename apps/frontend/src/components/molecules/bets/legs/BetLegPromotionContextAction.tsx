@@ -220,8 +220,15 @@ export function BetLegPromotionContextAction({
               <div className="max-h-[560px] overflow-auto rounded-md border">
                 <Table
                   containerClassName="overflow-visible"
-                  className="w-full min-w-[780px] text-sm"
+                  className="w-full table-fixed text-sm"
                 >
+                  <colgroup>
+                    <col className="w-[170px]" />
+                    <col className="w-[22%]" />
+                    <col className="w-[22%]" />
+                    <col />
+                    <col className="w-[108px]" />
+                  </colgroup>
                   <TableHeader className="bg-muted/50">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className={contextDialogHeadClassName}>
@@ -262,7 +269,12 @@ export function BetLegPromotionContextAction({
                               "font-medium"
                             )}
                           >
-                            {context.promotionName}
+                            <div
+                              className="min-w-0 truncate"
+                              title={context.promotionName}
+                            >
+                              {context.promotionName}
+                            </div>
                           </TableCell>
                           <TableCell
                             className={cn(
@@ -270,10 +282,18 @@ export function BetLegPromotionContextAction({
                               "text-muted-foreground"
                             )}
                           >
-                            {formatRewardSummary(
-                              context.rewards,
-                              context.promotionName
-                            )}
+                            <div
+                              className="min-w-0 truncate"
+                              title={formatRewardSummary(
+                                context.rewards,
+                                context.promotionName
+                              )}
+                            >
+                              {formatRewardSummary(
+                                context.rewards,
+                                context.promotionName
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell
                             className={cn(
@@ -281,13 +301,13 @@ export function BetLegPromotionContextAction({
                               "text-muted-foreground"
                             )}
                           >
-                            <div className="text-foreground font-medium">
+                            <div className="text-foreground truncate font-medium">
                               {getLabel(
                                 qualifyConditionTypeOptions,
                                 context.qualifyConditionType
                               )}
                             </div>
-                            <div>
+                            <div className="truncate">
                               {context.description ||
                                 "Sin descripción registrada"}
                             </div>
@@ -334,21 +354,11 @@ export function BetLegPromotionContextAction({
                               "font-medium"
                             )}
                           >
-                            {context.promotionName}
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-muted-foreground"
-                            )}
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <Gift className="h-3.5 w-3.5" />
-                              {getLabel(
-                                rewardTypeOptions,
-                                context.rewardType
-                              )}{" "}
-                              · {context.rewardValue}
+                            <div
+                              className="min-w-0 truncate"
+                              title={context.promotionName}
+                            >
+                              {context.promotionName}
                             </div>
                           </TableCell>
                           <TableCell
@@ -357,10 +367,29 @@ export function BetLegPromotionContextAction({
                               "text-muted-foreground"
                             )}
                           >
-                            {formatPhaseContextLabel({
-                              phaseName: context.phaseName,
-                              promotionName: context.promotionName,
-                            }) ?? "Sin fase"}
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <Gift className="h-3.5 w-3.5" />
+                              <span className="min-w-0 truncate">
+                                {getLabel(
+                                  rewardTypeOptions,
+                                  context.rewardType
+                                )}{" "}
+                                · {context.rewardValue}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell
+                            className={cn(
+                              contextDialogCellClassName,
+                              "text-muted-foreground"
+                            )}
+                          >
+                            <div className="min-w-0 truncate">
+                              {formatPhaseContextLabel({
+                                phaseName: context.phaseName,
+                                promotionName: context.promotionName,
+                              }) ?? "Sin fase"}
+                            </div>
                           </TableCell>
                           <TableCell
                             className={cn(

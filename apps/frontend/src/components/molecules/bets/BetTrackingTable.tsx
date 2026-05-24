@@ -180,8 +180,20 @@ export function BetTrackingTable({
 
       <Table
         containerClassName="hidden xl:block"
-        className="min-w-full text-xs"
+        className="min-w-full table-fixed text-xs"
       >
+        <colgroup>
+          <col className="w-[96px]" />
+          <col className="w-[80px]" />
+          <col />
+          {contextColumn ? <col className="w-[18%]" /> : null}
+          <col className="w-[20%]" />
+          <col className="w-[112px]" />
+          <col className="w-[96px]" />
+          <col className="w-[72px]" />
+          <col className="w-[96px]" />
+          <col className="w-[48px]" />
+        </colgroup>
         <TableHeader className="bg-muted/25">
           <TableRow className="border-b hover:bg-transparent">
             <TableHead className={headerClassName}>Fecha</TableHead>
@@ -227,7 +239,7 @@ export function BetTrackingTable({
                 </TableCell>
                 <TableCell className={cellClassName}>
                   <div
-                    className="max-w-[260px] min-w-[190px] truncate"
+                    className="min-w-0 truncate"
                     title={`${getBetSelectionSummary(bet)} · ${getBetEventSummary(bet)}`}
                   >
                     {getBetSelectionSummary(bet)} · {getBetEventSummary(bet)}
@@ -235,7 +247,7 @@ export function BetTrackingTable({
                 </TableCell>
                 {contextSummary ? (
                   <TableCell className={cellClassName}>
-                    <div className="max-w-[150px] min-w-[118px]">
+                    <div className="min-w-0">
                       <div className="truncate" title={contextSummary.primary}>
                         {contextSummary.primary}
                       </div>
@@ -252,7 +264,7 @@ export function BetTrackingTable({
                 ) : null}
                 <TableCell className={cn(cellClassName, "font-normal")}>
                   <div
-                    className="max-w-[200px] min-w-[140px] truncate"
+                    className="min-w-0 truncate"
                     title={getAccountLabel(bet, bookmakerAccountLabelById)}
                   >
                     {getAccountLabel(bet, bookmakerAccountLabelById)}

@@ -149,7 +149,7 @@ export function QualifyConditionOperationalTable({
       {
         id: "expand",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { minWidth: 56 }) },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) =>
           row.original.trackingStats.totalParticipations > 0 ? (
             <Button
@@ -302,7 +302,7 @@ export function QualifyConditionOperationalTable({
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions") },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 3 }) },
         cell: ({ row }) => (
           <QualifyConditionActions
             condition={row.original}

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import { formatPhaseContextLabel } from "@/utils/formatters";
 import { getCompactStatusLabel } from "@/utils/statusLabels";
@@ -82,9 +83,10 @@ export function RewardPromotionContextTable({
       {
         accessorKey: "promotionName",
         header: "Promoción",
+        meta: { table: dataTableColumnMeta("identity") },
         cell: ({ row }) => (
           <div
-            className="max-w-[300px] min-w-[180px] truncate font-medium"
+            className="truncate font-medium"
             title={row.original.promotionName}
           >
             {row.original.promotionName}
@@ -94,9 +96,10 @@ export function RewardPromotionContextTable({
       {
         accessorKey: "phaseLabel",
         header: "Fase",
+        meta: { table: dataTableColumnMeta("description") },
         cell: ({ row }) => (
           <div
-            className="max-w-[150px] min-w-[70px] truncate tabular-nums"
+            className="truncate tabular-nums"
             title={row.original.phaseLabel}
           >
             {row.original.phaseLabel}
@@ -106,11 +109,9 @@ export function RewardPromotionContextTable({
       {
         accessorKey: "accountLabel",
         header: "Casa / cuenta",
+        meta: { table: dataTableColumnMeta("description") },
         cell: ({ row }) => (
-          <div
-            className="max-w-[240px] min-w-[150px] truncate"
-            title={row.original.accountLabel}
-          >
+          <div className="truncate" title={row.original.accountLabel}>
             {row.original.accountLabel}
           </div>
         ),
@@ -118,6 +119,7 @@ export function RewardPromotionContextTable({
       {
         accessorKey: "promotionStatus",
         header: "Estado promoción",
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) =>
           row.original.promotionStatus ? (
             <StatusBadge
@@ -138,6 +140,7 @@ export function RewardPromotionContextTable({
       {
         accessorKey: "phaseStatus",
         header: "Estado fase",
+        meta: { table: dataTableColumnMeta("status") },
         cell: ({ row }) =>
           row.original.phaseStatus ? (
             <StatusBadge
@@ -155,6 +158,7 @@ export function RewardPromotionContextTable({
       {
         id: "actions",
         header: "",
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
         cell: ({ row }) => (
           <div className="flex justify-end">
             {row.original.promotionId ? (
