@@ -15,7 +15,7 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
               `Min ${formatCurrencyAmount(condition.conditions.minAmount ?? 0)}`,
               `${condition.conditions.bonusPercentage ?? 0}% bonus`,
               condition.conditions.firstDepositOnly
-                ? "Solo primer depósito"
+                ? "Sólo primer depósito"
                 : null,
             ]
               .filter(Boolean)
@@ -26,7 +26,7 @@ export function getQualifyConditionSummary(condition: QualifyConditionEntity): {
             primary: [
               `Objetivo ${formatCurrencyAmount(condition.conditions.targetAmount ?? 0)}`,
               condition.conditions.firstDepositOnly
-                ? "Solo primer depósito"
+                ? "Sólo primer depósito"
                 : null,
             ]
               .filter(Boolean)

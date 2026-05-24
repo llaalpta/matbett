@@ -1,7 +1,6 @@
 import { createId } from '@paralleldrive/cuid2';
 import {
   BonusRolloverUsageConditionsSchema,
-  BoundedTimeframeSchema,
   BetListItemSchema,
   CasinoSpinsUsageConditionsSchema,
   DepositEntitySchema,
@@ -15,7 +14,6 @@ import {
   getQualifyConditionLifecyclePolicy,
   getRewardLifecyclePolicy,
   type PaginatedResponse,
-  type AnchorRefType,
   type CreateRewardInput,
   type RewardRelatedBet,
   type RewardRelatedBetContext,
@@ -27,8 +25,6 @@ import {
   type Reward,
   type RewardEntity,
   type RewardListInput,
-  type Timeframe,
-  type UsageConditions,
 } from '@matbett/shared';
 import type { IRewardService } from '@matbett/api';
 import { Prisma } from '@prisma/client';
@@ -48,175 +44,20 @@ import {
   toRewardUpdateInput,
   toRewardEntity,
 } from '@/lib/transformers/reward.transformer';
-
-const persistedRefType: AnchorRefType = 'persisted';
-
-type AnchorEntityType = 'PROMOTION' | 'PHASE' | 'REWARD' | 'QUALIFY_CONDITION';
-
-const getAnchorRefKey = (
-  entityType: AnchorEntityType,
-  refType: AnchorRefType,
-  ref: string
-): string => `${entityType}:${refType}:${ref}`;
-
-const registerAnchorRef = (
-  refMap: Map<string, string>,
-  entityType: AnchorEntityType,
-  persistedId: string,
-  clientId?: string
-): void => {
-  refMap.set(getAnchorRefKey(entityType, 'persisted', persistedId), persistedId);
-  if (clientId) {
-    refMap.set(getAnchorRefKey(entityType, 'client', clientId), persistedId);
-  }
-};
-
-const resolveTimeframeAnchors = (timeframe: Timeframe, refMap: Map<string, string>): Timeframe => {
-  if (timeframe.mode !== 'RELATIVE') {
-    return timeframe;
-  }
-
-  const { entityType, entityRef, entityRefType } = timeframe.anchor;
-  const entityTypeKey: AnchorEntityType = entityType;
-
-  const persistedKey = getAnchorRefKey(entityTypeKey, 'persisted', entityRef);
-  const clientKey = getAnchorRefKey(entityTypeKey, 'client', entityRef);
-
-  const resolvedRef = entityRefType === 'client' ? refMap.get(clientKey) : refMap.get(persistedKey);
-
-  if (!resolvedRef) {
-    throw new BadRequestError(
-      `Invalid relative timeframe anchor: ${entityType}:${entityRefType}:${entityRef}`
-    );
-  }
-
-  return {
-    ...timeframe,
-    anchor: {
-      ...timeframe.anchor,
-      entityRefType: persistedRefType,
-      entityRef: resolvedRef,
-    },
-  };
-};
-
-const resolveUsageConditionsAnchors = (
-  usageConditions: UsageConditions,
-  refMap: Map<string, string>
-): UsageConditions => ({
-  ...usageConditions,
-  timeframe: BoundedTimeframeSchema.parse(
-    resolveTimeframeAnchors(usageConditions.timeframe, refMap)
-  ),
-});
-
-const mapRewardStatusDates = (
-  status: Reward['status'] | undefined,
-  statusDate: Date | undefined
-) => {
-  const dates: {
-    qualifyConditionsFulfilledAt?: Date | null;
-    claimedAt?: Date | null;
-    receivedAt?: Date | null;
-    useStartedAt?: Date | null;
-    useCompletedAt?: Date | null;
-    expiredAt?: Date | null;
-  } = {};
-
-  if (!status) {
-    return dates;
-  }
-
-  switch (status) {
-    case 'PENDING_TO_CLAIM':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.qualifyConditionsFulfilledAt = statusDate;
-      break;
-    case 'CLAIMED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.claimedAt = statusDate;
-      break;
-    case 'RECEIVED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.receivedAt = statusDate;
-      break;
-    case 'IN_USE':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.useStartedAt = statusDate;
-      break;
-    case 'USED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.useCompletedAt = statusDate;
-      break;
-    case 'EXPIRED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.expiredAt = statusDate;
-      break;
-    default:
-      break;
-  }
-
-  return dates;
-};
-
-const mapQualifyConditionStatusDates = (
-  status: QualifyCondition['status'] | undefined,
-  statusDate: Date | undefined
-) => {
-  const dates: {
-    startedAt?: Date | null;
-    qualifiedAt?: Date | null;
-    failedAt?: Date | null;
-    expiredAt?: Date | null;
-  } = {};
-
-  if (!status) {
-    return dates;
-  }
-
-  switch (status) {
-    case 'QUALIFYING':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.startedAt = statusDate;
-      break;
-    case 'FULFILLED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.qualifiedAt = statusDate;
-      break;
-    case 'FAILED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.failedAt = statusDate;
-      break;
-    case 'EXPIRED':
-      if (!statusDate) {
-        throw new BadRequestError('statusDate is required when changing status.');
-      }
-      dates.expiredAt = statusDate;
-      break;
-    default:
-      break;
-  }
-
-  return dates;
-};
+import {
+  compareNullableDates,
+  formatLifecycleReasons,
+  getDisabledStatusReasons,
+} from '@/services/lifecycle.helpers';
+import {
+  mapQualifyConditionStatusDates,
+  mapRewardStatusDates,
+} from '@/services/reward-status-date.helpers';
+import {
+  registerAnchorRef,
+  resolveTimeframeAnchors,
+  resolveUsageConditionsAnchors,
+} from '@/services/timeframe-anchor.helpers';
 
 const getConditionIdentityKey = (condition: QualifyCondition): string => {
   if (condition.id) {
@@ -346,21 +187,6 @@ type ExistingRewardQualifyConditionRecord = NonNullable<
   Awaited<ReturnType<RewardRepository['findQualifyConditionSummary']>>
 >;
 
-const formatLifecycleReasons = (reasons: Array<{ message: string }>) =>
-  reasons.map((reason) => reason.message).join(' ');
-
-const getDisabledStatusReasons = <TStatus extends string>(
-  options: Array<{ value: TStatus; enabled: boolean; reasons: Array<{ message: string }> }>,
-  status: TStatus | undefined
-) => {
-  if (!status) {
-    return [];
-  }
-
-  const option = options.find((candidate) => candidate.value === status);
-  return option && !option.enabled ? option.reasons : [];
-};
-
 const resolveRewardStatusForQualifyConditionMutation = (
   currentRewardStatus: string,
   nextRewardStatus: string | undefined
@@ -474,26 +300,6 @@ function resolveRewardRelatedDepositContext(
     qualifyConditionIndex: qualifyCondition.index,
     qualifyConditionType: 'DEPOSIT',
   };
-}
-
-function compareNullableDates(
-  left: Date | null | undefined,
-  right: Date | null | undefined,
-  direction: 'asc' | 'desc'
-) {
-  if (!left && !right) {
-    return 0;
-  }
-
-  if (!left) {
-    return 1;
-  }
-
-  if (!right) {
-    return -1;
-  }
-
-  return direction === 'asc' ? left.getTime() - right.getTime() : right.getTime() - left.getTime();
 }
 
 export class RewardService implements IRewardService {
@@ -770,8 +576,8 @@ export class RewardService implements IRewardService {
     };
   }
 
-  async getById(id: string): Promise<RewardEntity | null> {
-    const reward = await this.repository.findById(id);
+  async getById(userId: string, id: string): Promise<RewardEntity | null> {
+    const reward = await this.repository.findByIdForUser(userId, id);
     if (!reward) {
       return null;
     }
@@ -862,9 +668,9 @@ export class RewardService implements IRewardService {
     });
   }
 
-  async update(id: string, data: Reward): Promise<RewardEntity> {
+  async update(userId: string, id: string, data: Reward): Promise<RewardEntity> {
     return prisma.$transaction(async (tx) => {
-      const existing = await this.repository.findById(id, tx);
+      const existing = await this.repository.findByIdForUser(userId, id, tx);
       if (!existing) {
         throw new AppError('Reward not found', 404);
       }
@@ -1095,8 +901,8 @@ export class RewardService implements IRewardService {
     });
   }
 
-  async delete(id: string): Promise<void> {
-    const existing = await this.repository.findById(id);
+  async delete(userId: string, id: string): Promise<void> {
+    const existing = await this.repository.findByIdForUser(userId, id);
     if (!existing) {
       throw new AppError('Reward not found', 404);
     }

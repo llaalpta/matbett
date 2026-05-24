@@ -26,6 +26,8 @@ interface QualifyConditionStandaloneFormProps {
   submitLabel?: string;
   successMessage?: string;
   errorMessage?: string;
+  backHref?: string;
+  backToLabel?: string;
 }
 
 export function QualifyConditionStandaloneForm({
@@ -37,6 +39,8 @@ export function QualifyConditionStandaloneForm({
   submitLabel = "Guardar cambios",
   successMessage = "Condición de calificación actualizada.",
   errorMessage = "No se pudo actualizar la condición de calificación.",
+  backHref = "/qualify-conditions",
+  backToLabel = "Volver a condiciones",
 }: QualifyConditionStandaloneFormProps) {
   const form = useQualifyConditionForm(initialData);
   const { formRef, validationBannerRef, focusFirstInvalidField } =
@@ -102,8 +106,8 @@ export function QualifyConditionStandaloneForm({
           onDiscard={() => form.reset()}
           isLoading={isSubmitting}
           showBackButton
-          backHref="/qualify-conditions"
-          backToLabel="Volver a condiciones"
+          backHref={backHref}
+          backToLabel={backToLabel}
           saveLabel={submitLabel}
           discardLabel="Descartar"
         />

@@ -244,6 +244,7 @@ export function QualifyConditionForm<T extends FieldValues>({
             : []),
         ];
   const trackingLock =
+    isEditing &&
     (qualifyConditionAccess.supportsBetRegistration ||
       qualifyConditionAccess.supportsDepositRegistration) &&
     !qualifyConditionAccess.canRegisterTrackingAction &&

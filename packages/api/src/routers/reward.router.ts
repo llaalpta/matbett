@@ -36,8 +36,7 @@ export const rewardRouter = router({
     .input(z.object({ id: z.string() }))
     .output(RewardEntitySchema.nullable())
     .query(async ({ ctx, input }) => {
-      // Asumimos que el rewardService tiene un getById
-      const reward = await ctx.rewardService.getById(input.id);
+      const reward = await ctx.rewardService.getById(ctx.userId, input.id);
       return reward;
     }),
 
@@ -65,8 +64,11 @@ export const rewardRouter = router({
     .input(UpdateRewardInputSchema)
     .output(RewardEntitySchema)
     .mutation(async ({ ctx, input }) => {
-      // Asumimos que el rewardService tiene un update
-      const reward = await ctx.rewardService.update(input.id, input.data);
+      const reward = await ctx.rewardService.update(
+        ctx.userId,
+        input.id,
+        input.data,
+      );
       return reward;
     }),
 
@@ -76,8 +78,7 @@ export const rewardRouter = router({
   delete: publicProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      // Asumimos que el rewardService tiene un delete
-      await ctx.rewardService.delete(input.id);
+      await ctx.rewardService.delete(ctx.userId, input.id);
       return { success: true };
     }),
 

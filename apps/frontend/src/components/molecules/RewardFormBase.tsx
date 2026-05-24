@@ -344,7 +344,7 @@ export function RewardFormBase<
               <InputField<T>
                 name={paths.retentionRate}
                 type="number"
-                label="Retention rate %"
+                label="Conversión estimada (%)"
                 labelClassName={compactLabelClassName}
                 tooltip="Porcentaje esperado de conversión de la freebet para cálculos de matched betting."
                 min={0}

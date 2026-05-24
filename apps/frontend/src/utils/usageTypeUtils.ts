@@ -22,12 +22,12 @@ export const getUsageTypeBadgeVariant = (
 
 export const getUsageTypeLabel = (type: string): string => {
   const labels: Record<string, string> = {
-    FREEBET: "FreeBet",
-    BET_BONUS_ROLLOVER: "Bono con Rollover",
-    BET_BONUS_NO_ROLLOVER: "Bono sin Rollover",
-    CASHBACK_FREEBET: "Cashback FreeBet",
-    ENHANCED_ODDS: "Cuotas Mejoradas",
-    CASINO_SPINS: "Tiradas Gratis",
+    FREEBET: "Freebet",
+    BET_BONUS_ROLLOVER: "Bono con rollover",
+    BET_BONUS_NO_ROLLOVER: "Bono sin rollover",
+    CASHBACK_FREEBET: "Cashback freebet",
+    ENHANCED_ODDS: "Cuotas mejoradas",
+    CASINO_SPINS: "Tiradas gratis",
   };
   return labels[type] || type;
 };

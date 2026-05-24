@@ -27,52 +27,11 @@ import { AppError, BadRequestError } from '@/utils/errors';
 import { prisma } from '@/lib/prisma';
 import type { PromotionWithRelations } from '@/repositories/promotion.repository';
 import { PromotionRepository } from '@/repositories/promotion.repository';
-
-const formatLifecycleReasons = (reasons: Array<{ message: string }>) =>
-  reasons.map((reason) => reason.message).join(' ');
-
-const getDisabledStatusReasons = <TStatus extends string>(
-  options: Array<{ value: TStatus; enabled: boolean; reasons: Array<{ message: string }> }>,
-  status: TStatus | undefined
-) => {
-  if (!status) {
-    return [];
-  }
-
-  const option = options.find((candidate) => candidate.value === status);
-  return option && !option.enabled ? option.reasons : [];
-};
-
-function compareNullableDates(
-  left: Date | null | undefined,
-  right: Date | null | undefined,
-  direction: 'asc' | 'desc',
-  options: { nullsLast?: boolean } = {}
-) {
-  if (!left && !right) {
-    return 0;
-  }
-
-  if (options.nullsLast) {
-    if (!left) {
-      return 1;
-    }
-
-    if (!right) {
-      return -1;
-    }
-  }
-
-  if (!left) {
-    return 1;
-  }
-
-  if (!right) {
-    return -1;
-  }
-
-  return direction === 'asc' ? left.getTime() - right.getTime() : right.getTime() - left.getTime();
-}
+import {
+  compareNullableDates,
+  formatLifecycleReasons,
+  getDisabledStatusReasons,
+} from '@/services/lifecycle.helpers';
 
 /**
  * PromotionService

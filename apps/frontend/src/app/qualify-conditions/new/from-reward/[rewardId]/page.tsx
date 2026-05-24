@@ -1,5 +1,6 @@
 "use client";
 
+import { getLabel, rewardTypeOptions } from "@matbett/shared";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -24,6 +25,9 @@ export default function QualifyConditionCreateFromRewardPage() {
   );
   const createMutation = useCreateQualifyConditionForReward();
   const phase = promotion?.phases.find((item) => item.id === reward?.phaseId);
+  const rewardLabel = reward
+    ? getLabel(rewardTypeOptions, reward.type)
+    : undefined;
 
   const handleSubmit = async (data: RewardQualifyConditionFormData) => {
     const created = await createMutation.mutateAsync({
@@ -66,9 +70,7 @@ export default function QualifyConditionCreateFromRewardPage() {
           />
           <DetailRow
             label="Recompensa"
-            value={
-              isLoading ? "Cargando..." : (reward?.type ?? "No disponible")
-            }
+            value={isLoading ? "Cargando..." : (rewardLabel ?? "No disponible")}
           />
         </DetailGrid>
       </section>
@@ -81,6 +83,8 @@ export default function QualifyConditionCreateFromRewardPage() {
         submitLabel="Crear condición"
         successMessage="Condición de calificación creada."
         errorMessage="No se pudo crear la condición de calificación."
+        backHref={`/rewards/${rewardId}`}
+        backToLabel="Volver a recompensa"
       />
     </PageContent>
   );

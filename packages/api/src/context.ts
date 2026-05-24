@@ -89,14 +89,14 @@ export interface IRewardService {
     userId: string,
     input: RewardListInput,
   ): Promise<PaginatedResponse<RewardEntity>>;
-  getById(id: string): Promise<RewardEntity | null>;
+  getById(userId: string, id: string): Promise<RewardEntity | null>;
   getRelatedTracking(
     userId: string,
     id: string,
   ): Promise<RewardRelatedTracking>;
   create(userId: string, input: CreateRewardInput): Promise<RewardEntity>;
-  update(id: string, data: Reward): Promise<RewardEntity>;
-  delete(id: string): Promise<void>;
+  update(userId: string, id: string, data: Reward): Promise<RewardEntity>;
+  delete(userId: string, id: string): Promise<void>;
 }
 
 export interface IQualifyConditionService {

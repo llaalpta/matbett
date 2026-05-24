@@ -135,11 +135,23 @@ deposit detail save, account balance reflection, narrow viewport behavior,
 duplicate contextual registration blocking, and blocked contextual edit
 messaging.
 
+The Rewards and Qualification Conditions vertical review is documented in
+`docs/rewards-qualify-conditions-vertical-review.md`. The reward and condition
+indexes now use smaller reusable table modules for filters, actions, columns,
+mobile rows, and tracking panels; contextual creation copy and navigation are
+aligned with the entity hierarchy; reward read/update/delete ownership is
+validated in the backend service; and shared service helpers now cover repeated
+lifecycle, status-date, nullable-date, and timeframe-anchor primitives. Runtime
+QA with Chrome DevTools MCP passed for list/detail, reward detail save,
+condition detail save, contextual reward creation, contextual condition
+creation, blocked action reasons, and narrow viewport behavior.
+
 ## Next Milestone
 
 Plan the next MVP cleanup vertical from `docs/mvp-cleanup-strategy.md`. The
-recommended next phase is the Rewards and Qualification Conditions vertical,
-because deposits and bets now both rely on those lifecycle/context patterns.
+recommended next phase is Promotions, Phases, Accounts, and Start Page, because
+the core operation/context/lifecycle patterns are now stable across bets,
+deposits, rewards, and qualification conditions.
 
 Recommended order:
 
@@ -149,9 +161,9 @@ Recommended order:
    and backend service boundaries before editing.
 3. Reuse the form action bar, table foundation, disabled-state, domain hook, and
    detail-section patterns already established.
-4. Treat reward detail, reward creation from phase, condition detail, and
-   condition creation from reward as one reviewed vertical so terminology,
-   lifecycle reasons, and contextual actions stay consistent.
+4. Decide whether the next pass starts with promotions/phases or with the start
+   page/navigation cleanup, then keep the same runtime QA and documentation
+   closure used by the previous verticals.
 
 ## Active UI Follow-Ups
 
