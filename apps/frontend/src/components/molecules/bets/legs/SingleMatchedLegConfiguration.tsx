@@ -79,7 +79,7 @@ export function SingleMatchedLegConfiguration({
           name={`legs.${legIndex}.odds`}
           label="Cuota selección"
           type="number"
-          step={0.01}
+          step="any"
           required
           treatZeroAsEmpty
         />

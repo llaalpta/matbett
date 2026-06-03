@@ -13,6 +13,7 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -25,6 +26,7 @@ type LinkedRewardRow = QualifyConditionEntity["linkedRewards"][number];
 
 type QualifyConditionRelatedRewardsTableProps = {
   rewards: LinkedRewardRow[];
+  promotionId?: string;
   promotionName?: string | null;
 };
 
@@ -43,6 +45,7 @@ function getRewardPhaseLabel(
 
 export function QualifyConditionRelatedRewardsTable({
   rewards,
+  promotionId,
   promotionName,
 }: QualifyConditionRelatedRewardsTableProps) {
   const columns = useMemo<Array<ColumnDef<LinkedRewardRow>>>(
@@ -159,11 +162,22 @@ export function QualifyConditionRelatedRewardsTable({
   return (
     <section className="space-y-3">
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">Recompensas asociadas</h2>
-        <p className="text-muted-foreground text-sm">
-          Recompensas y estados padre que condicionan la edición o el tracking
-          de esta condición.
-        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold">Recompensas asociadas</h2>
+            <p className="text-muted-foreground text-sm">
+              Recompensas y estados padre que condicionan la edición o el
+              tracking de esta condición.
+            </p>
+          </div>
+          {promotionId ? (
+            <Link href={`/promotions/${promotionId}`}>
+              <Button type="button" variant="outline" size="sm">
+                Ver promoción
+              </Button>
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       <DataTable
@@ -173,6 +187,7 @@ export function QualifyConditionRelatedRewardsTable({
         showFooter={false}
         variant="embedded"
         widthMode="intrinsic"
+        surface="subtle"
         emptyState={
           <EmptyState
             title="Sin recompensas asociadas"

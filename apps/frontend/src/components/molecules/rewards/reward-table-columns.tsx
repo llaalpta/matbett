@@ -8,8 +8,10 @@ import {
   rewardStatusOptions,
 } from "@matbett/shared";
 import type { ColumnDef } from "@tanstack/react-table";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   compactTableCellClassName,
@@ -63,6 +65,41 @@ export function useRewardTableColumns(
 ) {
   return useMemo<Array<ColumnDef<RewardEntity>>>(
     () => [
+      {
+        id: "expand",
+        header: "",
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
+        cell: ({ row }) =>
+          row.getCanExpand() ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              onClick={() => {
+                row.toggleExpanded();
+              }}
+              aria-label={
+                row.getIsExpanded()
+                  ? "Ocultar actividad relacionada"
+                  : "Ver actividad relacionada"
+              }
+              title={
+                row.getIsExpanded()
+                  ? "Ocultar actividad relacionada"
+                  : "Ver actividad relacionada"
+              }
+            >
+              {row.getIsExpanded() ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </Button>
+          ) : (
+            <span className="block h-7 w-7" aria-hidden="true" />
+          ),
+      },
       {
         id: "promotion",
         header: "Promoción",
@@ -231,7 +268,7 @@ export function useRewardTableColumns(
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { actionSlots: 3 }) },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
         cell: ({ row }) => (
           <RewardActions
             reward={row.original}

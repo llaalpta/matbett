@@ -355,6 +355,56 @@ export class BetRepository {
     });
   }
 
+  async getBetTotalsForUser(
+    userId: string,
+    where: Prisma.BetWhereInput = {},
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<{ totalBets: number; totalStake: number; totalBalance: number }> {
+    const rows = await tx.bet.groupBy({
+      by: ['status'],
+      where: {
+        userId,
+        ...where,
+      },
+      _count: {
+        _all: true,
+      },
+      _sum: {
+        stake: true,
+        profit: true,
+        risk: true,
+      },
+    });
+
+    return rows.reduce(
+      (totals, row) => {
+        const rowCount = row._count._all;
+        const stake = row._sum.stake ?? 0;
+        const profit = row._sum.profit ?? 0;
+        const risk = row._sum.risk ?? 0;
+        const balance =
+          row.status === 'WON' || row.status === 'CASHOUT'
+            ? profit
+            : row.status === 'LOST'
+              ? risk
+              : row.status === 'VOID'
+                ? 0
+                : 0;
+
+        return {
+          totalBets: totals.totalBets + rowCount,
+          totalStake: totals.totalStake + stake,
+          totalBalance: totals.totalBalance + balance,
+        };
+      },
+      {
+        totalBets: 0,
+        totalStake: 0,
+        totalBalance: 0,
+      }
+    );
+  }
+
   async findReferenceBookmakerAccountsForUser(
     userId: string,
     ids: string[],

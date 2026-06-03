@@ -22,6 +22,7 @@ import {
 import { useRewardTableColumns } from "./reward-table-columns";
 import { RewardFiltersToolbar } from "./RewardFiltersToolbar";
 import { RewardMobileRow } from "./RewardMobileRow";
+import { RewardRelatedActivityPanel } from "./RewardRelatedActivityPanel";
 
 export default function RewardListPageContent() {
   const [sorting, setSorting] = useState<SortingState>([
@@ -127,6 +128,15 @@ export default function RewardListPageContent() {
         pageCount={meta?.pageCount}
         isLoading={isLoading}
         getRowId={(reward) => reward.id}
+        getRowCanExpand={(row) =>
+          (row.original.relatedTrackingCounts?.total ?? 0) > 0
+        }
+        renderExpandedRow={(row) => (
+          <RewardRelatedActivityPanel
+            rewardId={row.original.id}
+            relatedTrackingCounts={row.original.relatedTrackingCounts}
+          />
+        )}
         renderMobileRow={(row) => (
           <RewardMobileRow row={row} promotionDataById={promotionDataById} />
         )}

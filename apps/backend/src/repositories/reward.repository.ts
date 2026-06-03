@@ -100,6 +100,20 @@ export type RewardQualifyConditionForUpdate = Prisma.RewardQualifyConditionGetPa
   };
 }>;
 
+export type RewardRelatedBetParticipationForCounts = {
+  betId: string;
+  kind: string;
+  rewardId: string | null;
+  rewardIds: string[];
+  calculationRewardId: string | null;
+};
+
+export type RewardRelatedDepositParticipationForCounts = {
+  depositId: string;
+  rewardId: string | null;
+  qualifyConditionId: string;
+};
+
 export class RewardRepository {
   async findManyForUser(
     userId: string,
@@ -138,6 +152,84 @@ export class RewardRepository {
           userId,
         },
         ...where,
+      },
+    });
+  }
+
+  async findRelatedBetParticipationsForCounts(
+    userId: string,
+    rewardIds: string[],
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<RewardRelatedBetParticipationForCounts[]> {
+    if (rewardIds.length === 0) {
+      return [];
+    }
+
+    return tx.betParticipation.findMany({
+      where: {
+        bet: {
+          userId,
+        },
+        OR: [
+          {
+            kind: 'REWARD_USAGE',
+            rewardId: {
+              in: rewardIds,
+            },
+          },
+          {
+            kind: 'QUALIFY_TRACKING',
+            OR: [
+              {
+                calculationRewardId: {
+                  in: rewardIds,
+                },
+              },
+              {
+                rewardIds: {
+                  hasSome: rewardIds,
+                },
+              },
+            ],
+          },
+        ],
+      },
+      select: {
+        betId: true,
+        kind: true,
+        rewardId: true,
+        rewardIds: true,
+        calculationRewardId: true,
+      },
+    });
+  }
+
+  async findRelatedDepositParticipationsForCounts(
+    userId: string,
+    rewardIds: string[],
+    qualifyConditionIds: string[],
+    tx: Prisma.TransactionClient = prisma
+  ): Promise<RewardRelatedDepositParticipationForCounts[]> {
+    if (rewardIds.length === 0 || qualifyConditionIds.length === 0) {
+      return [];
+    }
+
+    return tx.depositParticipation.findMany({
+      where: {
+        deposit: {
+          userId,
+        },
+        rewardId: {
+          in: rewardIds,
+        },
+        qualifyConditionId: {
+          in: qualifyConditionIds,
+        },
+      },
+      select: {
+        depositId: true,
+        rewardId: true,
+        qualifyConditionId: true,
       },
     });
   }

@@ -109,6 +109,13 @@ const RewardEntityCommonFieldsSchema = z.object({
   aggregateYield: z.number().optional(),
   nextQualifyDeadline: z.date().nullable().optional(),
   usageTimeframeEnd: z.date().nullable().optional(),
+  relatedTrackingCounts: z
+    .object({
+      relatedBets: z.number().int().min(0),
+      relatedDeposits: z.number().int().min(0),
+      total: z.number().int().min(0),
+    })
+    .optional(),
 });
 
 // =============================================

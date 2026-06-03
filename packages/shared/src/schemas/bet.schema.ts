@@ -375,12 +375,21 @@ export const DeleteBetBatchResultSchema = z.object({
   success: z.boolean(),
 });
 
+export const BetListTotalsSchema = z.object({
+  totalBets: z.number().int().min(0),
+  totalStake: z.number(),
+  totalBalance: z.number(),
+});
+
 export const PaginatedBetBatchResponseSchema = createPaginatedResponseSchema(
   BetBatchSummarySchema,
 );
 
-export const PaginatedBetListResponseSchema =
-  createPaginatedResponseSchema(BetListItemSchema);
+export const PaginatedBetListResponseSchema = createPaginatedResponseSchema(
+  BetListItemSchema,
+).extend({
+  totals: BetListTotalsSchema,
+});
 
 // =============================================
 // LIST RESPONSE
@@ -470,6 +479,7 @@ export type AvailablePromotionContexts = z.infer<
 >;
 export type BetDashboardTotals = z.infer<typeof BetDashboardTotalsSchema>;
 export type DeleteBetBatchResult = z.infer<typeof DeleteBetBatchResultSchema>;
+export type BetListTotals = z.infer<typeof BetListTotalsSchema>;
 
 export type BetListMetadata = z.infer<typeof BetListMetadataSchema>;
 export type BetListResponse = z.infer<typeof BetListResponseSchema>;

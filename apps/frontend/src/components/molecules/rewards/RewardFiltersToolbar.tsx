@@ -9,7 +9,11 @@ import type { PaginationState, SortingState } from "@tanstack/react-table";
 import type { Dispatch, SetStateAction } from "react";
 
 import { Button } from "@/components/ui/button";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -55,17 +59,12 @@ export function RewardFiltersToolbar({
 }: RewardFiltersToolbarProps) {
   return (
     <FilterBar>
-      <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <div className="space-y-1 xl:col-span-2">
-          <label
-            htmlFor="rewardSearch"
-            className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-          >
-            Buscar
-          </label>
+      <FilterBarControls>
+        <FilterBarField label="Buscar" htmlFor="rewardSearch" width="search">
           <Input
             id="rewardSearch"
             name="rewardSearch"
+            className="h-8"
             placeholder="Promoción, tipo o restricciones"
             value={filters.globalFilter}
             onChange={(event) => {
@@ -76,12 +75,9 @@ export function RewardFiltersToolbar({
               setPagination((current) => ({ ...current, pageIndex: 0 }));
             }}
           />
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Estado
-          </div>
+        <FilterBarField label="Estado">
           <Select
             name="rewardStatus"
             value={filters.status}
@@ -94,7 +90,7 @@ export function RewardFiltersToolbar({
             }}
           >
             <SelectTrigger
-              className="w-full"
+              size="sm"
               aria-label="Filtrar recompensas por estado"
             >
               <SelectValue placeholder="Todos los estados" />
@@ -108,12 +104,9 @@ export function RewardFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Tipo
-          </div>
+        <FilterBarField label="Tipo">
           <Select
             name="rewardType"
             value={filters.type}
@@ -125,10 +118,7 @@ export function RewardFiltersToolbar({
               setPagination((current) => ({ ...current, pageIndex: 0 }));
             }}
           >
-            <SelectTrigger
-              className="w-full"
-              aria-label="Filtrar recompensas por tipo"
-            >
+            <SelectTrigger size="sm" aria-label="Filtrar recompensas por tipo">
               <SelectValue placeholder="Todos los tipos" />
             </SelectTrigger>
             <SelectContent>
@@ -140,12 +130,9 @@ export function RewardFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Promoción
-          </div>
+        <FilterBarField label="Promoción" width="wideSelect">
           <Select
             name="rewardPromotion"
             value={filters.promotionId}
@@ -158,7 +145,7 @@ export function RewardFiltersToolbar({
             }}
           >
             <SelectTrigger
-              className="w-full"
+              size="sm"
               aria-label="Filtrar recompensas por promoción"
             >
               <SelectValue placeholder="Todas las promociones" />
@@ -172,8 +159,8 @@ export function RewardFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
+        </FilterBarField>
+      </FilterBarControls>
 
       <div className="flex items-center justify-start sm:justify-end">
         <Button

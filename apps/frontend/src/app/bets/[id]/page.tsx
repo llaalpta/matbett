@@ -1,17 +1,19 @@
 "use client";
 
 import { UpdateBetsBatchSchema, type UpdateBetsBatch } from "@matbett/shared";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { BetBatchForm } from "@/components/molecules";
-import { Button } from "@/components/ui/button";
+import { DetailDeleteAction } from "@/components/ui/detail-delete-action";
 import { LoadingState } from "@/components/ui/loading-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
-import { useBetBatch, useUpdateBetBatch } from "@/hooks/api/useBets";
+import {
+  useBetBatch,
+  useDeleteBetBatch,
+  useUpdateBetBatch,
+} from "@/hooks/api/useBets";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
 import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 
@@ -58,6 +60,7 @@ export default function EditBetPage() {
 
   const { data: batch, isLoading, error } = useBetBatch(batchId);
   const updateBetBatch = useUpdateBetBatch();
+  const deleteBetBatch = useDeleteBetBatch();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
 
@@ -71,6 +74,17 @@ export default function EditBetPage() {
       notifySuccess("Operación actualizada.");
     } catch (submitError) {
       setApiError(submitError, "No se pudo actualizar la operación.");
+    }
+  };
+
+  const handleDelete = async () => {
+    clearApiError();
+    try {
+      await deleteBetBatch.mutateAsync({ id: batchId });
+      notifySuccess("Operación eliminada.");
+      router.push("/bets/batches");
+    } catch (deleteError) {
+      setApiError(deleteError, "No se pudo eliminar la operación.");
     }
   };
 
@@ -96,12 +110,16 @@ export default function EditBetPage() {
         title="Operación de apuestas"
         description="Consulta y edita evento, apuestas relacionadas y contexto promocional de la operación."
         actions={
-          <Link href="/bets/batches">
-            <Button variant="outline">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver a operaciones
-            </Button>
-          </Link>
+          <DetailDeleteAction
+            label="Eliminar operación"
+            dialogTitle="Eliminar operación"
+            dialogDescription="Se eliminará la operación completa con sus apuestas y participaciones. Esta acción no se puede deshacer."
+            confirmText="Eliminar operación"
+            isPending={deleteBetBatch.isPending}
+            onConfirm={() => {
+              void handleDelete();
+            }}
+          />
         }
       />
 
@@ -113,6 +131,9 @@ export default function EditBetPage() {
         isLoading={updateBetBatch.isPending}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={clearApiError}
+        showBackButton
+        backHref="/bets/batches"
+        backToLabel="Volver a operaciones"
       />
     </PageContent>
   );

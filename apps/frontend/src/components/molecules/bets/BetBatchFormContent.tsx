@@ -26,6 +26,9 @@ type BetBatchFormContentProps = Pick<
   | "isLoading"
   | "apiErrorMessage"
   | "onDismissApiError"
+  | "showBackButton"
+  | "backHref"
+  | "backToLabel"
 > & {
   bookmakerAccounts: BookmakerAccountLike[];
   hasBookmakerAccountsLoaded: boolean;
@@ -40,6 +43,9 @@ export function BetBatchFormContent({
   isLoading = false,
   apiErrorMessage,
   onDismissApiError,
+  showBackButton,
+  backHref,
+  backToLabel,
   bookmakerAccounts,
   hasBookmakerAccountsLoaded,
   defaultBookmakerAccountId,
@@ -84,6 +90,9 @@ export function BetBatchFormContent({
       <FormActionBar
         onDiscard={onDiscard}
         isLoading={isLoading}
+        showBackButton={showBackButton}
+        backHref={backHref}
+        backToLabel={backToLabel}
         saveLabel={
           mode === "create" ? "Registrar operación" : "Guardar cambios"
         }

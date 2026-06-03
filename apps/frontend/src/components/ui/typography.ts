@@ -4,7 +4,7 @@ export const operationalTextClassNames = {
   tableHeader:
     "text-muted-foreground h-auto min-w-0 overflow-hidden text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap",
   tableBody: "text-[13px]",
-  embeddedTableBody: "text-xs",
+  embeddedTableBody: "text-[13px]",
   rowPrimary: "font-medium",
   rowSecondary: "text-muted-foreground text-xs",
   rowMeta: "text-muted-foreground text-[11px]",

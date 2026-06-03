@@ -309,7 +309,7 @@ export function QualifyConditionOperationalTable({
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { actionSlots: 3 }) },
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
         cell: ({ row }) => (
           <QualifyConditionActions
             condition={row.original}
@@ -387,6 +387,7 @@ export function QualifyConditionOperationalTable({
       toolbar={toolbar}
       variant={variant}
       widthMode={variant === "embedded" ? "intrinsic" : "fill"}
+      surface={variant === "embedded" ? "subtle" : "bordered"}
       showFooter={showFooter}
       emptyState={
         emptyState ?? (

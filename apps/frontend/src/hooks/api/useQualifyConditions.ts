@@ -112,3 +112,58 @@ export const useUpdateQualifyCondition = () => {
     }),
   });
 };
+
+export const useDeleteQualifyCondition = () => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...trpc.qualifyCondition.delete.mutationOptions({
+      onSuccess: (_, variables) => {
+        const cachedCondition = queryClient.getQueryData<
+          | {
+              promotionId?: string;
+              linkedRewards?: Array<{ id: string }>;
+            }
+          | undefined
+        >(trpc.qualifyCondition.getById.queryKey({ id: variables.id }));
+
+        queryClient.invalidateQueries({
+          queryKey: trpc.qualifyCondition.list.queryKey(),
+        });
+        queryClient.invalidateQueries({
+          queryKey: trpc.reward.list.queryKey(),
+        });
+        queryClient.removeQueries({
+          queryKey: trpc.qualifyCondition.getById.queryKey({
+            id: variables.id,
+          }),
+        });
+
+        if (cachedCondition?.promotionId) {
+          queryClient.invalidateQueries({
+            queryKey: trpc.promotion.getById.queryKey({
+              id: cachedCondition.promotionId,
+            }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: trpc.promotion.getAvailableQualifyConditions.queryKey({
+              promotionId: cachedCondition.promotionId,
+            }),
+          });
+        }
+
+        for (const reward of cachedCondition?.linkedRewards ?? []) {
+          queryClient.invalidateQueries({
+            queryKey: trpc.reward.getById.queryKey({ id: reward.id }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: trpc.reward.getRelatedTracking.queryKey({
+              id: reward.id,
+            }),
+          });
+        }
+      },
+    }),
+  });
+};

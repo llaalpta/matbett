@@ -22,11 +22,14 @@ import { Plus, ReceiptText, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { ConfirmDialog } from "@/components/atoms/ConfirmDialog";
-import { ApiErrorBanner, CenteredErrorState } from "@/components/feedback";
+import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
@@ -39,10 +42,8 @@ import {
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
-import { useBetBatches, useDeleteBetBatch } from "@/hooks/api/useBets";
+import { useBetBatches } from "@/hooks/api/useBets";
 import { useBookmakerAccounts } from "@/hooks/api/useBookmakerAccounts";
-import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
-import { useApiSuccessToast } from "@/hooks/useApiSuccessToast";
 import { formatBookmakerAccountLabel } from "@/utils/bookmakerAccounts";
 import {
   formatDateTime,
@@ -130,13 +131,9 @@ function getUniqueStatuses(statuses: readonly string[]) {
 function BetBatchMobileRow({
   row,
   bookmakerAccountLabelById,
-  deleteDisabled,
-  onDelete,
 }: {
   row: Row<BetBatchSummary>;
   bookmakerAccountLabelById: Map<string, string>;
-  deleteDisabled: boolean;
-  onDelete: () => void;
 }) {
   const batch = row.original;
   const strategy = getStrategySummary(batch);
@@ -156,11 +153,7 @@ function BetBatchMobileRow({
           </div>
         </div>
         <div className="shrink-0">
-          <BetOperationActions
-            batchId={batch.id}
-            deleteDisabled={deleteDisabled}
-            onDelete={onDelete}
-          />
+          <BetOperationActions batchId={batch.id} />
         </div>
       </div>
 
@@ -236,12 +229,6 @@ export default function BetBatchListPageContent() {
     pageSize: 20,
   });
   const [filters, setFilters] = useState<BatchFilters>(defaultFilters);
-  const [batchPendingDelete, setBatchPendingDelete] =
-    useState<BetBatchSummary | null>(null);
-
-  const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
-  const { notifySuccess } = useApiSuccessToast();
-
   const queryInput: BetBatchListInput = {
     pageIndex: pagination.pageIndex,
     pageSize: pagination.pageSize,
@@ -257,7 +244,6 @@ export default function BetBatchListPageContent() {
 
   const { data, isLoading, error, isFetching, refetch } =
     useBetBatches(queryInput);
-  const deleteBatch = useDeleteBetBatch();
   const { data: bookmakerAccountsData } = useBookmakerAccounts({
     pageIndex: 0,
     pageSize: 100,
@@ -413,20 +399,11 @@ export default function BetBatchListPageContent() {
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
-        cell: ({ row }) => (
-          <BetOperationActions
-            batchId={row.original.id}
-            deleteDisabled={deleteBatch.isPending}
-            onDelete={() => {
-              clearApiError();
-              setBatchPendingDelete(row.original);
-            }}
-          />
-        ),
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
+        cell: ({ row }) => <BetOperationActions batchId={row.original.id} />,
       },
     ],
-    [bookmakerAccountLabelById, clearApiError, deleteBatch.isPending]
+    [bookmakerAccountLabelById]
   );
 
   const resetToFirstPage = () => {
@@ -466,22 +443,6 @@ export default function BetBatchListPageContent() {
       bookmakerAccountId: value,
     }));
     resetToFirstPage();
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!batchPendingDelete) {
-      return;
-    }
-
-    clearApiError();
-
-    try {
-      await deleteBatch.mutateAsync({ id: batchPendingDelete.id });
-      notifySuccess("Operación eliminada.");
-      setBatchPendingDelete(null);
-    } catch (deleteError) {
-      setApiError(deleteError, "No se pudo eliminar la operación.");
-    }
   };
 
   if (error && !data) {
@@ -530,11 +491,6 @@ export default function BetBatchListPageContent() {
         }
       />
 
-      <ApiErrorBanner
-        errorMessage={apiErrorMessage}
-        onDismissError={clearApiError}
-      />
-
       <DataTable
         fitViewport
         columns={columns}
@@ -550,29 +506,18 @@ export default function BetBatchListPageContent() {
           <BetBatchMobileRow
             row={row}
             bookmakerAccountLabelById={bookmakerAccountLabelById}
-            deleteDisabled={deleteBatch.isPending}
-            onDelete={() => {
-              clearApiError();
-              setBatchPendingDelete(row.original);
-            }}
           />
         )}
         toolbar={
           <FilterBar>
-            <div className="grid flex-1 gap-3 md:grid-cols-3 xl:grid-cols-4">
-              <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-                  Estado
-                </div>
+            <FilterBarControls>
+              <FilterBarField label="Estado">
                 <Select
                   name="operationStatus"
                   value={filters.status}
                   onValueChange={handleStatusFilterChange}
                 >
-                  <SelectTrigger
-                    className="w-full"
-                    aria-label="Filtrar por estado"
-                  >
+                  <SelectTrigger size="sm" aria-label="Filtrar por estado">
                     <SelectValue placeholder="Todos los estados" />
                   </SelectTrigger>
                   <SelectContent>
@@ -584,21 +529,15 @@ export default function BetBatchListPageContent() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </FilterBarField>
 
-              <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-                  Cobertura
-                </div>
+              <FilterBarField label="Cobertura">
                 <Select
                   name="operationStrategyKind"
                   value={filters.strategyKind}
                   onValueChange={handleStrategyKindChange}
                 >
-                  <SelectTrigger
-                    className="w-full"
-                    aria-label="Filtrar por cobertura"
-                  >
+                  <SelectTrigger size="sm" aria-label="Filtrar por cobertura">
                     <SelectValue placeholder="Todos los tipos" />
                   </SelectTrigger>
                   <SelectContent>
@@ -610,21 +549,15 @@ export default function BetBatchListPageContent() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </FilterBarField>
 
-              <div className="space-y-1 md:col-span-2 xl:col-span-1">
-                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-                  Cuenta
-                </div>
+              <FilterBarField label="Cuenta" width="wideSelect">
                 <Select
                   name="operationBookmakerAccount"
                   value={filters.bookmakerAccountId}
                   onValueChange={handleBookmakerAccountChange}
                 >
-                  <SelectTrigger
-                    className="w-full"
-                    aria-label="Filtrar por cuenta"
-                  >
+                  <SelectTrigger size="sm" aria-label="Filtrar por cuenta">
                     <SelectValue placeholder="Todas las cuentas" />
                   </SelectTrigger>
                   <SelectContent>
@@ -636,8 +569,8 @@ export default function BetBatchListPageContent() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            </div>
+              </FilterBarField>
+            </FilterBarControls>
 
             <div className="flex items-center justify-start sm:justify-end">
               <Button
@@ -675,22 +608,6 @@ export default function BetBatchListPageContent() {
             className="min-h-[220px] border-none px-0 py-0"
           />
         }
-      />
-
-      <ConfirmDialog
-        open={Boolean(batchPendingDelete)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setBatchPendingDelete(null);
-          }
-        }}
-        title="Eliminar operación"
-        description="Se eliminará la operación completa con sus apuestas y participaciones. Esta acción no se puede deshacer."
-        confirmText="Eliminar operación"
-        cancelText="Cancelar"
-        onConfirm={() => {
-          void handleConfirmDelete();
-        }}
       />
     </PageContent>
   );

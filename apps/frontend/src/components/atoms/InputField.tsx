@@ -1,6 +1,12 @@
 "use client";
 
-import { Control, FieldPath, FieldValues } from "react-hook-form";
+import { useEffect, useState } from "react";
+import {
+  Control,
+  ControllerRenderProps,
+  FieldPath,
+  FieldValues,
+} from "react-hook-form";
 
 import {
   FormControl,
@@ -15,12 +21,34 @@ import { getFieldVisualState } from "@/utils/fieldVisualState";
 
 import { FormFieldLabel } from "./FormFieldLabel";
 
-const normalizeNumericInputValue = (rawValue: string) => {
-  if (rawValue.length > 1 && rawValue.startsWith("0") && rawValue[1] !== ".") {
-    return rawValue.replace(/^0+(?=\d)/, "");
+const normalizeNumericInputText = (rawValue: string) => {
+  const decimalNormalizedValue = rawValue.replace(",", ".");
+
+  if (
+    decimalNormalizedValue.length > 1 &&
+    decimalNormalizedValue.startsWith("0") &&
+    decimalNormalizedValue[1] !== "."
+  ) {
+    return decimalNormalizedValue.replace(/^0+(?=\d)/, "");
   }
 
-  return rawValue;
+  return decimalNormalizedValue;
+};
+
+const isIntermediateNumericText = (value: string) =>
+  value === "-" || value === "." || value === "-.";
+
+const toNumericInputValue = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+
+const parseNumericInputValue = (value: string) => {
+  if (value.trim() === "" || isIntermediateNumericText(value)) {
+    return undefined;
+  }
+
+  const parsedValue = Number(value);
+
+  return Number.isFinite(parsedValue) ? parsedValue : undefined;
 };
 
 interface InputFieldProps<
@@ -55,7 +83,7 @@ interface InputFieldProps<
   // Valores Numéricos
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
   treatZeroAsEmpty?: boolean;
 
   // Eventos
@@ -63,6 +91,144 @@ interface InputFieldProps<
 
   // Visual
   displayError?: boolean;
+}
+
+type NumericInputControlProps<TFieldValues extends FieldValues> = {
+  field: ControllerRenderProps<TFieldValues>;
+  autoComplete: string;
+  placeholder?: string;
+  disabled: boolean;
+  readOnly: boolean;
+  required: boolean;
+  visualState: ReturnType<typeof getFieldVisualState>;
+  min?: number;
+  max?: number;
+  step?: number | "any";
+  variantClassName: string;
+  sizeClassName: string;
+  inputClassName?: string;
+  onValueChange?: (value: number | undefined | string) => void;
+};
+
+function NumericInputControl<TFieldValues extends FieldValues>({
+  field,
+  autoComplete,
+  placeholder,
+  disabled,
+  readOnly,
+  required,
+  visualState,
+  min,
+  max,
+  step,
+  variantClassName,
+  sizeClassName,
+  inputClassName,
+  onValueChange,
+}: NumericInputControlProps<TFieldValues>) {
+  const [displayValue, setDisplayValue] = useState(() =>
+    toNumericInputValue(field.value)
+  );
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    if (isFocused) {
+      return;
+    }
+
+    setDisplayValue(toNumericInputValue(field.value));
+  }, [field.value, isFocused]);
+
+  const commitNumericText = (rawValue: string) => {
+    const normalizedValue = normalizeNumericInputText(rawValue);
+    const parsedValue = parseNumericInputValue(normalizedValue);
+
+    if (parsedValue === undefined) {
+      setDisplayValue(normalizedValue);
+      field.onChange(undefined);
+      onValueChange?.(undefined);
+      return;
+    }
+
+    if (min !== undefined && parsedValue < min) {
+      const minValue = String(min);
+
+      setDisplayValue(minValue);
+      field.onChange(min);
+      onValueChange?.(min);
+      return;
+    }
+
+    if (max !== undefined && parsedValue > max) {
+      const maxValue = String(max);
+
+      setDisplayValue(maxValue);
+      field.onChange(max);
+      onValueChange?.(max);
+      return;
+    }
+
+    setDisplayValue(normalizedValue);
+    field.onChange(parsedValue);
+    onValueChange?.(parsedValue);
+  };
+
+  return (
+    <Input
+      name={field.name}
+      ref={field.ref}
+      type="text"
+      inputMode="decimal"
+      autoComplete={autoComplete}
+      placeholder={placeholder}
+      disabled={disabled}
+      readOnly={readOnly}
+      aria-readonly={readOnly}
+      required={required}
+      aria-required={required}
+      data-visual-state={visualState}
+      min={min}
+      max={max}
+      step={step}
+      className={cn(
+        variantClassName,
+        sizeClassName,
+        "focus-visible:ring-ring transition-colors",
+        readOnly ? "bg-muted/30" : undefined,
+        inputClassName
+      )}
+      value={displayValue}
+      onChange={(event) => commitNumericText(event.target.value)}
+      onBlur={() => {
+        setIsFocused(false);
+        field.onBlur();
+
+        const parsedValue = parseNumericInputValue(displayValue);
+
+        if (parsedValue === undefined && displayValue !== "") {
+          setDisplayValue("");
+          return;
+        }
+
+        if (parsedValue !== undefined) {
+          setDisplayValue(String(parsedValue));
+        }
+      }}
+      onFocus={(event) => {
+        setIsFocused(true);
+
+        if (field.value === 0) {
+          event.target.select();
+        }
+      }}
+      onMouseUp={(event) => {
+        if (field.value === 0) {
+          event.preventDefault();
+          event.currentTarget.select();
+        }
+      }}
+    />
+  );
 }
 
 export function InputField<
@@ -136,84 +302,55 @@ export function InputField<
               )}
 
               <FormControl>
-                <Input
-                  {...field}
-                  type={type}
-                  autoComplete={autoComplete}
-                  placeholder={placeholder}
-                  disabled={disabled}
-                  readOnly={readOnly}
-                  aria-readonly={readOnly}
-                  required={required}
-                  aria-required={required}
-                  // 3. Inyección de estado visual para CSS
-                  data-visual-state={visualState}
-                  min={type === "number" ? min : undefined}
-                  max={type === "number" ? max : undefined}
-                  step={type === "number" ? step : undefined}
-                  // 4. Composición de clases (Variante + Custom)
-                  className={cn(
-                    variantClasses[variant],
-                    sizeClasses[size],
-                    "focus-visible:ring-ring transition-colors",
-                    readOnly ? "bg-muted/30" : undefined,
-                    inputClassName
-                  )}
-                  // 5. Manejo seguro de valores (null/undefined -> "")
-                  value={field.value ?? ""}
-                  // 6. Manejo inteligente de onChange (Number vs String)
-                  onChange={(e) => {
-                    const rawValue = e.target.value;
+                {type === "number" ? (
+                  <NumericInputControl
+                    field={field}
+                    autoComplete={autoComplete}
+                    placeholder={placeholder}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    required={required}
+                    visualState={visualState}
+                    min={min}
+                    max={max}
+                    step={step}
+                    variantClassName={variantClasses[variant]}
+                    sizeClassName={sizeClasses[size]}
+                    inputClassName={inputClassName}
+                    onValueChange={onValueChange}
+                  />
+                ) : (
+                  <Input
+                    {...field}
+                    type={type}
+                    autoComplete={autoComplete}
+                    placeholder={placeholder}
+                    disabled={disabled}
+                    readOnly={readOnly}
+                    aria-readonly={readOnly}
+                    required={required}
+                    aria-required={required}
+                    // 3. Inyección de estado visual para CSS
+                    data-visual-state={visualState}
+                    // 4. Composición de clases (Variante + Custom)
+                    className={cn(
+                      variantClasses[variant],
+                      sizeClasses[size],
+                      "focus-visible:ring-ring transition-colors",
+                      readOnly ? "bg-muted/30" : undefined,
+                      inputClassName
+                    )}
+                    // 5. Manejo seguro de valores (null/undefined -> "")
+                    value={field.value ?? ""}
+                    // 6. Manejo inteligente de onChange
+                    onChange={(e) => {
+                      const rawValue = e.target.value;
 
-                    if (type === "number") {
-                      const normalizedRawValue =
-                        normalizeNumericInputValue(rawValue);
-
-                      if (normalizedRawValue !== rawValue) {
-                        e.target.value = normalizedRawValue;
-                      }
-
-                      // Convertir string vacío a undefined para que Zod no falle validando strings
-                      let numValue =
-                        normalizedRawValue === ""
-                          ? undefined
-                          : Number(normalizedRawValue);
-
-                      if (
-                        typeof numValue === "number" &&
-                        Number.isNaN(numValue)
-                      ) {
-                        return;
-                      }
-
-                      if (
-                        typeof numValue === "number" &&
-                        min !== undefined &&
-                        numValue < min
-                      ) {
-                        numValue = min;
-                        e.target.value = String(min);
-                      }
-
-                      field.onChange(numValue);
-                      onValueChange?.(numValue);
-                    } else {
                       field.onChange(rawValue);
                       onValueChange?.(rawValue);
-                    }
-                  }}
-                  onFocus={(e) => {
-                    if (type === "number" && field.value === 0) {
-                      e.target.select();
-                    }
-                  }}
-                  onMouseUp={(e) => {
-                    if (type === "number" && field.value === 0) {
-                      e.preventDefault();
-                      e.currentTarget.select();
-                    }
-                  }}
-                />
+                    }}
+                  />
+                )}
               </FormControl>
 
               {description && <FormDescription>{description}</FormDescription>}

@@ -319,7 +319,10 @@ export function toRewardEntity(
         name: string;
       };
     }; // Opcional: solo viene en consultas standalone
-  }
+  },
+  options: {
+    relatedTrackingCounts?: RewardEntity['relatedTrackingCounts'];
+  } = {}
 ): RewardEntity {
   const status = RewardStatusSchema.parse(prismaReward.status);
   const qualifyConditions = prismaReward.qualifyConditions.map(toQualifyConditionEntity);
@@ -360,6 +363,9 @@ export function toRewardEntity(
     expiredAt: prismaReward.expiredAt ?? null,
     createdAt: prismaReward.createdAt,
     updatedAt: prismaReward.updatedAt,
+    ...(options.relatedTrackingCounts
+      ? { relatedTrackingCounts: options.relatedTrackingCounts }
+      : {}),
   };
 
   // Reconstruir usageConditions basado en el tipo de reward

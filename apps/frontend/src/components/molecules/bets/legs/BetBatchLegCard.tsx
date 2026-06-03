@@ -88,7 +88,7 @@ export function BetBatchLegCard({
                 name={`legs.${legIndex}.odds`}
                 label="Cuota"
                 type="number"
-                step={0.01}
+                step="any"
                 required
                 treatZeroAsEmpty
               />

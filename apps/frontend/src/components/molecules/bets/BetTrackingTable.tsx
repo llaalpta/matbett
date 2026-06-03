@@ -309,7 +309,7 @@ export function BetTrackingTable({
       data={bets}
       variant="embedded"
       widthMode="intrinsic"
-      surface="plain"
+      surface="subtle"
       showFooter={false}
       renderMobileRow={(row) => (
         <BetTrackingMobileCard

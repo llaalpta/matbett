@@ -3,7 +3,9 @@
 import type { RewardEntity } from "@matbett/shared";
 import { getLabel, rewardStatusOptions } from "@matbett/shared";
 import type { Row } from "@tanstack/react-table";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCurrencyAmount } from "@/utils/formatters";
 import {
@@ -52,7 +54,34 @@ export function RewardMobileRow({
             {identitySummary.primary}
           </div>
         </div>
-        <RewardActions reward={reward} promotion={promotion} />
+        <div className="flex shrink-0 items-center gap-0.5">
+          {row.getCanExpand() ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0"
+              onClick={() => row.toggleExpanded()}
+              aria-label={
+                row.getIsExpanded()
+                  ? "Ocultar actividad relacionada"
+                  : "Ver actividad relacionada"
+              }
+              title={
+                row.getIsExpanded()
+                  ? "Ocultar actividad relacionada"
+                  : "Ver actividad relacionada"
+              }
+            >
+              {row.getIsExpanded() ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </Button>
+          ) : null}
+          <RewardActions reward={reward} promotion={promotion} />
+        </div>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

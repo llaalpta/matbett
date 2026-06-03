@@ -8,7 +8,11 @@ import type { PaginationState, SortingState } from "@tanstack/react-table";
 import type { Dispatch, SetStateAction } from "react";
 
 import { Button } from "@/components/ui/button";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -61,17 +65,16 @@ export function QualifyConditionFiltersToolbar({
 }: QualifyConditionFiltersToolbarProps) {
   return (
     <FilterBar>
-      <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <div className="space-y-1 xl:col-span-2">
-          <label
-            htmlFor="qualifyConditionSearch"
-            className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-          >
-            Buscar
-          </label>
+      <FilterBarControls>
+        <FilterBarField
+          label="Buscar"
+          htmlFor="qualifyConditionSearch"
+          width="search"
+        >
           <Input
             id="qualifyConditionSearch"
             name="qualifyConditionSearch"
+            className="h-8"
             placeholder="Promoción, recompensa o descripción"
             value={filters.globalFilter}
             onChange={(event) => {
@@ -82,12 +85,9 @@ export function QualifyConditionFiltersToolbar({
               setPagination((current) => ({ ...current, pageIndex: 0 }));
             }}
           />
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Estado
-          </div>
+        <FilterBarField label="Estado">
           <Select
             name="qualifyConditionStatus"
             value={filters.status}
@@ -101,7 +101,7 @@ export function QualifyConditionFiltersToolbar({
             }}
           >
             <SelectTrigger
-              className="w-full"
+              size="sm"
               aria-label="Filtrar condiciones por estado"
             >
               <SelectValue placeholder="Todos los estados" />
@@ -115,12 +115,9 @@ export function QualifyConditionFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Tipo
-          </div>
+        <FilterBarField label="Tipo">
           <Select
             name="qualifyConditionType"
             value={filters.type}
@@ -133,10 +130,7 @@ export function QualifyConditionFiltersToolbar({
               setPagination((current) => ({ ...current, pageIndex: 0 }));
             }}
           >
-            <SelectTrigger
-              className="w-full"
-              aria-label="Filtrar condiciones por tipo"
-            >
+            <SelectTrigger size="sm" aria-label="Filtrar condiciones por tipo">
               <SelectValue placeholder="Todos los tipos" />
             </SelectTrigger>
             <SelectContent>
@@ -148,12 +142,9 @@ export function QualifyConditionFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Promoción
-          </div>
+        <FilterBarField label="Promoción" width="wideSelect">
           <Select
             name="qualifyConditionPromotion"
             value={filters.promotionId}
@@ -166,7 +157,7 @@ export function QualifyConditionFiltersToolbar({
             }}
           >
             <SelectTrigger
-              className="w-full"
+              size="sm"
               aria-label="Filtrar condiciones por promoción"
             >
               <SelectValue placeholder="Todas las promociones" />
@@ -180,8 +171,8 @@ export function QualifyConditionFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
+        </FilterBarField>
+      </FilterBarControls>
 
       <div className="flex items-center justify-start sm:justify-end">
         <Button

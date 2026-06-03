@@ -65,6 +65,7 @@ type SingleMatchedBettingScenarioResult = {
   main: CalculatedLegValues;
   hedge1: CalculatedLegValues;
   outcomes: ScenarioOutcomeSummary;
+  rawSuggestedHedgeStake?: number;
 };
 
 type SingleMatchedBettingScenarioInput = {
@@ -364,19 +365,20 @@ function calculateSingleMatchedBettingScenario(
     return { main, hedge1, outcomes };
   }
 
+  const rawSuggestedHedgeStake = calculateSuggestedHedgeStake({
+    scenarioId,
+    mainStake,
+    mainOdds,
+    mainProfit: mainProfitRaw,
+    rewardValue,
+    retentionRate,
+    hedge1Odds,
+    hedge1CommissionRate,
+  });
   const hedgeStake =
     typeof hedge1Stake === "number" && hedge1Stake > 0
       ? hedge1Stake
-      : calculateSuggestedHedgeStake({
-          scenarioId,
-          mainStake,
-          mainOdds,
-          mainProfit: mainProfitRaw,
-          rewardValue,
-          retentionRate,
-          hedge1Odds,
-          hedge1CommissionRate,
-        });
+      : rawSuggestedHedgeStake;
   const hedgeRiskRaw = -((hedge1Odds - 1) * hedgeStake);
   const hedgeProfitRaw = hedgeStake * hedge1CommissionRate;
 
@@ -420,7 +422,7 @@ function calculateSingleMatchedBettingScenario(
           (outcomes.totals.guaranteedBalance / outcomes.totals.turnover) * 100
         );
 
-  return { main, hedge1, outcomes };
+  return { main, hedge1, outcomes, rawSuggestedHedgeStake };
 }
 
 function buildSingleMatchedCalculationContext(args: {
@@ -486,6 +488,8 @@ function buildSingleMatchedCalculationContext(args: {
     retentionRate,
   });
   const suggestedHedgeStake = suggestedResult.hedge1.stake;
+  const rawSuggestedHedgeStake =
+    suggestedResult.rawSuggestedHedgeStake ?? suggestedHedgeStake;
   const currentHedgeStake = hedge1Leg.stake;
   let nextIsManualHedgeStake = isManualHedgeStake;
 
@@ -508,7 +512,7 @@ function buildSingleMatchedCalculationContext(args: {
   const effectiveHedgeStake =
     nextIsManualHedgeStake && isPositiveNumber(currentHedgeStake)
       ? currentHedgeStake
-      : suggestedHedgeStake;
+      : rawSuggestedHedgeStake;
 
   return {
     mainIndex,

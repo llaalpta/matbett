@@ -7,11 +7,11 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 
 import { DataTable } from "@/components/ui/data-table";
+import { EmbeddedTableSection } from "@/components/ui/embedded-table-section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TableActionButton } from "@/components/ui/table-action-button";
 import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
 import { TableMetricValue } from "@/components/ui/table-metric-value";
-import { operationalTextClassNames } from "@/components/ui/typography";
 import {
   formatCurrencyAmount,
   formatFixedPercentage,
@@ -189,21 +189,16 @@ export function PromotionExpandedPanel({
   }
 
   return (
-    <div className="space-y-1.5">
-      <div className={operationalTextClassNames.microLabel}>
-        Recompensas de la promoción
-      </div>
-      <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
-        <DataTable
-          columns={columns}
-          data={rewardRows}
-          getRowId={(row) => `${row.phaseId}-${row.reward.id}`}
-          variant="embedded"
-          widthMode="intrinsic"
-          surface="plain"
-          showFooter={false}
-        />
-      </div>
-    </div>
+    <EmbeddedTableSection title="Recompensas de la promoción">
+      <DataTable
+        columns={columns}
+        data={rewardRows}
+        getRowId={(row) => `${row.phaseId}-${row.reward.id}`}
+        variant="embedded"
+        widthMode="intrinsic"
+        surface="subtle"
+        showFooter={false}
+      />
+    </EmbeddedTableSection>
   );
 }

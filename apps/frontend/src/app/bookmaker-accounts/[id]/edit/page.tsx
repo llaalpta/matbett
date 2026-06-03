@@ -1,17 +1,16 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { BookmakerAccountForm } from "@/components/molecules";
-import { Button } from "@/components/ui/button";
+import { DetailDeleteAction } from "@/components/ui/detail-delete-action";
 import { LoadingState } from "@/components/ui/loading-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   useBookmakerAccount,
+  useDeleteBookmakerAccount,
   useUpdateBookmakerAccount,
 } from "@/hooks/api/useBookmakerAccounts";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
@@ -33,6 +32,7 @@ export default function EditBookmakerAccountPage() {
     refetch,
   } = useBookmakerAccount(accountId);
   const updateBookmakerAccount = useUpdateBookmakerAccount();
+  const deleteBookmakerAccount = useDeleteBookmakerAccount();
   const { apiErrorMessage, clearApiError, setApiError } = useApiErrorMessage();
   const { notifySuccess } = useApiSuccessToast();
 
@@ -48,6 +48,18 @@ export default function EditBookmakerAccountPage() {
       router.push("/bookmaker-accounts");
     } catch (submitError) {
       setApiError(submitError, "No se pudo actualizar la cuenta.");
+    }
+  };
+
+  const handleDelete = async () => {
+    clearApiError();
+
+    try {
+      await deleteBookmakerAccount.mutateAsync({ id: accountId });
+      notifySuccess("Cuenta eliminada.");
+      router.push("/bookmaker-accounts");
+    } catch (deleteError) {
+      setApiError(deleteError, "No se pudo eliminar la cuenta.");
     }
   };
 
@@ -79,12 +91,16 @@ export default function EditBookmakerAccountPage() {
         title="Editar cuenta"
         description={`${accountLabel} · ${accountTypeLabel}`}
         actions={
-          <Link href="/bookmaker-accounts">
-            <Button variant="outline">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver a cuentas
-            </Button>
-          </Link>
+          <DetailDeleteAction
+            label="Eliminar cuenta"
+            dialogTitle="Eliminar cuenta"
+            dialogDescription={`Se eliminará la cuenta ${accountLabel}. Esta acción fallará si todavía hay promociones, apuestas o depósitos relacionados.`}
+            confirmText="Eliminar cuenta"
+            isPending={deleteBookmakerAccount.isPending}
+            onConfirm={() => {
+              void handleDelete();
+            }}
+          />
         }
       />
 

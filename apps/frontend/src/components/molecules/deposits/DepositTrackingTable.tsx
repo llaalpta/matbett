@@ -202,7 +202,7 @@ export function DepositTrackingTable({
       data={deposits}
       variant="embedded"
       widthMode="intrinsic"
-      surface="plain"
+      surface="subtle"
       showFooter={false}
       renderMobileRow={(row) => (
         <DepositTrackingMobileCard

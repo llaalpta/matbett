@@ -4,7 +4,7 @@ export const toFiniteNumber = (value: unknown): number | undefined => {
   }
 
   if (typeof value === "string" && value.trim().length > 0) {
-    const parsed = Number(value);
+    const parsed = Number(value.replace(",", "."));
     if (Number.isFinite(parsed)) {
       return parsed;
     }

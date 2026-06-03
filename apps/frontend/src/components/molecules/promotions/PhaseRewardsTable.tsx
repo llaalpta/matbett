@@ -13,12 +13,11 @@ import { useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
+import { RelatedEntityEmptyState } from "@/components/ui/related-entity-empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TableActionButton } from "@/components/ui/table-action-button";
-import {
-  compactTableCellClassName,
-  dataTableColumnMeta,
-} from "@/components/ui/table-cell-layout";
+import { dataTableColumnMeta } from "@/components/ui/table-cell-layout";
+import { TableMetricValue } from "@/components/ui/table-metric-value";
 import {
   formatCurrencyAmount,
   formatFixedPercentage,
@@ -38,31 +37,6 @@ type PhaseRewardsTableProps = {
   title?: string;
   description?: string;
 };
-
-function MetricValue({
-  value,
-  tone = "neutral",
-  className,
-}: {
-  value: string;
-  tone?: "positive" | "negative" | "neutral";
-  className?: string;
-}) {
-  return (
-    <div
-      className={[
-        compactTableCellClassName("money"),
-        tone === "positive" ? "text-emerald-600 dark:text-emerald-400" : "",
-        tone === "negative" ? "text-red-600 dark:text-red-400" : "",
-        className ?? "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      {value}
-    </div>
-  );
-}
 
 function getMetricTone(value: number | null | undefined) {
   if ((value ?? 0) > 0) {
@@ -129,24 +103,24 @@ function PhaseRewardMobileRow({ row }: { row: Row<RewardEntity> }) {
       <div className="mt-2 grid grid-cols-3 gap-x-3 gap-y-1 text-[11px]">
         <div>
           <div className="text-muted-foreground">Stake</div>
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(reward.totalStake ?? 0)}
-            className="min-w-0 text-left"
+            className="text-left"
           />
         </div>
         <div>
           <div className="text-muted-foreground">Balance</div>
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(reward.totalBalance)}
-            className="min-w-0 text-left"
+            className="text-left"
             tone={getMetricTone(reward.totalBalance)}
           />
         </div>
         <div>
           <div className="text-muted-foreground">Yield</div>
-          <MetricValue
+          <TableMetricValue
             value={formatFixedPercentage(reward.aggregateYield ?? 0)}
-            className="min-w-0 text-left"
+            className="text-left"
           />
         </div>
       </div>
@@ -195,15 +169,15 @@ export function PhaseRewardsTable({
         header: "Valor",
         meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <div className={compactTableCellClassName("money")}>
-            {formatCurrencyAmount(row.original.value ?? 0)}
-          </div>
+          <TableMetricValue
+            value={formatCurrencyAmount(row.original.value ?? 0)}
+          />
         ),
       },
       {
         id: "qualifyConditions",
         header: "Condiciones",
-        meta: { table: dataTableColumnMeta("label", { minWidth: 88 }) },
+        meta: { table: dataTableColumnMeta("label", { minWidth: 112 }) },
         cell: ({ row }) => {
           const summary = getRewardQualifySummary(row.original);
 
@@ -233,7 +207,7 @@ export function PhaseRewardsTable({
         header: "Stake",
         meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(row.original.totalStake ?? 0)}
           />
         ),
@@ -243,7 +217,7 @@ export function PhaseRewardsTable({
         header: "Balance",
         meta: { table: dataTableColumnMeta("money") },
         cell: ({ row }) => (
-          <MetricValue
+          <TableMetricValue
             value={formatCurrencyAmount(row.original.totalBalance)}
             tone={getMetricTone(row.original.totalBalance)}
           />
@@ -254,9 +228,8 @@ export function PhaseRewardsTable({
         header: "Yield",
         meta: { table: dataTableColumnMeta("percent") },
         cell: ({ row }) => (
-          <MetricValue
+          <TableMetricValue
             value={formatFixedPercentage(row.original.aggregateYield ?? 0)}
-            className={compactTableCellClassName("percent")}
           />
         ),
       },
@@ -283,8 +256,52 @@ export function PhaseRewardsTable({
     []
   );
 
-  const canCreate = canAddReward && Boolean(phaseId && promotionId);
-  const canShowAddAction = Boolean(phaseId && promotionId);
+  const hasPersistedContext = Boolean(phaseId && promotionId);
+  const hasRewards = rewards.length > 0;
+  const canCreate = canAddReward && hasPersistedContext;
+  const canShowAddAction = hasPersistedContext;
+  const countDescription = `${rewards.length} recompensa${rewards.length === 1 ? "" : "s"} registrada${rewards.length === 1 ? "" : "s"}.`;
+  const addRewardAction =
+    canCreate && phaseId && promotionId ? (
+      <Link
+        href={`/rewards/new/from-phase/${phaseId}?promotionId=${promotionId}`}
+      >
+        <Button type="button" variant="outline" size="sm">
+          <Plus className="mr-2 h-4 w-4" />
+          Añadir recompensa
+        </Button>
+      </Link>
+    ) : canShowAddAction ? (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled
+        title={addRewardDisabledReason}
+      >
+        <Plus className="mr-2 h-4 w-4" />
+        Añadir recompensa
+      </Button>
+    ) : null;
+
+  if (!hasRewards) {
+    return (
+      <section>
+        {hasPersistedContext ? (
+          <RelatedEntityEmptyState
+            title="Sin recompensas registradas"
+            description="Añade una recompensa cuando esta promoción tenga saldo promocional, freebet u otro beneficio que gestionar."
+            action={addRewardAction}
+          />
+        ) : (
+          <RelatedEntityEmptyState
+            title="Guarda la promoción para añadir recompensas"
+            description="Después podrás añadir recompensas desde el detalle de la promoción."
+          />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-3">
@@ -292,47 +309,23 @@ export function PhaseRewardsTable({
         <div className="space-y-1">
           <h3 className="text-sm font-semibold">{title}</h3>
           <p className="text-muted-foreground text-sm">
-            {description ??
-              (rewards.length === 0
-                ? "Fase sin recompensas registradas."
-                : `${rewards.length} recompensa${rewards.length === 1 ? "" : "s"} registrada${rewards.length === 1 ? "" : "s"}.`)}
+            {description ?? countDescription}
           </p>
         </div>
 
-        {canCreate ? (
-          <Link
-            href={`/rewards/new/from-phase/${phaseId}?promotionId=${promotionId}`}
-          >
-            <Button type="button" variant="outline" size="sm">
-              <Plus className="mr-2 h-4 w-4" />
-              Añadir recompensa
-            </Button>
-          </Link>
-        ) : canShowAddAction ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled
-            title={addRewardDisabledReason}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Añadir recompensa
-          </Button>
-        ) : null}
+        {addRewardAction}
       </div>
 
-      {rewards.length > 0 ? (
-        <DataTable
-          columns={columns}
-          data={rewards}
-          getRowId={(reward) => reward.id}
-          showFooter={false}
-          variant="embedded"
-          widthMode="intrinsic"
-          renderMobileRow={(row) => <PhaseRewardMobileRow row={row} />}
-        />
-      ) : null}
+      <DataTable
+        columns={columns}
+        data={rewards}
+        getRowId={(reward) => reward.id}
+        showFooter={false}
+        variant="embedded"
+        widthMode="intrinsic"
+        surface="subtle"
+        renderMobileRow={(row) => <PhaseRewardMobileRow row={row} />}
+      />
     </section>
   );
 }

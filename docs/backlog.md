@@ -11,10 +11,11 @@ scenario setup is compact, bet legs are the main editing surface, promotion
 context is assigned per leg, and estimated calculation is shown only when it
 adds decision value.
 
-The `/rewards` pass has also been applied: the list is now a compact index
-without related-activity expansion, and `/rewards/[id]` is detail-first with a
-compact persisted form for definition, manual status, usage conditions,
-qualification conditions, and usage tracking as separate operational sections.
+The `/rewards` pass has also been applied: the list is now a compact index with
+conditional related-activity expansion only when the reward has tracked bets or
+deposits, and `/rewards/[id]` is detail-first with a compact form for
+definition, manual status, usage conditions, qualification conditions, and usage
+tracking as separate operational sections.
 
 The active project risk is now keeping the living documentation and UI
 consistency aligned while reviewing the remaining operational views and detail
@@ -190,6 +191,11 @@ of technical persistence wording, reward-less promotion sections avoid empty
 tables, and the promotion end date is shown next to the open-ended checkbox
 only when needed.
 
+The reward related-activity closure pass is also applied. Reward list rows now
+receive batched related tracking counts from the backend read model and render
+the expandable-row control only when there is related bet or deposit activity to
+show. Rows without secondary content no longer expose empty disclosure controls.
+
 ## Next Milestone
 
 Return to `docs/bet-registration-implementation-plan.md` and plan the next
@@ -205,8 +211,10 @@ matched-betting scenario work from the now-closed MVP UI baseline.
   technical docs.
 - Rewards table/detail: accepted structural baseline for this pass. Reward
   detail now shows promotional context as a compact table before the form.
-  Continue only with concrete real-data field/order issues or embedded table
-  readability issues.
+  Reward index expansion is conditional on related tracking counts; do not
+  render disclosure controls for rows without related activity. Continue only
+  with concrete real-data field/order issues or embedded table readability
+  issues.
 - Condiciones de calificación: structural detail pass is complete. Context is
   shown as a compact associated-rewards table above the form, and related
   bets/deposits remain after the form as tracking activity. Revisit only for

@@ -12,6 +12,7 @@ import type {
   BetBatchListInput,
   BetBatchSummary,
   BetDashboardTotals,
+  BetListTotals,
   BetListInput,
   BetListItem,
   CreateRewardInput,
@@ -145,22 +146,22 @@ export interface IBetService {
   listBets(
     userId: string,
     input: BetListInput,
-  ): Promise<PaginatedResponse<BetListItem>>;
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }>;
   listBetsByPromotion(
     userId: string,
     promotionId: string,
     input: BetListInput,
-  ): Promise<PaginatedResponse<BetListItem>>;
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }>;
   listBetsByQualifyCondition(
     userId: string,
     qualifyConditionId: string,
     input: BetListInput,
-  ): Promise<PaginatedResponse<BetListItem>>;
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }>;
   listBetsByUsageTracking(
     userId: string,
     usageTrackingId: string,
     input: BetListInput,
-  ): Promise<PaginatedResponse<BetListItem>>;
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }>;
   getAvailablePromotionContexts(
     userId: string,
     bookmakerAccountId: string,

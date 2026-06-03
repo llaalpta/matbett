@@ -14,7 +14,11 @@ import { useMemo, useState } from "react";
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
@@ -323,17 +327,16 @@ export default function DepositListPageContent() {
         )}
         toolbar={
           <FilterBar>
-            <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <div className="space-y-1 xl:col-span-2">
-                <label
-                  htmlFor="depositSearch"
-                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-                >
-                  Buscar
-                </label>
+            <FilterBarControls>
+              <FilterBarField
+                label="Buscar"
+                htmlFor="depositSearch"
+                width="search"
+              >
                 <Input
                   id="depositSearch"
                   name="depositSearch"
+                  className="h-8"
                   placeholder="Código, promoción o cuenta"
                   value={filters.globalFilter}
                   onChange={(event) => {
@@ -344,12 +347,9 @@ export default function DepositListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 />
-              </div>
+              </FilterBarField>
 
-              <div className="space-y-1 xl:col-span-2">
-                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-                  Casa / cuenta
-                </div>
+              <FilterBarField label="Casa / cuenta" width="wideSelect">
                 <Select
                   name="depositBookmakerAccount"
                   value={filters.bookmakerAccountId}
@@ -362,7 +362,7 @@ export default function DepositListPageContent() {
                   }}
                 >
                   <SelectTrigger
-                    className="w-full"
+                    size="sm"
                     aria-label="Filtrar depósitos por casa y cuenta"
                   >
                     <SelectValue placeholder="Todas las cuentas" />
@@ -376,8 +376,8 @@ export default function DepositListPageContent() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            </div>
+              </FilterBarField>
+            </FilterBarControls>
 
             <div className="flex items-center justify-start sm:justify-end">
               <Button

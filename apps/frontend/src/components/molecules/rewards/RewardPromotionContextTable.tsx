@@ -196,6 +196,7 @@ export function RewardPromotionContextTable({
         showFooter={false}
         variant="embedded"
         widthMode="intrinsic"
+        surface="subtle"
         emptyState={
           <EmptyState
             title="Sin contexto promocional"

@@ -1,13 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { ConfirmDialog } from "@/components/atoms/ConfirmDialog";
 import { CenteredErrorState } from "@/components/feedback";
 import { PromotionForm } from "@/components/organisms/PromotionForm";
-import { Button } from "@/components/ui/button";
+import { DetailDeleteAction } from "@/components/ui/detail-delete-action";
 import { LoadingState } from "@/components/ui/loading-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
@@ -24,7 +21,6 @@ export default function PromotionEditPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const promotionId = params.id;
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const query = usePromotion(promotionId);
   const { data: promotion, isLoading, error, refetch } = query;
   const updatePromotion = useUpdatePromotion();
@@ -78,22 +74,16 @@ export default function PromotionEditPage() {
         title="Detalle de promoción"
         description={`${promotion.name}${promotion.description ? ` - ${promotion.description}` : ""}`}
         actions={
-          <>
-            <Link href="/promotions">
-              <Button variant="outline" size="sm">
-                Volver a promociones
-              </Button>
-            </Link>
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={() => setShowDeleteDialog(true)}
-              disabled={deletePromotion.isPending}
-            >
-              Eliminar promoción
-            </Button>
-          </>
+          <DetailDeleteAction
+            label="Eliminar promoción"
+            dialogTitle="Eliminar promoción"
+            dialogDescription="Esta acción eliminará la promoción y todos sus datos asociados."
+            confirmText="Eliminar promoción"
+            isPending={deletePromotion.isPending}
+            onConfirm={() => {
+              void handleDeletePromotion();
+            }}
+          />
         }
       />
 
@@ -107,18 +97,6 @@ export default function PromotionEditPage() {
         showBackButton
         backToLabel="Volver a promociones"
         backHref="/promotions"
-      />
-
-      <ConfirmDialog
-        open={showDeleteDialog}
-        onOpenChange={setShowDeleteDialog}
-        title="Eliminar promoción"
-        description="Esta acción eliminará la promoción y todos sus datos asociados."
-        confirmText="Eliminar"
-        cancelText="Cancelar"
-        onConfirm={() => {
-          void handleDeletePromotion();
-        }}
       />
     </PageContent>
   );

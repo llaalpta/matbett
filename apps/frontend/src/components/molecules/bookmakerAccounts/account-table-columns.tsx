@@ -23,19 +23,11 @@ import {
 import { getAccountStats, getAccountTotalBalance } from "./account-list.types";
 import { AccountActions } from "./AccountActions";
 
-type UseAccountTableColumnsParams = {
-  onDelete: (account: BookmakerAccountEntity) => void;
-  isDeleting: boolean;
-};
-
 function NumericCell({ value }: { value: string | number }) {
   return <TableMetricValue value={value} />;
 }
 
-export function useAccountTableColumns({
-  onDelete,
-  isDeleting,
-}: UseAccountTableColumnsParams) {
+export function useAccountTableColumns() {
   return useMemo<Array<ColumnDef<BookmakerAccountEntity>>>(
     () => [
       {
@@ -167,16 +159,10 @@ export function useAccountTableColumns({
       {
         id: "actions",
         header: "",
-        meta: { table: dataTableColumnMeta("actions", { actionSlots: 2 }) },
-        cell: ({ row }) => (
-          <AccountActions
-            account={row.original}
-            onDelete={onDelete}
-            isDeleting={isDeleting}
-          />
-        ),
+        meta: { table: dataTableColumnMeta("actions", { actionSlots: 1 }) },
+        cell: ({ row }) => <AccountActions accountId={row.original.id} />,
       },
     ],
-    [isDeleting, onDelete]
+    []
   );
 }

@@ -70,6 +70,15 @@ This is a finance/ops tool. It is not a marketing product.
 - Secondary counts, totals, or contextual metadata may sit below the title in a
   compact meta row.
 - Do not use oversized hero headers or decorative summary cards.
+- In editable detail pages that use `FormActionBar`, do not duplicate `Volver`
+  in the page header. `FormActionBar` owns `Volver`, `Descartar`, and
+  `Guardar/Actualizar/Crear`.
+- Entity-level destructive actions such as `Eliminar promoción` may remain in
+  the page header because they affect the whole persisted record and require
+  confirmation.
+- Links to related entities such as `Ver promoción` should live in the related
+  context section or table when such a section exists, not as a second action in
+  the page header.
 
 ## Page Layout Rules
 
@@ -197,6 +206,10 @@ This is a finance/ops tool. It is not a marketing product.
 - Use inline derived values and calculation summaries where they reduce errors.
 - Keep dangerous actions visually distinct from normal submit actions.
 - Prefer explicit confirmations for destructive actions, not for normal save.
+- Creation actions for related records belong to the related section: in the
+  section header when records exist, or inside the empty-state card when the
+  relationship is empty. If the parent record is not persisted yet, show a
+  `guarda primero` empty state without a creation button.
 
 ## Form Access And Feedback
 

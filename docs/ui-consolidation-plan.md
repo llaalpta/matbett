@@ -27,7 +27,8 @@ The foundational consolidation work has been implemented:
 - `/qualify-conditions` migrated to a table with contextual tracking actions
   and expandable related activity
 - `/rewards` migrated to a compact operational table with qualification and
-  usage columns; related bets/deposits now live in the reward detail
+  usage columns; related bets/deposits can be reviewed in reward detail and in
+  conditional expanded rows only when tracked activity exists
 - `/promotions` migrated to an economic/operational table with expandable
   rewards
 - `/deposits` migrated to the shared table pattern
@@ -73,6 +74,8 @@ The foundational consolidation work has been implemented:
   `/bets/batches`.
 - Expanded rows should show related operational records, not duplicate the
   parent form.
+- Expanded rows should only be available when related operational records
+  exist; do not show disclosure controls for empty secondary content.
 - Bet registration metrics (`profit`, `risk`, `yield`) are estimated values
   until settlement; real balance is derived later from bet status.
 - The bet operation form only shows `Cálculo estimado` when a coverage scenario
@@ -94,7 +97,7 @@ The foundational consolidation work has been implemented:
 - Phase 3: Bets flat table and batch table split.
 - Phase 4: Conditions table and related activity expansion.
 - Phase 5: Rewards table and detail-first reward page with related
-  bets/deposits moved out of the list expansion.
+  bets/deposits moved into the detail-first flow.
 - Phase 6: Promotions table with economic columns and nested rewards.
 - Phase 7: `/bets/new` operational form density pass, including scenario setup,
   promotion context assignment, readonly estimated metrics, and compact
@@ -150,6 +153,9 @@ The foundational consolidation work has been implemented:
   shared icon buttons, short categorical columns use the compact `label` table
   preset, embedded tables can use intrinsic width, and promotion/reward forms
   avoid duplicate empty-table messaging and technical persistence wording.
+- Phase 20: Reward related-activity disclosure pass. Reward list rows receive
+  batched tracking counts from the backend read model, and the expandable-row
+  control is rendered only for rows with related bet or deposit activity.
 
 ## Remaining UI Work
 

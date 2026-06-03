@@ -31,6 +31,11 @@ tables, feedback, and responsive rules should remain portable.
 - `PageContent variant="form"` is for narrow form flows.
 - Fixed form action bars must align to the same shell geometry and rely on
   `PageContent reserveActionBar` for bottom space.
+- In form/detail pages, `PageHeader` identifies the page and may host
+  destructive entity actions, while `FormActionBar` owns navigation back,
+  discard, and submit actions. Do not duplicate back navigation in both places.
+- Related-entity navigation belongs in context sections or related tables, not
+  in the page header when that context is already visible.
 
 ## Tables
 
@@ -106,6 +111,9 @@ tables, feedback, and responsive rules should remain portable.
   renders sections and domain hooks.
 - `FormSectionCard`, `FormFieldGrid`, `FormActionBar`, validation banners, and
   API error banners are the reusable form foundation.
+- Related creation actions live with the relationship they create. Existing
+  related records use a compact section header action; empty relationships use a
+  single dashed empty-state surface with the action inside.
 
 ## Domain Boundary
 

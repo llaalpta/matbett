@@ -35,6 +35,9 @@ interface DepositFormProps {
   submitLabel?: string;
   onDiscard?: () => void;
   discardLabel?: string;
+  showBackButton?: boolean;
+  backHref?: string;
+  backToLabel?: string;
   readOnly?: boolean;
   readOnlyReason?: string;
   readOnlySummaryOnly?: boolean;
@@ -53,6 +56,9 @@ export const DepositForm: React.FC<DepositFormProps> = ({
   submitLabel = "Registrar depósito",
   onDiscard,
   discardLabel = "Descartar",
+  showBackButton = false,
+  backHref,
+  backToLabel,
   readOnly = false,
   readOnlyReason,
   readOnlySummaryOnly = false,
@@ -173,6 +179,9 @@ export const DepositForm: React.FC<DepositFormProps> = ({
             onDiscard={onDiscard}
             isLoading={isLoading}
             isDisabled={readOnly}
+            showBackButton={showBackButton}
+            backHref={backHref}
+            backToLabel={backToLabel}
             saveLabel={submitLabel}
             discardLabel={discardLabel}
           />

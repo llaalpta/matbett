@@ -15,15 +15,9 @@ import { AccountActions } from "./AccountActions";
 
 type AccountMobileRowProps = {
   row: Row<BookmakerAccountEntity>;
-  onDelete: (account: BookmakerAccountEntity) => void;
-  isDeleting: boolean;
 };
 
-export function AccountMobileRow({
-  row,
-  onDelete,
-  isDeleting,
-}: AccountMobileRowProps) {
+export function AccountMobileRow({ row }: AccountMobileRowProps) {
   const account = row.original;
   const accountLabel = formatBookmakerAccountLabel(account);
   const accountTypeLabel = getBookmakerAccountTypeLabel(account.accountType);
@@ -41,11 +35,7 @@ export function AccountMobileRow({
             <span>Actualizada {formatDate(account.updatedAt)}</span>
           </div>
         </div>
-        <AccountActions
-          account={account}
-          onDelete={onDelete}
-          isDeleting={isDeleting}
-        />
+        <AccountActions accountId={account.id} />
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:grid-cols-4">

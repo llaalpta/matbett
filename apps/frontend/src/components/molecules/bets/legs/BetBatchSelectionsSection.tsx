@@ -74,7 +74,7 @@ export function BetBatchSelectionsSection({
                     labelClassName="text-muted-foreground text-[11px] font-medium leading-none"
                     placeholder="Cuota"
                     type="number"
-                    step={0.01}
+                    step="any"
                     size="sm"
                     required
                     treatZeroAsEmpty

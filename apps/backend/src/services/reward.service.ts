@@ -186,6 +186,13 @@ type ExistingRewardRecord = NonNullable<Awaited<ReturnType<RewardRepository['fin
 type ExistingRewardQualifyConditionRecord = NonNullable<
   Awaited<ReturnType<RewardRepository['findQualifyConditionSummary']>>
 >;
+type RewardRelatedTrackingCounts = NonNullable<RewardEntity['relatedTrackingCounts']>;
+
+const createEmptyRelatedTrackingCounts = (): RewardRelatedTrackingCounts => ({
+  relatedBets: 0,
+  relatedDeposits: 0,
+  total: 0,
+});
 
 const resolveRewardStatusForQualifyConditionMutation = (
   currentRewardStatus: string,
@@ -234,6 +241,58 @@ function buildRewardQualifyConditionLookup(reward: ExistingRewardRecord) {
       },
     ])
   );
+}
+
+function addOperationId(
+  operationIdsByRewardId: Map<string, Set<string>>,
+  rewardId: string,
+  operationId: string
+) {
+  const current = operationIdsByRewardId.get(rewardId);
+
+  if (current) {
+    current.add(operationId);
+    return;
+  }
+
+  operationIdsByRewardId.set(rewardId, new Set([operationId]));
+}
+
+function buildRewardRelatedBetWhere(rewardId: string): Prisma.BetWhereInput {
+  return {
+    participations: {
+      some: {
+        OR: [
+          {
+            kind: 'REWARD_USAGE',
+            rewardId,
+          },
+          {
+            kind: 'QUALIFY_TRACKING',
+            OR: [{ calculationRewardId: rewardId }, { rewardIds: { has: rewardId } }],
+          },
+        ],
+      },
+    },
+  };
+}
+
+function buildRewardRelatedDepositWhere(
+  rewardId: string,
+  qualifyConditionIds: string[]
+): Prisma.DepositWhereInput | null {
+  if (qualifyConditionIds.length === 0) {
+    return null;
+  }
+
+  return {
+    participations: {
+      some: {
+        rewardId,
+        qualifyConditionId: { in: qualifyConditionIds },
+      },
+    },
+  };
 }
 
 function resolveRewardRelatedBetContext(
@@ -563,10 +622,22 @@ export class RewardService implements IRewardService {
       );
     }
 
+    const pageData = requiresCustomTemporalSort
+      ? data.slice(pageIndex * pageSize, pageIndex * pageSize + pageSize)
+      : data;
+    const pageRewardIds = new Set(pageData.map((reward) => reward.id));
+    const pageRows = rows.filter((row) => pageRewardIds.has(row.id));
+    const relatedTrackingCountsByRewardId = await this.getRelatedTrackingCountsByRewardId(
+      userId,
+      pageRows
+    );
+
     return {
-      data: requiresCustomTemporalSort
-        ? data.slice(pageIndex * pageSize, pageIndex * pageSize + pageSize)
-        : data,
+      data: pageData.map((reward) => ({
+        ...reward,
+        relatedTrackingCounts:
+          relatedTrackingCountsByRewardId.get(reward.id) ?? createEmptyRelatedTrackingCounts(),
+      })),
       meta: {
         pageCount: Math.ceil(total / pageSize),
         rowCount: total,
@@ -581,7 +652,8 @@ export class RewardService implements IRewardService {
     if (!reward) {
       return null;
     }
-    return toRewardEntity(reward);
+    const relatedTrackingCounts = await this.getRelatedTrackingCounts(userId, reward);
+    return toRewardEntity(reward, { relatedTrackingCounts });
   }
 
   async getRelatedTracking(userId: string, id: string): Promise<RewardRelatedTracking> {
@@ -592,41 +664,24 @@ export class RewardService implements IRewardService {
     }
 
     const qualifyConditionLookup = buildRewardQualifyConditionLookup(reward);
+    const qualifyConditionIds = [...qualifyConditionLookup.keys()];
+    const depositWhere = buildRewardRelatedDepositWhere(id, qualifyConditionIds);
 
     const [bets, deposits] = await Promise.all([
       this.betRepository.findManyBetsForUser(userId, {
-        where: {
-          participations: {
-            some: {
-              OR: [
-                {
-                  kind: 'REWARD_USAGE',
-                  rewardId: id,
-                },
-                {
-                  kind: 'QUALIFY_TRACKING',
-                  OR: [{ calculationRewardId: id }, { rewardIds: { has: id } }],
-                },
-              ],
-            },
-          },
-        },
+        where: buildRewardRelatedBetWhere(id),
         orderBy: {
           placedAt: 'desc',
         },
       }),
-      this.depositRepository.findMany(userId, {
-        where: {
-          participations: {
-            some: {
-              rewardId: id,
+      depositWhere
+        ? this.depositRepository.findMany(userId, {
+            where: depositWhere,
+            orderBy: {
+              date: 'desc',
             },
-          },
-        },
-        orderBy: {
-          date: 'desc',
-        },
-      }),
+          })
+        : Promise.resolve([]),
     ]);
 
     const relatedBets = bets.reduce<RewardRelatedBet[]>((items, betRecord) => {
@@ -666,6 +721,103 @@ export class RewardService implements IRewardService {
       relatedBets,
       relatedDeposits,
     });
+  }
+
+  private async getRelatedTrackingCounts(
+    userId: string,
+    reward: ExistingRewardRecord
+  ): Promise<RewardRelatedTrackingCounts> {
+    const countsByRewardId = await this.getRelatedTrackingCountsByRewardId(userId, [reward]);
+
+    return countsByRewardId.get(reward.id) ?? createEmptyRelatedTrackingCounts();
+  }
+
+  private async getRelatedTrackingCountsByRewardId(
+    userId: string,
+    rewards: ExistingRewardRecord[]
+  ): Promise<Map<string, RewardRelatedTrackingCounts>> {
+    const countsByRewardId = new Map<string, RewardRelatedTrackingCounts>(
+      rewards.map((reward) => [reward.id, createEmptyRelatedTrackingCounts()])
+    );
+    const rewardIds = rewards.map((reward) => reward.id);
+
+    if (rewardIds.length === 0) {
+      return countsByRewardId;
+    }
+
+    const rewardIdSet = new Set(rewardIds);
+    const qualifyConditionIdsByRewardId = new Map<string, Set<string>>();
+    const allQualifyConditionIds = new Set<string>();
+
+    for (const reward of rewards) {
+      const conditionIds = new Set(reward.qualifyConditions.map((condition) => condition.id));
+      qualifyConditionIdsByRewardId.set(reward.id, conditionIds);
+
+      for (const conditionId of conditionIds) {
+        allQualifyConditionIds.add(conditionId);
+      }
+    }
+
+    const [betParticipations, depositParticipations] = await Promise.all([
+      this.repository.findRelatedBetParticipationsForCounts(userId, rewardIds),
+      this.repository.findRelatedDepositParticipationsForCounts(userId, rewardIds, [
+        ...allQualifyConditionIds,
+      ]),
+    ]);
+
+    const betIdsByRewardId = new Map<string, Set<string>>();
+    const depositIdsByRewardId = new Map<string, Set<string>>();
+
+    for (const participation of betParticipations) {
+      if (
+        participation.kind === 'REWARD_USAGE' &&
+        participation.rewardId &&
+        rewardIdSet.has(participation.rewardId)
+      ) {
+        addOperationId(betIdsByRewardId, participation.rewardId, participation.betId);
+      }
+
+      if (participation.kind !== 'QUALIFY_TRACKING') {
+        continue;
+      }
+
+      if (participation.calculationRewardId && rewardIdSet.has(participation.calculationRewardId)) {
+        addOperationId(betIdsByRewardId, participation.calculationRewardId, participation.betId);
+      }
+
+      for (const rewardId of participation.rewardIds) {
+        if (rewardIdSet.has(rewardId)) {
+          addOperationId(betIdsByRewardId, rewardId, participation.betId);
+        }
+      }
+    }
+
+    for (const participation of depositParticipations) {
+      const rewardId = participation.rewardId;
+
+      if (!rewardId || !rewardIdSet.has(rewardId)) {
+        continue;
+      }
+
+      if (!qualifyConditionIdsByRewardId.get(rewardId)?.has(participation.qualifyConditionId)) {
+        continue;
+      }
+
+      addOperationId(depositIdsByRewardId, rewardId, participation.depositId);
+    }
+
+    for (const rewardId of rewardIds) {
+      const relatedBets = betIdsByRewardId.get(rewardId)?.size ?? 0;
+      const relatedDeposits = depositIdsByRewardId.get(rewardId)?.size ?? 0;
+
+      countsByRewardId.set(rewardId, {
+        relatedBets,
+        relatedDeposits,
+        total: relatedBets + relatedDeposits,
+      });
+    }
+
+    return countsByRewardId;
   }
 
   async update(userId: string, id: string, data: Reward): Promise<RewardEntity> {

@@ -36,6 +36,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -72,12 +73,13 @@ type DataTableProps<TData> = {
   getRowCanExpand?: (row: Row<TData>) => boolean;
   renderExpandedRow?: (row: Row<TData>) => ReactNode;
   renderMobileRow?: (row: Row<TData>) => ReactNode;
+  mobileSummary?: ReactNode;
   className?: string;
   fitViewport?: boolean;
   tableClassName?: string;
   showFooter?: boolean;
   variant?: "default" | "embedded";
-  surface?: "bordered" | "plain";
+  surface?: "bordered" | "plain" | "subtle";
   mobileBreakpoint?: "sm" | "md" | "lg" | "xl";
   widthMode?: "fill" | "intrinsic";
 };
@@ -113,6 +115,7 @@ export function DataTable<TData>({
   getRowCanExpand,
   renderExpandedRow,
   renderMobileRow,
+  mobileSummary,
   className,
   fitViewport = false,
   tableClassName,
@@ -194,9 +197,16 @@ export function DataTable<TData>({
         .length || 1,
     [table]
   );
+  const hasColumnFooter = table
+    .getFooterGroups()
+    .some((footerGroup) =>
+      footerGroup.headers.some(
+        (header) =>
+          !header.isPlaceholder && header.column.columnDef.footer !== undefined
+      )
+    );
   const rows = table.getRowModel().rows;
-  const cellPaddingClassName =
-    variant === "embedded" ? "px-2 py-1" : "px-2.5 py-1.5";
+  const cellPaddingClassName = "px-2.5 py-1.5";
   const visibleLeafColumns = table
     .getAllLeafColumns()
     .filter((column) => column.getIsVisible());
@@ -239,7 +249,8 @@ export function DataTable<TData>({
       widthMode === "fill"
         ? "max(100%, var(--data-table-min-width))"
         : "var(--data-table-min-width)",
-    width: widthMode === "intrinsic" ? "var(--data-table-min-width)" : undefined,
+    width:
+      widthMode === "intrinsic" ? "var(--data-table-min-width)" : undefined,
   };
 
   if (isLoading && data.length === 0) {
@@ -250,6 +261,7 @@ export function DataTable<TData>({
     <div
       className={cn(
         "space-y-2.5",
+        widthMode === "intrinsic" && "w-fit max-w-full",
         fitViewport &&
           "xl:flex xl:min-h-0 xl:shrink xl:flex-col xl:gap-2.5 xl:space-y-0",
         className
@@ -261,8 +273,10 @@ export function DataTable<TData>({
         className={cn(
           "overflow-hidden",
           surface === "bordered" && "bg-card border",
+          surface === "subtle" && "border-border/70 bg-muted/15 border",
+          widthMode === "intrinsic" && "w-fit max-w-full",
           fitViewport && "xl:flex xl:min-h-0 xl:shrink xl:flex-col",
-          surface === "bordered" &&
+          surface !== "plain" &&
             (variant === "default" ? "rounded-lg" : "rounded-md")
         )}
       >
@@ -307,7 +321,9 @@ export function DataTable<TData>({
               );
             })}
           </colgroup>
-          <TableHeader className="bg-muted/40">
+          <TableHeader
+            className={variant === "embedded" ? "bg-muted/30" : "bg-muted/40"}
+          >
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
@@ -445,6 +461,45 @@ export function DataTable<TData>({
               ))
             )}
           </TableBody>
+
+          {hasColumnFooter ? (
+            <TableFooter className="bg-muted/50">
+              {table.getFooterGroups().map((footerGroup) => (
+                <TableRow
+                  key={footerGroup.id}
+                  className="border-border/70 border-t hover:bg-transparent"
+                >
+                  {footerGroup.headers.map((header, headerIndex) => {
+                    const columnMeta = resolvedColumnMetaById.get(
+                      header.column.id
+                    );
+
+                    return (
+                      <TableCell
+                        key={header.id}
+                        className={cn(
+                          "min-w-0 overflow-hidden align-middle font-medium",
+                          columnMeta?.align === "right" && "text-right",
+                          columnMeta?.align === "center" && "text-center",
+                          columnMeta?.align === "left" && "text-left",
+                          fitViewport && "bg-muted sticky bottom-0 z-10",
+                          cellPaddingClassName,
+                          headerIndex > 0 && "border-border/40 border-l"
+                        )}
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.footer,
+                              header.getContext()
+                            )}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableFooter>
+          ) : null}
         </Table>
 
         {renderMobileRow ? (
@@ -454,6 +509,7 @@ export function DataTable<TData>({
               mobileVisibilityByBreakpoint[mobileBreakpoint]
             )}
           >
+            {mobileSummary ? <div>{mobileSummary}</div> : null}
             {rows.length === 0 ? (
               <div className="px-1 py-4">
                 {emptyState ?? (

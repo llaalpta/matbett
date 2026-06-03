@@ -22,6 +22,9 @@ export type BetBatchFormProps = {
   isLoading?: boolean;
   apiErrorMessage?: string | null;
   onDismissApiError?: () => void;
+  showBackButton?: boolean;
+  backHref?: string;
+  backToLabel?: string;
 };
 
 export type BookmakerAccountLike = {

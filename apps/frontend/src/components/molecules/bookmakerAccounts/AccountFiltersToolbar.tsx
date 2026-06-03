@@ -3,7 +3,11 @@
 import type { Dispatch, SetStateAction } from "react";
 
 import { Button } from "@/components/ui/button";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -41,17 +45,12 @@ export function AccountFiltersToolbar({
 
   return (
     <FilterBar>
-      <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <div className="space-y-1 xl:col-span-2">
-          <label
-            htmlFor="accountSearch"
-            className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-          >
-            Buscar
-          </label>
+      <FilterBarControls>
+        <FilterBarField label="Buscar" htmlFor="accountSearch" width="search">
           <Input
             id="accountSearch"
             name="accountSearch"
+            className="h-8"
             placeholder="Casa o identificador"
             value={filters.globalFilter}
             onChange={(event) => {
@@ -62,12 +61,9 @@ export function AccountFiltersToolbar({
               resetPage();
             }}
           />
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Tipo
-          </div>
+        <FilterBarField label="Tipo">
           <Select
             name="accountTypeFilter"
             value={filters.accountType}
@@ -79,10 +75,7 @@ export function AccountFiltersToolbar({
               resetPage();
             }}
           >
-            <SelectTrigger
-              className="w-full"
-              aria-label="Filtrar cuentas por tipo"
-            >
+            <SelectTrigger size="sm" aria-label="Filtrar cuentas por tipo">
               <SelectValue placeholder="Todos los tipos" />
             </SelectTrigger>
             <SelectContent>
@@ -91,8 +84,8 @@ export function AccountFiltersToolbar({
               <SelectItem value="EXCHANGE">Exchange</SelectItem>
             </SelectContent>
           </Select>
-        </div>
-      </div>
+        </FilterBarField>
+      </FilterBarControls>
 
       <div className="flex items-center justify-start sm:justify-end">
         <Button

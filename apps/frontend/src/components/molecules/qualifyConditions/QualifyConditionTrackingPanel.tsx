@@ -4,7 +4,7 @@ import type { QualifyConditionEntity } from "@matbett/shared";
 
 import { BetTrackingTable } from "@/components/molecules/bets/BetTrackingTable";
 import { DepositTrackingTable } from "@/components/molecules/deposits/DepositTrackingTable";
-import { operationalTextClassNames } from "@/components/ui/typography";
+import { EmbeddedTableSection } from "@/components/ui/embedded-table-section";
 import { useBetsByQualifyCondition } from "@/hooks/api/useBets";
 import { useDepositsByQualifyCondition } from "@/hooks/api/useDeposits";
 
@@ -48,14 +48,9 @@ export function QualifyConditionTrackingPanel({
     }
 
     return (
-      <div className="space-y-1.5">
-        <div className={operationalTextClassNames.microLabel}>
-          Depósitos relacionados
-        </div>
-        <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
-          <DepositTrackingTable deposits={deposits} />
-        </div>
-      </div>
+      <EmbeddedTableSection title="Depósitos relacionados">
+        <DepositTrackingTable deposits={deposits} />
+      </EmbeddedTableSection>
     );
   }
 
@@ -76,16 +71,11 @@ export function QualifyConditionTrackingPanel({
   }
 
   return (
-    <div className="space-y-1.5">
-      <div className={operationalTextClassNames.microLabel}>
-        Apuestas relacionadas
-      </div>
-      <div className="border-border/70 bg-background/80 overflow-hidden rounded-md border">
-        <BetTrackingTable
-          bets={bets}
-          bookmakerAccountLabelById={bookmakerAccountLabelById}
-        />
-      </div>
-    </div>
+    <EmbeddedTableSection title="Apuestas relacionadas">
+      <BetTrackingTable
+        bets={bets}
+        bookmakerAccountLabelById={bookmakerAccountLabelById}
+      />
+    </EmbeddedTableSection>
   );
 }

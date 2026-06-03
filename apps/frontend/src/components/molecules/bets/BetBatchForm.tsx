@@ -17,6 +17,9 @@ export function BetBatchForm({
   isLoading = false,
   apiErrorMessage,
   onDismissApiError,
+  showBackButton,
+  backHref,
+  backToLabel,
 }: BetBatchFormProps) {
   const { data: bookmakerAccountsResponse } = useBookmakerAccounts({
     pageIndex: 0,
@@ -46,6 +49,9 @@ export function BetBatchForm({
         isLoading={isLoading}
         apiErrorMessage={apiErrorMessage}
         onDismissApiError={onDismissApiError}
+        showBackButton={showBackButton}
+        backHref={backHref}
+        backToLabel={backToLabel}
         bookmakerAccounts={bookmakerAccounts}
         hasBookmakerAccountsLoaded={hasBookmakerAccountsLoaded}
         defaultBookmakerAccountId={defaultBookmakerAccountId}

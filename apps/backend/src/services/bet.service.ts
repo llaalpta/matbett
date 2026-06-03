@@ -5,6 +5,7 @@ import type {
   BetBatchSummary,
   BetDashboardTotals,
   BetLegInput,
+  BetListTotals,
   BetListInput,
   BetListItem,
   BetRegistrationBatch,
@@ -290,11 +291,14 @@ export class BetService implements IBetService {
     };
   }
 
-  async listBets(userId: string, input: BetListInput): Promise<PaginatedResponse<BetListItem>> {
+  async listBets(
+    userId: string,
+    input: BetListInput
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }> {
     const where = buildBetWhereInput(input);
     const orderBy = buildBetOrderBy(input);
 
-    const [rows, total] = await prisma.$transaction(async (tx) => {
+    const [rows, total, totals] = await prisma.$transaction(async (tx) => {
       const dataPromise = this.repository.findManyBetsForUser(
         userId,
         {
@@ -306,8 +310,9 @@ export class BetService implements IBetService {
         tx
       );
       const totalPromise = this.repository.countBetsForUser(userId, where, tx);
+      const totalsPromise = this.repository.getBetTotalsForUser(userId, where, tx);
 
-      return Promise.all([dataPromise, totalPromise]);
+      return Promise.all([dataPromise, totalPromise, totalsPromise]);
     });
 
     return {
@@ -318,6 +323,7 @@ export class BetService implements IBetService {
         pageIndex: input.pageIndex,
         pageSize: input.pageSize,
       },
+      totals,
     };
   }
 
@@ -325,7 +331,7 @@ export class BetService implements IBetService {
     userId: string,
     promotionId: string,
     input: BetListInput
-  ): Promise<PaginatedResponse<BetListItem>> {
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }> {
     return this.listBets(userId, {
       ...input,
       promotionId,
@@ -336,7 +342,7 @@ export class BetService implements IBetService {
     userId: string,
     qualifyConditionId: string,
     input: BetListInput
-  ): Promise<PaginatedResponse<BetListItem>> {
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }> {
     return this.listBets(userId, {
       ...input,
       qualifyConditionId,
@@ -347,7 +353,7 @@ export class BetService implements IBetService {
     userId: string,
     usageTrackingId: string,
     input: BetListInput
-  ): Promise<PaginatedResponse<BetListItem>> {
+  ): Promise<PaginatedResponse<BetListItem> & { totals: BetListTotals }> {
     return this.listBets(userId, {
       ...input,
       usageTrackingId,

@@ -15,7 +15,11 @@ import { useMemo, useState } from "react";
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
@@ -66,6 +70,44 @@ const defaultFilters: BetFilters = {
   placedFrom: "",
   placedTo: "",
 };
+
+type BetListTotalsView = {
+  totalBets: number;
+  totalStake: number;
+  totalBalance: number;
+};
+
+const defaultBetListTotals: BetListTotalsView = {
+  totalBets: 0,
+  totalStake: 0,
+  totalBalance: 0,
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function resolveBetListTotals(value: unknown): BetListTotalsView {
+  if (!isRecord(value) || !isRecord(value.totals)) {
+    return defaultBetListTotals;
+  }
+
+  const { totalBets, totalStake, totalBalance } = value.totals;
+
+  if (
+    typeof totalBets !== "number" ||
+    typeof totalStake !== "number" ||
+    typeof totalBalance !== "number"
+  ) {
+    return defaultBetListTotals;
+  }
+
+  return {
+    totalBets,
+    totalStake,
+    totalBalance,
+  };
+}
 
 function isBetStatusFilter(value: string): value is BetFilters["status"] {
   return (
@@ -217,6 +259,7 @@ export default function BetFlatListPageContent() {
 
   const bets = data?.data ?? [];
   const meta = data?.meta;
+  const totals = useMemo(() => resolveBetListTotals(data), [data]);
   const hasActiveFilters =
     filters.status !== "ALL" ||
     filters.bookmakerAccountId !== "ALL" ||
@@ -236,6 +279,11 @@ export default function BetFlatListPageContent() {
             title={formatDate(row.original.placedAt)}
           >
             {formatDate(row.original.placedAt)}
+          </div>
+        ),
+        footer: () => (
+          <div className="text-muted-foreground text-left text-[11px] font-semibold tracking-[0.04em] uppercase">
+            Totales del filtro
           </div>
         ),
       },
@@ -318,6 +366,9 @@ export default function BetFlatListPageContent() {
         cell: ({ row }) => (
           <BetMetricValue value={formatCurrencyAmount(row.original.stake)} />
         ),
+        footer: () => (
+          <BetMetricValue value={formatCurrencyAmount(totals.totalStake)} />
+        ),
       },
       {
         accessorKey: "odds",
@@ -344,6 +395,12 @@ export default function BetFlatListPageContent() {
             tone={getBetBalanceTone(row.original.balance)}
           />
         ),
+        footer: () => (
+          <BetMetricValue
+            value={formatSignedCurrencyAmount(totals.totalBalance)}
+            tone={getBetBalanceTone(totals.totalBalance)}
+          />
+        ),
       },
       {
         id: "actions",
@@ -354,7 +411,7 @@ export default function BetFlatListPageContent() {
         ),
       },
     ],
-    [bookmakerAccountLabelById]
+    [bookmakerAccountLabelById, totals]
   );
 
   if (error && !data) {
@@ -419,13 +476,33 @@ export default function BetFlatListPageContent() {
             bookmakerAccountLabelById={bookmakerAccountLabelById}
           />
         )}
+        mobileSummary={
+          <div className="border-border/70 bg-muted/30 grid grid-cols-3 gap-2 rounded-md border px-2 py-2 text-[11px]">
+            <div>
+              <div className="text-muted-foreground">Apuestas</div>
+              <div className="font-medium tabular-nums">{totals.totalBets}</div>
+            </div>
+            <div>
+              <div className="text-muted-foreground">Stake</div>
+              <BetMetricValue
+                value={formatCurrencyAmount(totals.totalStake)}
+                className="text-left"
+              />
+            </div>
+            <div>
+              <div className="text-muted-foreground">Balance</div>
+              <BetMetricValue
+                value={formatSignedCurrencyAmount(totals.totalBalance)}
+                tone={getBetBalanceTone(totals.totalBalance)}
+                className="text-left"
+              />
+            </div>
+          </div>
+        }
         toolbar={
           <FilterBar>
-            <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-              <div className="space-y-1">
-                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-                  Estado
-                </div>
+            <FilterBarControls>
+              <FilterBarField label="Estado">
                 <Select
                   name="betStatus"
                   value={filters.status}
@@ -439,7 +516,7 @@ export default function BetFlatListPageContent() {
                   }}
                 >
                   <SelectTrigger
-                    className="w-full"
+                    size="sm"
                     aria-label="Filtrar apuestas por estado"
                   >
                     <SelectValue placeholder="Todos los estados" />
@@ -453,12 +530,9 @@ export default function BetFlatListPageContent() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </FilterBarField>
 
-              <div className="space-y-1 xl:col-span-2">
-                <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-                  Casa / cuenta
-                </div>
+              <FilterBarField label="Casa / cuenta" width="wideSelect">
                 <Select
                   name="betBookmakerAccount"
                   value={filters.bookmakerAccountId}
@@ -471,7 +545,7 @@ export default function BetFlatListPageContent() {
                   }}
                 >
                   <SelectTrigger
-                    className="w-full"
+                    size="sm"
                     aria-label="Filtrar apuestas por casa y cuenta"
                   >
                     <SelectValue placeholder="Todas las cuentas" />
@@ -485,19 +559,18 @@ export default function BetFlatListPageContent() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </FilterBarField>
 
-              <div className="space-y-1">
-                <label
-                  htmlFor="betPlacedFrom"
-                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-                >
-                  Desde
-                </label>
+              <FilterBarField
+                label="Desde"
+                htmlFor="betPlacedFrom"
+                width="date"
+              >
                 <Input
                   id="betPlacedFrom"
                   name="betPlacedFrom"
                   type="date"
+                  className="h-8"
                   value={filters.placedFrom}
                   onChange={(event) => {
                     setFilters((current) => ({
@@ -507,19 +580,14 @@ export default function BetFlatListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 />
-              </div>
+              </FilterBarField>
 
-              <div className="space-y-1">
-                <label
-                  htmlFor="betPlacedTo"
-                  className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-                >
-                  Hasta
-                </label>
+              <FilterBarField label="Hasta" htmlFor="betPlacedTo" width="date">
                 <Input
                   id="betPlacedTo"
                   name="betPlacedTo"
                   type="date"
+                  className="h-8"
                   value={filters.placedTo}
                   onChange={(event) => {
                     setFilters((current) => ({
@@ -529,8 +597,8 @@ export default function BetFlatListPageContent() {
                     setPagination((current) => ({ ...current, pageIndex: 0 }));
                   }}
                 />
-              </div>
-            </div>
+              </FilterBarField>
+            </FilterBarControls>
 
             <div className="flex items-center justify-start sm:justify-end">
               <Button

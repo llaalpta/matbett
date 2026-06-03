@@ -24,13 +24,17 @@ export const useReward = (id: string | undefined) => {
   });
 };
 
-export const useRewardRelatedTracking = (id: string | undefined) => {
+export const useRewardRelatedTracking = (
+  id: string | undefined,
+  options: { enabled?: boolean } = {}
+) => {
   const trpc = useTRPC();
+  const enabled = options.enabled ?? true;
 
   return useQuery({
     ...trpc.reward.getRelatedTracking.queryOptions(
       { id: id! },
-      { enabled: Boolean(id) }
+      { enabled: Boolean(id) && enabled }
     ),
   });
 };
@@ -113,6 +117,59 @@ export const useUpdateReward = () => {
             promotionId: result.promotionId,
           }),
         });
+      },
+    }),
+  });
+};
+
+export const useDeleteReward = () => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...trpc.reward.delete.mutationOptions({
+      onSuccess: (_, variables) => {
+        const cachedReward = queryClient.getQueryData<
+          | {
+              promotionId?: string;
+            }
+          | undefined
+        >(trpc.reward.getById.queryKey({ id: variables.id }));
+
+        queryClient.invalidateQueries({
+          queryKey: trpc.reward.list.queryKey(),
+        });
+        queryClient.removeQueries({
+          queryKey: trpc.reward.getById.queryKey({ id: variables.id }),
+        });
+        queryClient.removeQueries({
+          queryKey: trpc.reward.getRelatedTracking.queryKey({
+            id: variables.id,
+          }),
+        });
+
+        if (cachedReward?.promotionId) {
+          queryClient.invalidateQueries({
+            queryKey: trpc.promotion.getById.queryKey({
+              id: cachedReward.promotionId,
+            }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: trpc.promotion.getAnchorCatalog.queryKey({
+              promotionId: cachedReward.promotionId,
+            }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: trpc.promotion.getAnchorOccurrences.queryKey({
+              promotionId: cachedReward.promotionId,
+            }),
+          });
+          queryClient.invalidateQueries({
+            queryKey: trpc.promotion.getAvailableQualifyConditions.queryKey({
+              promotionId: cachedReward.promotionId,
+            }),
+          });
+        }
       },
     }),
   });

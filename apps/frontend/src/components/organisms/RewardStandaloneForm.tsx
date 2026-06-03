@@ -6,6 +6,7 @@ import { FormProvider } from "react-hook-form";
 import { ApiErrorBanner, ValidationErrorBanner } from "@/components/feedback";
 import { FormActionBar } from "@/components/molecules/FormActionBar";
 import { StandaloneRewardFormFields } from "@/components/molecules/RewardForm";
+import { RelatedEntityEmptyState } from "@/components/ui/related-entity-empty-state";
 import { usePromotion } from "@/hooks/api/usePromotions";
 import {
   useCreateReward,
@@ -194,6 +195,11 @@ export function RewardCreateForm({
           promotionData={promotionData ?? undefined}
           anchorCatalog={anchorCatalog}
           anchorOccurrences={anchorOccurrences}
+        />
+
+        <RelatedEntityEmptyState
+          title="Guarda la recompensa para añadir condiciones de calificación"
+          description="Después podrás añadir condiciones desde el detalle de la recompensa."
         />
 
         <FormActionBar

@@ -17,6 +17,7 @@ interface ConfirmDialogProps {
   description: string;
   confirmText?: string;
   cancelText?: string;
+  confirmVariant?: "default" | "destructive";
   onConfirm: () => void;
   onCancel?: () => void;
 }
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   description,
   confirmText = "Continuar",
   cancelText = "Cancelar",
+  confirmVariant = "default",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -52,7 +54,9 @@ export function ConfirmDialog({
           <Button variant="outline" onClick={handleCancel}>
             {cancelText}
           </Button>
-          <Button onClick={handleConfirm}>{confirmText}</Button>
+          <Button variant={confirmVariant} onClick={handleConfirm}>
+            {confirmText}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -70,11 +70,6 @@ function SinglePhaseRewardsSection({
         canAddReward={canAddReward}
         addRewardDisabledReason={addRewardDisabledReason}
         title="Recompensas de la promoción"
-        description={
-          phaseServerData?.rewards?.length
-            ? `${phaseServerData.rewards.length} recompensa${phaseServerData.rewards.length === 1 ? "" : "s"} registrada${phaseServerData.rewards.length === 1 ? "" : "s"}.`
-            : "La promoción todavía no tiene recompensas registradas."
-        }
       />
     </div>
   );

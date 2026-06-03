@@ -4,7 +4,7 @@ import {
   getQualifyConditionLifecyclePolicy,
   type Deposit,
 } from "@matbett/shared";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo } from "react";
@@ -15,11 +15,16 @@ import {
 } from "@/components/feedback";
 import { DepositForm } from "@/components/molecules/DepositForm";
 import { Button } from "@/components/ui/button";
+import { DetailDeleteAction } from "@/components/ui/detail-delete-action";
 import { FormSectionCard } from "@/components/ui/form-section-card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
-import { useDeposit, useUpdateDeposit } from "@/hooks/api/useDeposits";
+import {
+  useDeleteDeposit,
+  useDeposit,
+  useUpdateDeposit,
+} from "@/hooks/api/useDeposits";
 import { useQualifyCondition } from "@/hooks/api/useQualifyConditions";
 import { useDepositAccountOptions } from "@/hooks/domain/deposits/useDepositAccountOptions";
 import { useApiErrorMessage } from "@/hooks/useApiErrorMessage";
@@ -54,6 +59,7 @@ export default function DepositDetailPage() {
   const depositId = params.id;
   const { data: deposit, isLoading, error, refetch } = useDeposit(depositId);
   const updateDeposit = useUpdateDeposit();
+  const deleteDeposit = useDeleteDeposit();
   const {
     options: bookmakerAccountOptions,
     isLoading: isLoadingAccounts,
@@ -161,6 +167,22 @@ export default function DepositDetailPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (isDepositReadOnly) {
+      return;
+    }
+
+    clearApiError();
+
+    try {
+      await deleteDeposit.mutateAsync({ id: depositId });
+      notifySuccess("Depósito eliminado.");
+      router.push("/deposits");
+    } catch (deleteError) {
+      setApiError(deleteError, "No se pudo eliminar el depósito.");
+    }
+  };
+
   return (
     <PageContent variant="form" reserveActionBar>
       <PageHeader
@@ -168,22 +190,17 @@ export default function DepositDetailPage() {
         title={`Depósito ${formatCurrencyAmount(deposit.amount)}`}
         description="Edita los datos operativos del depósito y revisa el contexto promocional asociado."
         actions={
-          <>
-            <Link href="/deposits">
-              <Button variant="outline">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Volver a depósitos
-              </Button>
-            </Link>
-            {participation?.promotionId ? (
-              <Link href={`/promotions/${participation.promotionId}`}>
-                <Button variant="outline">
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  Ver promoción
-                </Button>
-              </Link>
-            ) : null}
-          </>
+          <DetailDeleteAction
+            label="Eliminar depósito"
+            dialogTitle="Eliminar depósito"
+            dialogDescription="Se eliminará el depósito y se recalcularán los saldos y tracking asociados. Esta acción no se puede deshacer."
+            confirmText="Eliminar depósito"
+            isPending={deleteDeposit.isPending}
+            disabledReason={isDepositReadOnly ? readOnlyReason : undefined}
+            onConfirm={() => {
+              void handleDelete();
+            }}
+          />
         }
         meta={
           <>
@@ -197,6 +214,16 @@ export default function DepositDetailPage() {
       <FormSectionCard
         title="Contexto asociado"
         description="Cuenta, fecha operativa y relación promocional del depósito."
+        action={
+          participation?.promotionId ? (
+            <Link href={`/promotions/${participation.promotionId}`}>
+              <Button type="button" variant="outline" size="sm">
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Ver promoción
+              </Button>
+            </Link>
+          ) : null
+        }
       >
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <DetailItem label="Cuenta" value={accountLabel} />
@@ -221,6 +248,9 @@ export default function DepositDetailPage() {
         actionsVariant="fixed"
         submitLabel="Guardar depósito"
         onDiscard={() => router.push("/deposits")}
+        showBackButton
+        backHref="/deposits"
+        backToLabel="Volver a depósitos"
         readOnly={isDepositReadOnly}
         readOnlyReason={readOnlyReason}
         readOnlySummaryOnly={Boolean(contextualDepositLock)}

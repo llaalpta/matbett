@@ -5,7 +5,11 @@ import { getLabel, promotionStatusOptions } from "@matbett/shared";
 import type { Dispatch, SetStateAction } from "react";
 
 import { Button } from "@/components/ui/button";
-import { FilterBar } from "@/components/ui/filter-bar";
+import {
+  FilterBar,
+  FilterBarControls,
+  FilterBarField,
+} from "@/components/ui/filter-bar";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -47,17 +51,12 @@ export function PromotionFiltersToolbar({
 
   return (
     <FilterBar>
-      <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <div className="space-y-1 xl:col-span-2">
-          <label
-            htmlFor="promotionSearch"
-            className="text-muted-foreground block text-xs font-medium tracking-[0.06em] uppercase"
-          >
-            Buscar
-          </label>
+      <FilterBarControls>
+        <FilterBarField label="Buscar" htmlFor="promotionSearch" width="search">
           <Input
             id="promotionSearch"
             name="promotionSearch"
+            className="h-8"
             placeholder="Nombre o descripción"
             value={filters.globalFilter}
             onChange={(event) => {
@@ -68,12 +67,9 @@ export function PromotionFiltersToolbar({
               resetPage();
             }}
           />
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Estado
-          </div>
+        <FilterBarField label="Estado">
           <Select
             name="promotionStatus"
             value={filters.status}
@@ -86,7 +82,7 @@ export function PromotionFiltersToolbar({
             }}
           >
             <SelectTrigger
-              className="w-full"
+              size="sm"
               aria-label="Filtrar promociones por estado"
             >
               <SelectValue placeholder="Todos los estados" />
@@ -100,12 +96,9 @@ export function PromotionFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FilterBarField>
 
-        <div className="space-y-1 xl:col-span-2">
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.06em] uppercase">
-            Casa / cuenta
-          </div>
+        <FilterBarField label="Casa / cuenta" width="wideSelect">
           <Select
             name="promotionBookmakerAccount"
             value={filters.bookmakerAccountId}
@@ -118,7 +111,7 @@ export function PromotionFiltersToolbar({
             }}
           >
             <SelectTrigger
-              className="w-full"
+              size="sm"
               aria-label="Filtrar promociones por casa y cuenta"
             >
               <SelectValue placeholder="Todas las cuentas" />
@@ -132,8 +125,8 @@ export function PromotionFiltersToolbar({
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
+        </FilterBarField>
+      </FilterBarControls>
 
       <div className="flex items-center justify-start sm:justify-end">
         <Button

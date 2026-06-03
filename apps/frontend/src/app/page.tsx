@@ -156,7 +156,7 @@ export default function HomePage() {
                     />
                   }
                 >
-                  <div className="font-medium leading-snug">
+                  <div className="leading-snug font-medium">
                     {promotion.name}
                   </div>
                   <div className="text-muted-foreground text-xs leading-snug">
