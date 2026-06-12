@@ -196,6 +196,14 @@ receive batched related tracking counts from the backend read model and render
 the expandable-row control only when there is related bet or deposit activity to
 show. Rows without secondary content no longer expose empty disclosure controls.
 
+The ultrawide table-width pass is applied to primary index routes. `DataTable`
+now supports a capped width mode with a shared expand/recommended-width toggle,
+per-table local preference keys, and route-specific caps so wide monitors do
+not stretch sparse operational columns unnecessarily while still allowing full
+workspace expansion when useful. The width toggle lives in the persistent table
+footer alongside compact count and pagination controls, keeping filter bars
+focused on filtering.
+
 ## Next Milestone
 
 Return to `docs/bet-registration-implementation-plan.md` and plan the next

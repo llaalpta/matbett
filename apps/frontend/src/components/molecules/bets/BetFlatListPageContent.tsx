@@ -14,7 +14,7 @@ import { useMemo, useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import {
   FilterBar,
   FilterBarControls,
@@ -242,8 +242,7 @@ export default function BetFlatListPageContent() {
     placedTo: toEndOfDay(filters.placedTo),
   };
 
-  const { data, isLoading, error, isFetching, refetch } =
-    useFlatBets(queryInput);
+  const { data, isLoading, error, refetch } = useFlatBets(queryInput);
   const bookmakerAccounts = bookmakerAccountsData?.data;
 
   const bookmakerAccountLabelById = useMemo(
@@ -450,17 +449,14 @@ export default function BetFlatListPageContent() {
             </Link>
           </>
         }
-        meta={
-          <>
-            <span>{meta?.rowCount ?? 0} apuestas</span>
-            <span>
-              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
-            </span>
-          </>
-        }
+        meta={<span>{meta?.rowCount ?? 0} apuestas</span>}
       />
       <DataTable
         fitViewport
+        widthMode="capped"
+        cappedWidthPx={dataTableWidthPresets.dense}
+        allowWidthToggle
+        widthPreferenceKey="bets:index"
         columns={columns}
         data={bets}
         sorting={sorting}

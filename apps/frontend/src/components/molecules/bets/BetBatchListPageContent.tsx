@@ -24,7 +24,7 @@ import { useMemo, useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import {
   FilterBar,
   FilterBarControls,
@@ -242,8 +242,7 @@ export default function BetBatchListPageContent() {
         : filters.bookmakerAccountId,
   };
 
-  const { data, isLoading, error, isFetching, refetch } =
-    useBetBatches(queryInput);
+  const { data, isLoading, error, refetch } = useBetBatches(queryInput);
   const { data: bookmakerAccountsData } = useBookmakerAccounts({
     pageIndex: 0,
     pageSize: 100,
@@ -481,18 +480,15 @@ export default function BetBatchListPageContent() {
             </Link>
           </>
         }
-        meta={
-          <>
-            <span>{meta?.rowCount ?? 0} operaciones</span>
-            <span>
-              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
-            </span>
-          </>
-        }
+        meta={<span>{meta?.rowCount ?? 0} operaciones</span>}
       />
 
       <DataTable
         fitViewport
+        widthMode="capped"
+        cappedWidthPx={dataTableWidthPresets.extraWide}
+        allowWidthToggle
+        widthPreferenceKey="bets:batches:index"
         columns={columns}
         data={batches}
         sorting={sorting}

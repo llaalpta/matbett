@@ -63,6 +63,13 @@ tables, feedback, and responsive rules should remain portable.
   minimum. Wide workspaces fill the available width; insufficient viewports use
   internal table overflow or the mobile-row fallback instead of clipping cell
   contents.
+- Primary index tables can use `widthMode="capped"` to keep ultrawide screens
+  readable without stretching sparse columns across the full workspace. The cap
+  is a view-level visual default, remains left-aligned, and can expose the
+  shared width toggle with a per-table local preference key.
+- Table view controls such as capped/full-width mode live in the persistent
+  `DataTable` footer. Filter bars should contain only filter controls, while
+  the footer owns compact counts, page size, pagination, and table-view tools.
 - Text columns should truncate inside their assigned cell. Numeric columns
   should stay compact, right-aligned, and comparable; long content should never
   force a cell, input, or select past its assigned column.

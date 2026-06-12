@@ -13,7 +13,7 @@ import { useMemo, useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import {
   FilterBar,
   FilterBarControls,
@@ -155,7 +155,7 @@ export default function DepositListPageContent() {
     globalFilter: filters.globalFilter.trim() || undefined,
   };
 
-  const { data, isLoading, isError, error, isFetching, refetch } =
+  const { data, isLoading, isError, error, refetch } =
     useDepositsList(queryInput);
   const deposits = data?.data ?? [];
   const meta = data?.meta;
@@ -298,18 +298,15 @@ export default function DepositListPageContent() {
             </Button>
           </Link>
         }
-        meta={
-          <>
-            <span>{meta?.rowCount ?? 0} depósitos</span>
-            <span>
-              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
-            </span>
-          </>
-        }
+        meta={<span>{meta?.rowCount ?? 0} depósitos</span>}
       />
 
       <DataTable
         fitViewport
+        widthMode="capped"
+        cappedWidthPx={dataTableWidthPresets.compact}
+        allowWidthToggle
+        widthPreferenceKey="deposits:index"
         columns={columns}
         data={deposits}
         sorting={sorting}

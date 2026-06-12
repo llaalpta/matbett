@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
@@ -47,8 +47,7 @@ export default function PromotionListPageContent() {
     filters,
   });
 
-  const { data, isLoading, error, isFetching, refetch } =
-    usePromotions(queryInput);
+  const { data, isLoading, error, refetch } = usePromotions(queryInput);
 
   const promotions = data?.data ?? [];
   const meta = data?.meta;
@@ -99,18 +98,15 @@ export default function PromotionListPageContent() {
             </Button>
           </Link>
         }
-        meta={
-          <>
-            <span>{meta?.rowCount ?? 0} promociones</span>
-            <span>
-              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
-            </span>
-          </>
-        }
+        meta={<span>{meta?.rowCount ?? 0} promociones</span>}
       />
 
       <DataTable
         fitViewport
+        widthMode="capped"
+        cappedWidthPx={dataTableWidthPresets.wide}
+        allowWidthToggle
+        widthPreferenceKey="promotions:index"
         columns={columns}
         data={promotions}
         sorting={sorting}

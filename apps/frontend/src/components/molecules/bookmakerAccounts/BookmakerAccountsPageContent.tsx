@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
@@ -37,7 +37,7 @@ export function BookmakerAccountsPageContent() {
     filters,
   });
 
-  const { data, isLoading, isError, error, refetch, isFetching } =
+  const { data, isLoading, isError, error, refetch } =
     useBookmakerAccounts(queryInput);
   const accounts = data?.data ?? [];
   const meta = data?.meta;
@@ -74,18 +74,15 @@ export function BookmakerAccountsPageContent() {
             </Button>
           </Link>
         }
-        meta={
-          <>
-            <span>{meta?.rowCount ?? 0} cuentas</span>
-            <span>
-              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
-            </span>
-          </>
-        }
+        meta={<span>{meta?.rowCount ?? 0} cuentas</span>}
       />
 
       <DataTable
         fitViewport
+        widthMode="capped"
+        cappedWidthPx={dataTableWidthPresets.extraWide}
+        allowWidthToggle
+        widthPreferenceKey="bookmaker-accounts:index"
         columns={columns}
         data={accounts}
         sorting={sorting}

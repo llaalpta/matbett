@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { PageContent } from "@/components/ui/page-content";
 import { PageHeader } from "@/components/ui/page-header";
@@ -50,8 +50,7 @@ export default function RewardListPageContent() {
     filters,
   });
 
-  const { data, isLoading, error, isFetching, refetch } =
-    useRewards(queryInput);
+  const { data, isLoading, error, refetch } = useRewards(queryInput);
 
   const rewards = data?.data ?? [];
   const meta = data?.meta;
@@ -106,18 +105,15 @@ export default function RewardListPageContent() {
             </Button>
           </Link>
         }
-        meta={
-          <>
-            <span>{meta?.rowCount ?? 0} recompensas</span>
-            <span>
-              {isFetching ? "Actualizando datos..." : "Datos sincronizados"}
-            </span>
-          </>
-        }
+        meta={<span>{meta?.rowCount ?? 0} recompensas</span>}
       />
 
       <DataTable
         fitViewport
+        widthMode="capped"
+        cappedWidthPx={dataTableWidthPresets.standard}
+        allowWidthToggle
+        widthPreferenceKey="rewards:index"
         columns={columns}
         data={rewards}
         sorting={sorting}

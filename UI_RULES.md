@@ -119,6 +119,14 @@ This is a finance/ops tool. It is not a marketing product.
   after their rows and footer; long tables should scroll rows inside the table
   frame while filters/header and pagination remain visible. Mobile/tablet keeps
   the normal `main` scroll and card/table adaptation.
+- On very wide screens, primary operational list tables should prefer
+  `DataTable widthMode="capped"` with a route-appropriate `cappedWidthPx` over
+  stretching sparse columns across the full workspace. The table stays
+  left-aligned and may expose the shared width toggle to let the user expand it
+  to the full workspace.
+- Table layout controls such as the capped/full-width toggle belong in the
+  persistent `DataTable` footer, not in filter bars. Filter bars should stay
+  focused on filtering.
 - Do not add ad hoc vertical scroll containers to tables. If a list needs
   viewport behavior, use the shared `PageContent fitViewport` +
   `DataTable fitViewport` pairing.
@@ -154,6 +162,12 @@ This is a finance/ops tool. It is not a marketing product.
   table minimum. Wide desktops should see the table use the workspace without
   default horizontal scroll; viewports that cannot fit the minimum should use
   internal table overflow or mobile cards instead of clipping numeric values.
+- When using `widthMode="capped"`, the effective table frame width must be at
+  least the sum of configured column minimums. User-expanded width is a view
+  preference only; do not use it to change column definitions or domain layout.
+- `DataTable` footers should stay compact: show the current range/count in
+  short form, keep page-size controls grouped with pagination, and use icon
+  buttons with accessible labels/tooltips for page navigation.
 - Use `TableMetricValue` for comparable numeric values rendered inside
   `DataTable`. Metrics should be right-aligned, tabular, single-line, and not
   impose internal `min-w-*` values that conflict with the table column.

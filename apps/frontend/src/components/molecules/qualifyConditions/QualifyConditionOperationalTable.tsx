@@ -20,7 +20,7 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -386,7 +386,10 @@ export function QualifyConditionOperationalTable({
       )}
       toolbar={toolbar}
       variant={variant}
-      widthMode={variant === "embedded" ? "intrinsic" : "fill"}
+      widthMode={variant === "embedded" ? "intrinsic" : "capped"}
+      cappedWidthPx={dataTableWidthPresets.wide}
+      allowWidthToggle={variant !== "embedded"}
+      widthPreferenceKey="qualify-conditions:index"
       surface={variant === "embedded" ? "subtle" : "bordered"}
       showFooter={showFooter}
       emptyState={

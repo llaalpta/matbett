@@ -16,14 +16,19 @@ import {
 } from "@tanstack/react-table";
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   ChevronsLeft,
   ChevronsRight,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import {
   Fragment,
   type CSSProperties,
   type ReactNode,
+  useEffect,
   useId,
   useMemo,
   useState,
@@ -41,6 +46,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 import {
@@ -81,7 +91,10 @@ type DataTableProps<TData> = {
   variant?: "default" | "embedded";
   surface?: "bordered" | "plain" | "subtle";
   mobileBreakpoint?: "sm" | "md" | "lg" | "xl";
-  widthMode?: "fill" | "intrinsic";
+  widthMode?: "fill" | "intrinsic" | "capped";
+  cappedWidthPx?: number;
+  allowWidthToggle?: boolean;
+  widthPreferenceKey?: string;
 };
 
 const tableVisibilityByBreakpoint = {
@@ -97,6 +110,56 @@ const mobileVisibilityByBreakpoint = {
   lg: "lg:hidden",
   xl: "xl:hidden",
 } as const;
+
+const widthToggleVisibilityByBreakpoint = {
+  sm: "hidden sm:flex",
+  md: "hidden md:flex",
+  lg: "hidden lg:flex",
+  xl: "hidden xl:flex",
+} as const;
+
+export const dataTableWidthPresets = {
+  compact: 1080,
+  standard: 1160,
+  wide: 1240,
+  dense: 1300,
+  extraWide: 1320,
+} as const;
+
+type DataTableFooterButtonProps = {
+  label: string;
+  disabled?: boolean;
+  icon: ReactNode;
+  onClick: () => void;
+};
+
+function DataTableFooterButton({
+  label,
+  disabled,
+  icon,
+  onClick,
+}: DataTableFooterButtonProps) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={label}
+            className="h-8 w-8 px-0"
+            disabled={disabled}
+            onClick={onClick}
+          >
+            {icon}
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent sideOffset={6}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function DataTable<TData>({
   columns,
@@ -124,9 +187,18 @@ export function DataTable<TData>({
   surface = "bordered",
   mobileBreakpoint = "xl",
   widthMode = "fill",
+  cappedWidthPx = 1280,
+  allowWidthToggle = false,
+  widthPreferenceKey,
 }: DataTableProps<TData>) {
   const [expanded, setExpanded] = useState<ExpandedState>({});
+  const [isWidthExpanded, setIsWidthExpanded] = useState(false);
   const pageSizeSelectId = useId();
+  const isCappedWidthMode = widthMode === "capped";
+  const widthStorageKey =
+    isCappedWidthMode && widthPreferenceKey
+      ? `matbett:data-table-width:${widthPreferenceKey}`
+      : undefined;
 
   const resolvedPagination = pagination ?? { pageIndex: 0, pageSize: 20 };
   const resolvedSorting = sorting ?? [];
@@ -241,26 +313,98 @@ export function DataTable<TData>({
 
     return sum + columnMeta.weight;
   }, 0);
+  const tableUsesFillSizing =
+    widthMode === "fill" || widthMode === "capped" || isWidthExpanded;
+  const tableFrameStyle:
+    | (CSSProperties & {
+        "--data-table-capped-width"?: string;
+      })
+    | undefined = isCappedWidthMode
+    ? {
+        "--data-table-capped-width": `max(${cappedWidthPx}px, ${totalColumnMinWidth}px)`,
+        width: isWidthExpanded
+          ? "100%"
+          : "min(100%, var(--data-table-capped-width))",
+      }
+    : undefined;
   const tableStyle: CSSProperties & {
     "--data-table-min-width": string;
   } = {
     "--data-table-min-width": `${totalColumnMinWidth}px`,
-    minWidth:
-      widthMode === "fill"
-        ? "max(100%, var(--data-table-min-width))"
-        : "var(--data-table-min-width)",
+    minWidth: tableUsesFillSizing
+      ? "max(100%, var(--data-table-min-width))"
+      : "var(--data-table-min-width)",
     width:
       widthMode === "intrinsic" ? "var(--data-table-min-width)" : undefined,
+  };
+  const showWidthToggle = isCappedWidthMode && allowWidthToggle;
+  const widthToggleLabel = isWidthExpanded
+    ? "Ancho recomendado"
+    : "Expandir tabla";
+  const WidthToggleIcon = isWidthExpanded ? Minimize2 : Maximize2;
+
+  useEffect(() => {
+    if (!widthStorageKey) {
+      return;
+    }
+
+    try {
+      setIsWidthExpanded(
+        window.localStorage.getItem(widthStorageKey) === "expanded"
+      );
+    } catch {
+      setIsWidthExpanded(false);
+    }
+  }, [widthStorageKey]);
+
+  const handleWidthToggle = () => {
+    const next = !isWidthExpanded;
+
+    setIsWidthExpanded(next);
+
+    if (widthStorageKey) {
+      try {
+        window.localStorage.setItem(
+          widthStorageKey,
+          next ? "expanded" : "capped"
+        );
+      } catch {
+        // Local storage can be unavailable in restricted browser contexts.
+      }
+    }
   };
 
   if (isLoading && data.length === 0) {
     return <LoadingState label="Cargando registros..." />;
   }
 
+  const widthToggleControl = showWidthToggle ? (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-pressed={isWidthExpanded}
+          aria-label={widthToggleLabel}
+          className={cn(
+            "shrink-0",
+            widthToggleVisibilityByBreakpoint[mobileBreakpoint]
+          )}
+          onClick={handleWidthToggle}
+        >
+          <WidthToggleIcon className="h-4 w-4" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent sideOffset={6}>{widthToggleLabel}</TooltipContent>
+    </Tooltip>
+  ) : null;
+
   return (
     <div
+      style={tableFrameStyle}
       className={cn(
-        "space-y-2.5",
+        "max-w-full space-y-2.5",
         widthMode === "intrinsic" && "w-fit max-w-full",
         fitViewport &&
           "xl:flex xl:min-h-0 xl:shrink xl:flex-col xl:gap-2.5 xl:space-y-0",
@@ -270,6 +414,7 @@ export function DataTable<TData>({
       {toolbar}
 
       <div
+        style={tableFrameStyle}
         className={cn(
           "overflow-hidden",
           surface === "bordered" && "bg-card border",
@@ -289,7 +434,7 @@ export function DataTable<TData>({
           style={tableStyle}
           className={cn(
             "table-fixed border-collapse",
-            widthMode === "fill" ? "min-w-full" : "w-auto",
+            tableUsesFillSizing ? "min-w-full" : "w-auto",
             variant === "embedded"
               ? operationalTextClassNames.embeddedTableBody
               : operationalTextClassNames.tableBody,
@@ -482,7 +627,6 @@ export function DataTable<TData>({
                           columnMeta?.align === "right" && "text-right",
                           columnMeta?.align === "center" && "text-center",
                           columnMeta?.align === "left" && "text-left",
-                          fitViewport && "bg-muted sticky bottom-0 z-10",
                           cellPaddingClassName,
                           headerIndex > 0 && "border-border/40 border-l"
                         )}
@@ -537,8 +681,11 @@ export function DataTable<TData>({
 
         {showFooter ? (
           <div className="bg-card flex flex-col gap-2.5 border-t px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-muted-foreground text-xs">
-              Mostrando {data.length} de {rowCount ?? data.length} registros
+            <div className="flex min-w-0 items-center gap-2">
+              {widthToggleControl}
+              <div className="text-muted-foreground truncate text-xs">
+                Mostrando {data.length}/{rowCount ?? data.length}
+              </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -573,45 +720,42 @@ export function DataTable<TData>({
               ) : null}
 
               <div className="flex flex-wrap items-center gap-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
+                <DataTableFooterButton
+                  label="Primera página"
+                  disabled={
+                    !onPaginationChange || resolvedPagination.pageIndex === 0
+                  }
+                  icon={<ChevronsLeft className="h-4 w-4" />}
                   onClick={() =>
                     onPaginationChange?.({
                       ...resolvedPagination,
                       pageIndex: 0,
                     })
                   }
+                />
+                <DataTableFooterButton
+                  label="Página anterior"
                   disabled={
                     !onPaginationChange || resolvedPagination.pageIndex === 0
                   }
-                >
-                  <ChevronsLeft className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
+                  icon={<ChevronLeft className="h-4 w-4" />}
                   onClick={() =>
                     onPaginationChange?.({
                       ...resolvedPagination,
                       pageIndex: Math.max(0, resolvedPagination.pageIndex - 1),
                     })
                   }
-                  disabled={
-                    !onPaginationChange || resolvedPagination.pageIndex === 0
-                  }
-                >
-                  Anterior
-                </Button>
+                />
                 <div className="text-muted-foreground min-w-[120px] text-center text-[11px] font-medium">
                   Página {resolvedPagination.pageIndex + 1} de {totalPages}
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
+                <DataTableFooterButton
+                  label="Página siguiente"
+                  disabled={
+                    !onPaginationChange ||
+                    resolvedPagination.pageIndex >= totalPages - 1
+                  }
+                  icon={<ChevronRight className="h-4 w-4" />}
                   onClick={() =>
                     onPaginationChange?.({
                       ...resolvedPagination,
@@ -621,30 +765,21 @@ export function DataTable<TData>({
                       ),
                     })
                   }
+                />
+                <DataTableFooterButton
+                  label="Última página"
                   disabled={
                     !onPaginationChange ||
                     resolvedPagination.pageIndex >= totalPages - 1
                   }
-                >
-                  Siguiente
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
+                  icon={<ChevronsRight className="h-4 w-4" />}
                   onClick={() =>
                     onPaginationChange?.({
                       ...resolvedPagination,
                       pageIndex: Math.max(0, totalPages - 1),
                     })
                   }
-                  disabled={
-                    !onPaginationChange ||
-                    resolvedPagination.pageIndex >= totalPages - 1
-                  }
-                >
-                  <ChevronsRight className="h-4 w-4" />
-                </Button>
+                />
               </div>
             </div>
           </div>
