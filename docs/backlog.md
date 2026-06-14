@@ -204,6 +204,18 @@ workspace expansion when useful. The width toggle lives in the persistent table
 footer alongside compact count and pagination controls, keeping filter bars
 focused on filtering.
 
+The first matched-betting scenario recovery pass is applied on
+`feature/bet-registration-scenarios`. `/bets` no longer fails when tRPC sends
+empty filters as `null`; the shared bet list schemas normalize those values to
+absent filters. Single matched betting calculations without adjustment now live
+in `@matbett/shared` instead of the React form hook, covering the 5 previously
+validated scenarios plus underlay/overlay `USE_FREEBET` and `GENERATE_FREEBET`.
+The frontend hook now orchestrates RHF state and delegates formula work to the
+shared engine. Shared assertions cover nullable list filters and the 9 single
+matched-betting scenarios. Chrome DevTools MCP runtime checks passed for
+`/bets` and `/bets/new`; `/bets/new` still reports a non-blocking label
+accessibility issue to address in a later UI quality pass.
+
 ## Next Milestone
 
 Return to `docs/bet-registration-implementation-plan.md` and plan the next
@@ -246,6 +258,10 @@ matched-betting scenario work from the now-closed MVP UI baseline.
 - Bet operation form: treat `/bets/new` as accepted baseline. `Beneficio`,
   `Riesgo`, and `yield` are estimated metrics; `Cálculo estimado` only shows
   possible outcomes for coverage scenarios.
+- Bet operation form accessibility: Chrome DevTools reports incorrect
+  `label for` usage on the dense bet operation form controls. This did not block
+  the scenario recovery pass, but should be corrected in the next UI quality
+  sweep before expanding more form variants.
 - Table primitives: keep `DataTable`, `ColumnDef.meta.table`,
   `TableMetricValue`, `StatusBadge`, `FilterBar`, empty/loading states, and
   action cells as the canonical UI foundation for operational indexes.
@@ -286,6 +302,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 
 - Continue remaining matched-betting calculation scenarios only after the MVP
   cleanup verticals are accepted.
+- Next calculation scope: continue from the shared single matched-betting engine
+  and plan the next scenario group in `docs/bet-registration-implementation-plan.md`
+  without reintroducing formulas in React components.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by

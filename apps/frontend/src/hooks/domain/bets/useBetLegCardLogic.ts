@@ -3,6 +3,7 @@
 import {
   getAvailableScenarioOptions,
   hedgeAdjustmentTypeOptions,
+  isSingleMatchedBettingCalculatedScenario,
 } from "@matbett/shared";
 import { useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -81,16 +82,6 @@ function isSingleMatchedBettingLayout(
   );
 }
 
-function isCalculatedSingleMatchedScenario(scenarioId?: string) {
-  return (
-    scenarioId === "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_OVERLAY_NO_PROMO"
-  );
-}
-
 export function useBetLegCardLogic({
   legIndex,
   mode,
@@ -130,7 +121,7 @@ export function useBetLegCardLogic({
   const hideGenericSelections =
     isSingleMatchedLayout && (isMainLeg || isHedge1Leg);
   const hideCalculatedLegMetrics =
-    isCalculatedSingleMatchedScenario(scenarioId);
+    isSingleMatchedBettingCalculatedScenario(scenarioId);
 
   const selectedAccount = bookmakerAccounts.find(
     (account) => account.id === leg?.bookmakerAccountId

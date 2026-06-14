@@ -32,6 +32,22 @@ const SupportedPromoActions: readonly ScenarioPromoAction[] = [
   "GENERATE_FREEBET",
   "USE_FREEBET",
 ];
+const NullAsUndefinedEntityIdSchema = z.preprocess(
+  nullAsUndefined,
+  EntityIdSchema.optional(),
+);
+const NullAsUndefinedBetStatusSchema = z.preprocess(
+  nullAsUndefined,
+  BetStatusSchema.optional(),
+);
+const NullAsUndefinedStrategyKindSchema = z.preprocess(
+  nullAsUndefined,
+  StrategyKindSchema.optional(),
+);
+const NullAsUndefinedDateSchema = z.preprocess(
+  nullAsUndefined,
+  z.date().optional(),
+);
 
 // =============================================
 // BATCH-LEVEL EVENT DATA
@@ -301,9 +317,9 @@ export const BetPromotionContextSchema = z.object({
 });
 
 export const BetBatchListInputSchema = PaginationInputSchema.extend({
-  strategyKind: StrategyKindSchema.optional(),
-  status: BetStatusSchema.optional(),
-  bookmakerAccountId: EntityIdSchema.optional(),
+  strategyKind: NullAsUndefinedStrategyKindSchema,
+  status: NullAsUndefinedBetStatusSchema,
+  bookmakerAccountId: NullAsUndefinedEntityIdSchema,
 });
 
 export const BetListItemSchema = BetSchema.extend({
@@ -318,14 +334,14 @@ export const BetListItemSchema = BetSchema.extend({
 });
 
 export const BetListInputSchema = PaginationInputSchema.extend({
-  status: BetStatusSchema.optional(),
-  bookmakerAccountId: EntityIdSchema.optional(),
-  promotionId: EntityIdSchema.optional(),
-  qualifyConditionId: EntityIdSchema.optional(),
-  usageTrackingId: EntityIdSchema.optional(),
-  batchId: EntityIdSchema.optional(),
-  placedFrom: z.date().optional(),
-  placedTo: z.date().optional(),
+  status: NullAsUndefinedBetStatusSchema,
+  bookmakerAccountId: NullAsUndefinedEntityIdSchema,
+  promotionId: NullAsUndefinedEntityIdSchema,
+  qualifyConditionId: NullAsUndefinedEntityIdSchema,
+  usageTrackingId: NullAsUndefinedEntityIdSchema,
+  batchId: NullAsUndefinedEntityIdSchema,
+  placedFrom: NullAsUndefinedDateSchema,
+  placedTo: NullAsUndefinedDateSchema,
 });
 
 export const AvailableRewardUsageContextSchema = z.object({
@@ -1312,3 +1328,7 @@ export {
   ScenarioIdSchema,
   StrategyTypeSchema,
 };
+
+function nullAsUndefined(value: unknown) {
+  return value === null ? undefined : value;
+}

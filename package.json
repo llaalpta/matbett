@@ -35,6 +35,11 @@
     "eslint-plugin-unused-imports": "^3.2.0",
     "typescript": "^5.7.2"
   },
+  "pnpm": {
+    "overrides": {
+      "@types/node": "24.10.1"
+    }
+  },
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=9.0.0"

@@ -66,3 +66,4 @@ export * from "./schemas";
 // =============================================
 
 export * from "./domain/lifecycle";
+export * from "./domain/bets";

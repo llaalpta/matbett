@@ -24,6 +24,7 @@
     "clean": "rm -rf dist",
     "ts": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "tsx test/bet-calculations.assert.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -32,8 +33,10 @@
     "zod": "4.1.12"
   },
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^10.1.8",
+    "tsx": "^4.20.6",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.47.0"
   }
