@@ -264,13 +264,21 @@ function buildExpectedBatchLegs({
   return nextRoles.map((role, index) => {
     const existingLeg =
       legs.find((candidate) => candidate.legRole === role) ?? legs[index];
+    const adjustmentSourceLeg =
+      role === "HEDGE2" && strategy.hedgeAdjustmentType === "PREPAYMENT"
+        ? legs.find((candidate) => candidate.legRole === "MAIN")
+        : role === "HEDGE2" && strategy.hedgeAdjustmentType === "UNMATCHED"
+          ? legs.find((candidate) => candidate.legRole === "HEDGE1")
+          : undefined;
+    const fallbackBookmakerAccountId =
+      adjustmentSourceLeg?.bookmakerAccountId || defaultBookmakerAccountId;
 
     return syncLegShape(
       existingLeg,
       index,
       role,
       eventCount,
-      defaultBookmakerAccountId,
+      fallbackBookmakerAccountId,
       {
         defaultCommission: getDefaultLegCommissionForStrategy(strategy, role),
       }
@@ -373,6 +381,10 @@ function getDefaultLegCommissionForStrategy(
   strategy: Extract<BetBatchStrategy, { kind: "HEDGE" }>,
   role: BetBatchLeg["legRole"]
 ): number {
+  if (role === "HEDGE2" && strategy.hedgeAdjustmentType === "PREPAYMENT") {
+    return 0;
+  }
+
   return strategy.strategyType === "MATCHED_BETTING" && role && role !== "MAIN"
     ? 2
     : 0;

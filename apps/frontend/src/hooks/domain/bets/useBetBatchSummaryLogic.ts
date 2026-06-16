@@ -34,7 +34,9 @@ export type { ScenarioOutcomeSummary };
 type BetBatchCalculationContext = {
   mainIndex: number;
   hedge1Index: number;
+  hedge2Index: number;
   suggestedHedgeStake: number;
+  suggestedHedge2Stake: number;
   effectiveHedgeStake: number;
   isManualHedgeStake: boolean;
   upstreamSignature: string;
@@ -134,6 +136,20 @@ function syncLegCalculatedValues(args: {
   }
 }
 
+function toFiniteNumber(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsedValue = Number(value);
+
+    return Number.isFinite(parsedValue) ? parsedValue : undefined;
+  }
+
+  return undefined;
+}
+
 function buildSingleMatchedCalculationContext(args: {
   scenarioId: string | undefined;
   legs: BetBatchFormValues["legs"];
@@ -166,6 +182,7 @@ function buildSingleMatchedCalculationContext(args: {
 
   const mainIndex = legs.findIndex((leg) => leg.legRole === "MAIN");
   const hedge1Index = legs.findIndex((leg) => leg.legRole === "HEDGE1");
+  const hedge2Index = legs.findIndex((leg) => leg.legRole === "HEDGE2");
 
   if (mainIndex < 0 || hedge1Index < 0) {
     return undefined;
@@ -173,17 +190,47 @@ function buildSingleMatchedCalculationContext(args: {
 
   const mainLeg = legs[mainIndex];
   const hedge1Leg = legs[hedge1Index];
+  const hedge2Leg = hedge2Index >= 0 ? legs[hedge2Index] : undefined;
 
   if (!mainLeg || !hedge1Leg) {
     return undefined;
   }
 
+  const needsThirdLeg =
+    scenarioId.endsWith("_UNMATCHED") || scenarioId.endsWith("_PREPAYMENT");
+
+  if (needsThirdLeg && !hedge2Leg) {
+    return undefined;
+  }
+
+  const isUnmatchedScenario = scenarioId.endsWith("_UNMATCHED");
+  const mainStake = toFiniteNumber(mainLeg.stake);
+  const mainOdds = toFiniteNumber(mainLeg.odds);
+  const mainCommission = toFiniteNumber(mainLeg.commission);
+  const hedge1Stake = toFiniteNumber(hedge1Leg.stake);
+  const hedge1Odds = toFiniteNumber(hedge1Leg.odds);
+  const hedge1Commission = toFiniteNumber(hedge1Leg.commission);
+  const hedge2Stake = toFiniteNumber(hedge2Leg?.stake);
+  const hedge2Odds = toFiniteNumber(hedge2Leg?.odds);
+  const hedge2Commission = toFiniteNumber(hedge2Leg?.commission);
+  const unmatchedMatchedStake = toFiniteNumber(
+    hedge1Leg.adjustment?.matchedStake
+  );
+  const unmatchedCancelledStake = toFiniteNumber(
+    hedge1Leg.adjustment?.cancelledStake
+  );
+
   const upstreamSignature = JSON.stringify({
-    mainStake: mainLeg.stake,
-    mainOdds: mainLeg.odds,
-    mainCommission: mainLeg.commission,
-    hedge1Odds: hedge1Leg.odds,
-    hedge1Commission: hedge1Leg.commission,
+    mainStake,
+    mainOdds,
+    mainCommission,
+    hedge1Stake,
+    hedge1Odds,
+    hedge1Commission,
+    unmatchedMatchedStake,
+    unmatchedCancelledStake,
+    hedge2Odds,
+    hedge2Commission,
     rewardValue,
     retentionRate,
   });
@@ -193,18 +240,28 @@ function buildSingleMatchedCalculationContext(args: {
 
   const suggestedResult = calculateSingleMatchedBettingScenario({
     scenarioId,
-    mainStake: mainLeg.stake,
-    mainOdds: mainLeg.odds,
-    mainCommission: mainLeg.commission,
-    hedge1Odds: hedge1Leg.odds,
-    hedge1Commission: hedge1Leg.commission,
+    mainStake,
+    mainOdds,
+    mainCommission,
+    hedge1Stake: isUnmatchedScenario ? hedge1Stake : undefined,
+    hedge1Odds,
+    hedge1Commission,
+    hedge2Odds,
+    hedge2Commission,
+    unmatchedMatchedStake,
+    unmatchedCancelledStake,
     rewardValue,
     retentionRate,
   });
-  const suggestedHedgeStake = suggestedResult.hedge1.stake;
+  const suggestedHedgeStake =
+    isUnmatchedScenario && isPositiveNumber(hedge1Stake)
+      ? hedge1Stake
+      : suggestedResult.hedge1.stake;
   const rawSuggestedHedgeStake =
-    suggestedResult.rawSuggestedHedgeStake ?? suggestedHedgeStake;
-  const currentHedgeStake = hedge1Leg.stake;
+    isUnmatchedScenario && isPositiveNumber(hedge1Stake)
+      ? hedge1Stake
+      : (suggestedResult.rawSuggestedHedgeStake ?? suggestedHedgeStake);
+  const currentHedgeStake = hedge1Stake;
   let nextIsManualHedgeStake = isManualHedgeStake;
 
   if (upstreamChanged || !isPositiveNumber(currentHedgeStake)) {
@@ -224,24 +281,33 @@ function buildSingleMatchedCalculationContext(args: {
   }
 
   const effectiveHedgeStake =
-    nextIsManualHedgeStake && isPositiveNumber(currentHedgeStake)
+    isUnmatchedScenario && isPositiveNumber(currentHedgeStake)
       ? currentHedgeStake
-      : rawSuggestedHedgeStake;
+      : nextIsManualHedgeStake && isPositiveNumber(currentHedgeStake)
+        ? currentHedgeStake
+        : rawSuggestedHedgeStake;
 
   return {
     mainIndex,
     hedge1Index,
+    hedge2Index,
     suggestedHedgeStake,
+    suggestedHedge2Stake: suggestedResult.hedge2?.stake ?? 0,
     effectiveHedgeStake,
     isManualHedgeStake: nextIsManualHedgeStake,
     upstreamSignature,
     result: calculateSingleMatchedBettingScenario({
       scenarioId,
-      mainStake: mainLeg.stake,
-      mainOdds: mainLeg.odds,
-      mainCommission: mainLeg.commission,
-      hedge1Odds: hedge1Leg.odds,
-      hedge1Commission: hedge1Leg.commission,
+      mainStake,
+      mainOdds,
+      mainCommission,
+      hedge1Odds,
+      hedge1Commission,
+      hedge2Odds,
+      hedge2Commission,
+      hedge2Stake,
+      unmatchedMatchedStake,
+      unmatchedCancelledStake,
       rewardValue,
       retentionRate,
       hedge1Stake: effectiveHedgeStake,
@@ -327,6 +393,10 @@ export function useBetBatchSummaryLogic() {
     calculationContext !== undefined
       ? legs[calculationContext.hedge1Index]
       : legs.find((leg) => leg.legRole === "HEDGE1");
+  const hedge2Leg =
+    calculationContext !== undefined && calculationContext.hedge2Index >= 0
+      ? legs[calculationContext.hedge2Index]
+      : legs.find((leg) => leg.legRole === "HEDGE2");
 
   useEffect(() => {
     const currentTargetValue = form.getValues("calculation.target");
@@ -373,9 +443,10 @@ export function useBetBatchSummaryLogic() {
       return;
     }
 
-    const { mainIndex, hedge1Index, result } = calculationContext;
+    const { mainIndex, hedge1Index, hedge2Index, result } = calculationContext;
     const main = legs[mainIndex];
     const hedge1 = legs[hedge1Index];
+    const hedge2 = hedge2Index >= 0 ? legs[hedge2Index] : undefined;
 
     syncLegCalculatedValues({
       form,
@@ -384,6 +455,7 @@ export function useBetBatchSummaryLogic() {
       nextValues: result.main,
     });
     if (
+      !nextScenarioId?.endsWith("_UNMATCHED") &&
       !calculationContext.isManualHedgeStake &&
       !areNumbersEqual(hedge1?.stake, result.hedge1.stake)
     ) {
@@ -395,6 +467,17 @@ export function useBetBatchSummaryLogic() {
       currentLeg: hedge1,
       nextValues: result.hedge1,
     });
+    if (result.hedge2 && hedge2Index >= 0) {
+      if (!areNumbersEqual(hedge2?.stake, result.hedge2.stake)) {
+        form.setValue(`legs.${hedge2Index}.stake`, result.hedge2.stake);
+      }
+      syncLegCalculatedValues({
+        form,
+        legIndex: hedge2Index,
+        currentLeg: hedge2,
+        nextValues: result.hedge2,
+      });
+    }
 
     lastSuggestedHedgeStakeRef.current = calculationContext.suggestedHedgeStake;
     isManualHedgeStakeRef.current = calculationContext.isManualHedgeStake;
@@ -417,5 +500,6 @@ export function useBetBatchSummaryLogic() {
     targetOptions,
     mainLeg,
     hedge1Leg,
+    hedge2Leg,
   };
 }

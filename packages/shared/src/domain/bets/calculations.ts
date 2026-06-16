@@ -7,22 +7,47 @@ export type CalculatedLegValues = {
   yield: number;
 };
 
+export type ScenarioOutcomeRow = {
+  key: "mainWins" | "hedge1Wins" | "hedge2Wins";
+  label: string;
+  main: number;
+  hedge1: number;
+  hedge2?: number;
+  balance: number;
+  yield: number;
+};
+
 export type ScenarioOutcomeSummary = {
   mainWins: {
     mainProfit: number;
     hedge1Risk: number;
+    hedge2Risk?: number;
     balance: number;
     yield: number;
   };
   hedge1Wins: {
     mainRisk: number;
+    mainProfit?: number;
     hedge1Profit: number;
+    hedge2Profit?: number;
+    hedge2Risk?: number;
     balance: number;
     yield: number;
   };
+  hedge2Wins?: {
+    mainRisk?: number;
+    mainProfit?: number;
+    hedge1Risk?: number;
+    hedge1Profit?: number;
+    hedge2Profit: number;
+    balance: number;
+    yield: number;
+  };
+  rows: ScenarioOutcomeRow[];
   totals: {
     mainStake: number;
     hedge1Stake: number;
+    hedge2Stake?: number;
     turnover: number;
     risk: number;
     guaranteedBalance: number;
@@ -34,8 +59,10 @@ export type ScenarioOutcomeSummary = {
 export type SingleMatchedBettingScenarioResult = {
   main: CalculatedLegValues;
   hedge1: CalculatedLegValues;
+  hedge2?: CalculatedLegValues;
   outcomes: ScenarioOutcomeSummary;
   rawSuggestedHedgeStake?: number;
+  rawSuggestedHedge2Stake?: number;
 };
 
 export type SingleMatchedBettingScenarioInput = {
@@ -46,6 +73,11 @@ export type SingleMatchedBettingScenarioInput = {
   hedge1Odds?: number;
   hedge1Commission?: number;
   hedge1Stake?: number;
+  hedge2Odds?: number;
+  hedge2Commission?: number;
+  hedge2Stake?: number;
+  unmatchedMatchedStake?: number;
+  unmatchedCancelledStake?: number;
   rewardValue?: number;
   retentionRate?: number;
 };
@@ -62,15 +94,24 @@ export type StandaloneLegCalculationInput = {
 };
 
 export const singleMatchedBettingCalculatedScenarioIds = [
+  "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED",
+  "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED",
+  "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED",
   "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO",
   "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET",
   "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET",
+  "SINGLE_MATCHED_BETTING_STANDARD_PREPAYMENT",
   "SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO",
   "SINGLE_MATCHED_BETTING_UNDERLAY_USE_FREEBET",
   "SINGLE_MATCHED_BETTING_UNDERLAY_GENERATE_FREEBET",
+  "SINGLE_MATCHED_BETTING_UNDERLAY_PREPAYMENT",
   "SINGLE_MATCHED_BETTING_OVERLAY_NO_PROMO",
   "SINGLE_MATCHED_BETTING_OVERLAY_USE_FREEBET",
   "SINGLE_MATCHED_BETTING_OVERLAY_GENERATE_FREEBET",
+  "SINGLE_MATCHED_BETTING_OVERLAY_PREPAYMENT",
+  "SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT",
+  "SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT",
+  "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT",
 ] as const satisfies readonly ScenarioId[];
 
 export type SingleMatchedBettingCalculatedScenarioId =
@@ -126,7 +167,7 @@ export function calculateStandaloneLegValues(
   const risk = stake > 0 ? -stake : 0;
   const profit =
     stake > 0 && odds > 0
-      ? roundToCents((odds - 1) * stake * (1 - commission / 100))
+      ? roundToCents((odds - 1) * stake * getCommissionRate(commission))
       : 0;
 
   return {
@@ -159,20 +200,36 @@ export function calculateSuggestedSingleMatchedHedgeStake(args: {
   } = args;
   const retainedRewardValue = (retentionRate / 100) * rewardValue;
 
+  if (isDutchingTwoOptionsPrepaymentScenario(scenarioId)) {
+    return calculateDutchingTwoOptionsHedgeStake({
+      scenarioId,
+      mainStake,
+      mainOdds,
+      mainProfit,
+      hedge1Odds,
+      hedge1CommissionRate,
+    });
+  }
+
   switch (scenarioId) {
     case "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO":
+    case "SINGLE_MATCHED_BETTING_STANDARD_PREPAYMENT":
+    case "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED":
       return (
         (mainOdds * mainStake) /
         getLayDenominator(hedge1Odds, hedge1CommissionRate)
       );
     case "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET":
+    case "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED":
       return mainProfit / getLayDenominator(hedge1Odds, hedge1CommissionRate);
     case "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET":
+    case "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED":
       return (
         (mainOdds * mainStake - retainedRewardValue) /
         getLayDenominator(hedge1Odds, hedge1CommissionRate)
       );
     case "SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO":
+    case "SINGLE_MATCHED_BETTING_UNDERLAY_PREPAYMENT":
       return mainOdds < hedge1Odds
         ? ((mainOdds - 1) * mainStake) / (hedge1Odds - 1)
         : mainStake / hedge1CommissionRate;
@@ -181,6 +238,7 @@ export function calculateSuggestedSingleMatchedHedgeStake(args: {
     case "SINGLE_MATCHED_BETTING_UNDERLAY_GENERATE_FREEBET":
       return (mainProfit - retainedRewardValue) / (hedge1Odds - 1);
     case "SINGLE_MATCHED_BETTING_OVERLAY_NO_PROMO":
+    case "SINGLE_MATCHED_BETTING_OVERLAY_PREPAYMENT":
       return mainOdds < hedge1Odds
         ? mainStake / hedge1CommissionRate
         : ((mainOdds - 1) * mainStake) / (hedge1Odds - 1);
@@ -188,6 +246,8 @@ export function calculateSuggestedSingleMatchedHedgeStake(args: {
     case "SINGLE_MATCHED_BETTING_OVERLAY_GENERATE_FREEBET":
       return mainProfit / (hedge1Odds - 1);
   }
+
+  return 0;
 }
 
 export function calculateSingleMatchedBettingScenario(
@@ -201,23 +261,33 @@ export function calculateSingleMatchedBettingScenario(
     hedge1Odds,
     hedge1Commission = 2,
     hedge1Stake,
+    hedge2Odds,
+    hedge2Commission,
+    hedge2Stake,
+    unmatchedMatchedStake,
+    unmatchedCancelledStake,
     rewardValue,
     retentionRate,
   } = args;
   const main = emptyLegValues();
   const hedge1 = emptyLegValues();
-  const outcomes = emptyScenarioOutcomeSummary();
-
+  const hedge2 = shouldUseThirdLeg(scenarioId) ? emptyLegValues() : undefined;
+  const emptyResult = {
+    main,
+    hedge1,
+    hedge2,
+    outcomes: emptyScenarioOutcomeSummary(),
+  };
   const hasValidMainInputs =
     isPositiveFiniteNumber(mainStake) && isPositiveFiniteNumber(mainOdds);
 
   if (!hasValidMainInputs) {
-    return { main, hedge1, outcomes };
+    return emptyResult;
   }
 
   const mainStakeRaw = mainStake;
-  const mainCommissionRate = 1 - mainCommission / 100;
-  const hedge1CommissionRate = 1 - hedge1Commission / 100;
+  const mainCommissionRate = getCommissionRate(mainCommission);
+  const hedge1CommissionRate = getCommissionRate(hedge1Commission);
   const mainRiskRaw = isUseFreebetScenario(scenarioId) ? 0 : -mainStakeRaw;
   const mainProfitRaw = (mainOdds - 1) * mainStakeRaw * mainCommissionRate;
   const retainedProfitRaw = isGenerateFreebetScenario(scenarioId)
@@ -236,7 +306,7 @@ export function calculateSingleMatchedBettingScenario(
     hedge1CommissionRate <= 0 ||
     !hasValidRewardInputs({ scenarioId, rewardValue, retentionRate })
   ) {
-    return { main, hedge1, outcomes };
+    return emptyResult;
   }
 
   const rawSuggestedHedgeStake = calculateSuggestedSingleMatchedHedgeStake({
@@ -255,51 +325,60 @@ export function calculateSingleMatchedBettingScenario(
       : rawSuggestedHedgeStake;
 
   if (!Number.isFinite(hedgeStake) || hedgeStake < 0) {
-    return { main, hedge1, outcomes };
+    return emptyResult;
   }
 
-  const hedgeRiskRaw = -((hedge1Odds - 1) * hedgeStake);
-  const hedgeProfitRaw = hedgeStake * hedge1CommissionRate;
+  const hedge1Raw = calculateHedge1Values({
+    scenarioId,
+    stake: hedgeStake,
+    odds: hedge1Odds,
+    commissionRate: hedge1CommissionRate,
+  });
+  applyRawValues(hedge1, hedge1Raw);
 
-  hedge1.stake = roundToCents(hedgeStake);
-  hedge1.risk = roundToCents(hedgeRiskRaw);
-  hedge1.profit = roundToCents(hedgeProfitRaw);
-  hedge1.yield = calculateYield(hedge1.profit, hedge1.risk);
+  if (isUnmatchedScenario(scenarioId)) {
+    return calculateUnmatchedScenario({
+      scenarioId,
+      main,
+      hedge1,
+      mainRiskRaw,
+      mainProfitRaw,
+      mainOdds,
+      retainedProfitRaw,
+      hedge1OriginalStake: hedgeStake,
+      hedge1Odds,
+      hedge1Commission,
+      hedge1CommissionRate,
+      hedge2Odds,
+      hedge2Commission: hedge2Commission ?? hedge1Commission,
+      unmatchedMatchedStake,
+      unmatchedCancelledStake,
+    });
+  }
 
-  outcomes.mainWins.mainProfit = main.profit;
-  outcomes.mainWins.hedge1Risk = hedge1.risk;
-  outcomes.mainWins.balance = roundToCents(mainProfitRaw + hedgeRiskRaw);
-  outcomes.mainWins.yield =
-    main.stake === 0
-      ? 0
-      : roundToCents((outcomes.mainWins.balance / main.stake) * 100);
+  if (isPrepaymentScenario(scenarioId)) {
+    return calculatePrepaymentScenario({
+      scenarioId,
+      main,
+      hedge1,
+      mainProfitRaw,
+      hedge1Raw,
+      hedge2Odds,
+      hedge2Commission: hedge2Commission ?? 0,
+      hedge2Stake,
+      rawSuggestedHedgeStake,
+    });
+  }
 
-  outcomes.hedge1Wins.mainRisk = main.risk;
-  outcomes.hedge1Wins.hedge1Profit = hedge1.profit;
-  outcomes.hedge1Wins.balance = roundToCents(
-    hedgeProfitRaw + mainRiskRaw + retainedProfitRaw,
-  );
-  outcomes.hedge1Wins.yield =
-    hedge1.stake === 0
-      ? 0
-      : roundToCents((outcomes.hedge1Wins.balance / hedge1.stake) * 100);
-
-  outcomes.totals.mainStake = main.stake;
-  outcomes.totals.hedge1Stake = hedge1.stake;
-  outcomes.totals.turnover = roundToCents(mainStakeRaw + hedgeStake);
-  outcomes.totals.risk = roundToCents(mainRiskRaw + hedgeRiskRaw);
-  outcomes.totals.totalGain = roundToCents(
-    mainProfitRaw + hedgeProfitRaw + retainedProfitRaw,
-  );
-  outcomes.totals.guaranteedBalance = roundToCents(
-    Math.min(outcomes.mainWins.balance, outcomes.hedge1Wins.balance),
-  );
-  outcomes.totals.yield =
-    outcomes.totals.turnover === 0
-      ? 0
-      : roundToCents(
-          (outcomes.totals.guaranteedBalance / outcomes.totals.turnover) * 100,
-        );
+  const outcomes = buildTwoLegOutcomeSummary({
+    main,
+    hedge1,
+    mainRiskRaw,
+    mainProfitRaw,
+    hedge1RiskRaw: hedge1Raw.risk,
+    hedge1ProfitRaw: hedge1Raw.profit,
+    retainedProfitRaw,
+  });
 
   return { main, hedge1, outcomes, rawSuggestedHedgeStake };
 }
@@ -328,6 +407,645 @@ export function calculateBetBatchTotals(args: {
   };
 }
 
+function calculateUnmatchedScenario(args: {
+  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  main: CalculatedLegValues;
+  hedge1: CalculatedLegValues;
+  mainRiskRaw: number;
+  mainProfitRaw: number;
+  mainOdds: number;
+  retainedProfitRaw: number;
+  hedge1OriginalStake: number;
+  hedge1Odds: number;
+  hedge1Commission: number;
+  hedge1CommissionRate: number;
+  hedge2Odds?: number;
+  hedge2Commission: number;
+  unmatchedMatchedStake?: number;
+  unmatchedCancelledStake?: number;
+}): SingleMatchedBettingScenarioResult {
+  const hedge2 = emptyLegValues();
+  const {
+    scenarioId,
+    main,
+    hedge1,
+    mainRiskRaw,
+    mainProfitRaw,
+    mainOdds,
+    retainedProfitRaw,
+    hedge1OriginalStake,
+    hedge1Odds,
+    hedge1Commission,
+    hedge1CommissionRate,
+    hedge2Odds,
+    hedge2Commission,
+    unmatchedMatchedStake,
+    unmatchedCancelledStake,
+  } = args;
+
+  if (
+    !isPositiveFiniteNumber(hedge2Odds) ||
+    hedge2Odds <= 1 ||
+    !isNonNegativeFiniteNumber(unmatchedMatchedStake) ||
+    !isNonNegativeFiniteNumber(unmatchedCancelledStake)
+  ) {
+    return {
+      main,
+      hedge1,
+      hedge2,
+      outcomes: emptyScenarioOutcomeSummary(),
+    };
+  }
+
+  const matchedStake = unmatchedMatchedStake;
+  const cancelledStake = unmatchedCancelledStake;
+  const activeHedge1Stake = hedge1OriginalStake - cancelledStake;
+
+  if (
+    activeHedge1Stake < 0 ||
+    matchedStake < 0 ||
+    roundToCents(matchedStake + cancelledStake) !==
+      roundToCents(hedge1OriginalStake)
+  ) {
+    return {
+      main,
+      hedge1,
+      hedge2,
+      outcomes: emptyScenarioOutcomeSummary(),
+    };
+  }
+
+  const hedge1RiskRaw = -((hedge1Odds - 1) * activeHedge1Stake);
+  const hedge1ProfitRaw = activeHedge1Stake * hedge1CommissionRate;
+  const hedge2CommissionRate = getCommissionRate(hedge2Commission);
+  const hedge2StakeRaw = calculateUnmatchedHedge2Stake({
+    scenarioId,
+    mainStake: main.stake,
+    mainOdds,
+    mainProfit: mainProfitRaw,
+    retainedProfit: retainedProfitRaw,
+    activeHedge1Stake,
+    hedge1Odds,
+    hedge1Commission,
+    hedge1CommissionRate,
+    hedge2Odds,
+    hedge2CommissionRate,
+  });
+
+  if (!Number.isFinite(hedge2StakeRaw) || hedge2StakeRaw < 0) {
+    return {
+      main,
+      hedge1,
+      hedge2,
+      outcomes: emptyScenarioOutcomeSummary(),
+    };
+  }
+
+  applyRawValues(hedge1, {
+    stake: activeHedge1Stake,
+    risk: hedge1RiskRaw,
+    profit: hedge1ProfitRaw,
+  });
+  const hedge2Raw = calculateLayValues(
+    hedge2StakeRaw,
+    hedge2Odds,
+    hedge2CommissionRate,
+  );
+  applyRawValues(hedge2, hedge2Raw);
+
+  const outcomes = buildThreeLegUnmatchedOutcomeSummary({
+    main,
+    hedge1,
+    hedge2,
+    mainRiskRaw,
+    mainProfitRaw,
+    hedge1RiskRaw,
+    hedge1ProfitRaw,
+    hedge2RiskRaw: hedge2Raw.risk,
+    hedge2ProfitRaw: hedge2Raw.profit,
+    retainedProfitRaw,
+  });
+
+  return {
+    main,
+    hedge1,
+    hedge2,
+    outcomes,
+    rawSuggestedHedgeStake: hedge1OriginalStake,
+    rawSuggestedHedge2Stake: hedge2StakeRaw,
+  };
+}
+
+function calculatePrepaymentScenario(args: {
+  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  main: CalculatedLegValues;
+  hedge1: CalculatedLegValues;
+  mainProfitRaw: number;
+  hedge1Raw: RawLegValues;
+  hedge2Odds?: number;
+  hedge2Commission: number;
+  hedge2Stake?: number;
+  rawSuggestedHedgeStake: number;
+}): SingleMatchedBettingScenarioResult {
+  const hedge2 = emptyLegValues();
+  const {
+    main,
+    hedge1,
+    mainProfitRaw,
+    hedge1Raw,
+    hedge2Odds,
+    hedge2Commission,
+    hedge2Stake,
+    rawSuggestedHedgeStake,
+  } = args;
+
+  if (!isPositiveFiniteNumber(hedge2Odds) || hedge2Odds <= 1) {
+    return { main, hedge1, hedge2, outcomes: emptyScenarioOutcomeSummary() };
+  }
+
+  const hedge2CommissionRate = getCommissionRate(hedge2Commission);
+  const rawSuggestedHedge2Stake =
+    (hedge1Raw.profit - hedge1Raw.risk) /
+    getBackDenominator(hedge2Odds, hedge2CommissionRate);
+  const effectiveHedge2Stake =
+    isPositiveFiniteNumber(hedge2Stake) && hedge2Stake > 0
+      ? hedge2Stake
+      : rawSuggestedHedge2Stake;
+
+  if (!Number.isFinite(effectiveHedge2Stake) || effectiveHedge2Stake < 0) {
+    return { main, hedge1, hedge2, outcomes: emptyScenarioOutcomeSummary() };
+  }
+
+  const hedge2Raw = calculateBackValues(
+    effectiveHedge2Stake,
+    hedge2Odds,
+    hedge2CommissionRate,
+  );
+  applyRawValues(hedge2, hedge2Raw);
+
+  const outcomes = buildThreeLegPrepaymentOutcomeSummary({
+    main,
+    hedge1,
+    hedge2,
+    mainProfitRaw,
+    hedge1RiskRaw: hedge1Raw.risk,
+    hedge1ProfitRaw: hedge1Raw.profit,
+    hedge2RiskRaw: hedge2Raw.risk,
+    hedge2ProfitRaw: hedge2Raw.profit,
+  });
+
+  return {
+    main,
+    hedge1,
+    hedge2,
+    outcomes,
+    rawSuggestedHedgeStake,
+    rawSuggestedHedge2Stake,
+  };
+}
+
+type RawLegValues = {
+  stake: number;
+  profit: number;
+  risk: number;
+};
+
+function calculateHedge1Values(args: {
+  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  stake: number;
+  odds: number;
+  commissionRate: number;
+}): RawLegValues {
+  const { scenarioId, stake, odds, commissionRate } = args;
+
+  if (isDutchingTwoOptionsPrepaymentScenario(scenarioId)) {
+    return calculateBackValues(stake, odds, commissionRate);
+  }
+
+  return calculateLayValues(stake, odds, commissionRate);
+}
+
+function calculateLayValues(
+  stake: number,
+  odds: number,
+  commissionRate: number,
+): RawLegValues {
+  return {
+    stake,
+    risk: -((odds - 1) * stake),
+    profit: stake * commissionRate,
+  };
+}
+
+function calculateBackValues(
+  stake: number,
+  odds: number,
+  commissionRate: number,
+): RawLegValues {
+  return {
+    stake,
+    risk: -stake,
+    profit: (odds - 1) * stake * commissionRate,
+  };
+}
+
+function applyRawValues(target: CalculatedLegValues, values: RawLegValues) {
+  target.stake = roundToCents(values.stake);
+  target.risk = roundToCents(values.risk);
+  target.profit = roundToCents(values.profit);
+  target.yield = calculateYield(target.profit, target.risk);
+}
+
+function calculateDutchingTwoOptionsHedgeStake(args: {
+  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  mainStake: number;
+  mainOdds: number;
+  mainProfit: number;
+  hedge1Odds: number;
+  hedge1CommissionRate: number;
+}): number {
+  const {
+    scenarioId,
+    mainStake,
+    mainOdds,
+    mainProfit,
+    hedge1Odds,
+    hedge1CommissionRate,
+  } = args;
+
+  switch (scenarioId) {
+    case "SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT":
+      return (
+        (mainOdds * mainStake) /
+        getBackDenominator(hedge1Odds, hedge1CommissionRate)
+      );
+    case "SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT":
+      return mainProfit;
+    case "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT":
+      return mainStake / ((hedge1Odds - 1) * hedge1CommissionRate);
+    default:
+      return 0;
+  }
+}
+
+function calculateUnmatchedHedge2Stake(args: {
+  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  mainStake: number;
+  mainOdds: number;
+  mainProfit: number;
+  retainedProfit: number;
+  activeHedge1Stake: number;
+  hedge1Odds: number;
+  hedge1Commission: number;
+  hedge1CommissionRate: number;
+  hedge2Odds: number;
+  hedge2CommissionRate: number;
+}): number {
+  const {
+    scenarioId,
+    mainStake,
+    mainOdds,
+    mainProfit,
+    retainedProfit,
+    activeHedge1Stake,
+    hedge1Odds,
+    hedge1Commission,
+    hedge1CommissionRate,
+    hedge2Odds,
+    hedge2CommissionRate,
+  } = args;
+
+  switch (scenarioId) {
+    case "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED":
+      return (
+        (mainOdds * mainStake -
+          hedge1Odds * activeHedge1Stake +
+          (hedge1Commission / 100) * activeHedge1Stake) /
+        getLayDenominator(hedge2Odds, hedge2CommissionRate)
+      );
+    case "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED":
+      return (
+        (mainProfit -
+          (hedge1Odds - 1) * activeHedge1Stake -
+          hedge1CommissionRate * activeHedge1Stake) /
+        getLayDenominator(hedge2Odds, hedge2CommissionRate)
+      );
+    case "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED":
+      return (
+        (mainOdds * mainStake -
+          (hedge1Odds - 1) * activeHedge1Stake -
+          hedge1CommissionRate * activeHedge1Stake -
+          retainedProfit) /
+        getLayDenominator(hedge2Odds, hedge2CommissionRate)
+      );
+    default:
+      return 0;
+  }
+}
+
+function buildTwoLegOutcomeSummary(args: {
+  main: CalculatedLegValues;
+  hedge1: CalculatedLegValues;
+  mainRiskRaw: number;
+  mainProfitRaw: number;
+  hedge1RiskRaw: number;
+  hedge1ProfitRaw: number;
+  retainedProfitRaw: number;
+}): ScenarioOutcomeSummary {
+  const {
+    main,
+    hedge1,
+    mainRiskRaw,
+    mainProfitRaw,
+    hedge1RiskRaw,
+    hedge1ProfitRaw,
+    retainedProfitRaw,
+  } = args;
+  const mainBalance = roundToCents(mainProfitRaw + hedge1RiskRaw);
+  const hedge1Balance = roundToCents(
+    hedge1ProfitRaw + mainRiskRaw + retainedProfitRaw,
+  );
+  const rows: ScenarioOutcomeRow[] = [
+    {
+      key: "mainWins",
+      label: "Gana la apuesta principal",
+      main: roundToCents(mainProfitRaw),
+      hedge1: roundToCents(hedge1RiskRaw),
+      balance: mainBalance,
+      yield:
+        main.stake === 0 ? 0 : roundToCents((mainBalance / main.stake) * 100),
+    },
+    {
+      key: "hedge1Wins",
+      label: "Gana la cobertura",
+      main: roundToCents(mainRiskRaw),
+      hedge1: roundToCents(hedge1ProfitRaw),
+      balance: hedge1Balance,
+      yield:
+        hedge1.stake === 0
+          ? 0
+          : roundToCents((hedge1Balance / hedge1.stake) * 100),
+    },
+  ];
+
+  return buildOutcomeSummary({
+    main,
+    hedge1,
+    rows,
+    mainWins: {
+      mainProfit: rows[0].main,
+      hedge1Risk: rows[0].hedge1,
+      balance: rows[0].balance,
+      yield: rows[0].yield,
+    },
+    hedge1Wins: {
+      mainRisk: rows[1].main,
+      hedge1Profit: rows[1].hedge1,
+      balance: rows[1].balance,
+      yield: rows[1].yield,
+    },
+    totalGain: main.profit + hedge1.profit + retainedProfitRaw,
+  });
+}
+
+function buildThreeLegUnmatchedOutcomeSummary(args: {
+  main: CalculatedLegValues;
+  hedge1: CalculatedLegValues;
+  hedge2: CalculatedLegValues;
+  mainRiskRaw: number;
+  mainProfitRaw: number;
+  hedge1RiskRaw: number;
+  hedge1ProfitRaw: number;
+  hedge2RiskRaw: number;
+  hedge2ProfitRaw: number;
+  retainedProfitRaw: number;
+}): ScenarioOutcomeSummary {
+  const {
+    main,
+    hedge1,
+    hedge2,
+    mainRiskRaw,
+    mainProfitRaw,
+    hedge1RiskRaw,
+    hedge1ProfitRaw,
+    hedge2RiskRaw,
+    hedge2ProfitRaw,
+    retainedProfitRaw,
+  } = args;
+  const mainBalance = roundToCents(
+    mainProfitRaw + hedge1RiskRaw + hedge2RiskRaw,
+  );
+  const hedgeBalance = roundToCents(
+    mainRiskRaw + hedge1ProfitRaw + hedge2ProfitRaw + retainedProfitRaw,
+  );
+  const rows: ScenarioOutcomeRow[] = [
+    {
+      key: "mainWins",
+      label: "Gana la apuesta principal",
+      main: roundToCents(mainProfitRaw),
+      hedge1: roundToCents(hedge1RiskRaw),
+      hedge2: roundToCents(hedge2RiskRaw),
+      balance: mainBalance,
+      yield:
+        main.stake === 0 ? 0 : roundToCents((mainBalance / main.stake) * 100),
+    },
+    {
+      key: "hedge1Wins",
+      label: "Gana la cobertura original",
+      main: roundToCents(mainRiskRaw),
+      hedge1: roundToCents(hedge1ProfitRaw),
+      hedge2: roundToCents(hedge2ProfitRaw),
+      balance: hedgeBalance,
+      yield:
+        hedge1.stake === 0
+          ? 0
+          : roundToCents((hedgeBalance / hedge1.stake) * 100),
+    },
+    {
+      key: "hedge2Wins",
+      label: "Gana la nueva cobertura",
+      main: roundToCents(mainRiskRaw),
+      hedge1: roundToCents(hedge1ProfitRaw),
+      hedge2: roundToCents(hedge2ProfitRaw),
+      balance: hedgeBalance,
+      yield:
+        hedge2.stake === 0
+          ? 0
+          : roundToCents((hedgeBalance / hedge2.stake) * 100),
+    },
+  ];
+
+  return buildOutcomeSummary({
+    main,
+    hedge1,
+    hedge2,
+    rows,
+    mainWins: {
+      mainProfit: rows[0].main,
+      hedge1Risk: rows[0].hedge1,
+      hedge2Risk: rows[0].hedge2,
+      balance: rows[0].balance,
+      yield: rows[0].yield,
+    },
+    hedge1Wins: {
+      mainRisk: rows[1].main,
+      hedge1Profit: rows[1].hedge1,
+      hedge2Profit: rows[1].hedge2,
+      balance: rows[1].balance,
+      yield: rows[1].yield,
+    },
+    hedge2Wins: {
+      mainRisk: rows[2].main,
+      hedge1Profit: rows[2].hedge1,
+      hedge2Profit: rows[2].hedge2 ?? 0,
+      balance: rows[2].balance,
+      yield: rows[2].yield,
+    },
+    totalGain: main.profit + hedge1.profit + hedge2.profit + retainedProfitRaw,
+  });
+}
+
+function buildThreeLegPrepaymentOutcomeSummary(args: {
+  main: CalculatedLegValues;
+  hedge1: CalculatedLegValues;
+  hedge2: CalculatedLegValues;
+  mainProfitRaw: number;
+  hedge1RiskRaw: number;
+  hedge1ProfitRaw: number;
+  hedge2RiskRaw: number;
+  hedge2ProfitRaw: number;
+}): ScenarioOutcomeSummary {
+  const {
+    main,
+    hedge1,
+    hedge2,
+    mainProfitRaw,
+    hedge1RiskRaw,
+    hedge1ProfitRaw,
+    hedge2RiskRaw,
+    hedge2ProfitRaw,
+  } = args;
+  const mainBalance = roundToCents(
+    mainProfitRaw + hedge1RiskRaw + hedge2ProfitRaw,
+  );
+  const hedge1Balance = roundToCents(
+    mainProfitRaw + hedge1ProfitRaw + hedge2RiskRaw,
+  );
+  const rows: ScenarioOutcomeRow[] = [
+    {
+      key: "mainWins",
+      label: "Gana la apuesta principal",
+      main: roundToCents(mainProfitRaw),
+      hedge1: roundToCents(hedge1RiskRaw),
+      hedge2: roundToCents(hedge2ProfitRaw),
+      balance: mainBalance,
+      yield:
+        main.stake === 0 ? 0 : roundToCents((mainBalance / main.stake) * 100),
+    },
+    {
+      key: "hedge1Wins",
+      label: "Gana la cobertura",
+      main: roundToCents(mainProfitRaw),
+      hedge1: roundToCents(hedge1ProfitRaw),
+      hedge2: roundToCents(hedge2RiskRaw),
+      balance: hedge1Balance,
+      yield:
+        hedge1.stake === 0
+          ? 0
+          : roundToCents((hedge1Balance / hedge1.stake) * 100),
+    },
+    {
+      key: "hedge2Wins",
+      label: "Gana la nueva apuesta",
+      main: roundToCents(mainProfitRaw),
+      hedge1: roundToCents(hedge1RiskRaw),
+      hedge2: roundToCents(hedge2ProfitRaw),
+      balance: mainBalance,
+      yield:
+        hedge2.stake === 0
+          ? 0
+          : roundToCents((mainBalance / hedge2.stake) * 100),
+    },
+  ];
+
+  return buildOutcomeSummary({
+    main,
+    hedge1,
+    hedge2,
+    rows,
+    mainWins: {
+      mainProfit: rows[0].main,
+      hedge1Risk: rows[0].hedge1,
+      hedge2Risk: rows[0].hedge2,
+      balance: rows[0].balance,
+      yield: rows[0].yield,
+    },
+    hedge1Wins: {
+      mainRisk: 0,
+      mainProfit: rows[1].main,
+      hedge1Profit: rows[1].hedge1,
+      hedge2Risk: rows[1].hedge2,
+      balance: rows[1].balance,
+      yield: rows[1].yield,
+    },
+    hedge2Wins: {
+      mainProfit: rows[2].main,
+      hedge1Risk: rows[2].hedge1,
+      hedge2Profit: rows[2].hedge2 ?? 0,
+      balance: rows[2].balance,
+      yield: rows[2].yield,
+    },
+    totalGain: main.profit + hedge1.profit + hedge2.profit,
+  });
+}
+
+function buildOutcomeSummary(args: {
+  main: CalculatedLegValues;
+  hedge1: CalculatedLegValues;
+  hedge2?: CalculatedLegValues;
+  rows: ScenarioOutcomeRow[];
+  mainWins: ScenarioOutcomeSummary["mainWins"];
+  hedge1Wins: ScenarioOutcomeSummary["hedge1Wins"];
+  hedge2Wins?: ScenarioOutcomeSummary["hedge2Wins"];
+  totalGain: number;
+}): ScenarioOutcomeSummary {
+  const {
+    main,
+    hedge1,
+    hedge2,
+    rows,
+    mainWins,
+    hedge1Wins,
+    hedge2Wins,
+    totalGain,
+  } = args;
+  const turnover = roundToCents(
+    main.stake + hedge1.stake + (hedge2?.stake ?? 0),
+  );
+  const guaranteedBalance = roundToCents(
+    Math.min(...rows.map((row) => row.balance)),
+  );
+  const risk = roundToCents(main.risk + hedge1.risk + (hedge2?.risk ?? 0));
+
+  return {
+    mainWins,
+    hedge1Wins,
+    hedge2Wins,
+    rows,
+    totals: {
+      mainStake: main.stake,
+      hedge1Stake: hedge1.stake,
+      hedge2Stake: hedge2?.stake,
+      turnover,
+      risk,
+      guaranteedBalance,
+      totalGain: roundToCents(totalGain),
+      yield:
+        turnover === 0 ? 0 : roundToCents((guaranteedBalance / turnover) * 100),
+    },
+  };
+}
+
 function emptyScenarioOutcomeSummary(): ScenarioOutcomeSummary {
   return {
     mainWins: {
@@ -342,6 +1060,7 @@ function emptyScenarioOutcomeSummary(): ScenarioOutcomeSummary {
       balance: 0,
       yield: 0,
     },
+    rows: [],
     totals: {
       mainStake: 0,
       hedge1Stake: 0,
@@ -361,16 +1080,53 @@ function getLayDenominator(
   return layOdds - (1 - commissionRateAfterCommission);
 }
 
+function getBackDenominator(
+  backOdds: number,
+  commissionRateAfterCommission: number,
+): number {
+  return (
+    backOdds * commissionRateAfterCommission - commissionRateAfterCommission + 1
+  );
+}
+
+function getCommissionRate(commission: number): number {
+  return (100 - commission) / 100;
+}
+
 function isUseFreebetScenario(
   scenarioId: SingleMatchedBettingCalculatedScenarioId,
 ): boolean {
-  return scenarioId.endsWith("_USE_FREEBET");
+  return scenarioId.includes("_USE_FREEBET");
 }
 
 function isGenerateFreebetScenario(
   scenarioId: SingleMatchedBettingCalculatedScenarioId,
 ): boolean {
-  return scenarioId.endsWith("_GENERATE_FREEBET");
+  return scenarioId.includes("_GENERATE_FREEBET");
+}
+
+function isUnmatchedScenario(
+  scenarioId: SingleMatchedBettingCalculatedScenarioId,
+): boolean {
+  return scenarioId.endsWith("_UNMATCHED");
+}
+
+function isPrepaymentScenario(
+  scenarioId: SingleMatchedBettingCalculatedScenarioId,
+): boolean {
+  return scenarioId.endsWith("_PREPAYMENT");
+}
+
+function isDutchingTwoOptionsPrepaymentScenario(
+  scenarioId: SingleMatchedBettingCalculatedScenarioId,
+): boolean {
+  return scenarioId.startsWith("SINGLE_DUTCHING_2_OPTIONS_");
+}
+
+function shouldUseThirdLeg(
+  scenarioId: SingleMatchedBettingCalculatedScenarioId,
+): boolean {
+  return isUnmatchedScenario(scenarioId) || isPrepaymentScenario(scenarioId);
 }
 
 function hasValidRewardInputs(args: {
@@ -391,4 +1147,8 @@ function hasValidRewardInputs(args: {
 
 function isPositiveFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function isNonNegativeFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }

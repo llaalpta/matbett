@@ -23,6 +23,7 @@ type BetBatchScenarioOutcomeTableProps = {
   summary: ScenarioOutcomeSummary;
   mainLeg: BetBatchFormValues["legs"][number] | undefined;
   hedge1Leg: BetBatchFormValues["legs"][number] | undefined;
+  hedge2Leg: BetBatchFormValues["legs"][number] | undefined;
 };
 
 const headClassName =
@@ -33,7 +34,13 @@ const numericCellClassName = cn(cellClassName, "text-right tabular-nums");
 
 export function BetBatchScenarioOutcomeTable({
   summary,
+  hedge2Leg,
 }: BetBatchScenarioOutcomeTableProps) {
+  const hasHedge2 = Boolean(
+    hedge2Leg && summary.totals.hedge2Stake !== undefined
+  );
+  const rows = summary.rows.length > 0 ? summary.rows : [];
+
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
@@ -45,6 +52,12 @@ export function BetBatchScenarioOutcomeTable({
           label="Stake cobertura"
           value={formatCurrencyAmount(summary.totals.hedge1Stake)}
         />
+        {hasHedge2 ? (
+          <SummaryMetric
+            label="Stake ajuste"
+            value={formatCurrencyAmount(summary.totals.hedge2Stake ?? 0)}
+          />
+        ) : null}
         <SummaryMetric
           label="Turnover"
           value={formatCurrencyAmount(summary.totals.turnover)}
@@ -72,6 +85,7 @@ export function BetBatchScenarioOutcomeTable({
             <col />
             <col className="w-[112px]" />
             <col className="w-[112px]" />
+            {hasHedge2 ? <col className="w-[112px]" /> : null}
             <col className="w-[112px]" />
             <col className="w-[92px]" />
           </colgroup>
@@ -82,6 +96,9 @@ export function BetBatchScenarioOutcomeTable({
                 Apuesta principal
               </TableHead>
               <TableHead className={numericHeadClassName}>Cobertura</TableHead>
+              {hasHedge2 ? (
+                <TableHead className={numericHeadClassName}>Ajuste</TableHead>
+              ) : null}
               <TableHead className={numericHeadClassName}>
                 Balance estimado
               </TableHead>
@@ -91,20 +108,17 @@ export function BetBatchScenarioOutcomeTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            <ScenarioResultRow
-              label="Gana la apuesta principal"
-              mainValue={summary.mainWins.mainProfit}
-              hedgeValue={summary.mainWins.hedge1Risk}
-              balance={summary.mainWins.balance}
-              yieldValue={summary.mainWins.yield}
-            />
-            <ScenarioResultRow
-              label="Gana la cobertura"
-              mainValue={summary.hedge1Wins.mainRisk}
-              hedgeValue={summary.hedge1Wins.hedge1Profit}
-              balance={summary.hedge1Wins.balance}
-              yieldValue={summary.hedge1Wins.yield}
-            />
+            {rows.map((row) => (
+              <ScenarioResultRow
+                key={row.key}
+                label={row.label}
+                mainValue={row.main}
+                hedgeValue={row.hedge1}
+                hedge2Value={hasHedge2 ? (row.hedge2 ?? 0) : undefined}
+                balance={row.balance}
+                yieldValue={row.yield}
+              />
+            ))}
           </TableBody>
         </Table>
       </div>
@@ -143,12 +157,14 @@ function ScenarioResultRow({
   label,
   mainValue,
   hedgeValue,
+  hedge2Value,
   balance,
   yieldValue,
 }: {
   label: string;
   mainValue: number;
   hedgeValue: number;
+  hedge2Value?: number;
   balance: number;
   yieldValue: number;
 }) {
@@ -175,6 +191,17 @@ function ScenarioResultRow({
       >
         {formatSignedCurrencyAmount(hedgeValue)}
       </TableCell>
+      {hedge2Value !== undefined ? (
+        <TableCell
+          className={cn(
+            numericCellClassName,
+            "font-semibold",
+            getSignedMetricToneClass(hedge2Value)
+          )}
+        >
+          {formatSignedCurrencyAmount(hedge2Value)}
+        </TableCell>
+      ) : null}
       <TableCell
         className={cn(
           numericCellClassName,

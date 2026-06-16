@@ -387,6 +387,7 @@ model Bet {
   stake             Float
   commission        Float   @default(0)
   enhancedOdds      Json?
+  adjustment        Json?
 
   // Resultados
   status String @default("PENDING") // "PENDING", "WON", "LOST", "VOID", "CASHOUT"

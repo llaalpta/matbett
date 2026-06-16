@@ -15,6 +15,7 @@ import type {
 import {
   BetLineModeSchema,
   BatchEventSchema,
+  BetLegAdjustmentSchema,
   BetParticipationSchema,
   BetRegistrationBatchSchema,
   BetSchema,
@@ -123,6 +124,7 @@ export function toBetCreateInput(
     placedAt: input.placedAt ?? new Date(),
     settledAt: input.settledAt ?? null,
     enhancedOdds: input.enhancedOdds ? toInputJson(input.enhancedOdds) : Prisma.DbNull,
+    adjustment: input.adjustment ? toInputJson(input.adjustment) : Prisma.DbNull,
   };
 }
 
@@ -142,6 +144,7 @@ export function toBetUpdateInput(input: UpdateBetLegInput): Prisma.BetUncheckedU
     placedAt: input.placedAt ?? new Date(),
     settledAt: input.settledAt ?? null,
     enhancedOdds: input.enhancedOdds ? toInputJson(input.enhancedOdds) : Prisma.DbNull,
+    adjustment: input.adjustment ? toInputJson(input.adjustment) : Prisma.DbNull,
   };
 }
 
@@ -304,6 +307,7 @@ function toBetEntity(bet: {
   placedAt: Date;
   settledAt: Date | null;
   enhancedOdds: Prisma.JsonValue | null;
+  adjustment: Prisma.JsonValue | null;
   createdAt: Date;
   updatedAt: Date;
   participations: ExistingParticipation[] | BetListParticipation[];
@@ -325,6 +329,7 @@ function toBetEntity(bet: {
     placedAt: bet.placedAt,
     settledAt: bet.settledAt ?? null,
     enhancedOdds: parseEnhancedOdds(bet.enhancedOdds),
+    adjustment: parseBetLegAdjustment(bet.adjustment),
     participations: bet.participations.map(toBetParticipationEntity),
     createdAt: bet.createdAt,
     updatedAt: bet.updatedAt,
@@ -515,6 +520,14 @@ function parseEnhancedOdds(value: Prisma.JsonValue | null) {
   return {
     originalOdds,
   };
+}
+
+function parseBetLegAdjustment(value: Prisma.JsonValue | null) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+
+  return BetLegAdjustmentSchema.parse(value);
 }
 
 function isJsonObject(value: Prisma.JsonValue | null): value is Prisma.JsonObject {

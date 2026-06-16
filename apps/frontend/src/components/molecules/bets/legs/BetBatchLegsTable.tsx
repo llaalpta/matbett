@@ -1,6 +1,7 @@
 "use client";
 
 import { betStatusOptions } from "@matbett/shared";
+import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { DateTimeField, InputField, SelectField } from "@/components/atoms";
@@ -51,6 +52,10 @@ const responsiveNumericCellClassName = cn(
   responsiveCellClassName,
   "2xl:text-right"
 );
+
+function roundToCents(value: number) {
+  return Math.round((value + Math.sign(value) * 1e-10) * 100) / 100;
+}
 
 export function BetBatchLegsTable({
   mode,
@@ -157,6 +162,37 @@ function BetBatchLegRow({
   const form = useFormContext<BetBatchFormValues>();
   const events = useWatch({ control: form.control, name: "events" }) ?? [];
   const { removeContextsFromLeg } = useBetPromotionContextAssignment();
+  const shouldRenderUnmatchedAdjustment =
+    selectedAdjustment === "UNMATCHED" && leg?.legRole === "HEDGE1";
+
+  useEffect(() => {
+    if (!leg || !shouldRenderUnmatchedAdjustment) {
+      return;
+    }
+
+    const matchedStake = leg.adjustment?.matchedStake ?? leg.stake;
+    const cancelledStake = roundToCents(Math.max(0, leg.stake - matchedStake));
+
+    if (!leg.adjustment) {
+      form.setValue(`legs.${legIndex}.adjustment`, {
+        type: "UNMATCHED",
+        matchedStake,
+        cancelledStake,
+      });
+      return;
+    }
+
+    if (leg.adjustment.type !== "UNMATCHED") {
+      form.setValue(`legs.${legIndex}.adjustment.type`, "UNMATCHED");
+    }
+
+    if (leg.adjustment.cancelledStake !== cancelledStake) {
+      form.setValue(
+        `legs.${legIndex}.adjustment.cancelledStake`,
+        cancelledStake
+      );
+    }
+  }, [form, leg, legIndex, shouldRenderUnmatchedAdjustment]);
 
   if (!leg) {
     return null;
@@ -196,172 +232,222 @@ function BetBatchLegRow({
   };
 
   return (
-    <TableRow className="bg-background hover:bg-background 2xl:hover:bg-muted/20 block rounded-md border py-2 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0 2xl:py-0">
-      <TableCell className={responsiveCellClassName}>
-        <MobileCellLabel>Apuesta</MobileCellLabel>
-        <div className="min-w-0">
-          <Badge variant="outline" className="leading-none whitespace-nowrap">
-            {roleSummary.label}
-          </Badge>
-          <div
-            className="text-muted-foreground mt-1 truncate text-[11px]"
-            title={roleSummary.description}
-          >
-            {roleSummary.description}
+    <>
+      <TableRow className="bg-background hover:bg-background 2xl:hover:bg-muted/20 block rounded-md border py-2 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0 2xl:py-0">
+        <TableCell className={responsiveCellClassName}>
+          <MobileCellLabel>Apuesta</MobileCellLabel>
+          <div className="min-w-0">
+            <Badge variant="outline" className="leading-none whitespace-nowrap">
+              {roleSummary.label}
+            </Badge>
+            <div
+              className="text-muted-foreground mt-1 truncate text-[11px]"
+              title={roleSummary.description}
+            >
+              {roleSummary.description}
+            </div>
           </div>
-        </div>
-      </TableCell>
+        </TableCell>
 
-      <TableCell className={responsiveCellClassName}>
-        <MobileCellLabel>Cuenta</MobileCellLabel>
-        <SelectField<BetBatchFormValues>
-          name={`legs.${legIndex}.bookmakerAccountId`}
-          label="Cuenta"
-          labelClassName={compactLegLabelClassName}
-          options={bookmakerOptions}
-          size="sm"
-          required
-          containerClassName={cn(
-            compactSelectClassName,
-            hideFieldLabelClassName
-          )}
-          onValueChange={handleAccountChange}
-        />
-      </TableCell>
-
-      <TableCell className={responsiveCellClassName}>
-        <MobileCellLabel>Selección</MobileCellLabel>
-        <SelectionCell
-          legIndex={legIndex}
-          events={events}
-          operation={operation}
-          legRole={leg.legRole}
-          isSingleMatchedLayout={isSingleMatchedLayout}
-          isMainLeg={isMainLeg}
-          derivedHedge1Selection={derivedHedge1Selection}
-          selections={leg.selections ?? []}
-        />
-      </TableCell>
-
-      <TableCell className={responsiveNumericCellClassName}>
-        <MobileCellLabel>Cuota</MobileCellLabel>
-        <InputField<BetBatchFormValues>
-          name={`legs.${legIndex}.odds`}
-          label="Cuota"
-          labelClassName={compactLegLabelClassName}
-          type="number"
-          min={0}
-          step="any"
-          size="sm"
-          required
-          treatZeroAsEmpty
-          containerClassName={cn(
-            compactNumberClassName,
-            hideFieldLabelClassName
-          )}
-          inputClassName="text-right"
-        />
-      </TableCell>
-
-      <TableCell className={responsiveNumericCellClassName}>
-        <MobileCellLabel>Stake</MobileCellLabel>
-        <InputField<BetBatchFormValues>
-          name={`legs.${legIndex}.stake`}
-          label={isSingleMatchedLayout && !isMainLeg ? "Stake prop." : "Stake"}
-          labelClassName={compactLegLabelClassName}
-          type="number"
-          min={0}
-          step={0.01}
-          size="sm"
-          required={isMainLeg || !isSingleMatchedLayout}
-          treatZeroAsEmpty={isMainLeg || !isSingleMatchedLayout}
-          containerClassName={cn(
-            compactCurrencyClassName,
-            hideFieldLabelClassName,
-            isSingleMatchedLayout && !isMainLeg && "rounded-md bg-sky-50/70"
-          )}
-          inputClassName={cn(
-            "text-right",
-            isSingleMatchedLayout &&
-              !isMainLeg &&
-              "border-sky-300 bg-white font-semibold text-sky-900"
-          )}
-        />
-      </TableCell>
-
-      <TableCell className={responsiveNumericCellClassName}>
-        <MobileCellLabel>Com.</MobileCellLabel>
-        <InputField<BetBatchFormValues>
-          name={`legs.${legIndex}.commission`}
-          label="Com. %"
-          labelClassName={compactLegLabelClassName}
-          type="number"
-          min={0}
-          step={0.01}
-          size="sm"
-          containerClassName={cn(
-            compactNumberClassName,
-            hideFieldLabelClassName
-          )}
-          inputClassName="text-right"
-        />
-      </TableCell>
-
-      <TableCell className={responsiveNumericCellClassName}>
-        <MobileCellLabel>Beneficio estimado</MobileCellLabel>
-        <MetricCell value={leg.profit} format="number" />
-      </TableCell>
-
-      <TableCell className={responsiveNumericCellClassName}>
-        <MobileCellLabel>Riesgo estimado</MobileCellLabel>
-        <MetricCell value={leg.risk} format="number" />
-      </TableCell>
-
-      <TableCell className={responsiveNumericCellClassName}>
-        <MobileCellLabel>Yield estimado</MobileCellLabel>
-        <MetricCell value={leg.yield} format="percentage" />
-      </TableCell>
-
-      <TableCell className={responsiveCellClassName}>
-        <MobileCellLabel>Estado</MobileCellLabel>
-        <SelectField<BetBatchFormValues>
-          name={`legs.${legIndex}.status`}
-          label="Estado"
-          labelClassName={compactLegLabelClassName}
-          options={betStatusOptions}
-          size="sm"
-          containerClassName={cn("min-w-0", hideFieldLabelClassName)}
-        />
-      </TableCell>
-
-      <TableCell className={responsiveCellClassName}>
-        <MobileCellLabel>Fecha</MobileCellLabel>
-        <DateTimeField<BetBatchFormValues>
-          name={`legs.${legIndex}.placedAt`}
-          label="Fecha"
-          labelClassName={compactLegLabelClassName}
-          size="sm"
-          containerClassName={cn("min-w-0", hideFieldLabelClassName)}
-        />
-      </TableCell>
-
-      <TableCell className={responsiveCellClassName}>
-        <MobileCellLabel>Acciones</MobileCellLabel>
-        <div className="flex items-center gap-1 2xl:justify-center">
-          <BetLegPromotionContextAction
-            legIndex={legIndex}
-            bookmakerAccountId={leg.bookmakerAccountId}
+        <TableCell className={responsiveCellClassName}>
+          <MobileCellLabel>Cuenta</MobileCellLabel>
+          <SelectField<BetBatchFormValues>
+            name={`legs.${legIndex}.bookmakerAccountId`}
+            label="Cuenta"
+            labelClassName={compactLegLabelClassName}
+            options={bookmakerOptions}
+            size="sm"
+            required
+            containerClassName={cn(
+              compactSelectClassName,
+              hideFieldLabelClassName
+            )}
+            onValueChange={handleAccountChange}
           />
-          {shouldRenderAdjustmentSection ? (
-            <BetLegAdjustmentActions
-              options={legAdjustmentOptions}
-              value={selectedAdjustment}
-              onValueChange={setSelectedAdjustment}
+        </TableCell>
+
+        <TableCell className={responsiveCellClassName}>
+          <MobileCellLabel>Selección</MobileCellLabel>
+          <SelectionCell
+            legIndex={legIndex}
+            events={events}
+            operation={operation}
+            legRole={leg.legRole}
+            isSingleMatchedLayout={isSingleMatchedLayout}
+            isMainLeg={isMainLeg}
+            derivedHedge1Selection={derivedHedge1Selection}
+            selections={leg.selections ?? []}
+          />
+        </TableCell>
+
+        <TableCell className={responsiveNumericCellClassName}>
+          <MobileCellLabel>Cuota</MobileCellLabel>
+          <InputField<BetBatchFormValues>
+            name={`legs.${legIndex}.odds`}
+            label="Cuota"
+            labelClassName={compactLegLabelClassName}
+            type="number"
+            min={0}
+            step="any"
+            size="sm"
+            required
+            treatZeroAsEmpty
+            containerClassName={cn(
+              compactNumberClassName,
+              hideFieldLabelClassName
+            )}
+            inputClassName="text-right"
+          />
+        </TableCell>
+
+        <TableCell className={responsiveNumericCellClassName}>
+          <MobileCellLabel>Stake</MobileCellLabel>
+          <InputField<BetBatchFormValues>
+            name={`legs.${legIndex}.stake`}
+            label={
+              isSingleMatchedLayout && !isMainLeg ? "Stake prop." : "Stake"
+            }
+            labelClassName={compactLegLabelClassName}
+            type="number"
+            min={0}
+            step={0.01}
+            size="sm"
+            required={isMainLeg || !isSingleMatchedLayout}
+            treatZeroAsEmpty={isMainLeg || !isSingleMatchedLayout}
+            containerClassName={cn(
+              compactCurrencyClassName,
+              hideFieldLabelClassName,
+              isSingleMatchedLayout && !isMainLeg && "rounded-md bg-sky-50/70"
+            )}
+            inputClassName={cn(
+              "text-right",
+              isSingleMatchedLayout &&
+                !isMainLeg &&
+                "border-sky-300 bg-white font-semibold text-sky-900"
+            )}
+          />
+        </TableCell>
+
+        <TableCell className={responsiveNumericCellClassName}>
+          <MobileCellLabel>Com.</MobileCellLabel>
+          <InputField<BetBatchFormValues>
+            name={`legs.${legIndex}.commission`}
+            label="Com. %"
+            labelClassName={compactLegLabelClassName}
+            type="number"
+            min={0}
+            step={0.01}
+            size="sm"
+            containerClassName={cn(
+              compactNumberClassName,
+              hideFieldLabelClassName
+            )}
+            inputClassName="text-right"
+          />
+        </TableCell>
+
+        <TableCell className={responsiveNumericCellClassName}>
+          <MobileCellLabel>Beneficio estimado</MobileCellLabel>
+          <MetricCell value={leg.profit} format="number" />
+        </TableCell>
+
+        <TableCell className={responsiveNumericCellClassName}>
+          <MobileCellLabel>Riesgo estimado</MobileCellLabel>
+          <MetricCell value={leg.risk} format="number" />
+        </TableCell>
+
+        <TableCell className={responsiveNumericCellClassName}>
+          <MobileCellLabel>Yield estimado</MobileCellLabel>
+          <MetricCell value={leg.yield} format="percentage" />
+        </TableCell>
+
+        <TableCell className={responsiveCellClassName}>
+          <MobileCellLabel>Estado</MobileCellLabel>
+          <SelectField<BetBatchFormValues>
+            name={`legs.${legIndex}.status`}
+            label="Estado"
+            labelClassName={compactLegLabelClassName}
+            options={betStatusOptions}
+            size="sm"
+            containerClassName={cn("min-w-0", hideFieldLabelClassName)}
+          />
+        </TableCell>
+
+        <TableCell className={responsiveCellClassName}>
+          <MobileCellLabel>Fecha</MobileCellLabel>
+          <DateTimeField<BetBatchFormValues>
+            name={`legs.${legIndex}.placedAt`}
+            label="Fecha"
+            labelClassName={compactLegLabelClassName}
+            size="sm"
+            containerClassName={cn("min-w-0", hideFieldLabelClassName)}
+          />
+        </TableCell>
+
+        <TableCell className={responsiveCellClassName}>
+          <MobileCellLabel>Acciones</MobileCellLabel>
+          <div className="flex items-center gap-1 2xl:justify-center">
+            <BetLegPromotionContextAction
+              legIndex={legIndex}
+              bookmakerAccountId={leg.bookmakerAccountId}
             />
-          ) : null}
-        </div>
-      </TableCell>
-    </TableRow>
+            {shouldRenderAdjustmentSection ? (
+              <BetLegAdjustmentActions
+                options={legAdjustmentOptions}
+                value={selectedAdjustment}
+                onValueChange={setSelectedAdjustment}
+              />
+            ) : null}
+          </div>
+        </TableCell>
+      </TableRow>
+      {shouldRenderUnmatchedAdjustment ? (
+        <TableRow className="bg-muted/15 hover:bg-muted/15 block rounded-md border border-dashed 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0">
+          <TableCell colSpan={12} className="px-3 py-2">
+            <div className="grid max-w-xl grid-cols-1 gap-2 sm:grid-cols-[minmax(0,160px)_minmax(0,160px)_minmax(0,1fr)] sm:items-end">
+              <InputField<BetBatchFormValues>
+                name={`legs.${legIndex}.adjustment.matchedStake`}
+                label="Stake igualado"
+                labelClassName={compactLegLabelClassName}
+                type="number"
+                min={0}
+                max={leg.stake}
+                step={0.01}
+                size="sm"
+                required
+                containerClassName="min-w-0"
+                inputClassName="text-right"
+                onValueChange={(value) => {
+                  const matchedStake =
+                    typeof value === "number" && Number.isFinite(value)
+                      ? value
+                      : 0;
+                  form.setValue(
+                    `legs.${legIndex}.adjustment.cancelledStake`,
+                    roundToCents(Math.max(0, leg.stake - matchedStake))
+                  );
+                }}
+              />
+              <InputField<BetBatchFormValues>
+                name={`legs.${legIndex}.adjustment.cancelledStake`}
+                label="Stake cancelado"
+                labelClassName={compactLegLabelClassName}
+                type="number"
+                min={0}
+                step={0.01}
+                size="sm"
+                readOnly
+                containerClassName="min-w-0"
+                inputClassName="text-right"
+              />
+              <div className="text-muted-foreground pb-1 text-xs">
+                La nueva cuota se introduce en la fila de ajuste.
+              </div>
+            </div>
+          </TableCell>
+        </TableRow>
+      ) : null}
+    </>
   );
 }
 

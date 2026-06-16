@@ -189,6 +189,7 @@ function buildBetBatchEditorDefaults(
       placedAt: leg.placedAt,
       settledAt: leg.settledAt ?? null,
       enhancedOdds: leg.enhancedOdds,
+      adjustment: leg.adjustment,
       participations: leg.participations.map((participation) =>
         participation.kind === "QUALIFY_TRACKING"
           ? {

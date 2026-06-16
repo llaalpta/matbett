@@ -32,22 +32,18 @@ const SupportedPromoActions: readonly ScenarioPromoAction[] = [
   "GENERATE_FREEBET",
   "USE_FREEBET",
 ];
-const NullAsUndefinedEntityIdSchema = z.preprocess(
-  nullAsUndefined,
-  EntityIdSchema.optional(),
-);
-const NullAsUndefinedBetStatusSchema = z.preprocess(
-  nullAsUndefined,
-  BetStatusSchema.optional(),
-);
-const NullAsUndefinedStrategyKindSchema = z.preprocess(
-  nullAsUndefined,
-  StrategyKindSchema.optional(),
-);
-const NullAsUndefinedDateSchema = z.preprocess(
-  nullAsUndefined,
-  z.date().optional(),
-);
+const NullAsUndefinedEntityIdSchema = z
+  .preprocess(nullAsUndefined, EntityIdSchema.optional())
+  .optional();
+const NullAsUndefinedBetStatusSchema = z
+  .preprocess(nullAsUndefined, BetStatusSchema.optional())
+  .optional();
+const NullAsUndefinedStrategyKindSchema = z
+  .preprocess(nullAsUndefined, StrategyKindSchema.optional())
+  .optional();
+const NullAsUndefinedDateSchema = z
+  .preprocess(nullAsUndefined, z.date().optional())
+  .optional();
 
 // =============================================
 // BATCH-LEVEL EVENT DATA
@@ -68,6 +64,12 @@ export const BetSelectionSchema = z.object({
 
 export const EnhancedOddsSchema = z.object({
   originalOdds: z.number(),
+});
+
+export const BetLegAdjustmentSchema = z.object({
+  type: z.literal("UNMATCHED"),
+  matchedStake: z.number().min(0),
+  cancelledStake: z.number().min(0),
 });
 
 // =============================================
@@ -224,6 +226,7 @@ export const BetLegInputSchema = z.object({
   placedAt: z.date().optional(),
   settledAt: z.date().nullable().optional(),
   enhancedOdds: EnhancedOddsSchema.optional(),
+  adjustment: BetLegAdjustmentSchema.optional(),
   participations: z.array(PromotionParticipationInputSchema).default([]),
 });
 
@@ -433,6 +436,7 @@ export const BetListResponseSchema = z.object({
 export type BatchEvent = z.infer<typeof BatchEventSchema>;
 export type BetSelection = z.infer<typeof BetSelectionSchema>;
 export type EnhancedOdds = z.infer<typeof EnhancedOddsSchema>;
+export type BetLegAdjustment = z.infer<typeof BetLegAdjustmentSchema>;
 
 export type NoStrategyContext = z.infer<typeof NoStrategyContextSchema>;
 export type HedgeStrategyContext = z.infer<typeof HedgeStrategyContextSchema>;
@@ -676,6 +680,8 @@ function validateBatch(
     });
   }
 
+  validateBetLegAdjustments(batch, ctx, mode);
+
   if (!batch.calculation.scenarioId) {
     ctx.addIssue({
       code: "custom",
@@ -704,6 +710,78 @@ function validateBatch(
 
   validateHedgeLegShape(batch, ctx, mode);
   validateScenarioCoherence(batch, ctx);
+}
+
+function validateBetLegAdjustments(
+  batch: RegisterBetsBatch | UpdateBetsBatch,
+  ctx: z.RefinementCtx,
+  mode: "create" | "update",
+) {
+  if (mode === "create") {
+    batch.legs.forEach((leg, legIndex) => {
+      if (leg.adjustment) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Los ajustes de leg solo se admiten en updateBatch.",
+          path: ["legs", legIndex, "adjustment"],
+        });
+      }
+    });
+    return;
+  }
+
+  const adjustmentType =
+    batch.strategy.kind === "HEDGE"
+      ? batch.strategy.hedgeAdjustmentType
+      : undefined;
+
+  if (adjustmentType !== "UNMATCHED") {
+    batch.legs.forEach((leg, legIndex) => {
+      if (leg.adjustment) {
+        ctx.addIssue({
+          code: "custom",
+          message: "La leg solo puede tener adjustment con UNMATCHED activo.",
+          path: ["legs", legIndex, "adjustment"],
+        });
+      }
+    });
+    return;
+  }
+
+  batch.legs.forEach((leg, legIndex) => {
+    if (leg.legRole !== "HEDGE1" && leg.adjustment) {
+      ctx.addIssue({
+        code: "custom",
+        message: "UNMATCHED guarda su metadata solo en HEDGE1.",
+        path: ["legs", legIndex, "adjustment"],
+      });
+    }
+  });
+
+  const hedge1Index = batch.legs.findIndex((leg) => leg.legRole === "HEDGE1");
+  const hedge1 = batch.legs[hedge1Index];
+
+  if (!hedge1?.adjustment) {
+    ctx.addIssue({
+      code: "custom",
+      message: "UNMATCHED requiere stake igualado/cancelado en HEDGE1.",
+      path: hedge1Index >= 0 ? ["legs", hedge1Index, "adjustment"] : ["legs"],
+    });
+    return;
+  }
+
+  const matchedStake = roundToCents(hedge1.adjustment.matchedStake);
+  const cancelledStake = roundToCents(hedge1.adjustment.cancelledStake);
+  const originalStake = roundToCents(hedge1.stake);
+
+  if (roundToCents(matchedStake + cancelledStake) !== originalStake) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En UNMATCHED, stake igualado + stake cancelado debe coincidir con el stake original de HEDGE1.",
+      path: ["legs", hedge1Index, "adjustment"],
+    });
+  }
 }
 
 function validateEventCardinality(
@@ -1331,4 +1409,8 @@ export {
 
 function nullAsUndefined(value: unknown) {
   return value === null ? undefined : value;
+}
+
+function roundToCents(value: number): number {
+  return Math.round((value + Math.sign(value) * 1e-10) * 100) / 100;
 }

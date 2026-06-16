@@ -34,14 +34,32 @@ export function getBetScenarioLabel(scenarioId: string | undefined) {
   switch (scenarioId) {
     case "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO":
       return "Matched betting simple · estándar · sin promoción";
+    case "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED":
+      return "Matched betting simple · estándar · lay no igualada";
     case "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET":
       return "Matched betting simple · estándar · generar freebet";
+    case "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED":
+      return "Matched betting simple · estándar · generar freebet · lay no igualada";
     case "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET":
       return "Matched betting simple · estándar · usar freebet";
+    case "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED":
+      return "Matched betting simple · estándar · usar freebet · lay no igualada";
+    case "SINGLE_MATCHED_BETTING_STANDARD_PREPAYMENT":
+      return "Matched betting simple · estándar · pago anticipado";
     case "SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO":
       return "Matched betting simple · underlay · sin promoción";
+    case "SINGLE_MATCHED_BETTING_UNDERLAY_PREPAYMENT":
+      return "Matched betting simple · underlay · pago anticipado";
     case "SINGLE_MATCHED_BETTING_OVERLAY_NO_PROMO":
       return "Matched betting simple · overlay · sin promoción";
+    case "SINGLE_MATCHED_BETTING_OVERLAY_PREPAYMENT":
+      return "Matched betting simple · overlay · pago anticipado";
+    case "SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT":
+      return "Arbitraje simple · 2 opciones · estándar · pago anticipado";
+    case "SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT":
+      return "Arbitraje simple · 2 opciones · underlay · pago anticipado";
+    case "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT":
+      return "Arbitraje simple · 2 opciones · overlay · pago anticipado";
     case undefined:
       return "Totales de la operación";
     default:

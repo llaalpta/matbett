@@ -10,7 +10,6 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
 import {
-  buildBookmakerAccountTypeById,
   formatBookmakerAccountLabel,
   getBookmakerAccountType,
 } from "@/utils/bookmakerAccounts";
@@ -54,11 +53,24 @@ function isAdjustmentCompatibleWithAccountType(
 
 function filterAdjustmentOptionsForAccountType<T extends { value: string }>(
   options: readonly T[],
-  accountType?: string | null
+  accountType: string | null | undefined,
+  legRole: BetBatchFormValues["legs"][number]["legRole"]
 ) {
-  return options.filter((option) =>
-    isAdjustmentCompatibleWithAccountType(option.value, accountType)
-  );
+  return options.filter((option) => {
+    if (!isAdjustmentCompatibleWithAccountType(option.value, accountType)) {
+      return false;
+    }
+
+    if (option.value === "UNMATCHED") {
+      return legRole === "HEDGE1";
+    }
+
+    if (option.value === "PREPAYMENT") {
+      return legRole === "MAIN";
+    }
+
+    return false;
+  });
 }
 
 function deriveOpposedSelectionLabel(selection?: string) {
@@ -127,17 +139,6 @@ export function useBetLegCardLogic({
     (account) => account.id === leg?.bookmakerAccountId
   );
   const selectedAccountType = getBookmakerAccountType(selectedAccount);
-  const accountTypeById = useMemo(
-    () => buildBookmakerAccountTypeById(bookmakerAccounts),
-    [bookmakerAccounts]
-  );
-  const firstExchangeLegIndex = allLegs.findIndex((candidate) =>
-    isExchangeAccountType(accountTypeById.get(candidate.bookmakerAccountId))
-  );
-  const firstNonExchangeLegIndex = allLegs.findIndex((candidate) => {
-    const accountType = accountTypeById.get(candidate.bookmakerAccountId);
-    return Boolean(accountType) && !isExchangeAccountType(accountType);
-  });
   const availableAdjustmentTypes =
     mode === "edit" &&
     strategy.kind === "HEDGE" &&
@@ -155,17 +156,38 @@ export function useBetLegCardLogic({
   );
   const legAdjustmentOptions = filterAdjustmentOptionsForAccountType(
     baseAdjustmentOptions,
-    selectedAccountType
+    selectedAccountType,
+    leg?.legRole
   );
   const shouldRenderAdjustmentSection =
-    legAdjustmentOptions.length > 0 &&
-    ((isExchangeAccountType(selectedAccountType) &&
-      legIndex === firstExchangeLegIndex) ||
-      (!!selectedAccountType &&
-        !isExchangeAccountType(selectedAccountType) &&
-        legIndex === firstNonExchangeLegIndex));
+    legAdjustmentOptions.length > 0 && mode === "edit";
   const selectedAdjustment =
     strategy.kind === "HEDGE" ? strategy.hedgeAdjustmentType : undefined;
+  const setSelectedAdjustment = (value?: "UNMATCHED" | "PREPAYMENT") => {
+    form.setValue("strategy.hedgeAdjustmentType", value);
+
+    if (value !== "UNMATCHED") {
+      allLegs.forEach((candidate, candidateIndex) => {
+        if (candidate.adjustment) {
+          form.setValue(`legs.${candidateIndex}.adjustment`, undefined);
+        }
+      });
+      return;
+    }
+
+    const hedge1Index = allLegs.findIndex(
+      (candidate) => candidate.legRole === "HEDGE1"
+    );
+    const hedge1Leg = allLegs[hedge1Index];
+
+    if (hedge1Index >= 0 && hedge1Leg && !hedge1Leg.adjustment) {
+      form.setValue(`legs.${hedge1Index}.adjustment`, {
+        type: "UNMATCHED",
+        matchedStake: hedge1Leg.stake,
+        cancelledStake: 0,
+      });
+    }
+  };
 
   return {
     leg,
@@ -181,7 +203,6 @@ export function useBetLegCardLogic({
     shouldRenderAdjustmentSection,
     legAdjustmentOptions,
     selectedAdjustment,
-    setSelectedAdjustment: (value?: "UNMATCHED" | "PREPAYMENT") =>
-      form.setValue("strategy.hedgeAdjustmentType", value),
+    setSelectedAdjustment,
   };
 }

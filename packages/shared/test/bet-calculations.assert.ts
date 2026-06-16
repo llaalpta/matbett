@@ -68,6 +68,68 @@ const scenarioExpectations: {
   },
 ];
 
+const adjustmentScenarioExpectations: {
+  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  hedgeStake: number;
+  hedge2Stake: number;
+  guaranteedBalance: number;
+}[] = [
+  {
+    scenarioId: "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED",
+    hedgeStake: 19.31,
+    hedge2Stake: 4.68,
+    guaranteedBalance: -1.5,
+  },
+  {
+    scenarioId: "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED",
+    hedgeStake: 10.63,
+    hedge2Stake: 4.68,
+    guaranteedBalance: 14.99,
+  },
+  {
+    scenarioId: "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED",
+    hedgeStake: 5.42,
+    hedge2Stake: 4.68,
+    guaranteedBalance: 24.89,
+  },
+  {
+    scenarioId: "SINGLE_MATCHED_BETTING_STANDARD_PREPAYMENT",
+    hedgeStake: 24.31,
+    hedge2Stake: 22.89,
+    guaranteedBalance: 45.93,
+  },
+  {
+    scenarioId: "SINGLE_MATCHED_BETTING_UNDERLAY_PREPAYMENT",
+    hedgeStake: 23.68,
+    hedge2Stake: 22.31,
+    guaranteedBalance: 45.9,
+  },
+  {
+    scenarioId: "SINGLE_MATCHED_BETTING_OVERLAY_PREPAYMENT",
+    hedgeStake: 25.51,
+    hedge2Stake: 24.03,
+    guaranteedBalance: 45.97,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT",
+    hedgeStake: 24.46,
+    hedge2Stake: 22.89,
+    guaranteedBalance: 67.65,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT",
+    hedgeStake: 45,
+    hedge2Stake: 42.12,
+    guaranteedBalance: 86.67,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT",
+    hedgeStake: 13.43,
+    hedge2Stake: 12.57,
+    guaranteedBalance: 57.43,
+  },
+];
+
 const betListInput = BetListInputSchema.parse({
   pageIndex: 0,
   pageSize: 20,
@@ -105,4 +167,33 @@ for (const expectation of scenarioExpectations) {
     result.outcomes.totals.guaranteedBalance,
     expectation.guaranteedBalance,
   );
+}
+
+for (const expectation of adjustmentScenarioExpectations) {
+  const preliminaryResult = calculateSingleMatchedBettingScenario({
+    ...baseInput,
+    scenarioId: expectation.scenarioId,
+    hedge2Odds: 3.1,
+    hedge2Commission: 2,
+  });
+  const originalHedgeStake = preliminaryResult.hedge1.stake;
+  const isUnmatchedScenario = expectation.scenarioId.endsWith("_UNMATCHED");
+  const result = calculateSingleMatchedBettingScenario({
+    ...baseInput,
+    scenarioId: expectation.scenarioId,
+    hedge2Odds: 3.1,
+    hedge2Commission: 2,
+    unmatchedMatchedStake: isUnmatchedScenario
+      ? Math.max(0, originalHedgeStake - 5)
+      : undefined,
+    unmatchedCancelledStake: isUnmatchedScenario ? 5 : undefined,
+  });
+
+  assert.equal(result.hedge1.stake, expectation.hedgeStake);
+  assert.equal(result.hedge2?.stake, expectation.hedge2Stake);
+  assert.equal(
+    result.outcomes.totals.guaranteedBalance,
+    expectation.guaranteedBalance,
+  );
+  assert.equal(result.outcomes.rows.length, 3);
 }
