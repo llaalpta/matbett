@@ -2,14 +2,14 @@
 
 import {
   calculateBetBatchTotals,
-  calculateSingleMatchedBettingScenario,
+  calculateBetScenario,
   calculateStandaloneLegValues,
   deriveScenarioPromoAction,
   getScenarioId,
-  isSingleMatchedBettingCalculatedScenario,
+  isCalculatedBetScenario,
   type CalculatedLegValues,
+  type BetScenarioResult,
   type ScenarioOutcomeSummary,
-  type SingleMatchedBettingScenarioResult,
 } from "@matbett/shared";
 import { useEffect, useMemo, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -40,7 +40,7 @@ type BetBatchCalculationContext = {
   effectiveHedgeStake: number;
   isManualHedgeStake: boolean;
   upstreamSignature: string;
-  result: SingleMatchedBettingScenarioResult;
+  result: BetScenarioResult;
 };
 
 function buildBetBatchCalculationTargetOptions(
@@ -150,7 +150,7 @@ function toFiniteNumber(value: unknown): number | undefined {
   return undefined;
 }
 
-function buildSingleMatchedCalculationContext(args: {
+function buildBetScenarioCalculationContext(args: {
   scenarioId: string | undefined;
   legs: BetBatchFormValues["legs"];
   lastSuggestedHedgeStake: number | undefined;
@@ -169,7 +169,7 @@ function buildSingleMatchedCalculationContext(args: {
     retentionRate,
   } = args;
 
-  if (!isSingleMatchedBettingCalculatedScenario(scenarioId)) {
+  if (!isCalculatedBetScenario(scenarioId)) {
     return undefined;
   }
 
@@ -238,7 +238,7 @@ function buildSingleMatchedCalculationContext(args: {
     lastUpstreamSignature !== undefined &&
     lastUpstreamSignature !== upstreamSignature;
 
-  const suggestedResult = calculateSingleMatchedBettingScenario({
+  const suggestedResult = calculateBetScenario({
     scenarioId,
     mainStake,
     mainOdds,
@@ -296,7 +296,7 @@ function buildSingleMatchedCalculationContext(args: {
     effectiveHedgeStake,
     isManualHedgeStake: nextIsManualHedgeStake,
     upstreamSignature,
-    result: calculateSingleMatchedBettingScenario({
+    result: calculateBetScenario({
       scenarioId,
       mainStake,
       mainOdds,
@@ -369,7 +369,7 @@ export function useBetBatchSummaryLogic() {
   );
   const calculationContext = useMemo(
     () =>
-      buildSingleMatchedCalculationContext({
+      buildBetScenarioCalculationContext({
         scenarioId: nextScenarioId,
         legs,
         lastSuggestedHedgeStake: lastSuggestedHedgeStakeRef.current,

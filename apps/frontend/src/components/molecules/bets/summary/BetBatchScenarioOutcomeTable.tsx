@@ -21,6 +21,7 @@ import type { ScenarioOutcomeSummary } from "../types";
 
 type BetBatchScenarioOutcomeTableProps = {
   summary: ScenarioOutcomeSummary;
+  scenarioId?: string;
   mainLeg: BetBatchFormValues["legs"][number] | undefined;
   hedge1Leg: BetBatchFormValues["legs"][number] | undefined;
   hedge2Leg: BetBatchFormValues["legs"][number] | undefined;
@@ -34,11 +35,19 @@ const numericCellClassName = cn(cellClassName, "text-right tabular-nums");
 
 export function BetBatchScenarioOutcomeTable({
   summary,
+  scenarioId,
   hedge2Leg,
 }: BetBatchScenarioOutcomeTableProps) {
   const hasHedge2 = Boolean(
     hedge2Leg && summary.totals.hedge2Stake !== undefined
   );
+  const isDutchingScenario = scenarioId?.startsWith(
+    "SINGLE_DUTCHING_2_OPTIONS_"
+  );
+  const hedge1Label = isDutchingScenario ? "Segunda apuesta" : "Cobertura";
+  const hedge1StakeLabel = isDutchingScenario
+    ? "Stake segunda apuesta"
+    : "Stake cobertura";
   const rows = summary.rows.length > 0 ? summary.rows : [];
 
   return (
@@ -49,7 +58,7 @@ export function BetBatchScenarioOutcomeTable({
           value={formatCurrencyAmount(summary.totals.mainStake)}
         />
         <SummaryMetric
-          label="Stake cobertura"
+          label={hedge1StakeLabel}
           value={formatCurrencyAmount(summary.totals.hedge1Stake)}
         />
         {hasHedge2 ? (
@@ -95,7 +104,9 @@ export function BetBatchScenarioOutcomeTable({
               <TableHead className={numericHeadClassName}>
                 Apuesta principal
               </TableHead>
-              <TableHead className={numericHeadClassName}>Cobertura</TableHead>
+              <TableHead className={numericHeadClassName}>
+                {hedge1Label}
+              </TableHead>
               {hasHedge2 ? (
                 <TableHead className={numericHeadClassName}>Ajuste</TableHead>
               ) : null}

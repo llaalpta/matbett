@@ -94,6 +94,10 @@ interface InputFieldProps<
 }
 
 type NumericInputControlProps<TFieldValues extends FieldValues> = {
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+  "data-slot"?: string;
   field: ControllerRenderProps<TFieldValues>;
   autoComplete: string;
   placeholder?: string;
@@ -111,6 +115,10 @@ type NumericInputControlProps<TFieldValues extends FieldValues> = {
 };
 
 function NumericInputControl<TFieldValues extends FieldValues>({
+  id,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "data-slot": dataSlot,
   field,
   autoComplete,
   placeholder,
@@ -175,6 +183,10 @@ function NumericInputControl<TFieldValues extends FieldValues>({
 
   return (
     <Input
+      id={id}
+      data-slot={dataSlot}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
       name={field.name}
       ref={field.ref}
       type="text"

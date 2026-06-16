@@ -34,6 +34,7 @@ export function BetBatchSummarySection() {
         {scenarioOutcomeSummary ? (
           <BetBatchScenarioOutcomeTable
             summary={scenarioOutcomeSummary}
+            scenarioId={scenarioId}
             mainLeg={mainLeg}
             hedge1Leg={hedge1Leg}
             hedge2Leg={hedge2Leg}

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {
   BetBatchListInputSchema,
   BetListInputSchema,
-  calculateSingleMatchedBettingScenario,
-  type SingleMatchedBettingCalculatedScenarioId,
+  calculateBetScenario,
+  type CalculatedBetScenarioId,
 } from "../src";
 
 const baseInput = {
@@ -17,7 +17,7 @@ const baseInput = {
 };
 
 const scenarioExpectations: {
-  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  scenarioId: CalculatedBetScenarioId;
   hedgeStake: number;
   guaranteedBalance: number;
 }[] = [
@@ -69,7 +69,7 @@ const scenarioExpectations: {
 ];
 
 const adjustmentScenarioExpectations: {
-  scenarioId: SingleMatchedBettingCalculatedScenarioId;
+  scenarioId: CalculatedBetScenarioId;
   hedgeStake: number;
   hedge2Stake: number;
   guaranteedBalance: number;
@@ -130,6 +130,48 @@ const adjustmentScenarioExpectations: {
   },
 ];
 
+const dutchingTwoOptionsScenarioExpectations: {
+  scenarioId: CalculatedBetScenarioId;
+  hedgeStake: number;
+  guaranteedBalance: number;
+}[] = [
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_STANDARD_NO_PROMO",
+    hedgeStake: 24.46,
+    guaranteedBalance: 20.54,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_STANDARD_USE_FREEBET",
+    hedgeStake: 15.72,
+    guaranteedBalance: 29.28,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_STANDARD_GENERATE_FREEBET",
+    hedgeStake: 10.48,
+    guaranteedBalance: 34.52,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_NO_PROMO",
+    hedgeStake: 45,
+    guaranteedBalance: 0,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_USE_FREEBET",
+    hedgeStake: 20,
+    guaranteedBalance: 25,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_NO_PROMO",
+    hedgeStake: 13.43,
+    guaranteedBalance: 0,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_USE_FREEBET",
+    hedgeStake: 13.43,
+    guaranteedBalance: 25,
+  },
+];
+
 const betListInput = BetListInputSchema.parse({
   pageIndex: 0,
   pageSize: 20,
@@ -157,7 +199,20 @@ assert.equal(batchListInput.strategyKind, undefined);
 assert.equal(batchListInput.status, undefined);
 
 for (const expectation of scenarioExpectations) {
-  const result = calculateSingleMatchedBettingScenario({
+  const result = calculateBetScenario({
+    ...baseInput,
+    scenarioId: expectation.scenarioId,
+  });
+
+  assert.equal(result.hedge1.stake, expectation.hedgeStake);
+  assert.equal(
+    result.outcomes.totals.guaranteedBalance,
+    expectation.guaranteedBalance,
+  );
+}
+
+for (const expectation of dutchingTwoOptionsScenarioExpectations) {
+  const result = calculateBetScenario({
     ...baseInput,
     scenarioId: expectation.scenarioId,
   });
@@ -170,7 +225,7 @@ for (const expectation of scenarioExpectations) {
 }
 
 for (const expectation of adjustmentScenarioExpectations) {
-  const preliminaryResult = calculateSingleMatchedBettingScenario({
+  const preliminaryResult = calculateBetScenario({
     ...baseInput,
     scenarioId: expectation.scenarioId,
     hedge2Odds: 3.1,
@@ -178,7 +233,7 @@ for (const expectation of adjustmentScenarioExpectations) {
   });
   const originalHedgeStake = preliminaryResult.hedge1.stake;
   const isUnmatchedScenario = expectation.scenarioId.endsWith("_UNMATCHED");
-  const result = calculateSingleMatchedBettingScenario({
+  const result = calculateBetScenario({
     ...baseInput,
     scenarioId: expectation.scenarioId,
     hedge2Odds: 3.1,

@@ -1224,19 +1224,21 @@ este pase fue `/bets` y `/bets/new`; no incluye creacion manual de QA para cada
 escenario individual.
 
 **Single dutching 2 options**
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_USE_FREEBET`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_GENERATE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_NO_PROMO`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_GENERATE_FREEBET`
 - [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_NO_PROMO`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_USE_FREEBET`
 - [x] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_NO_PROMO`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_USE_FREEBET`
 - [x] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT`
 
-Estado de sincronizacion: los 3 escenarios `PREPAYMENT` de dutching simple
-con 2 opciones estan cubiertos por el motor compartido. `PREPAYMENT` se activa
+Estado de sincronizacion: los 10 escenarios de dutching simple con 2 opciones
+estan cubiertos por el motor compartido en `@matbett/shared`. La evidencia
+minima vive en `packages/shared/test/bet-calculations.assert.ts`, que valida
+los 7 escenarios base y los 3 escenarios `PREPAYMENT`. `PREPAYMENT` se activa
 solo desde la apuesta principal porque las formulas legacy modelan `main2Form`.
 
 **Single dutching 3 options**
