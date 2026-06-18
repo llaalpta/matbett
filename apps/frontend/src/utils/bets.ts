@@ -74,6 +74,14 @@ export function getBetScenarioLabel(scenarioId: string | undefined) {
       return "Arbitraje simple · 2 opciones · overlay · usar freebet";
     case "SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT":
       return "Arbitraje simple · 2 opciones · overlay · pago anticipado";
+    case "SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO":
+      return "Arbitraje simple · 3 opciones · estándar · sin promoción";
+    case "SINGLE_DUTCHING_3_OPTIONS_STANDARD_USE_FREEBET":
+      return "Arbitraje simple · 3 opciones · estándar · usar freebet";
+    case "SINGLE_DUTCHING_3_OPTIONS_STANDARD_GENERATE_FREEBET":
+      return "Arbitraje simple · 3 opciones · estándar · generar freebet";
+    case "SINGLE_DUTCHING_3_OPTIONS_UNDERLAY_NO_PROMO":
+      return "Arbitraje simple · 3 opciones · underlay · sin promoción";
     case undefined:
       return "Totales de la operación";
     default:

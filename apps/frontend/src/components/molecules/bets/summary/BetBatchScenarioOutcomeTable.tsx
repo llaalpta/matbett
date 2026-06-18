@@ -41,13 +41,20 @@ export function BetBatchScenarioOutcomeTable({
   const hasHedge2 = Boolean(
     hedge2Leg && summary.totals.hedge2Stake !== undefined
   );
-  const isDutchingScenario = scenarioId?.startsWith(
-    "SINGLE_DUTCHING_2_OPTIONS_"
+  const isDutchingScenario = scenarioId?.startsWith("SINGLE_DUTCHING_");
+  const isDutchingThreeOptionsScenario = scenarioId?.startsWith(
+    "SINGLE_DUTCHING_3_OPTIONS_"
   );
   const hedge1Label = isDutchingScenario ? "Segunda apuesta" : "Cobertura";
   const hedge1StakeLabel = isDutchingScenario
     ? "Stake segunda apuesta"
     : "Stake cobertura";
+  const hedge2Label = isDutchingThreeOptionsScenario
+    ? "Tercera apuesta"
+    : "Ajuste";
+  const hedge2StakeLabel = isDutchingThreeOptionsScenario
+    ? "Stake tercera apuesta"
+    : "Stake ajuste";
   const rows = summary.rows.length > 0 ? summary.rows : [];
 
   return (
@@ -63,7 +70,7 @@ export function BetBatchScenarioOutcomeTable({
         />
         {hasHedge2 ? (
           <SummaryMetric
-            label="Stake ajuste"
+            label={hedge2StakeLabel}
             value={formatCurrencyAmount(summary.totals.hedge2Stake ?? 0)}
           />
         ) : null}
@@ -108,7 +115,9 @@ export function BetBatchScenarioOutcomeTable({
                 {hedge1Label}
               </TableHead>
               {hasHedge2 ? (
-                <TableHead className={numericHeadClassName}>Ajuste</TableHead>
+                <TableHead className={numericHeadClassName}>
+                  {hedge2Label}
+                </TableHead>
               ) : null}
               <TableHead className={numericHeadClassName}>
                 Balance estimado

@@ -172,6 +172,38 @@ const dutchingTwoOptionsScenarioExpectations: {
   },
 ];
 
+const dutchingThreeOptionsScenarioExpectations: {
+  scenarioId: CalculatedBetScenarioId;
+  hedgeStake: number;
+  hedge2Stake: number;
+  guaranteedBalance: number;
+}[] = [
+  {
+    scenarioId: "SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO",
+    hedgeStake: 24.14,
+    hedge2Stake: 22.58,
+    guaranteedBalance: -2.67,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_3_OPTIONS_STANDARD_USE_FREEBET",
+    hedgeStake: 15.83,
+    hedge2Stake: 14.81,
+    guaranteedBalance: 14.35,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_3_OPTIONS_STANDARD_GENERATE_FREEBET",
+    hedgeStake: 10.48,
+    hedge2Stake: 9.81,
+    guaranteedBalance: 24.71,
+  },
+  {
+    scenarioId: "SINGLE_DUTCHING_3_OPTIONS_UNDERLAY_NO_PROMO",
+    hedgeStake: 23.24,
+    hedge2Stake: 21.76,
+    guaranteedBalance: -3.47,
+  },
+];
+
 const betListInput = BetListInputSchema.parse({
   pageIndex: 0,
   pageSize: 20,
@@ -222,6 +254,23 @@ for (const expectation of dutchingTwoOptionsScenarioExpectations) {
     result.outcomes.totals.guaranteedBalance,
     expectation.guaranteedBalance,
   );
+}
+
+for (const expectation of dutchingThreeOptionsScenarioExpectations) {
+  const result = calculateBetScenario({
+    ...baseInput,
+    scenarioId: expectation.scenarioId,
+    hedge2Odds: 3.1,
+    hedge2Commission: 2,
+  });
+
+  assert.equal(result.hedge1.stake, expectation.hedgeStake);
+  assert.equal(result.hedge2?.stake, expectation.hedge2Stake);
+  assert.equal(
+    result.outcomes.totals.guaranteedBalance,
+    expectation.guaranteedBalance,
+  );
+  assert.equal(result.outcomes.rows.length, 3);
 }
 
 for (const expectation of adjustmentScenarioExpectations) {
