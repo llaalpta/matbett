@@ -205,7 +205,8 @@ function buildBetScenarioCalculationContext(args: {
   const needsThirdLeg =
     scenarioId.endsWith("_UNMATCHED") ||
     scenarioId.endsWith("_PREPAYMENT") ||
-    scenarioId.startsWith("SINGLE_DUTCHING_3_OPTIONS_");
+    scenarioId.startsWith("SINGLE_DUTCHING_3_OPTIONS_") ||
+    scenarioId.startsWith("COMBINED_2_");
 
   if (needsThirdLeg && !hedge2Leg) {
     return undefined;

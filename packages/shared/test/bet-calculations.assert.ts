@@ -204,6 +204,71 @@ const dutchingThreeOptionsScenarioExpectations: {
   },
 ];
 
+const combinedTwoLinesInput = {
+  ...baseInput,
+  mainOdds: 3.96,
+  hedge2Odds: 3.1,
+  hedge2Commission: 2,
+};
+
+const combinedTwoLinesScenarioExpectations: {
+  scenarioId: CalculatedBetScenarioId;
+  hedgeStake: number;
+  hedge2Stake: number;
+  guaranteedBalance: number;
+  turnover: number;
+  rowBalances: readonly number[];
+}[] = [
+  {
+    scenarioId: "COMBINED_2_DUTCHING_STANDARD_NO_PROMO",
+    hedgeStake: 23.37,
+    hedge2Stake: 32.59,
+    guaranteedBalance: 18.04,
+    turnover: 80.96,
+    rowBalances: [18.51, 18.7, 18.04],
+  },
+  {
+    scenarioId: "COMBINED_2_DUTCHING_STANDARD_USE_FREEBET",
+    hedgeStake: 17.47,
+    hedge2Stake: 24.36,
+    guaranteedBalance: 32.17,
+    turnover: 66.83,
+    rowBalances: [32.52, 32.66, 32.17],
+  },
+  {
+    scenarioId: "COMBINED_2_DUTCHING_STANDARD_GENERATE_FREEBET",
+    hedgeStake: 13.93,
+    hedge2Stake: 19.42,
+    guaranteedBalance: 40.65,
+    turnover: 58.35,
+    rowBalances: [40.93, 41.04, 40.65],
+  },
+  {
+    scenarioId: "COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO",
+    hedgeStake: 10.94,
+    hedge2Stake: 32.14,
+    guaranteedBalance: -14.28,
+    turnover: 68.08,
+    rowBalances: [-14.28, -14.28, -14.28],
+  },
+  {
+    scenarioId: "COMBINED_2_MATCHED_BETTING_STANDARD_USE_FREEBET",
+    hedgeStake: 8.18,
+    hedge2Stake: 24.03,
+    guaranteedBalance: 8.01,
+    turnover: 57.21,
+    rowBalances: [8.01, 8.01, 8.01],
+  },
+  {
+    scenarioId: "COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET",
+    hedgeStake: 6.52,
+    hedge2Stake: 19.16,
+    guaranteedBalance: 21.39,
+    turnover: 50.68,
+    rowBalances: [21.39, 21.39, 21.39],
+  },
+];
+
 const betListInput = BetListInputSchema.parse({
   pageIndex: 0,
   pageSize: 20,
@@ -271,6 +336,33 @@ for (const expectation of dutchingThreeOptionsScenarioExpectations) {
     expectation.guaranteedBalance,
   );
   assert.equal(result.outcomes.rows.length, 3);
+}
+
+for (const expectation of combinedTwoLinesScenarioExpectations) {
+  const result = calculateBetScenario({
+    ...combinedTwoLinesInput,
+    scenarioId: expectation.scenarioId,
+  });
+
+  assert.equal(result.hedge1.stake, expectation.hedgeStake);
+  assert.equal(result.hedge2?.stake, expectation.hedge2Stake);
+  assert.equal(
+    result.outcomes.totals.guaranteedBalance,
+    expectation.guaranteedBalance,
+  );
+  assert.equal(result.outcomes.totals.turnover, expectation.turnover);
+  assert.deepEqual(
+    result.outcomes.rows.map((row) => row.label),
+    [
+      "Pierde selección 1",
+      "Gana selección 1 y pierde selección 2",
+      "Gana la combinada",
+    ],
+  );
+  assert.deepEqual(
+    result.outcomes.rows.map((row) => row.balance),
+    expectation.rowBalances,
+  );
 }
 
 for (const expectation of adjustmentScenarioExpectations) {

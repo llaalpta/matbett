@@ -82,6 +82,18 @@ export function getBetScenarioLabel(scenarioId: string | undefined) {
       return "Arbitraje simple · 3 opciones · estándar · generar freebet";
     case "SINGLE_DUTCHING_3_OPTIONS_UNDERLAY_NO_PROMO":
       return "Arbitraje simple · 3 opciones · underlay · sin promoción";
+    case "COMBINED_2_DUTCHING_STANDARD_NO_PROMO":
+      return "Arbitraje combinada · 2 eventos · estándar · sin promoción";
+    case "COMBINED_2_DUTCHING_STANDARD_USE_FREEBET":
+      return "Arbitraje combinada · 2 eventos · estándar · usar freebet";
+    case "COMBINED_2_DUTCHING_STANDARD_GENERATE_FREEBET":
+      return "Arbitraje combinada · 2 eventos · estándar · generar freebet";
+    case "COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO":
+      return "Matched betting combinada · 2 eventos · estándar · sin promoción";
+    case "COMBINED_2_MATCHED_BETTING_STANDARD_USE_FREEBET":
+      return "Matched betting combinada · 2 eventos · estándar · usar freebet";
+    case "COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET":
+      return "Matched betting combinada · 2 eventos · estándar · generar freebet";
     case undefined:
       return "Totales de la operación";
     default:

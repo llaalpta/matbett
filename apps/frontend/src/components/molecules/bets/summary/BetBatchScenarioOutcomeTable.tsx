@@ -41,20 +41,32 @@ export function BetBatchScenarioOutcomeTable({
   const hasHedge2 = Boolean(
     hedge2Leg && summary.totals.hedge2Stake !== undefined
   );
+  const isCombinedTwoScenario = scenarioId?.startsWith("COMBINED_2_");
   const isDutchingScenario = scenarioId?.startsWith("SINGLE_DUTCHING_");
   const isDutchingThreeOptionsScenario = scenarioId?.startsWith(
     "SINGLE_DUTCHING_3_OPTIONS_"
   );
-  const hedge1Label = isDutchingScenario ? "Segunda apuesta" : "Cobertura";
-  const hedge1StakeLabel = isDutchingScenario
-    ? "Stake segunda apuesta"
-    : "Stake cobertura";
-  const hedge2Label = isDutchingThreeOptionsScenario
-    ? "Tercera apuesta"
-    : "Ajuste";
-  const hedge2StakeLabel = isDutchingThreeOptionsScenario
-    ? "Stake tercera apuesta"
-    : "Stake ajuste";
+  const mainLabel = isCombinedTwoScenario ? "Combinada" : "Apuesta principal";
+  const hedge1Label = isCombinedTwoScenario
+    ? "Cobertura línea 1"
+    : isDutchingScenario
+      ? "Segunda apuesta"
+      : "Cobertura";
+  const hedge1StakeLabel = isCombinedTwoScenario
+    ? "Stake cobertura línea 1"
+    : isDutchingScenario
+      ? "Stake segunda apuesta"
+      : "Stake cobertura";
+  const hedge2Label = isCombinedTwoScenario
+    ? "Cobertura línea 2"
+    : isDutchingThreeOptionsScenario
+      ? "Tercera apuesta"
+      : "Ajuste";
+  const hedge2StakeLabel = isCombinedTwoScenario
+    ? "Stake cobertura línea 2"
+    : isDutchingThreeOptionsScenario
+      ? "Stake tercera apuesta"
+      : "Stake ajuste";
   const rows = summary.rows.length > 0 ? summary.rows : [];
 
   return (
@@ -108,9 +120,7 @@ export function BetBatchScenarioOutcomeTable({
           <TableHeader>
             <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">
               <TableHead className={headClassName}>Resultado posible</TableHead>
-              <TableHead className={numericHeadClassName}>
-                Apuesta principal
-              </TableHead>
+              <TableHead className={numericHeadClassName}>{mainLabel}</TableHead>
               <TableHead className={numericHeadClassName}>
                 {hedge1Label}
               </TableHead>
