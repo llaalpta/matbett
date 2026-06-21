@@ -221,16 +221,20 @@ gap, the 6 `COMBINED_3` scenarios, now uses the shared engine for `HEDGE3`
 stake/profit/risk/yield calculation, four-outcome summaries, and frontend
 sync/rendering in the bet operation form. Shared assertions cover all 41
 calculated scenario IDs and the combined-three stake, turnover, guaranteed
-balance, and result-row expectations. Runtime QA for the new combined-three
-form flow should still be expanded into persistence checks before closing the
-bet-registration feature completely.
+balance, and result-row expectations. Representative Chrome DevTools MCP
+runtime QA passed for combined-three persistence: matched betting no-promo was
+created and reopened as batch `cmqo4a90s0000t8ibn8noc3oo`; dutching no-promo
+was created, reopened, edited on `HEDGE3`, saved, and reloaded as batch
+`cmqo4dyej0000eoibyitf5hp5`. The backend preserved four legs, HEDGE3 metrics,
+scenario IDs, events, and recalculated summary values.
 
 ## Next Milestone
 
-Finish bet-registration runtime QA from
-`docs/bet-registration-implementation-plan.md`: persist representative
-combined-three matched-betting and dutching operations, reopen them, and verify
-the backend preserves the calculated leg metrics and four-outcome summary inputs.
+Plan the promotional-context QA pass from
+`docs/bet-registration-implementation-plan.md`: validate representative
+`USE_FREEBET` and `GENERATE_FREEBET` bet operations against real rewards and
+qualification conditions, including persistence, target resolution, and tracking
+recalculation.
 
 ## Active UI Follow-Ups
 
@@ -313,8 +317,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 
 - Calculation formulas now live in the shared engine for the full calculated
   scenario catalog. Do not reintroduce formulas in React components.
-- Next calculation scope: runtime persistence QA for representative scenarios,
-  especially `COMBINED_3_*`, plus any fixes found while reopening saved batches.
+- Next calculation scope: promotional-context runtime QA for representative
+  `USE_FREEBET` and `GENERATE_FREEBET` scenarios. The no-promo combined-three
+  persistence path is validated.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by

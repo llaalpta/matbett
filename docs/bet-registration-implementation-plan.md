@@ -1269,8 +1269,14 @@ Estado de sincronizacion: los 6 escenarios de combinada de 3 lineas estan cubier
 por el motor compartido en `@matbett/shared`. El frontend genera `HEDGE3`, sincroniza
 stake/beneficio/riesgo/yield para la cuarta leg y el resumen operativo muestra los
 cuatro resultados posibles de la combinada. La evidencia minima vive en
-`packages/shared/test/bet-calculations.assert.ts`; queda pendiente una pasada QA de
-persistencia escenario por escenario antes de considerar cerrada la funcionalidad completa.
+`packages/shared/test/bet-calculations.assert.ts`.
+
+Estado de persistencia runtime: Chrome DevTools MCP valido la creacion y reapertura
+representativa de `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO` en
+`/bets/cmqo4a90s0000t8ibn8noc3oo`, y la creacion, reapertura, edicion de HEDGE3,
+guardado y recarga de `COMBINED_3_DUTCHING_STANDARD_NO_PROMO` en
+`/bets/cmqo4dyej0000eoibyitf5hp5`. El backend conserva las 4 legs, eventos,
+scenarioId, metricas calculadas de HEDGE3 y resumen recalculado.
 
 ## 4. Orden de ejecución recomendado
 
