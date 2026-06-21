@@ -16,12 +16,16 @@ export type BetBatchCalculationContext = {
   mainIndex: number;
   hedge1Index: number;
   hedge2Index: number;
+  hedge3Index: number;
   suggestedHedgeStake: number;
   suggestedHedge2Stake: number;
+  suggestedHedge3Stake: number;
   effectiveHedgeStake: number;
   effectiveHedge2Stake: number;
+  effectiveHedge3Stake: number;
   isManualHedgeStake: boolean;
   isManualHedge2Stake: boolean;
+  isManualHedge3Stake: boolean;
   upstreamSignature: string;
   result: BetScenarioResult;
 };
@@ -45,8 +49,10 @@ function buildBetScenarioCalculationContext(args: {
   legs: BetBatchFormValues["legs"];
   lastSuggestedHedgeStake: number | undefined;
   lastSuggestedHedge2Stake: number | undefined;
+  lastSuggestedHedge3Stake: number | undefined;
   isManualHedgeStake: boolean;
   isManualHedge2Stake: boolean;
+  isManualHedge3Stake: boolean;
   lastUpstreamSignature: string | undefined;
   rewardValue?: number;
   retentionRate?: number;
@@ -56,8 +62,10 @@ function buildBetScenarioCalculationContext(args: {
     legs,
     lastSuggestedHedgeStake,
     lastSuggestedHedge2Stake,
+    lastSuggestedHedge3Stake,
     isManualHedgeStake,
     isManualHedge2Stake,
+    isManualHedge3Stake,
     lastUpstreamSignature,
     rewardValue,
     retentionRate,
@@ -77,6 +85,7 @@ function buildBetScenarioCalculationContext(args: {
   const mainIndex = legs.findIndex((leg) => leg.legRole === "MAIN");
   const hedge1Index = legs.findIndex((leg) => leg.legRole === "HEDGE1");
   const hedge2Index = legs.findIndex((leg) => leg.legRole === "HEDGE2");
+  const hedge3Index = legs.findIndex((leg) => leg.legRole === "HEDGE3");
 
   if (mainIndex < 0 || hedge1Index < 0) {
     return undefined;
@@ -85,6 +94,7 @@ function buildBetScenarioCalculationContext(args: {
   const mainLeg = legs[mainIndex];
   const hedge1Leg = legs[hedge1Index];
   const hedge2Leg = hedge2Index >= 0 ? legs[hedge2Index] : undefined;
+  const hedge3Leg = hedge3Index >= 0 ? legs[hedge3Index] : undefined;
 
   if (!mainLeg || !hedge1Leg) {
     return undefined;
@@ -94,9 +104,14 @@ function buildBetScenarioCalculationContext(args: {
     scenarioId.endsWith("_UNMATCHED") ||
     scenarioId.endsWith("_PREPAYMENT") ||
     scenarioId.startsWith("SINGLE_DUTCHING_3_OPTIONS_") ||
-    scenarioId.startsWith("COMBINED_2_");
+    scenarioId.startsWith("COMBINED_");
+  const needsFourthLeg = scenarioId.startsWith("COMBINED_3_");
 
   if (needsThirdLeg && !hedge2Leg) {
+    return undefined;
+  }
+
+  if (needsFourthLeg && !hedge3Leg) {
     return undefined;
   }
 
@@ -110,6 +125,9 @@ function buildBetScenarioCalculationContext(args: {
   const hedge2Stake = toFiniteNumber(hedge2Leg?.stake);
   const hedge2Odds = toFiniteNumber(hedge2Leg?.odds);
   const hedge2Commission = toFiniteNumber(hedge2Leg?.commission);
+  const hedge3Stake = toFiniteNumber(hedge3Leg?.stake);
+  const hedge3Odds = toFiniteNumber(hedge3Leg?.odds);
+  const hedge3Commission = toFiniteNumber(hedge3Leg?.commission);
   const unmatchedMatchedStake = toFiniteNumber(
     hedge1Leg.adjustment?.matchedStake
   );
@@ -128,6 +146,8 @@ function buildBetScenarioCalculationContext(args: {
     unmatchedCancelledStake,
     hedge2Odds,
     hedge2Commission,
+    hedge3Odds,
+    hedge3Commission,
     rewardValue,
     retentionRate,
   });
@@ -145,6 +165,8 @@ function buildBetScenarioCalculationContext(args: {
     hedge1Commission,
     hedge2Odds,
     hedge2Commission,
+    hedge3Odds,
+    hedge3Commission,
     unmatchedMatchedStake,
     unmatchedCancelledStake,
     rewardValue,
@@ -161,10 +183,15 @@ function buildBetScenarioCalculationContext(args: {
   const suggestedHedge2Stake = suggestedResult.hedge2?.stake ?? 0;
   const rawSuggestedHedge2Stake =
     suggestedResult.rawSuggestedHedge2Stake ?? suggestedHedge2Stake;
+  const suggestedHedge3Stake = suggestedResult.hedge3?.stake ?? 0;
+  const rawSuggestedHedge3Stake =
+    suggestedResult.rawSuggestedHedge3Stake ?? suggestedHedge3Stake;
   const currentHedgeStake = hedge1Stake;
   const currentHedge2Stake = hedge2Stake;
+  const currentHedge3Stake = hedge3Stake;
   let nextIsManualHedgeStake = isManualHedgeStake;
   let nextIsManualHedge2Stake = isManualHedge2Stake;
+  let nextIsManualHedge3Stake = isManualHedge3Stake;
 
   if (upstreamChanged || !isPositiveNumber(currentHedgeStake)) {
     nextIsManualHedgeStake = false;
@@ -198,6 +225,22 @@ function buildBetScenarioCalculationContext(args: {
     nextIsManualHedge2Stake = false;
   }
 
+  if (upstreamChanged || !isPositiveNumber(currentHedge3Stake)) {
+    nextIsManualHedge3Stake = false;
+  } else if (
+    isPositiveNumber(lastSuggestedHedge3Stake) &&
+    !areNumbersEqual(currentHedge3Stake, lastSuggestedHedge3Stake)
+  ) {
+    nextIsManualHedge3Stake = true;
+  } else if (
+    lastSuggestedHedge3Stake === undefined &&
+    !areNumbersEqual(currentHedge3Stake, suggestedHedge3Stake)
+  ) {
+    nextIsManualHedge3Stake = true;
+  } else if (areNumbersEqual(currentHedge3Stake, suggestedHedge3Stake)) {
+    nextIsManualHedge3Stake = false;
+  }
+
   const effectiveHedgeStake =
     isUnmatchedScenario && isPositiveNumber(currentHedgeStake)
       ? currentHedgeStake
@@ -208,17 +251,25 @@ function buildBetScenarioCalculationContext(args: {
     nextIsManualHedge2Stake && isPositiveNumber(currentHedge2Stake)
       ? currentHedge2Stake
       : rawSuggestedHedge2Stake;
+  const effectiveHedge3Stake =
+    nextIsManualHedge3Stake && isPositiveNumber(currentHedge3Stake)
+      ? currentHedge3Stake
+      : rawSuggestedHedge3Stake;
 
   return {
     mainIndex,
     hedge1Index,
     hedge2Index,
+    hedge3Index,
     suggestedHedgeStake,
     suggestedHedge2Stake,
+    suggestedHedge3Stake,
     effectiveHedgeStake,
     effectiveHedge2Stake,
+    effectiveHedge3Stake,
     isManualHedgeStake: nextIsManualHedgeStake,
     isManualHedge2Stake: nextIsManualHedge2Stake,
+    isManualHedge3Stake: nextIsManualHedge3Stake,
     upstreamSignature,
     result: calculateBetScenario({
       scenarioId,
@@ -230,6 +281,9 @@ function buildBetScenarioCalculationContext(args: {
       hedge2Odds,
       hedge2Commission,
       hedge2Stake: effectiveHedge2Stake,
+      hedge3Odds,
+      hedge3Commission,
+      hedge3Stake: effectiveHedge3Stake,
       unmatchedMatchedStake,
       unmatchedCancelledStake,
       rewardValue,
@@ -248,8 +302,10 @@ export function useBetScenarioCalculationContext(args: {
   const { scenarioId, legs, rewardValue, retentionRate } = args;
   const lastSuggestedHedgeStakeRef = useRef<number | undefined>(undefined);
   const lastSuggestedHedge2StakeRef = useRef<number | undefined>(undefined);
+  const lastSuggestedHedge3StakeRef = useRef<number | undefined>(undefined);
   const isManualHedgeStakeRef = useRef(false);
   const isManualHedge2StakeRef = useRef(false);
+  const isManualHedge3StakeRef = useRef(false);
   const lastUpstreamSignatureRef = useRef<string | undefined>(undefined);
 
   const calculationContext = useMemo(
@@ -259,8 +315,10 @@ export function useBetScenarioCalculationContext(args: {
         legs,
         lastSuggestedHedgeStake: lastSuggestedHedgeStakeRef.current,
         lastSuggestedHedge2Stake: lastSuggestedHedge2StakeRef.current,
+        lastSuggestedHedge3Stake: lastSuggestedHedge3StakeRef.current,
         isManualHedgeStake: isManualHedgeStakeRef.current,
         isManualHedge2Stake: isManualHedge2StakeRef.current,
+        isManualHedge3Stake: isManualHedge3StakeRef.current,
         lastUpstreamSignature: lastUpstreamSignatureRef.current,
         rewardValue,
         retentionRate,
@@ -271,8 +329,10 @@ export function useBetScenarioCalculationContext(args: {
   const resetCalculationMemory = () => {
     lastSuggestedHedgeStakeRef.current = undefined;
     lastSuggestedHedge2StakeRef.current = undefined;
+    lastSuggestedHedge3StakeRef.current = undefined;
     isManualHedgeStakeRef.current = false;
     isManualHedge2StakeRef.current = false;
+    isManualHedge3StakeRef.current = false;
     lastUpstreamSignatureRef.current = undefined;
   };
 
@@ -283,10 +343,14 @@ export function useBetScenarioCalculationContext(args: {
       nextCalculationContext.suggestedHedgeStake;
     lastSuggestedHedge2StakeRef.current =
       nextCalculationContext.suggestedHedge2Stake;
+    lastSuggestedHedge3StakeRef.current =
+      nextCalculationContext.suggestedHedge3Stake;
     isManualHedgeStakeRef.current =
       nextCalculationContext.isManualHedgeStake;
     isManualHedge2StakeRef.current =
       nextCalculationContext.isManualHedge2Stake;
+    isManualHedge3StakeRef.current =
+      nextCalculationContext.isManualHedge3Stake;
     lastUpstreamSignatureRef.current =
       nextCalculationContext.upstreamSignature;
   };

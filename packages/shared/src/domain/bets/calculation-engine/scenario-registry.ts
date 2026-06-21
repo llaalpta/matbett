@@ -36,6 +36,12 @@ export const calculatedBetScenarioIds = [
   "COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO",
   "COMBINED_2_MATCHED_BETTING_STANDARD_USE_FREEBET",
   "COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET",
+  "COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO",
+  "COMBINED_3_MATCHED_BETTING_STANDARD_USE_FREEBET",
+  "COMBINED_3_MATCHED_BETTING_STANDARD_GENERATE_FREEBET",
+  "COMBINED_3_DUTCHING_STANDARD_NO_PROMO",
+  "COMBINED_3_DUTCHING_STANDARD_USE_FREEBET",
+  "COMBINED_3_DUTCHING_STANDARD_GENERATE_FREEBET",
 ] as const satisfies readonly ScenarioId[];
 
 export type CalculatedBetScenarioId = (typeof calculatedBetScenarioIds)[number];
@@ -89,13 +95,30 @@ export function isCombinedTwoDutchingScenario(
   return scenarioId.startsWith("COMBINED_2_DUTCHING_");
 }
 
+export function isCombinedThreeLinesScenario(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
+  return scenarioId.startsWith("COMBINED_3_");
+}
+
+export function isCombinedThreeDutchingScenario(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
+  return scenarioId.startsWith("COMBINED_3_DUTCHING_");
+}
+
 export function shouldUseThirdLeg(scenarioId: CalculatedBetScenarioId): boolean {
   return (
     isUnmatchedScenario(scenarioId) ||
     isPrepaymentScenario(scenarioId) ||
     isDutchingThreeOptionsScenario(scenarioId) ||
-    isCombinedTwoLinesScenario(scenarioId)
+    isCombinedTwoLinesScenario(scenarioId) ||
+    isCombinedThreeLinesScenario(scenarioId)
   );
+}
+
+export function shouldUseFourthLeg(scenarioId: CalculatedBetScenarioId): boolean {
+  return isCombinedThreeLinesScenario(scenarioId);
 }
 
 export function hasValidRewardInputs(args: {

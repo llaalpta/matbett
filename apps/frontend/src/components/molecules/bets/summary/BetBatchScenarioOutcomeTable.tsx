@@ -25,6 +25,7 @@ type BetBatchScenarioOutcomeTableProps = {
   mainLeg: BetBatchFormValues["legs"][number] | undefined;
   hedge1Leg: BetBatchFormValues["legs"][number] | undefined;
   hedge2Leg: BetBatchFormValues["legs"][number] | undefined;
+  hedge3Leg: BetBatchFormValues["legs"][number] | undefined;
 };
 
 const headClassName =
@@ -37,36 +38,44 @@ export function BetBatchScenarioOutcomeTable({
   summary,
   scenarioId,
   hedge2Leg,
+  hedge3Leg,
 }: BetBatchScenarioOutcomeTableProps) {
   const hasHedge2 = Boolean(
     hedge2Leg && summary.totals.hedge2Stake !== undefined
   );
-  const isCombinedTwoScenario = scenarioId?.startsWith("COMBINED_2_");
+  const hasHedge3 = Boolean(
+    hedge3Leg && summary.totals.hedge3Stake !== undefined
+  );
+  const isCombinedScenario = scenarioId?.startsWith("COMBINED_");
   const isDutchingScenario = scenarioId?.startsWith("SINGLE_DUTCHING_");
   const isDutchingThreeOptionsScenario = scenarioId?.startsWith(
     "SINGLE_DUTCHING_3_OPTIONS_"
   );
-  const mainLabel = isCombinedTwoScenario ? "Combinada" : "Apuesta principal";
-  const hedge1Label = isCombinedTwoScenario
+  const mainLabel = isCombinedScenario ? "Combinada" : "Apuesta principal";
+  const hedge1Label = isCombinedScenario
     ? "Cobertura línea 1"
     : isDutchingScenario
       ? "Segunda apuesta"
       : "Cobertura";
-  const hedge1StakeLabel = isCombinedTwoScenario
+  const hedge1StakeLabel = isCombinedScenario
     ? "Stake cobertura línea 1"
     : isDutchingScenario
       ? "Stake segunda apuesta"
       : "Stake cobertura";
-  const hedge2Label = isCombinedTwoScenario
+  const hedge2Label = isCombinedScenario
     ? "Cobertura línea 2"
     : isDutchingThreeOptionsScenario
       ? "Tercera apuesta"
       : "Ajuste";
-  const hedge2StakeLabel = isCombinedTwoScenario
+  const hedge2StakeLabel = isCombinedScenario
     ? "Stake cobertura línea 2"
     : isDutchingThreeOptionsScenario
       ? "Stake tercera apuesta"
       : "Stake ajuste";
+  const hedge3Label = isCombinedScenario ? "Cobertura línea 3" : "Ajuste 2";
+  const hedge3StakeLabel = isCombinedScenario
+    ? "Stake cobertura línea 3"
+    : "Stake ajuste 2";
   const rows = summary.rows.length > 0 ? summary.rows : [];
 
   return (
@@ -84,6 +93,12 @@ export function BetBatchScenarioOutcomeTable({
           <SummaryMetric
             label={hedge2StakeLabel}
             value={formatCurrencyAmount(summary.totals.hedge2Stake ?? 0)}
+          />
+        ) : null}
+        {hasHedge3 ? (
+          <SummaryMetric
+            label={hedge3StakeLabel}
+            value={formatCurrencyAmount(summary.totals.hedge3Stake ?? 0)}
           />
         ) : null}
         <SummaryMetric
@@ -114,6 +129,7 @@ export function BetBatchScenarioOutcomeTable({
             <col className="w-[112px]" />
             <col className="w-[112px]" />
             {hasHedge2 ? <col className="w-[112px]" /> : null}
+            {hasHedge3 ? <col className="w-[112px]" /> : null}
             <col className="w-[112px]" />
             <col className="w-[92px]" />
           </colgroup>
@@ -127,6 +143,11 @@ export function BetBatchScenarioOutcomeTable({
               {hasHedge2 ? (
                 <TableHead className={numericHeadClassName}>
                   {hedge2Label}
+                </TableHead>
+              ) : null}
+              {hasHedge3 ? (
+                <TableHead className={numericHeadClassName}>
+                  {hedge3Label}
                 </TableHead>
               ) : null}
               <TableHead className={numericHeadClassName}>
@@ -145,6 +166,7 @@ export function BetBatchScenarioOutcomeTable({
                 mainValue={row.main}
                 hedgeValue={row.hedge1}
                 hedge2Value={hasHedge2 ? (row.hedge2 ?? 0) : undefined}
+                hedge3Value={hasHedge3 ? (row.hedge3 ?? 0) : undefined}
                 balance={row.balance}
                 yieldValue={row.yield}
               />
@@ -188,6 +210,7 @@ function ScenarioResultRow({
   mainValue,
   hedgeValue,
   hedge2Value,
+  hedge3Value,
   balance,
   yieldValue,
 }: {
@@ -195,6 +218,7 @@ function ScenarioResultRow({
   mainValue: number;
   hedgeValue: number;
   hedge2Value?: number;
+  hedge3Value?: number;
   balance: number;
   yieldValue: number;
 }) {
@@ -230,6 +254,17 @@ function ScenarioResultRow({
           )}
         >
           {formatSignedCurrencyAmount(hedge2Value)}
+        </TableCell>
+      ) : null}
+      {hedge3Value !== undefined ? (
+        <TableCell
+          className={cn(
+            numericCellClassName,
+            "font-semibold",
+            getSignedMetricToneClass(hedge3Value)
+          )}
+        >
+          {formatSignedCurrencyAmount(hedge3Value)}
         </TableCell>
       ) : null}
       <TableCell

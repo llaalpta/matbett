@@ -8,11 +8,12 @@ export type CalculatedLegValues = {
 };
 
 export type ScenarioOutcomeRow = {
-  key: "mainWins" | "hedge1Wins" | "hedge2Wins";
+  key: "mainWins" | "hedge1Wins" | "hedge2Wins" | "hedge3Wins";
   label: string;
   main: number;
   hedge1: number;
   hedge2?: number;
+  hedge3?: number;
   balance: number;
   yield: number;
 };
@@ -22,6 +23,7 @@ export type ScenarioOutcomeSummary = {
     mainProfit: number;
     hedge1Risk: number;
     hedge2Risk?: number;
+    hedge3Risk?: number;
     balance: number;
     yield: number;
   };
@@ -31,6 +33,8 @@ export type ScenarioOutcomeSummary = {
     hedge1Profit: number;
     hedge2Profit?: number;
     hedge2Risk?: number;
+    hedge3Profit?: number;
+    hedge3Risk?: number;
     balance: number;
     yield: number;
   };
@@ -40,6 +44,19 @@ export type ScenarioOutcomeSummary = {
     hedge1Risk?: number;
     hedge1Profit?: number;
     hedge2Profit: number;
+    hedge3Profit?: number;
+    hedge3Risk?: number;
+    balance: number;
+    yield: number;
+  };
+  hedge3Wins?: {
+    mainRisk?: number;
+    mainProfit?: number;
+    hedge1Risk?: number;
+    hedge1Profit?: number;
+    hedge2Risk?: number;
+    hedge2Profit?: number;
+    hedge3Profit: number;
     balance: number;
     yield: number;
   };
@@ -48,6 +65,7 @@ export type ScenarioOutcomeSummary = {
     mainStake: number;
     hedge1Stake: number;
     hedge2Stake?: number;
+    hedge3Stake?: number;
     turnover: number;
     risk: number;
     guaranteedBalance: number;
@@ -60,9 +78,11 @@ export type BetScenarioResult = {
   main: CalculatedLegValues;
   hedge1: CalculatedLegValues;
   hedge2?: CalculatedLegValues;
+  hedge3?: CalculatedLegValues;
   outcomes: ScenarioOutcomeSummary;
   rawSuggestedHedgeStake?: number;
   rawSuggestedHedge2Stake?: number;
+  rawSuggestedHedge3Stake?: number;
 };
 
 export type SingleMatchedBettingScenarioResult = BetScenarioResult;
@@ -78,6 +98,9 @@ export type BetScenarioInput = {
   hedge2Odds?: number;
   hedge2Commission?: number;
   hedge2Stake?: number;
+  hedge3Odds?: number;
+  hedge3Commission?: number;
+  hedge3Stake?: number;
   unmatchedMatchedStake?: number;
   unmatchedCancelledStake?: number;
   rewardValue?: number;

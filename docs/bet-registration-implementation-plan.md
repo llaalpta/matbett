@@ -1124,13 +1124,15 @@ type UpdateBetLegInput = BetLegInput & {
   reactivo en frontend, escenario por escenario.
 - Estado real detectado en la implementación actual:
   - `BetBatchForm` deriva `scenarioId` y sincroniza la topología de legs.
-  - `BetBatchForm` agrega `profit`, `risk`, `yield` del batch a partir de los valores YA
-    presentes en las legs.
-  - No existe todavía una conexión explícita entre el formulario y las funciones legacy de
-    `docs/legacy/calculate.ts`; por tanto, el cálculo secuencial automático de
-    stakes/beneficios/riesgos dependientes por escenario debe considerarse **pendiente**.
-  - También hay que validar la fórmula de `yield`: el plan define
-    `yield = profit / |risk| * 100`, y el frontend actual debe alinearse a esa definición.
+  - `BetBatchForm` agrega `profit`, `risk`, `yield` del batch a partir de los valores
+    calculados por leg.
+  - El motor compartido `@matbett/shared` cubre el catálogo calculado completo de 41
+    escenarios, incluyendo combinadas de 3 líneas con `HEDGE3`.
+  - La evidencia mínima vive en `packages/shared/test/bet-calculations.assert.ts`, que valida
+    escenarios, topologías, stakes calculados, balances garantizados y filas de resultado.
+  - La validación granular de persistencia/manual QA por cada escenario sigue siendo una fase
+    separada: el frontend debe enviar exactamente los valores calculados y el backend no debe
+    alterarlos.
 
 ##### Criterio de Done por escenario
 - [ ] El formulario deriva el `scenarioId` correcto según la configuración.
@@ -1256,12 +1258,19 @@ solo desde la apuesta principal porque las formulas legacy modelan `main2Form`.
 - [x] `COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
 
 **Combined 3**
-- [ ] `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO`
-- [ ] `COMBINED_3_MATCHED_BETTING_STANDARD_USE_FREEBET`
-- [ ] `COMBINED_3_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
-- [ ] `COMBINED_3_DUTCHING_STANDARD_NO_PROMO`
-- [ ] `COMBINED_3_DUTCHING_STANDARD_USE_FREEBET`
-- [ ] `COMBINED_3_DUTCHING_STANDARD_GENERATE_FREEBET`
+- [x] `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO`
+- [x] `COMBINED_3_MATCHED_BETTING_STANDARD_USE_FREEBET`
+- [x] `COMBINED_3_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
+- [x] `COMBINED_3_DUTCHING_STANDARD_NO_PROMO`
+- [x] `COMBINED_3_DUTCHING_STANDARD_USE_FREEBET`
+- [x] `COMBINED_3_DUTCHING_STANDARD_GENERATE_FREEBET`
+
+Estado de sincronizacion: los 6 escenarios de combinada de 3 lineas estan cubiertos
+por el motor compartido en `@matbett/shared`. El frontend genera `HEDGE3`, sincroniza
+stake/beneficio/riesgo/yield para la cuarta leg y el resumen operativo muestra los
+cuatro resultados posibles de la combinada. La evidencia minima vive en
+`packages/shared/test/bet-calculations.assert.ts`; queda pendiente una pasada QA de
+persistencia escenario por escenario antes de considerar cerrada la funcionalidad completa.
 
 ## 4. Orden de ejecución recomendado
 

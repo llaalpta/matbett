@@ -1,4 +1,5 @@
 import type { BetScenarioInput, BetScenarioResult, SingleMatchedBettingScenarioInput, SingleMatchedBettingScenarioResult } from './types';
+import { calculateCombinedThreeLinesScenario } from './combined-three';
 import { calculateCombinedTwoLinesScenario } from './combined-two';
 import { calculateDutchingThreeOptionsScenario } from './dutching';
 import { calculatePrepaymentScenario, calculateUnmatchedScenario } from './adjustments';
@@ -6,7 +7,7 @@ import { emptyLegValues, calculateHedge1Values, applyRawValues } from './leg-val
 import { calculateYield, getCommissionRate, isPositiveFiniteNumber, roundToCents } from './primitives';
 import { calculateSuggestedSingleMatchedHedgeStake } from './single-matched';
 import { buildTwoLegOutcomeSummary, emptyScenarioOutcomeSummary } from './outcomes';
-import { hasValidRewardInputs, isCombinedTwoLinesScenario, isDutchingThreeOptionsScenario, isDutchingTwoOptionsScenario, isGenerateFreebetScenario, isPrepaymentScenario, isUnmatchedScenario, isUseFreebetScenario, shouldUseThirdLeg } from './scenario-registry';
+import { hasValidRewardInputs, isCombinedThreeLinesScenario, isCombinedTwoLinesScenario, isDutchingThreeOptionsScenario, isDutchingTwoOptionsScenario, isGenerateFreebetScenario, isPrepaymentScenario, isUnmatchedScenario, isUseFreebetScenario, shouldUseFourthLeg, shouldUseThirdLeg } from './scenario-registry';
 
 export function calculateSingleMatchedBettingScenario(
   args: SingleMatchedBettingScenarioInput,
@@ -28,6 +29,9 @@ export function calculateBetScenario(
     hedge2Odds,
     hedge2Commission,
     hedge2Stake,
+    hedge3Odds,
+    hedge3Commission,
+    hedge3Stake,
     unmatchedMatchedStake,
     unmatchedCancelledStake,
     rewardValue,
@@ -36,10 +40,12 @@ export function calculateBetScenario(
   const main = emptyLegValues();
   const hedge1 = emptyLegValues();
   const hedge2 = shouldUseThirdLeg(scenarioId) ? emptyLegValues() : undefined;
+  const hedge3 = shouldUseFourthLeg(scenarioId) ? emptyLegValues() : undefined;
   const emptyResult = {
     main,
     hedge1,
     hedge2,
+    hedge3,
     outcomes: emptyScenarioOutcomeSummary(),
   };
   const hasValidMainInputs =
@@ -118,6 +124,29 @@ export function calculateBetScenario(
       hedge2Odds,
       hedge2Commission: hedge2Commission ?? hedge1Commission,
       hedge2Stake,
+    });
+  }
+
+  if (isCombinedThreeLinesScenario(scenarioId)) {
+    return calculateCombinedThreeLinesScenario({
+      scenarioId,
+      main,
+      hedge1,
+      mainStakeRaw,
+      mainOdds,
+      mainCommissionRate,
+      mainRiskRaw,
+      mainProfitRaw,
+      retainedProfitRaw,
+      hedge1Odds,
+      hedge1CommissionRate,
+      hedge1Stake,
+      hedge2Odds,
+      hedge2Commission: hedge2Commission ?? hedge1Commission,
+      hedge2Stake,
+      hedge3Odds,
+      hedge3Commission: hedge3Commission ?? hedge1Commission,
+      hedge3Stake,
     });
   }
 

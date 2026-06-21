@@ -216,10 +216,21 @@ matched-betting scenarios. Chrome DevTools MCP runtime checks passed for
 `/bets` and `/bets/new`; `/bets/new` still reports a non-blocking label
 accessibility issue to address in a later UI quality pass.
 
+The calculated scenario catalog is now covered in `@matbett/shared`. The final
+gap, the 6 `COMBINED_3` scenarios, now uses the shared engine for `HEDGE3`
+stake/profit/risk/yield calculation, four-outcome summaries, and frontend
+sync/rendering in the bet operation form. Shared assertions cover all 41
+calculated scenario IDs and the combined-three stake, turnover, guaranteed
+balance, and result-row expectations. Runtime QA for the new combined-three
+form flow should still be expanded into persistence checks before closing the
+bet-registration feature completely.
+
 ## Next Milestone
 
-Return to `docs/bet-registration-implementation-plan.md` and plan the next
-matched-betting scenario work from the now-closed MVP UI baseline.
+Finish bet-registration runtime QA from
+`docs/bet-registration-implementation-plan.md`: persist representative
+combined-three matched-betting and dutching operations, reopen them, and verify
+the backend preserves the calculated leg metrics and four-outcome summary inputs.
 
 ## Active UI Follow-Ups
 
@@ -300,11 +311,10 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 
 ## Active Functional Follow-Ups
 
-- Continue remaining matched-betting calculation scenarios only after the MVP
-  cleanup verticals are accepted.
-- Next calculation scope: continue from the shared single matched-betting engine
-  and plan the next scenario group in `docs/bet-registration-implementation-plan.md`
-  without reintroducing formulas in React components.
+- Calculation formulas now live in the shared engine for the full calculated
+  scenario catalog. Do not reintroduce formulas in React components.
+- Next calculation scope: runtime persistence QA for representative scenarios,
+  especially `COMBINED_3_*`, plus any fixes found while reopening saved batches.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by

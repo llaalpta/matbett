@@ -102,6 +102,10 @@ export function useBetBatchSummaryLogic() {
     calculationContext !== undefined && calculationContext.hedge2Index >= 0
       ? legs[calculationContext.hedge2Index]
       : legs.find((leg) => leg.legRole === "HEDGE2");
+  const hedge3Leg =
+    calculationContext !== undefined && calculationContext.hedge3Index >= 0
+      ? legs[calculationContext.hedge3Index]
+      : legs.find((leg) => leg.legRole === "HEDGE3");
 
   useBetBatchCalculationSync({
     calculationContext,
@@ -124,5 +128,6 @@ export function useBetBatchSummaryLogic() {
     mainLeg,
     hedge1Leg,
     hedge2Leg,
+    hedge3Leg,
   };
 }

@@ -105,10 +105,12 @@ export function useBetBatchCalculationSync(args: {
       return;
     }
 
-    const { mainIndex, hedge1Index, hedge2Index, result } = calculationContext;
+    const { mainIndex, hedge1Index, hedge2Index, hedge3Index, result } =
+      calculationContext;
     const main = legs[mainIndex];
     const hedge1 = legs[hedge1Index];
     const hedge2 = hedge2Index >= 0 ? legs[hedge2Index] : undefined;
+    const hedge3 = hedge3Index >= 0 ? legs[hedge3Index] : undefined;
 
     syncLegCalculatedValues({
       form,
@@ -130,7 +132,10 @@ export function useBetBatchCalculationSync(args: {
       nextValues: result.hedge1,
     });
     if (result.hedge2 && hedge2Index >= 0) {
-      if (!areNumbersEqual(hedge2?.stake, result.hedge2.stake)) {
+      if (
+        !calculationContext.isManualHedge2Stake &&
+        !areNumbersEqual(hedge2?.stake, result.hedge2.stake)
+      ) {
         form.setValue(`legs.${hedge2Index}.stake`, result.hedge2.stake);
       }
       syncLegCalculatedValues({
@@ -138,6 +143,20 @@ export function useBetBatchCalculationSync(args: {
         legIndex: hedge2Index,
         currentLeg: hedge2,
         nextValues: result.hedge2,
+      });
+    }
+    if (result.hedge3 && hedge3Index >= 0) {
+      if (
+        !calculationContext.isManualHedge3Stake &&
+        !areNumbersEqual(hedge3?.stake, result.hedge3.stake)
+      ) {
+        form.setValue(`legs.${hedge3Index}.stake`, result.hedge3.stake);
+      }
+      syncLegCalculatedValues({
+        form,
+        legIndex: hedge3Index,
+        currentLeg: hedge3,
+        nextValues: result.hedge3,
       });
     }
 
