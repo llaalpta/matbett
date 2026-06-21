@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  calculatedBetScenarioIds,
   getAvailableScenarioOptions,
   hedgeAdjustmentTypeOptions,
   isCalculatedBetScenario,
@@ -9,6 +10,7 @@ import { useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
+import { deriveOpposedBetSelectionLabel } from "@/utils/bets";
 import {
   formatBookmakerAccountLabel,
   getBookmakerAccountType,
@@ -73,16 +75,6 @@ function filterAdjustmentOptionsForAccountType<T extends { value: string }>(
   });
 }
 
-function deriveOpposedSelectionLabel(selection?: string) {
-  const normalizedSelection = selection?.trim();
-
-  if (!normalizedSelection) {
-    return "";
-  }
-
-  return `En contra de ${normalizedSelection}`;
-}
-
 function isSingleMatchedBettingLayout(
   operation: BetBatchFormValues["operation"],
   strategy: BetBatchFormValues["strategy"]
@@ -128,7 +120,8 @@ export function useBetLegCardLogic({
     operation,
     strategy
   );
-  const derivedHedge1Selection = deriveOpposedSelectionLabel(mainSelection);
+  const derivedHedge1Selection =
+    deriveOpposedBetSelectionLabel(mainSelection);
   const sharedEvent = events[0];
   const hideGenericSelections =
     isSingleMatchedLayout && (isMainLeg || isHedge1Leg);
@@ -143,6 +136,7 @@ export function useBetLegCardLogic({
     strategy.kind === "HEDGE" &&
     operation.lineMode === "SINGLE"
       ? getAvailableScenarioOptions({
+          scenarioIds: calculatedBetScenarioIds,
           operation: "update",
           strategyType: strategy.strategyType,
           lineMode: operation.lineMode,

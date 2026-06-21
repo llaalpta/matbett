@@ -439,6 +439,7 @@ export type ScenarioAvailabilityOperation = "create" | "update";
 
 export type ScenarioAvailabilityInput = {
   operation?: ScenarioAvailabilityOperation;
+  scenarioIds?: readonly ScenarioId[];
   strategyType?: ScenarioStrategyType;
   lineMode?: ScenarioLineMode;
   mode?: ScenarioMode;
@@ -475,8 +476,13 @@ export function getScenarioId(
 export function getCompatibleScenarios(
   input: ScenarioAvailabilityInput = {},
 ): readonly ScenarioDescriptor[] {
+  const allowedScenarioIds =
+    input.scenarioIds !== undefined ? new Set(input.scenarioIds) : undefined;
+
   return scenarioDescriptors.filter((descriptor) => {
     return (
+      (allowedScenarioIds === undefined ||
+        allowedScenarioIds.has(descriptor.id)) &&
       (input.operation !== "create" ||
         descriptor.hedgeAdjustmentType === undefined) &&
       matchesDefinedValue(descriptor.strategyType, input.strategyType) &&

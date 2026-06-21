@@ -4,6 +4,9 @@ import {
   BetBatchListInputSchema,
   BetListInputSchema,
   calculateBetScenario,
+  calculatedBetScenarioIds,
+  getAvailableScenarioOptions,
+  scenarioIds,
   type CalculatedBetScenarioId,
 } from "../src";
 
@@ -294,6 +297,24 @@ assert.equal(betListInput.bookmakerAccountId, undefined);
 assert.equal(betListInput.placedFrom, undefined);
 assert.equal(batchListInput.strategyKind, undefined);
 assert.equal(batchListInput.status, undefined);
+
+const calculatedScenarioIdSet = new Set<string>(calculatedBetScenarioIds);
+const unavailableCalculatedScenarios = getAvailableScenarioOptions({
+  scenarioIds: calculatedBetScenarioIds,
+}).scenarios.filter((scenario) => !calculatedScenarioIdSet.has(scenario.id));
+const uncalculatedScenarioIds = scenarioIds.filter(
+  (scenarioId) => !calculatedScenarioIdSet.has(scenarioId),
+);
+
+assert.deepEqual(unavailableCalculatedScenarios, []);
+assert.deepEqual(uncalculatedScenarioIds, [
+  "COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO",
+  "COMBINED_3_MATCHED_BETTING_STANDARD_USE_FREEBET",
+  "COMBINED_3_MATCHED_BETTING_STANDARD_GENERATE_FREEBET",
+  "COMBINED_3_DUTCHING_STANDARD_NO_PROMO",
+  "COMBINED_3_DUTCHING_STANDARD_USE_FREEBET",
+  "COMBINED_3_DUTCHING_STANDARD_GENERATE_FREEBET",
+]);
 
 for (const expectation of scenarioExpectations) {
   const result = calculateBetScenario({

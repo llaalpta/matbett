@@ -17,6 +17,22 @@ type BetOperationRoleDescriptionArgs = {
   strategy?: StrategyContext;
 };
 
+const opposedSelectionPrefix = "En contra de ";
+
+export function deriveOpposedBetSelectionLabel(selection?: string) {
+  const normalizedSelection = selection?.trim();
+
+  if (!normalizedSelection) {
+    return "";
+  }
+
+  return `${opposedSelectionPrefix}${normalizedSelection}`;
+}
+
+export function isOpposedBetSelectionLabel(selection: string) {
+  return selection.startsWith(opposedSelectionPrefix);
+}
+
 export function getBetLineModeLabel(lineMode: BetLineMode | undefined) {
   switch (lineMode) {
     case "SINGLE":

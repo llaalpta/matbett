@@ -4,16 +4,7 @@ import { useEffect, useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
-
-function deriveOpposedSelectionLabel(selection?: string) {
-  const normalizedSelection = selection?.trim();
-
-  if (!normalizedSelection) {
-    return "";
-  }
-
-  return `En contra de ${normalizedSelection}`;
-}
+import { deriveOpposedBetSelectionLabel } from "@/utils/bets";
 
 function isSingleHedgeLayout(
   operation: BetBatchFormValues["operation"],
@@ -32,7 +23,8 @@ export function useSingleMatchedBettingSelectionSync() {
     legs.find((candidate) => candidate.legRole === "MAIN")?.selections?.[0]
       ?.selection ?? "";
   const isSingleHedgeLayoutActive = isSingleHedgeLayout(operation, strategy);
-  const derivedHedge1Selection = deriveOpposedSelectionLabel(mainSelection);
+  const derivedHedge1Selection =
+    deriveOpposedBetSelectionLabel(mainSelection);
 
   useEffect(() => {
     if (!isSingleHedgeLayoutActive || strategy.kind !== "HEDGE") {
