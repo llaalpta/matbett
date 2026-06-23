@@ -35,6 +35,10 @@ export default function RewardDetailPage() {
     ),
     promotion,
     phaseId: reward?.phaseId,
+    usageConditions: reward?.usageConditions,
+    usageTracking: reward?.usageTracking,
+    usageTimeframe: reward?.usageConditions?.timeframe,
+    promotionTimeframe: promotion?.timeframe,
   });
   const deleteDisabledReason =
     reward && !reward.canDelete

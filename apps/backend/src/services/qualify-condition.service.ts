@@ -311,18 +311,26 @@ export class QualifyConditionService implements IQualifyConditionService {
     }
 
     const validated = QualifyConditionSchema.parse(data);
-    const lifecyclePolicy = getQualifyConditionLifecyclePolicy({
+    const existingEntity = toQualifyConditionEntity(existing);
+    const parentContexts = existing.rewards.map((reward) => ({
+      rewardStatus: reward.status,
+      phaseStatus: reward.phase.status,
+      promotionStatus: reward.phase.promotion.status,
+    }));
+    const statusLifecyclePolicy = getQualifyConditionLifecyclePolicy({
       isPersisted: true,
       conditionType: validated.type,
       conditionStatus: validated.status,
-      parents: existing.rewards.map((reward) => ({
-        rewardStatus: reward.status,
-        phaseStatus: reward.phase.status,
-        promotionStatus: reward.phase.promotion.status,
-      })),
+      parents: parentContexts,
+    });
+    const structureLifecyclePolicy = getQualifyConditionLifecyclePolicy({
+      isPersisted: true,
+      conditionType: existingEntity.type,
+      conditionStatus: existingEntity.status,
+      parents: parentContexts,
     });
     const statusDisabledReasons = getDisabledStatusReasons(
-      lifecyclePolicy.statusOptions,
+      statusLifecyclePolicy.statusOptions,
       validated.status
     );
 
@@ -331,10 +339,12 @@ export class QualifyConditionService implements IQualifyConditionService {
     }
 
     if (
-      !lifecyclePolicy.canEditStructure &&
-      hasQualifyConditionDefinitionChanges(validated, toQualifyConditionEntity(existing))
+      !structureLifecyclePolicy.canEditStructure &&
+      hasQualifyConditionDefinitionChanges(validated, existingEntity)
     ) {
-      throw new BadRequestError(formatLifecycleReasons(lifecyclePolicy.structureReasons));
+      throw new BadRequestError(
+        formatLifecycleReasons(structureLifecyclePolicy.structureReasons)
+      );
     }
 
     const statusDates = mapQualifyConditionStatusDates(validated.status, validated.statusDate);

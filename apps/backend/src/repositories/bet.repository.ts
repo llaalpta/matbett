@@ -91,6 +91,7 @@ const betReferenceUsageTrackingInclude = {
           name: true,
           bookmakerAccountId: true,
           status: true,
+          timeframe: true,
         },
       },
     },
@@ -105,6 +106,7 @@ const betAvailableRewardUsageTrackingInclude = {
           id: true,
           name: true,
           status: true,
+          timeframe: true,
         },
       },
       phase: {

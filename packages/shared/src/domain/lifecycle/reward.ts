@@ -27,6 +27,7 @@ export type RewardLifecyclePolicyInput = {
     QualifyConditionStatus | string | null | undefined
   >;
   usageTimeframeState?: TimeframeEvaluation;
+  usageAvailable?: boolean;
   isTerminalForWarnings?: boolean;
 };
 
@@ -302,6 +303,29 @@ export function getRewardLifecyclePolicy(
         code: "reward_not_usable_in_bet",
         message:
           "La recompensa solo se puede usar en apuestas cuando está Recibida o En uso.",
+      });
+    }
+
+    if (input.usageTimeframeState?.state === "before_start") {
+      betEntryReasons.push({
+        code: "usage_before_start",
+        message:
+          "La recompensa todavía no está dentro de su periodo de uso.",
+      });
+    }
+
+    if (input.usageTimeframeState?.state === "after_end") {
+      betEntryReasons.push({
+        code: "outside_usage_timeframe",
+        message:
+          "La recompensa está fuera de su periodo de uso.",
+      });
+    }
+
+    if (input.usageAvailable === false) {
+      betEntryReasons.push({
+        code: "reward_usage_unavailable",
+        message: "La recompensa ya no tiene uso disponible.",
       });
     }
   }

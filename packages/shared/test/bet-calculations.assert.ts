@@ -6,6 +6,7 @@ import {
   calculateBetScenario,
   calculatedBetScenarioIds,
   getAvailableScenarioOptions,
+  getRewardLifecyclePolicy,
   scenarioIds,
   type CalculatedBetScenarioId,
 } from "../src";
@@ -502,3 +503,44 @@ for (const expectation of adjustmentScenarioExpectations) {
   );
   assert.equal(result.outcomes.rows.length, 3);
 }
+
+const rewardOutsideUsagePolicy = getRewardLifecyclePolicy({
+  isPersisted: true,
+  rewardType: "FREEBET",
+  rewardStatus: "RECEIVED",
+  promotionStatus: "ACTIVE",
+  phaseStatus: "ACTIVE",
+  qualifyConditionStatuses: [],
+  usageTimeframeState: {
+    state: "after_end",
+    resolved: true,
+    start: new Date("2026-05-01T00:00:00.000Z"),
+    end: new Date("2026-05-31T23:59:59.000Z"),
+  },
+});
+
+assert.equal(rewardOutsideUsagePolicy.betEntry.enabled, false);
+assert.equal(
+  rewardOutsideUsagePolicy.betEntry.reasons.some(
+    (reason) => reason.code === "outside_usage_timeframe",
+  ),
+  true,
+);
+
+const rewardUsageUnavailablePolicy = getRewardLifecyclePolicy({
+  isPersisted: true,
+  rewardType: "FREEBET",
+  rewardStatus: "RECEIVED",
+  promotionStatus: "ACTIVE",
+  phaseStatus: "ACTIVE",
+  qualifyConditionStatuses: [],
+  usageAvailable: false,
+});
+
+assert.equal(rewardUsageUnavailablePolicy.betEntry.enabled, false);
+assert.equal(
+  rewardUsageUnavailablePolicy.betEntry.reasons.some(
+    (reason) => reason.code === "reward_usage_unavailable",
+  ),
+  true,
+);

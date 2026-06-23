@@ -228,13 +228,26 @@ was created, reopened, edited on `HEDGE3`, saved, and reloaded as batch
 `cmqo4dyej0000eoibyitf5hp5`. The backend preserved four legs, HEDGE3 metrics,
 scenario IDs, events, and recalculated summary values.
 
+The promotional-context runtime QA pass is closed for representative single
+matched-betting scenarios. Chrome DevTools MCP validated a real
+`GENERATE_FREEBET` flow from qualify condition
+`jd1ot6kq04w5mjazk8d0bopk` into batch `cmqpxanju0000boibu7hpzqyq`, and a real
+`USE_FREEBET` flow from reward `wah6uwfd4nmj8620tgyufnps` into batch
+`cmqpxpkgi0001qgib9eyk4ipf`. The pass also closed lifecycle/runtime bugs found
+with real data: reward usage outside its usage window is blocked in UI and
+backend, exhausted freebet usage contexts are no longer offered or accepted, and
+qualify-condition status-only closure no longer trips the locked-definition
+guard. Direct navigation to an exhausted reward context now shows the
+not-available message instead of opening a duplicate-use form.
+
 ## Next Milestone
 
-Plan the promotional-context QA pass from
-`docs/bet-registration-implementation-plan.md`: validate representative
-`USE_FREEBET` and `GENERATE_FREEBET` bet operations against real rewards and
-qualification conditions, including persistence, target resolution, and tracking
-recalculation.
+Plan the next functional scenario block from
+`docs/bet-registration-implementation-plan.md`. The representative no-promo,
+combined-three persistence, and promotional `USE_FREEBET` / `GENERATE_FREEBET`
+runtime paths are validated; the next block should focus on the remaining
+scenario families that still lack manual runtime evidence or on turning the
+current runtime findings into integration tests.
 
 ## Active UI Follow-Ups
 
@@ -317,7 +330,7 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 
 - Calculation formulas now live in the shared engine for the full calculated
   scenario catalog. Do not reintroduce formulas in React components.
-- Next calculation scope: promotional-context runtime QA for representative
+- Promotional-context runtime QA is closed for representative
   `USE_FREEBET` and `GENERATE_FREEBET` scenarios. The no-promo combined-three
   persistence path is validated.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics

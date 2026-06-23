@@ -29,8 +29,10 @@ import {
   QualifyConditionTypeSchema,
   RegisterBetsBatchSchema,
   RewardTypeSchema,
+  TimeframeSchema,
   UpdateBetsBatchSchema,
   betStatusOptions,
+  evaluateTimeframeState,
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
 
@@ -87,12 +89,14 @@ type ResolvedQualifyCondition = {
 type ResolvedUsageTracking = {
   id: string;
   type: string;
+  usageData: Prisma.JsonValue;
   rewardId: string;
   reward: {
     id: string;
     type: string;
     value: number;
     status: string;
+    usageConditions: Prisma.JsonValue;
     phaseId: string;
     phase: {
       id: string;
@@ -104,6 +108,7 @@ type ResolvedUsageTracking = {
       name: string;
       bookmakerAccountId: string;
       status: string;
+      timeframe: Prisma.JsonValue;
     };
   };
 };
@@ -516,12 +521,14 @@ export class BetService implements IBetService {
           {
             id: tracking.id,
             type: tracking.type,
+            usageData: tracking.usageData,
             rewardId: tracking.rewardId,
             reward: {
               id: tracking.reward.id,
               type: tracking.reward.type,
               value: tracking.reward.value,
               status: tracking.reward.status,
+              usageConditions: tracking.reward.usageConditions,
               phaseId: tracking.reward.phaseId,
               phase: {
                 id: tracking.reward.phase.id,
@@ -533,6 +540,7 @@ export class BetService implements IBetService {
                 name: tracking.reward.promotion.name,
                 bookmakerAccountId: tracking.reward.promotion.bookmakerAccountId,
                 status: tracking.reward.promotion.status,
+                timeframe: tracking.reward.promotion.timeframe,
               },
             },
           },
@@ -667,6 +675,24 @@ export class BetService implements IBetService {
     if (!isActivePhaseStatus(usageTracking.reward.phase.status)) {
       throw new BadRequestError(
         'Cannot register bet usage because the reward phase is not ACTIVE.'
+      );
+    }
+
+    if (!isRewardUsageTrackingUsable(usageTracking)) {
+      throw new BadRequestError(
+        'Cannot register bet usage because the reward has no remaining usage available.'
+      );
+    }
+
+    const usageTimeframeState = getRewardUsageTimeframeState(usageTracking.reward);
+    if (usageTimeframeState === 'before_start') {
+      throw new BadRequestError(
+        'Cannot register bet usage because the reward usage period has not started.'
+      );
+    }
+    if (usageTimeframeState === 'after_end') {
+      throw new BadRequestError(
+        'Cannot register bet usage because the reward usage period has ended.'
       );
     }
 
@@ -1001,7 +1027,15 @@ function buildBatchWhereInput(input: BetBatchListInput): Prisma.BetRegistrationB
   return where;
 }
 
-function isRewardUsageTrackingUsable(context: BetAvailableRewardUsageTracking) {
+type RewardUsageTrackingAvailabilitySource = {
+  type: string;
+  usageData: Prisma.JsonValue;
+  reward: {
+    usageConditions: Prisma.JsonValue;
+  };
+};
+
+function isRewardUsageTrackingUsable(context: RewardUsageTrackingAvailabilitySource) {
   switch (context.type) {
     case 'FREEBET': {
       const usageTracking = FreeBetUsageTrackingSchema.safeParse(context.usageData);
@@ -1036,12 +1070,45 @@ function isRewardUsageTrackingUsable(context: BetAvailableRewardUsageTracking) {
 }
 
 function isRewardUsageTrackingAvailable(context: BetAvailableRewardUsageTracking) {
+  const usageTimeframeState = getRewardUsageTimeframeState(context.reward);
+
   return (
     isRewardUsageTrackingUsable(context) &&
     isRewardStatusUsableInBet(context.reward.status) &&
     isActivePromotionStatus(context.reward.promotion.status) &&
-    isActivePhaseStatus(context.reward.phase.status)
+    isActivePhaseStatus(context.reward.phase.status) &&
+    usageTimeframeState !== 'before_start' &&
+    usageTimeframeState !== 'after_end'
   );
+}
+
+type RewardUsageTimeframeSource = {
+  usageConditions: Prisma.JsonValue;
+  promotion: {
+    timeframe: Prisma.JsonValue;
+  };
+};
+
+function getRewardUsageTimeframeState(reward: RewardUsageTimeframeSource) {
+  const usageConditions = reward.usageConditions;
+  const usageTimeframe =
+    usageConditions && typeof usageConditions === 'object' && !Array.isArray(usageConditions)
+      ? usageConditions.timeframe
+      : undefined;
+  const parsedUsageTimeframe = TimeframeSchema.safeParse(usageTimeframe);
+
+  if (!parsedUsageTimeframe.success) {
+    return 'unresolved';
+  }
+
+  const parsedPromotionTimeframe = TimeframeSchema.safeParse(reward.promotion.timeframe);
+
+  return evaluateTimeframeState({
+    timeframe: parsedUsageTimeframe.data,
+    promotionTimeframe: parsedPromotionTimeframe.success
+      ? parsedPromotionTimeframe.data
+      : undefined,
+  }).state;
 }
 
 function buildBatchOrderBy(

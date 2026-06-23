@@ -976,8 +976,8 @@ type UpdateBetLegInput = BetLegInput & {
 - [ ] La card persistida de participación mantiene contexto visible después de seleccionar el item.
 - [ ] La participación objetivo del cálculo se distingue visualmente del resto.
 - [ ] `getAvailablePromotionContexts` devuelve o permite resolver todo el contexto necesario sin UX opaca.
-- [ ] Contextos agotados o no usables (por ejemplo freebet con `remainingBalance=0`) no se ofrecen como seleccionables.
-- [ ] Verificado en navegador real con al menos:
+- [x] Contextos agotados o no usables (por ejemplo freebet con `remainingBalance=0`) no se ofrecen como seleccionables.
+- [x] Verificado en navegador real con al menos:
   - 1 `QUALIFY_TRACKING` de tipo `BET`
   - 1 `REWARD_USAGE` de tipo `FREEBET`
   - derivación correcta de `scenarioId` al seleccionar cada contexto
@@ -1277,6 +1277,18 @@ representativa de `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO` en
 guardado y recarga de `COMBINED_3_DUTCHING_STANDARD_NO_PROMO` en
 `/bets/cmqo4dyej0000eoibyitf5hp5`. El backend conserva las 4 legs, eventos,
 scenarioId, metricas calculadas de HEDGE3 y resumen recalculado.
+
+Estado de persistencia runtime promocional: Chrome DevTools MCP valido
+`SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET` desde la condicion
+`jd1ot6kq04w5mjazk8d0bopk` hasta el batch `cmqpxanju0000boibu7hpzqyq`, con
+participacion `QUALIFY_TRACKING`, target de calculo, reapertura del batch y
+actividad relacionada en la condicion. Tambien valido
+`SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET` desde la recompensa
+`wah6uwfd4nmj8620tgyufnps` hasta el batch `cmqpxpkgi0001qgib9eyk4ipf`, con
+participacion `REWARD_USAGE`, target de calculo, reapertura del batch y
+actividad relacionada marcada como `Uso` en la recompensa. Durante el pase se
+cerraron defensas de lifecycle para no permitir uso de recompensas fuera de su
+periodo ni duplicar usos agotados.
 
 ## 4. Orden de ejecución recomendado
 
