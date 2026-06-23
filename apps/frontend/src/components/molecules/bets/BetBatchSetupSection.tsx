@@ -38,7 +38,7 @@ export function BetBatchSetupSection({
   return (
     <section className="bg-card overflow-hidden rounded-lg border">
       <div className="bg-muted/20 border-b px-3 py-2">
-        <h3 className="text-sm font-semibold">Configuración de la operación</h3>
+        <h2 className="text-sm font-semibold">Configuración de la operación</h2>
       </div>
 
       <div className="divide-y">

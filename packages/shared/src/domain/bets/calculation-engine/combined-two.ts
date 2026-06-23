@@ -1,9 +1,21 @@
-import type { CalculatedBetScenarioId } from './scenario-registry';
-import type { BetScenarioResult, CalculatedLegValues } from './types';
-import { isCombinedTwoDutchingScenario } from './scenario-registry';
-import { emptyLegValues, applyRawValues, calculateBackValues, calculateLayValues } from './leg-values';
-import { getLayDenominator, getCommissionRate, isPositiveFiniteNumber } from './primitives';
-import { buildCombinedTwoLinesOutcomeSummary, emptyScenarioOutcomeSummary } from './outcomes';
+import type { CalculatedBetScenarioId } from "./scenario-registry";
+import type { BetScenarioResult, CalculatedLegValues } from "./types";
+import { isCombinedTwoDutchingScenario } from "./scenario-registry";
+import {
+  emptyLegValues,
+  applyRawValues,
+  calculateBackValues,
+  calculateLayValues,
+} from "./leg-values";
+import {
+  getLayDenominator,
+  getCommissionRate,
+  isPositiveFiniteNumber,
+} from "./primitives";
+import {
+  buildCombinedTwoLinesOutcomeSummary,
+  emptyScenarioOutcomeSummary,
+} from "./outcomes";
 
 export function calculateCombinedTwoLinesScenario(args: {
   scenarioId: CalculatedBetScenarioId;
@@ -86,11 +98,27 @@ export function calculateCombinedTwoLinesScenario(args: {
       ? hedge2Stake
       : suggestedStakes.hedge2Stake;
   const hedge1Raw = isCombinedTwoDutchingScenario(scenarioId)
-    ? calculateBackValues(effectiveHedge1Stake, hedge1Odds, hedge1CommissionRate)
-    : calculateLayValues(effectiveHedge1Stake, hedge1Odds, hedge1CommissionRate);
+    ? calculateBackValues(
+        effectiveHedge1Stake,
+        hedge1Odds,
+        hedge1CommissionRate,
+      )
+    : calculateLayValues(
+        effectiveHedge1Stake,
+        hedge1Odds,
+        hedge1CommissionRate,
+      );
   const hedge2Raw = isCombinedTwoDutchingScenario(scenarioId)
-    ? calculateBackValues(effectiveHedge2Stake, hedge2Odds, hedge2CommissionRate)
-    : calculateLayValues(effectiveHedge2Stake, hedge2Odds, hedge2CommissionRate);
+    ? calculateBackValues(
+        effectiveHedge2Stake,
+        hedge2Odds,
+        hedge2CommissionRate,
+      )
+    : calculateLayValues(
+        effectiveHedge2Stake,
+        hedge2Odds,
+        hedge2CommissionRate,
+      );
 
   applyRawValues(hedge1, hedge1Raw);
   applyRawValues(hedge2, hedge2Raw);
@@ -201,8 +229,7 @@ function calculateCombinedTwoLinesStakes(args: {
 
       return {
         hedge1Stake:
-          ((mainOdds - 1) * mainStake -
-            (hedge2Odds - 1) * hedge2Stake) /
+          ((mainOdds - 1) * mainStake - (hedge2Odds - 1) * hedge2Stake) /
           getLayDenominator(hedge1Odds, hedge1CommissionRate),
         hedge2Stake,
       };

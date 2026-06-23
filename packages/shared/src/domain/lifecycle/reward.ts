@@ -309,16 +309,14 @@ export function getRewardLifecyclePolicy(
     if (input.usageTimeframeState?.state === "before_start") {
       betEntryReasons.push({
         code: "usage_before_start",
-        message:
-          "La recompensa todavía no está dentro de su periodo de uso.",
+        message: "La recompensa todavía no está dentro de su periodo de uso.",
       });
     }
 
     if (input.usageTimeframeState?.state === "after_end") {
       betEntryReasons.push({
         code: "outside_usage_timeframe",
-        message:
-          "La recompensa está fuera de su periodo de uso.",
+        message: "La recompensa está fuera de su periodo de uso.",
       });
     }
 

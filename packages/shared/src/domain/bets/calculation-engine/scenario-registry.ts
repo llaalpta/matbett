@@ -1,4 +1,4 @@
-import type { ScenarioId } from '../../../schemas/bet-scenarios';
+import type { ScenarioId } from "../../../schemas/bet-scenarios";
 
 export const calculatedBetScenarioIds = [
   "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED",
@@ -53,7 +53,9 @@ export function isCalculatedBetScenario(
 ): scenarioId is CalculatedBetScenarioId {
   return Boolean(scenarioId && calculatedBetScenarioIdSet.has(scenarioId));
 }
-export function isUseFreebetScenario(scenarioId: CalculatedBetScenarioId): boolean {
+export function isUseFreebetScenario(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
   return scenarioId.includes("_USE_FREEBET");
 }
 
@@ -63,11 +65,15 @@ export function isGenerateFreebetScenario(
   return scenarioId.includes("_GENERATE_FREEBET");
 }
 
-export function isUnmatchedScenario(scenarioId: CalculatedBetScenarioId): boolean {
+export function isUnmatchedScenario(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
   return scenarioId.endsWith("_UNMATCHED");
 }
 
-export function isPrepaymentScenario(scenarioId: CalculatedBetScenarioId): boolean {
+export function isPrepaymentScenario(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
   return scenarioId.endsWith("_PREPAYMENT");
 }
 
@@ -107,7 +113,9 @@ export function isCombinedThreeDutchingScenario(
   return scenarioId.startsWith("COMBINED_3_DUTCHING_");
 }
 
-export function shouldUseThirdLeg(scenarioId: CalculatedBetScenarioId): boolean {
+export function shouldUseThirdLeg(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
   return (
     isUnmatchedScenario(scenarioId) ||
     isPrepaymentScenario(scenarioId) ||
@@ -117,7 +125,9 @@ export function shouldUseThirdLeg(scenarioId: CalculatedBetScenarioId): boolean 
   );
 }
 
-export function shouldUseFourthLeg(scenarioId: CalculatedBetScenarioId): boolean {
+export function shouldUseFourthLeg(
+  scenarioId: CalculatedBetScenarioId,
+): boolean {
   return isCombinedThreeLinesScenario(scenarioId);
 }
 

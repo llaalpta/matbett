@@ -120,8 +120,7 @@ export function useBetLegCardLogic({
     operation,
     strategy
   );
-  const derivedHedge1Selection =
-    deriveOpposedBetSelectionLabel(mainSelection);
+  const derivedHedge1Selection = deriveOpposedBetSelectionLabel(mainSelection);
   const sharedEvent = events[0];
   const hideGenericSelections =
     isSingleMatchedLayout && (isMainLeg || isHedge1Leg);

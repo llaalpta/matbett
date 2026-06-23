@@ -1,13 +1,45 @@
-import type { BetScenarioInput, BetScenarioResult, SingleMatchedBettingScenarioInput, SingleMatchedBettingScenarioResult } from './types';
-import { calculateCombinedThreeLinesScenario } from './combined-three';
-import { calculateCombinedTwoLinesScenario } from './combined-two';
-import { calculateDutchingThreeOptionsScenario } from './dutching';
-import { calculatePrepaymentScenario, calculateUnmatchedScenario } from './adjustments';
-import { emptyLegValues, calculateHedge1Values, applyRawValues } from './leg-values';
-import { calculateYield, getCommissionRate, isPositiveFiniteNumber, roundToCents } from './primitives';
-import { calculateSuggestedSingleMatchedHedgeStake } from './single-matched';
-import { buildTwoLegOutcomeSummary, emptyScenarioOutcomeSummary } from './outcomes';
-import { hasValidRewardInputs, isCombinedThreeLinesScenario, isCombinedTwoLinesScenario, isDutchingThreeOptionsScenario, isDutchingTwoOptionsScenario, isGenerateFreebetScenario, isPrepaymentScenario, isUnmatchedScenario, isUseFreebetScenario, shouldUseFourthLeg, shouldUseThirdLeg } from './scenario-registry';
+import type {
+  BetScenarioInput,
+  BetScenarioResult,
+  SingleMatchedBettingScenarioInput,
+  SingleMatchedBettingScenarioResult,
+} from "./types";
+import { calculateCombinedThreeLinesScenario } from "./combined-three";
+import { calculateCombinedTwoLinesScenario } from "./combined-two";
+import { calculateDutchingThreeOptionsScenario } from "./dutching";
+import {
+  calculatePrepaymentScenario,
+  calculateUnmatchedScenario,
+} from "./adjustments";
+import {
+  emptyLegValues,
+  calculateHedge1Values,
+  applyRawValues,
+} from "./leg-values";
+import {
+  calculateYield,
+  getCommissionRate,
+  isPositiveFiniteNumber,
+  roundToCents,
+} from "./primitives";
+import { calculateSuggestedSingleMatchedHedgeStake } from "./single-matched";
+import {
+  buildTwoLegOutcomeSummary,
+  emptyScenarioOutcomeSummary,
+} from "./outcomes";
+import {
+  hasValidRewardInputs,
+  isCombinedThreeLinesScenario,
+  isCombinedTwoLinesScenario,
+  isDutchingThreeOptionsScenario,
+  isDutchingTwoOptionsScenario,
+  isGenerateFreebetScenario,
+  isPrepaymentScenario,
+  isUnmatchedScenario,
+  isUseFreebetScenario,
+  shouldUseFourthLeg,
+  shouldUseThirdLeg,
+} from "./scenario-registry";
 
 export function calculateSingleMatchedBettingScenario(
   args: SingleMatchedBettingScenarioInput,

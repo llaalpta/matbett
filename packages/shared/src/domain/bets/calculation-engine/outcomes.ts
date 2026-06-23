@@ -1,5 +1,9 @@
-import type { CalculatedLegValues, ScenarioOutcomeRow, ScenarioOutcomeSummary } from './types';
-import { roundToCents } from './primitives';
+import type {
+  CalculatedLegValues,
+  ScenarioOutcomeRow,
+  ScenarioOutcomeSummary,
+} from "./types";
+import { roundToCents } from "./primitives";
 
 export function buildTwoLegOutcomeSummary(args: {
   main: CalculatedLegValues;

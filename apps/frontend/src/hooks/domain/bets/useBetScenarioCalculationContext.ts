@@ -345,14 +345,10 @@ export function useBetScenarioCalculationContext(args: {
       nextCalculationContext.suggestedHedge2Stake;
     lastSuggestedHedge3StakeRef.current =
       nextCalculationContext.suggestedHedge3Stake;
-    isManualHedgeStakeRef.current =
-      nextCalculationContext.isManualHedgeStake;
-    isManualHedge2StakeRef.current =
-      nextCalculationContext.isManualHedge2Stake;
-    isManualHedge3StakeRef.current =
-      nextCalculationContext.isManualHedge3Stake;
-    lastUpstreamSignatureRef.current =
-      nextCalculationContext.upstreamSignature;
+    isManualHedgeStakeRef.current = nextCalculationContext.isManualHedgeStake;
+    isManualHedge2StakeRef.current = nextCalculationContext.isManualHedge2Stake;
+    isManualHedge3StakeRef.current = nextCalculationContext.isManualHedge3Stake;
+    lastUpstreamSignatureRef.current = nextCalculationContext.upstreamSignature;
   };
 
   return {

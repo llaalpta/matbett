@@ -136,7 +136,9 @@ export function BetBatchScenarioOutcomeTable({
           <TableHeader>
             <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">
               <TableHead className={headClassName}>Resultado posible</TableHead>
-              <TableHead className={numericHeadClassName}>{mainLabel}</TableHead>
+              <TableHead className={numericHeadClassName}>
+                {mainLabel}
+              </TableHead>
               <TableHead className={numericHeadClassName}>
                 {hedge1Label}
               </TableHead>

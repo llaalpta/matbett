@@ -121,11 +121,11 @@ function NavigationLink({
         "flex items-center gap-2 rounded-md border text-sm transition-colors",
         mobile ? "h-9 shrink-0 px-3" : "px-3 py-2",
         isActive
-          ? "border-primary/20 bg-primary/10 text-primary font-semibold"
+          ? "border-primary/25 bg-primary/10 text-foreground font-semibold"
           : "text-muted-foreground hover:bg-accent hover:text-foreground border-transparent"
       )}
     >
-      <Icon className="h-4 w-4 shrink-0" />
+      <Icon className={cn("h-4 w-4 shrink-0", isActive && "text-primary")} />
       <span>{mobile ? (item.shortLabel ?? item.label) : item.label}</span>
     </Link>
   );

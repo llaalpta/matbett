@@ -156,4 +156,4 @@ export const getSignedMetricToneClass = (value: number): string =>
     ? "text-emerald-600 dark:text-emerald-400"
     : value < 0
       ? "text-red-600 dark:text-red-400"
-      : "text-sky-600 dark:text-sky-400";
+      : "text-foreground";

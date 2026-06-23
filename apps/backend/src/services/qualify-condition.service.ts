@@ -342,9 +342,7 @@ export class QualifyConditionService implements IQualifyConditionService {
       !structureLifecyclePolicy.canEditStructure &&
       hasQualifyConditionDefinitionChanges(validated, existingEntity)
     ) {
-      throw new BadRequestError(
-        formatLifecycleReasons(structureLifecyclePolicy.structureReasons)
-      );
+      throw new BadRequestError(formatLifecycleReasons(structureLifecyclePolicy.structureReasons));
     }
 
     const statusDates = mapQualifyConditionStatusDates(validated.status, validated.statusDate);

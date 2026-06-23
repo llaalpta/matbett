@@ -23,8 +23,7 @@ export function useSingleMatchedBettingSelectionSync() {
     legs.find((candidate) => candidate.legRole === "MAIN")?.selections?.[0]
       ?.selection ?? "";
   const isSingleHedgeLayoutActive = isSingleHedgeLayout(operation, strategy);
-  const derivedHedge1Selection =
-    deriveOpposedBetSelectionLabel(mainSelection);
+  const derivedHedge1Selection = deriveOpposedBetSelectionLabel(mainSelection);
 
   useEffect(() => {
     if (!isSingleHedgeLayoutActive || strategy.kind !== "HEDGE") {

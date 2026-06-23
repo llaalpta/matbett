@@ -163,7 +163,8 @@ function resolveRewardUsageAvailable({
 >) {
   switch (rewardType) {
     case "FREEBET": {
-      const parsedTracking = FreeBetUsageTrackingSchema.safeParse(usageTracking);
+      const parsedTracking =
+        FreeBetUsageTrackingSchema.safeParse(usageTracking);
       const parsedConditions =
         FreeBetUsageConditionsSchema.safeParse(usageConditions);
 

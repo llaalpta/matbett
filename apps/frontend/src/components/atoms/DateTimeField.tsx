@@ -130,7 +130,7 @@ export function DateTimeField<
                       className={cn(
                         "w-full max-w-full min-w-0 justify-start overflow-hidden text-left font-normal transition-colors",
                         size === "sm" ? "h-8 px-2 text-xs" : "pl-3 text-sm",
-                        !validFieldDate && "text-muted-foreground/50",
+                        !validFieldDate && "text-muted-foreground",
                         // Aplicar estilos warning/error al botón trigger
                         visualState === "warning" &&
                           "border-warning bg-warning/20 hover:bg-warning/30",

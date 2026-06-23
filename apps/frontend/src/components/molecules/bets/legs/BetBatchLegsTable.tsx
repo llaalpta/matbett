@@ -68,7 +68,7 @@ export function BetBatchLegsTable({
     <section className="bg-card max-w-full min-w-0 overflow-hidden rounded-lg border">
       <div className="bg-muted/20 flex items-center justify-between gap-3 border-b px-3 py-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold">Apuestas de la operación</h3>
+          <h2 className="text-sm font-semibold">Apuestas de la operación</h2>
         </div>
         <Badge variant="outline">
           {legs.length} apuesta{legs.length === 1 ? "" : "s"}

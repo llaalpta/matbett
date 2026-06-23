@@ -1,7 +1,18 @@
-import type { CalculatedBetScenarioId } from './scenario-registry';
-import { isDutchingThreeOptionsScenario, isDutchingTwoOptionsScenario } from './scenario-registry';
-import type { CalculatedLegValues, StandaloneLegCalculationInput } from './types';
-import { calculateYield, getCommissionRate, isPositiveFiniteNumber, roundToCents } from './primitives';
+import type { CalculatedBetScenarioId } from "./scenario-registry";
+import {
+  isDutchingThreeOptionsScenario,
+  isDutchingTwoOptionsScenario,
+} from "./scenario-registry";
+import type {
+  CalculatedLegValues,
+  StandaloneLegCalculationInput,
+} from "./types";
+import {
+  calculateYield,
+  getCommissionRate,
+  isPositiveFiniteNumber,
+  roundToCents,
+} from "./primitives";
 
 export function emptyLegValues(): CalculatedLegValues {
   return {
@@ -82,7 +93,10 @@ export function calculateBackValues(
   };
 }
 
-export function applyRawValues(target: CalculatedLegValues, values: RawLegValues) {
+export function applyRawValues(
+  target: CalculatedLegValues,
+  values: RawLegValues,
+) {
   target.stake = roundToCents(values.stake);
   target.risk = roundToCents(values.risk);
   target.profit = roundToCents(values.profit);

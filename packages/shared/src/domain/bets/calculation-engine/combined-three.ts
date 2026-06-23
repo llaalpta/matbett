@@ -1,21 +1,21 @@
-import type { CalculatedBetScenarioId } from './scenario-registry';
-import type { BetScenarioResult, CalculatedLegValues } from './types';
-import { isCombinedThreeDutchingScenario } from './scenario-registry';
+import type { CalculatedBetScenarioId } from "./scenario-registry";
+import type { BetScenarioResult, CalculatedLegValues } from "./types";
+import { isCombinedThreeDutchingScenario } from "./scenario-registry";
 import {
   applyRawValues,
   calculateBackValues,
   calculateLayValues,
   emptyLegValues,
-} from './leg-values';
+} from "./leg-values";
 import {
   getCommissionRate,
   getLayDenominator,
   isPositiveFiniteNumber,
-} from './primitives';
+} from "./primitives";
 import {
   buildCombinedThreeLinesOutcomeSummary,
   emptyScenarioOutcomeSummary,
-} from './outcomes';
+} from "./outcomes";
 
 export function calculateCombinedThreeLinesScenario(args: {
   scenarioId: CalculatedBetScenarioId;
@@ -139,14 +139,38 @@ export function calculateCombinedThreeLinesScenario(args: {
       ? hedge3Stake
       : suggestedStakes.hedge3Stake;
   const hedge1Raw = isCombinedThreeDutchingScenario(scenarioId)
-    ? calculateBackValues(effectiveHedge1Stake, hedge1Odds, hedge1CommissionRate)
-    : calculateLayValues(effectiveHedge1Stake, hedge1Odds, hedge1CommissionRate);
+    ? calculateBackValues(
+        effectiveHedge1Stake,
+        hedge1Odds,
+        hedge1CommissionRate,
+      )
+    : calculateLayValues(
+        effectiveHedge1Stake,
+        hedge1Odds,
+        hedge1CommissionRate,
+      );
   const hedge2Raw = isCombinedThreeDutchingScenario(scenarioId)
-    ? calculateBackValues(effectiveHedge2Stake, hedge2Odds, hedge2CommissionRate)
-    : calculateLayValues(effectiveHedge2Stake, hedge2Odds, hedge2CommissionRate);
+    ? calculateBackValues(
+        effectiveHedge2Stake,
+        hedge2Odds,
+        hedge2CommissionRate,
+      )
+    : calculateLayValues(
+        effectiveHedge2Stake,
+        hedge2Odds,
+        hedge2CommissionRate,
+      );
   const hedge3Raw = isCombinedThreeDutchingScenario(scenarioId)
-    ? calculateBackValues(effectiveHedge3Stake, hedge3Odds, hedge3CommissionRate)
-    : calculateLayValues(effectiveHedge3Stake, hedge3Odds, hedge3CommissionRate);
+    ? calculateBackValues(
+        effectiveHedge3Stake,
+        hedge3Odds,
+        hedge3CommissionRate,
+      )
+    : calculateLayValues(
+        effectiveHedge3Stake,
+        hedge3Odds,
+        hedge3CommissionRate,
+      );
 
   applyRawValues(hedge1, hedge1Raw);
   applyRawValues(hedge2, hedge2Raw);

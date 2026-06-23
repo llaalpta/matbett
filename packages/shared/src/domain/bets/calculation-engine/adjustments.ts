@@ -1,8 +1,25 @@
-import type { CalculatedBetScenarioId } from './scenario-registry';
-import type { BetScenarioResult, CalculatedLegValues } from './types';
-import { emptyLegValues, type RawLegValues, applyRawValues, calculateBackValues, calculateLayValues } from './leg-values';
-import { getBackDenominator, getCommissionRate, getLayDenominator, isNonNegativeFiniteNumber, isPositiveFiniteNumber, roundToCents } from './primitives';
-import { buildThreeLegPrepaymentOutcomeSummary, buildThreeLegUnmatchedOutcomeSummary, emptyScenarioOutcomeSummary } from './outcomes';
+import type { CalculatedBetScenarioId } from "./scenario-registry";
+import type { BetScenarioResult, CalculatedLegValues } from "./types";
+import {
+  emptyLegValues,
+  type RawLegValues,
+  applyRawValues,
+  calculateBackValues,
+  calculateLayValues,
+} from "./leg-values";
+import {
+  getBackDenominator,
+  getCommissionRate,
+  getLayDenominator,
+  isNonNegativeFiniteNumber,
+  isPositiveFiniteNumber,
+  roundToCents,
+} from "./primitives";
+import {
+  buildThreeLegPrepaymentOutcomeSummary,
+  buildThreeLegUnmatchedOutcomeSummary,
+  emptyScenarioOutcomeSummary,
+} from "./outcomes";
 
 export function calculateUnmatchedScenario(args: {
   scenarioId: CalculatedBetScenarioId;

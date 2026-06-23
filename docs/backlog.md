@@ -240,14 +240,24 @@ qualify-condition status-only closure no longer trips the locked-definition
 guard. Direct navigation to an exhausted reward context now shows the
 not-available message instead of opening a duplicate-use form.
 
+The hardening pass before the next scenario block is closed. Recursive
+formatting now passes after normalizing the shared calculation/lifecycle files
+and the remaining frontend/backend style drift. `/bets/new` was rechecked with
+Chrome DevTools MCP after the accessibility fixes: snapshot Lighthouse reports
+100 accessibility, 100 best practices, 100 SEO, and 100 agentic browsing; the
+runtime pass showed only normal Fast Refresh console logs and 200 responses for
+the route, account list, and available promotion context fetches. Backend tests
+now include an assert-based reward-usage lifecycle guard that covers valid
+freebet usage, exhausted freebet usage, and expired usage-period rejection.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
 `docs/bet-registration-implementation-plan.md`. The representative no-promo,
 combined-three persistence, and promotional `USE_FREEBET` / `GENERATE_FREEBET`
 runtime paths are validated; the next block should focus on the remaining
-scenario families that still lack manual runtime evidence or on turning the
-current runtime findings into integration tests.
+scenario families that still lack manual runtime evidence, starting from a clean
+green baseline.
 
 ## Active UI Follow-Ups
 
@@ -286,10 +296,9 @@ current runtime findings into integration tests.
 - Bet operation form: treat `/bets/new` as accepted baseline. `Beneficio`,
   `Riesgo`, and `yield` are estimated metrics; `Cálculo estimado` only shows
   possible outcomes for coverage scenarios.
-- Bet operation form accessibility: Chrome DevTools reports incorrect
-  `label for` usage on the dense bet operation form controls. This did not block
-  the scenario recovery pass, but should be corrected in the next UI quality
-  sweep before expanding more form variants.
+- Bet operation form accessibility: the immediate Lighthouse issues found on
+  `/bets/new` are closed. Keep checking this route when adding scenario-specific
+  form variants, because it is the densest form surface in the app.
 - Table primitives: keep `DataTable`, `ColumnDef.meta.table`,
   `TableMetricValue`, `StatusBadge`, `FilterBar`, empty/loading states, and
   action cells as the canonical UI foundation for operational indexes.
@@ -342,7 +351,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 
 ## Deferred Tests
 
-Tests are intentionally deferred for now. When resumed, prioritize:
+Tests are intentionally lightweight but no longer fully deferred. Shared
+assertions cover the calculation catalog and backend assertions now cover the
+reward-usage lifecycle guard. When extending coverage, prioritize:
 
 - Lifecycle policy status-transition tests.
 - Bet registration batch integration tests.
