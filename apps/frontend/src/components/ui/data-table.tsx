@@ -118,6 +118,26 @@ const widthToggleVisibilityByBreakpoint = {
   xl: "hidden xl:flex",
 } as const;
 
+function toDataTableDomIdPart(value: string) {
+  return value.replace(/[^a-zA-Z0-9_-]/g, "-");
+}
+
+function getAccessibleColumnLabel(columnId: string) {
+  if (columnId === "actions") {
+    return "Acciones";
+  }
+
+  if (columnId === "expand") {
+    return "Detalles";
+  }
+
+  if (columnId === "select") {
+    return "Seleccionar";
+  }
+
+  return null;
+}
+
 export const dataTableWidthPresets = {
   compact: 1080,
   standard: 1160,
@@ -194,6 +214,7 @@ export function DataTable<TData>({
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [isWidthExpanded, setIsWidthExpanded] = useState(false);
   const pageSizeSelectId = useId();
+  const tableAccessibilityId = useId();
   const isCappedWidthMode = widthMode === "capped";
   const widthStorageKey =
     isCappedWidthMode && widthPreferenceKey
@@ -202,6 +223,11 @@ export function DataTable<TData>({
 
   const resolvedPagination = pagination ?? { pageIndex: 0, pageSize: 20 };
   const resolvedSorting = sorting ?? [];
+  const tableHeaderIdPrefix = `data-table-${toDataTableDomIdPart(
+    tableAccessibilityId
+  )}`;
+  const getColumnHeaderId = (columnId: string) =>
+    `${tableHeaderIdPrefix}-header-${toDataTableDomIdPart(columnId)}`;
 
   const totalPages = Math.max(
     1,
@@ -484,10 +510,15 @@ export function DataTable<TData>({
                   const columnMeta = resolvedColumnMetaById.get(
                     header.column.id
                   );
+                  const accessibleColumnLabel = getAccessibleColumnLabel(
+                    header.column.id
+                  );
 
                   return (
                     <TableHead
                       key={header.id}
+                      id={getColumnHeaderId(header.column.id)}
+                      scope="col"
                       colSpan={header.colSpan}
                       className={cn(
                         operationalTextClassNames.tableHeader,
@@ -527,10 +558,17 @@ export function DataTable<TData>({
                           ) : null}
                         </button>
                       ) : (
-                        flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )
+                        <>
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                          {accessibleColumnLabel ? (
+                            <span className="sr-only">
+                              {accessibleColumnLabel}
+                            </span>
+                          ) : null}
+                        </>
                       )}
                     </TableHead>
                   );
@@ -564,6 +602,7 @@ export function DataTable<TData>({
                     {row.getVisibleCells().map((cell, cellIndex) => (
                       <TableCell
                         key={cell.id}
+                        headers={getColumnHeaderId(cell.column.id)}
                         className={cn(
                           "min-w-0 overflow-hidden align-top",
                           cellPaddingClassName,
@@ -622,6 +661,7 @@ export function DataTable<TData>({
                     return (
                       <TableCell
                         key={header.id}
+                        headers={getColumnHeaderId(header.column.id)}
                         className={cn(
                           "min-w-0 overflow-hidden align-middle font-medium",
                           columnMeta?.align === "right" && "text-right",

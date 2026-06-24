@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "clean": "rm -rf .next",
+    "clean": "node ../../scripts/clean.mjs .next .turbo",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",

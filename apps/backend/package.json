@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "tsx --watch src/server.ts",
     "build": "tsc",
-    "clean": "rm -rf dist",
+    "clean": "node ../../scripts/clean.mjs dist",
     "start": "node dist/server.js",
     "start:prod": "NODE_ENV=production node dist/server.js",
     "test": "tsx test/reward-usage-lifecycle.assert.mjs",

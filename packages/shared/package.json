@@ -21,7 +21,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "clean": "rm -rf dist",
+    "clean": "node ../../scripts/clean.mjs dist",
     "ts": "tsc --noEmit",
     "lint": "eslint .",
     "test": "tsx test/bet-calculations.assert.ts",

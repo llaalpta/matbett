@@ -250,6 +250,15 @@ the route, account list, and available promotion context fetches. Backend tests
 now include an assert-based reward-usage lifecycle guard that covers valid
 freebet usage, exhausted freebet usage, and expired usage-period rejection.
 
+The follow-up hardening pass is also closed. Workspace/package clean scripts no
+longer rely on Unix-only `rm -rf`; they now use a small Node cleanup script so
+pnpm clean tasks work on Windows. `DataTable` now assigns stable column header
+IDs, `scope="col"`, cell `headers`, accessible labels for icon-only operational
+columns, and higher-contrast table header text. `/bets` production runtime was
+rechecked with Chrome DevTools MCP and snapshot Lighthouse reports 100
+accessibility, 100 best practices, 100 SEO, 100 agentic browsing, and 0 failed
+audits.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
