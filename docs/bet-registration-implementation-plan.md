@@ -970,12 +970,12 @@ type UpdateBetLegInput = BetLegInput & {
 - ids técnicos solo como dato secundario, no como información principal.
 
 **Checklist de implementación antes de pasar al siguiente cálculo**
-- [ ] `Añadir QT` abre selector contextual y no obliga al usuario a decidir con un label mínimo.
-- [ ] `Añadir RU` abre selector contextual y muestra saldo/progreso/condiciones de uso relevantes.
-- [ ] El usuario puede entender qué stake, odds o tipo de apuesta necesita sin salir del formulario.
-- [ ] La card persistida de participación mantiene contexto visible después de seleccionar el item.
-- [ ] La participación objetivo del cálculo se distingue visualmente del resto.
-- [ ] `getAvailablePromotionContexts` devuelve o permite resolver todo el contexto necesario sin UX opaca.
+- [x] `Añadir QT` abre selector contextual y no obliga al usuario a decidir con un label mínimo.
+- [x] `Añadir RU` abre selector contextual y muestra saldo/progreso/condiciones de uso relevantes.
+- [x] El usuario puede entender qué stake, odds o tipo de apuesta necesita sin salir del formulario.
+- [x] La card persistida de participación mantiene contexto visible después de seleccionar el item.
+- [x] La participación objetivo del cálculo se distingue visualmente del resto.
+- [x] `getAvailablePromotionContexts` devuelve o permite resolver todo el contexto necesario sin UX opaca.
 - [x] Contextos agotados o no usables (por ejemplo freebet con `remainingBalance=0`) no se ofrecen como seleccionables.
 - [x] Verificado en navegador real con al menos:
   - 1 `QUALIFY_TRACKING` de tipo `BET`
@@ -983,7 +983,7 @@ type UpdateBetLegInput = BetLegInput & {
   - derivación correcta de `scenarioId` al seleccionar cada contexto
   - submit correcto con `200`
   - red/console sin errores bloqueantes
-- [ ] Solo cuando esta checklist esté cerrada se continúa con el siguiente escenario de cálculo.
+- [x] Solo cuando esta checklist esté cerrada se continúa con el siguiente escenario de cálculo.
 
 **Orden de implementación acordado para esta mejora**
 1. [x] Añadir lanzadores contextuales desde detalle de `Qualify Condition` y detalle de `Reward` hacia `bets/new`.
@@ -1249,6 +1249,14 @@ solo desde la apuesta principal porque las formulas legacy modelan `main2Form`.
 - [x] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_GENERATE_FREEBET`
 - [x] `SINGLE_DUTCHING_3_OPTIONS_UNDERLAY_NO_PROMO`
 
+Estado de persistencia runtime: Chrome DevTools MCP valido la configuracion y
+reapertura de `SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO` en
+`/bets/cmqsbax6u0000kgiboakanx9w`. El batch conserva 3 legs, comisiones `0`
+para las apuestas back de arbitraje, `dutchingOptionsCount=3`, `scenarioId`,
+metricas calculadas y resumen de tres resultados. Durante este pase se corrigio
+la normalizacion frontend para que una leg heredada desde matched betting no
+mantenga el `2%` legacy al cambiar a dutching.
+
 **Combined 2**
 - [x] `COMBINED_2_DUTCHING_STANDARD_NO_PROMO`
 - [x] `COMBINED_2_DUTCHING_STANDARD_USE_FREEBET`
@@ -1256,6 +1264,13 @@ solo desde la apuesta principal porque las formulas legacy modelan `main2Form`.
 - [x] `COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO`
 - [x] `COMBINED_2_MATCHED_BETTING_STANDARD_USE_FREEBET`
 - [x] `COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
+
+Estado de persistencia runtime: el motor compartido calculo un payload
+representativo de `COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO`, persistido en
+`/bets/cmqsbdf9k0004kgibp5j55zxr` y reabierto con Chrome DevTools MCP. La UI
+renderiza 2 eventos, 3 legs, cuotas de selecciones de la combinada,
+`scenarioId`, metricas por leg y resumen de resultados sin errores de consola
+ni fetches fallidos.
 
 **Combined 3**
 - [x] `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO`

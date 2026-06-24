@@ -598,10 +598,6 @@ export function useBetBatchStrategyLogic({
         return;
       }
 
-      const hasMatchedBettingDerivedSelection = leg.selections.some(
-        (selection) => isOpposedBetSelectionLabel(selection.selection)
-      );
-
       leg.selections.forEach((selection, selectionIndex) => {
         if (isOpposedBetSelectionLabel(selection.selection)) {
           form.setValue(
@@ -611,7 +607,7 @@ export function useBetBatchStrategyLogic({
         }
       });
 
-      if (hasMatchedBettingDerivedSelection && leg.commission === 2) {
+      if (leg.commission === 2) {
         form.setValue(`legs.${legIndex}.commission`, 0);
       }
     });

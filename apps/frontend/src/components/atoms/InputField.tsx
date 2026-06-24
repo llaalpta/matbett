@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Control,
   ControllerRenderProps,
@@ -138,6 +138,7 @@ function NumericInputControl<TFieldValues extends FieldValues>({
     toNumericInputValue(field.value)
   );
   const [isFocused, setIsFocused] = useState(false);
+  const shouldKeepFocusSelectionRef = useRef(false);
 
   useEffect(() => {
     if (isFocused) {
@@ -213,6 +214,7 @@ function NumericInputControl<TFieldValues extends FieldValues>({
       onChange={(event) => commitNumericText(event.target.value)}
       onBlur={() => {
         setIsFocused(false);
+        shouldKeepFocusSelectionRef.current = false;
         field.onBlur();
 
         const parsedValue = parseNumericInputValue(displayValue);
@@ -228,16 +230,17 @@ function NumericInputControl<TFieldValues extends FieldValues>({
       }}
       onFocus={(event) => {
         setIsFocused(true);
-
-        if (field.value === 0) {
-          event.target.select();
-        }
+        shouldKeepFocusSelectionRef.current = true;
+        event.target.select();
       }}
       onMouseUp={(event) => {
-        if (field.value === 0) {
-          event.preventDefault();
-          event.currentTarget.select();
+        if (!shouldKeepFocusSelectionRef.current) {
+          return;
         }
+
+        event.preventDefault();
+        event.currentTarget.select();
+        shouldKeepFocusSelectionRef.current = false;
       }}
     />
   );

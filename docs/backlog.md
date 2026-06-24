@@ -265,14 +265,26 @@ the root package build step builds `@matbett/shared` before `@matbett/api`.
 Frontend bet scenario consumers now use shared scenario metadata helpers instead
 of deriving behavior from scenario ID string prefixes/suffixes.
 
+The scenario runtime evidence pass is closed for the remaining no-promo
+families that had weaker manual evidence. Chrome DevTools MCP validated
+`SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO` through configuration and
+reopening at `/bets/cmqsbax6u0000kgiboakanx9w`; the persisted batch keeps 3
+legs, `dutchingOptionsCount=3`, zero back-bet commissions, scenario ID, metrics,
+and the three-outcome summary. `COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO`
+was calculated with the shared engine, persisted as
+`/bets/cmqsbdf9k0004kgibp5j55zxr`, and reopened in the UI with 2 events, 3
+legs, scenario ID, metrics, and outcome rows intact. The pass also fixed the
+frontend strategy normalization that could preserve a matched-betting `2%`
+commission when switching an existing hedge row into dutching.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
-`docs/bet-registration-implementation-plan.md`. The representative no-promo,
-combined-three persistence, and promotional `USE_FREEBET` / `GENERATE_FREEBET`
-runtime paths are validated; the next block should focus on the remaining
-scenario families that still lack manual runtime evidence, starting from a clean
-green baseline.
+`docs/bet-registration-implementation-plan.md`. The representative no-promo
+scenario families, combined-two/three persistence, and promotional `USE_FREEBET`
+/ `GENERATE_FREEBET` runtime paths are validated; the next block should focus on
+regression tests for bet registration persistence/tracking before adding new
+business scenarios.
 
 ## Active UI Follow-Ups
 
@@ -355,8 +367,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 - Calculation formulas now live in the shared engine for the full calculated
   scenario catalog. Do not reintroduce formulas in React components.
 - Promotional-context runtime QA is closed for representative
-  `USE_FREEBET` and `GENERATE_FREEBET` scenarios. The no-promo combined-three
-  persistence path is validated.
+  `USE_FREEBET` and `GENERATE_FREEBET` scenarios. The representative no-promo
+  single dutching 3, combined-two, and combined-three persistence paths are
+  validated.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
