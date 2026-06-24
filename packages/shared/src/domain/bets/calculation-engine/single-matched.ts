@@ -1,7 +1,7 @@
-import type { CalculatedBetScenarioId } from "./scenario-registry";
-import { isDutchingTwoOptionsScenario } from "./scenario-registry";
-import { calculateDutchingTwoOptionsHedgeStake } from "./dutching";
-import { getLayDenominator } from "./primitives";
+import type { CalculatedBetScenarioId } from "./scenario-registry.js";
+import { isDutchingTwoOptionsScenario } from "./scenario-registry.js";
+import { calculateDutchingTwoOptionsHedgeStake } from "./dutching.js";
+import { getLayDenominator } from "./primitives.js";
 
 export function calculateSuggestedSingleMatchedHedgeStake(args: {
   scenarioId: CalculatedBetScenarioId;

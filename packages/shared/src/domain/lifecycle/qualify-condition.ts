@@ -5,15 +5,15 @@ import {
   type QualifyConditionStatus,
   type QualifyConditionType,
   type RewardStatus,
-} from "../../options";
+} from "../../options.js";
 
 import type {
   LifecycleActionPolicy,
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from "./types";
-import type { TimeframeEvaluation } from "./timeframe";
+} from "./types.js";
+import type { TimeframeEvaluation } from "./timeframe.js";
 
 export type QualifyConditionParentContext = {
   rewardStatus?: RewardStatus | string;

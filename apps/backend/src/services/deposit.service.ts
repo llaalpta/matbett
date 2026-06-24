@@ -17,17 +17,17 @@ import {
 import type { IDepositService } from '@matbett/api';
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 import {
   DepositRepository,
   type DepositQualifyConditionForSync,
-} from '@/repositories/deposit.repository';
+} from '../repositories/deposit.repository.js';
 import {
   toDepositCreateInput,
   toDepositEntity,
   toDepositUpdateInput,
-} from '@/lib/transformers/deposit.transformer';
-import { AppError, BadRequestError } from '@/utils/errors';
+} from '../lib/transformers/deposit.transformer.js';
+import { AppError, BadRequestError } from '../utils/errors.js';
 
 type QualifyTrackingDepositParticipation = Extract<
   DepositParticipation,

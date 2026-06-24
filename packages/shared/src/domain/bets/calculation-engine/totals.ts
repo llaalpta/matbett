@@ -1,8 +1,8 @@
 import type {
   BetBatchTotalsCalculationLeg,
   ScenarioOutcomeSummary,
-} from "./types";
-import { roundToCents } from "./primitives";
+} from "./types.js";
+import { roundToCents } from "./primitives.js";
 
 export function calculateBetBatchTotals(args: {
   legs: readonly BetBatchTotalsCalculationLeg[];

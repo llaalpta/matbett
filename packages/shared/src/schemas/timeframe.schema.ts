@@ -8,8 +8,8 @@ import {
   PhaseAnchorEventSchema,
   PromotionAnchorEventSchema,
   QualifyConditionAnchorEventSchema,
-} from "./enums";
-import { jsonDate, requiredNumber } from "./utils";
+} from "./enums.js";
+import { jsonDate, requiredNumber } from "./utils.js";
 
 export const AnchorEventSchema = z.union([
   RewardAnchorEventSchema,

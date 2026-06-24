@@ -28,36 +28,36 @@ import {
 } from '@matbett/shared';
 import type { IRewardService } from '@matbett/api';
 import { Prisma } from '@prisma/client';
-import { AppError, BadRequestError } from '@/utils/errors';
-import { prisma } from '@/lib/prisma';
-import { BetRepository } from '@/repositories/bet.repository';
-import { DepositRepository } from '@/repositories/deposit.repository';
-import { extractQualifyConditions } from '@/lib/transformers/qualify-condition.transformer';
-import { toInputJson } from '@/utils/prisma-json';
-import { RewardRepository } from '@/repositories/reward.repository';
-import { toBetListItem } from '@/lib/transformers/bet.transformer';
-import { toDepositEntity } from '@/lib/transformers/deposit.transformer';
-import { PromotionRepository } from '@/repositories/promotion.repository';
-import { toPromotionEntity } from '@/lib/transformers/promotion.transformer';
+import { AppError, BadRequestError } from '../utils/errors.js';
+import { prisma } from '../lib/prisma.js';
+import { BetRepository } from '../repositories/bet.repository.js';
+import { DepositRepository } from '../repositories/deposit.repository.js';
+import { extractQualifyConditions } from '../lib/transformers/qualify-condition.transformer.js';
+import { toInputJson } from '../utils/prisma-json.js';
+import { RewardRepository } from '../repositories/reward.repository.js';
+import { toBetListItem } from '../lib/transformers/bet.transformer.js';
+import { toDepositEntity } from '../lib/transformers/deposit.transformer.js';
+import { PromotionRepository } from '../repositories/promotion.repository.js';
+import { toPromotionEntity } from '../lib/transformers/promotion.transformer.js';
 import {
   toQualifyConditionEntity,
   toRewardUpdateInput,
   toRewardEntity,
-} from '@/lib/transformers/reward.transformer';
+} from '../lib/transformers/reward.transformer.js';
 import {
   compareNullableDates,
   formatLifecycleReasons,
   getDisabledStatusReasons,
-} from '@/services/lifecycle.helpers';
+} from './lifecycle.helpers.js';
 import {
   mapQualifyConditionStatusDates,
   mapRewardStatusDates,
-} from '@/services/reward-status-date.helpers';
+} from './reward-status-date.helpers.js';
 import {
   registerAnchorRef,
   resolveTimeframeAnchors,
   resolveUsageConditionsAnchors,
-} from '@/services/timeframe-anchor.helpers';
+} from './timeframe-anchor.helpers.js';
 
 const getConditionIdentityKey = (condition: QualifyCondition): string => {
   if (condition.id) {

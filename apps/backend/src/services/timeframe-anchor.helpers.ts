@@ -5,7 +5,7 @@ import {
   type UsageConditions,
 } from '@matbett/shared';
 
-import { BadRequestError } from '@/utils/errors';
+import { BadRequestError } from '../utils/errors.js';
 
 const persistedRefType: AnchorRefType = 'persisted';
 

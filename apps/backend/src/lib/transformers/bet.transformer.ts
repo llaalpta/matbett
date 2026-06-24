@@ -28,8 +28,8 @@ import {
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
 
-import type { BetBatchWithRelations, BetWithRelations } from '@/repositories/bet.repository';
-import { toInputJson } from '@/utils/prisma-json';
+import type { BetBatchWithRelations, BetWithRelations } from '../../repositories/bet.repository.js';
+import { toInputJson } from '../../utils/prisma-json.js';
 
 type ExistingParticipation = BetBatchWithRelations['bets'][number]['participations'][number];
 type BetListParticipation = BetWithRelations['participations'][number];

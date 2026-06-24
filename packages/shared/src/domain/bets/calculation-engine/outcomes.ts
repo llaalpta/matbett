@@ -2,8 +2,8 @@ import type {
   CalculatedLegValues,
   ScenarioOutcomeRow,
   ScenarioOutcomeSummary,
-} from "./types";
-import { roundToCents } from "./primitives";
+} from "./types.js";
+import { roundToCents } from "./primitives.js";
 
 export function buildTwoLegOutcomeSummary(args: {
   main: CalculatedLegValues;

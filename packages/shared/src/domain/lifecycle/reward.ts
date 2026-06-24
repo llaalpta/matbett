@@ -6,15 +6,15 @@ import {
   type QualifyConditionStatus,
   type RewardStatus,
   type RewardType,
-} from "../../options";
+} from "../../options.js";
 
 import type {
   LifecycleActionPolicy,
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from "./types";
-import type { TimeframeEvaluation } from "./timeframe";
+} from "./types.js";
+import type { TimeframeEvaluation } from "./timeframe.js";
 
 export type RewardLifecyclePolicyInput = {
   isPersisted: boolean;

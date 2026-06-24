@@ -1,4 +1,4 @@
-import type { CalculatedBetScenarioId } from "./scenario-registry";
+import type { CalculatedBetScenarioId } from "./scenario-registry.js";
 
 export type CalculatedLegValues = {
   stake: number;

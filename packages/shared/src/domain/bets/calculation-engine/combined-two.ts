@@ -1,21 +1,21 @@
-import type { CalculatedBetScenarioId } from "./scenario-registry";
-import type { BetScenarioResult, CalculatedLegValues } from "./types";
-import { isCombinedTwoDutchingScenario } from "./scenario-registry";
+import type { CalculatedBetScenarioId } from "./scenario-registry.js";
+import type { BetScenarioResult, CalculatedLegValues } from "./types.js";
+import { isCombinedTwoDutchingScenario } from "./scenario-registry.js";
 import {
   emptyLegValues,
   applyRawValues,
   calculateBackValues,
   calculateLayValues,
-} from "./leg-values";
+} from "./leg-values.js";
 import {
   getLayDenominator,
   getCommissionRate,
   isPositiveFiniteNumber,
-} from "./primitives";
+} from "./primitives.js";
 import {
   buildCombinedTwoLinesOutcomeSummary,
   emptyScenarioOutcomeSummary,
-} from "./outcomes";
+} from "./outcomes.js";
 
 export function calculateCombinedTwoLinesScenario(args: {
   scenarioId: CalculatedBetScenarioId;

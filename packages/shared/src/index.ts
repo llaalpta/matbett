@@ -48,22 +48,22 @@ export {
   getAnchorEventLabel,
   getLabel,
   getValues,
-} from "./options";
+} from "./options.js";
 
-export type { SelectOption } from "./options";
-export { getScenarioNaturalLabel } from "./utils/scenarioDisplay";
-export * from "./utils/timeframeDisplay";
+export type { SelectOption } from "./options.js";
+export { getScenarioNaturalLabel } from "./utils/scenarioDisplay.js";
+export * from "./utils/timeframeDisplay.js";
 
 // =============================================
 // SCHEMAS Y TIPOS (fuente de verdad)
 // =============================================
 
 // Exportar todo lo de schemas excepto lo que pueda chocar (aunque Zod schemas suelen tener nombres distintos)
-export * from "./schemas";
+export * from "./schemas/index.js";
 
 // =============================================
 // DOMAIN POLICIES
 // =============================================
 
-export * from "./domain/lifecycle";
-export * from "./domain/bets";
+export * from "./domain/lifecycle/index.js";
+export * from "./domain/bets/index.js";

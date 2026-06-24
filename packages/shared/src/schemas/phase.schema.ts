@@ -4,9 +4,9 @@
 
 import { z } from "zod";
 
-import { PhaseStatusSchema, ActivationMethodSchema } from "./enums";
-import { BoundedTimeframeSchema } from "./timeframe.schema";
-import { RewardSchema, RewardEntitySchema } from "./reward.schema";
+import { PhaseStatusSchema, ActivationMethodSchema } from "./enums.js";
+import { BoundedTimeframeSchema } from "./timeframe.schema.js";
+import { RewardSchema, RewardEntitySchema } from "./reward.schema.js";
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS

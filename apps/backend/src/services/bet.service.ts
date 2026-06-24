@@ -36,7 +36,7 @@ import {
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 import {
   type BetLegUpdateDiff,
   toBetBatchCreateInput,
@@ -49,14 +49,14 @@ import {
   toBetParticipationCreateInput,
   toBetParticipationUpdateInput,
   toBetUpdateInput,
-} from '@/lib/transformers/bet.transformer';
+} from '../lib/transformers/bet.transformer.js';
 import {
   BetRepository,
   type BetAvailableRewardUsageTracking,
   type BetBatchWithRelations,
-} from '@/repositories/bet.repository';
-import { AppError, BadRequestError } from '@/utils/errors';
-import { TrackingService } from './tracking.service';
+} from '../repositories/bet.repository.js';
+import { AppError, BadRequestError } from '../utils/errors.js';
+import { TrackingService } from './tracking.service.js';
 
 type ResolvedBookmakerAccount = {
   id: string;

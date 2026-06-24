@@ -7,7 +7,7 @@ import {
   QualifyConditionSchema,
 } from "@matbett/shared";
 
-import { publicProcedure, router } from "../trpc";
+import { publicProcedure, router } from "../trpc.js";
 
 export const qualifyConditionRouter = router({
   list: publicProcedure

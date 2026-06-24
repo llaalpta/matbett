@@ -1,8 +1,8 @@
 import { createId } from '@paralleldrive/cuid2';
 import { Prisma } from '@prisma/client';
-import { toInputJson } from '@/utils/prisma-json';
-import { requireNumber } from '@/utils/validation';
-import { BadRequestError } from '@/utils/errors';
+import { toInputJson } from '../../utils/prisma-json.js';
+import { requireNumber } from '../../utils/validation.js';
+import { BadRequestError } from '../../utils/errors.js';
 import type {
   Reward as PrismaReward,
   Phase as PrismaPhase,
@@ -57,11 +57,11 @@ import {
   AnchorRefType,
 } from '@matbett/shared';
 import { z } from 'zod';
-import type { PromotionWithRelations } from '@/repositories/promotion.repository';
+import type { PromotionWithRelations } from '../../repositories/promotion.repository.js';
 import {
   parseTypeSpecificFieldsByRewardType,
   parseUsageConditionsByRewardType,
-} from './reward-shared.transformer';
+} from './reward-shared.transformer.js';
 
 type PromotionBookmakerAccountSnapshot = {
   id: string;
@@ -85,7 +85,7 @@ function extractTypeSpecificFields(
 }
 
 // Importar la función compartida desde qualify-condition.transformer
-import { extractQualifyConditions } from './qualify-condition.transformer';
+import { extractQualifyConditions } from './qualify-condition.transformer.js';
 
 const getConditionIdOrThrow = (key: string, map: Map<string, string>): string => {
   const id = map.get(key);

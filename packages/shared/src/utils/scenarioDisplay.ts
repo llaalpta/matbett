@@ -1,11 +1,11 @@
-import type { ScenarioId } from "../schemas";
-import { getScenarioDescriptor } from "../schemas";
+import type { ScenarioId } from "../schemas/index.js";
+import { getScenarioDescriptor } from "../schemas/index.js";
 import {
   betLineModeOptions,
   hedgeAdjustmentTypeOptions,
   hedgeModeOptions,
   strategyTypeOptions,
-} from "../options";
+} from "../options.js";
 
 type LabelOption = {
   label: string;

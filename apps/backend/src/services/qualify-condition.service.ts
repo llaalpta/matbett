@@ -11,22 +11,22 @@ import {
 } from '@matbett/shared';
 import type { Prisma } from '@prisma/client';
 
-import { extractQualifyConditions } from '@/lib/transformers/qualify-condition.transformer';
-import { toQualifyConditionEntity } from '@/lib/transformers/reward.transformer';
-import { QualifyConditionRepository } from '@/repositories/qualify-condition.repository';
-import { toInputJson } from '@/utils/prisma-json';
-import { AppError, BadRequestError } from '@/utils/errors';
-import { prisma } from '@/lib/prisma';
-import { PromotionRepository } from '@/repositories/promotion.repository';
-import { toPromotionEntity } from '@/lib/transformers/promotion.transformer';
-import { RewardRepository } from '@/repositories/reward.repository';
+import { extractQualifyConditions } from '../lib/transformers/qualify-condition.transformer.js';
+import { toQualifyConditionEntity } from '../lib/transformers/reward.transformer.js';
+import { QualifyConditionRepository } from '../repositories/qualify-condition.repository.js';
+import { toInputJson } from '../utils/prisma-json.js';
+import { AppError, BadRequestError } from '../utils/errors.js';
+import { prisma } from '../lib/prisma.js';
+import { PromotionRepository } from '../repositories/promotion.repository.js';
+import { toPromotionEntity } from '../lib/transformers/promotion.transformer.js';
+import { RewardRepository } from '../repositories/reward.repository.js';
 import {
   compareNullableDates,
   formatLifecycleReasons,
   getDisabledStatusReasons,
-} from '@/services/lifecycle.helpers';
-import { mapQualifyConditionStatusDates } from '@/services/reward-status-date.helpers';
-import { registerAnchorRef, resolveTimeframeAnchors } from '@/services/timeframe-anchor.helpers';
+} from './lifecycle.helpers.js';
+import { mapQualifyConditionStatusDates } from './reward-status-date.helpers.js';
+import { registerAnchorRef, resolveTimeframeAnchors } from './timeframe-anchor.helpers.js';
 
 const normalizeQualifyConditionDefinition = (
   condition: QualifyCondition | QualifyConditionEntity

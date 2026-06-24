@@ -13,14 +13,14 @@ import {
   BetParticipationKindSchema,
   LegRoleSchema,
   RewardTypeSchema,
-} from "./enums";
-import { AbsoluteTimeframeSchema } from "./timeframe.schema";
-import { PhaseSchema, PhaseEntitySchema } from "./phase.schema";
+} from "./enums.js";
+import { AbsoluteTimeframeSchema } from "./timeframe.schema.js";
+import { PhaseSchema, PhaseEntitySchema } from "./phase.schema.js";
 import {
   QualifyConditionSchema,
   QualifyConditionEntitySchema,
-} from "./qualify-condition.schema";
-import { FilterValueSchema } from "./pagination.schema"; // Importar filtro seguro
+} from "./qualify-condition.schema.js";
+import { FilterValueSchema } from "./pagination.schema.js"; // Importar filtro seguro
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS

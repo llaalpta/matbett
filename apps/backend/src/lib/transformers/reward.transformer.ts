@@ -28,11 +28,11 @@ import {
   RewardQualifyCondition as PrismaRewardQualifyCondition,
   RewardUsageTracking as PrismaRewardUsageTracking,
 } from '@prisma/client';
-import { toInputJson } from '@/utils/prisma-json';
+import { toInputJson } from '../../utils/prisma-json.js';
 import {
   parseTypeSpecificFieldsByRewardType,
   parseUsageConditionsByRewardType,
-} from './reward-shared.transformer';
+} from './reward-shared.transformer.js';
 
 type PrismaQualifyConditionWithCounts = PrismaRewardQualifyCondition & {
   _count?: {

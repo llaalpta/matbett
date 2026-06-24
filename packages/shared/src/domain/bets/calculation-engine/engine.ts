@@ -3,30 +3,30 @@ import type {
   BetScenarioResult,
   SingleMatchedBettingScenarioInput,
   SingleMatchedBettingScenarioResult,
-} from "./types";
-import { calculateCombinedThreeLinesScenario } from "./combined-three";
-import { calculateCombinedTwoLinesScenario } from "./combined-two";
-import { calculateDutchingThreeOptionsScenario } from "./dutching";
+} from "./types.js";
+import { calculateCombinedThreeLinesScenario } from "./combined-three.js";
+import { calculateCombinedTwoLinesScenario } from "./combined-two.js";
+import { calculateDutchingThreeOptionsScenario } from "./dutching.js";
 import {
   calculatePrepaymentScenario,
   calculateUnmatchedScenario,
-} from "./adjustments";
+} from "./adjustments.js";
 import {
   emptyLegValues,
   calculateHedge1Values,
   applyRawValues,
-} from "./leg-values";
+} from "./leg-values.js";
 import {
   calculateYield,
   getCommissionRate,
   isPositiveFiniteNumber,
   roundToCents,
-} from "./primitives";
-import { calculateSuggestedSingleMatchedHedgeStake } from "./single-matched";
+} from "./primitives.js";
+import { calculateSuggestedSingleMatchedHedgeStake } from "./single-matched.js";
 import {
   buildTwoLegOutcomeSummary,
   emptyScenarioOutcomeSummary,
-} from "./outcomes";
+} from "./outcomes.js";
 import {
   hasValidRewardInputs,
   isCombinedThreeLinesScenario,
@@ -39,7 +39,7 @@ import {
   isUseFreebetScenario,
   shouldUseFourthLeg,
   shouldUseThirdLeg,
-} from "./scenario-registry";
+} from "./scenario-registry.js";
 
 export function calculateSingleMatchedBettingScenario(
   args: SingleMatchedBettingScenarioInput,

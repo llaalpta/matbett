@@ -4,14 +4,14 @@ import {
   type PromotionStatus,
   type QualifyConditionStatus,
   type RewardStatus,
-} from "../../options";
+} from "../../options.js";
 
 import type {
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from "./types";
-import type { TimeframeEvaluation } from "./timeframe";
+} from "./types.js";
+import type { TimeframeEvaluation } from "./timeframe.js";
 
 export type PhaseLifecycleRewardContext = {
   rewardStatus?: RewardStatus | string;

@@ -1,4 +1,4 @@
-import type { ScenarioId } from "../../../schemas/bet-scenarios";
+import type { ScenarioId } from "../../../schemas/bet-scenarios.js";
 
 export const calculatedBetScenarioIds = [
   "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED",

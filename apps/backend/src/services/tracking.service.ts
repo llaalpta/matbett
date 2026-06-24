@@ -11,8 +11,8 @@ import {
   type TrackingBetParticipation,
   type TrackingQualifyCondition,
   type TrackingUsageTracking,
-} from '@/repositories/tracking.repository';
-import { toInputJson } from '@/utils/prisma-json';
+} from '../repositories/tracking.repository.js';
+import { toInputJson } from '../utils/prisma-json.js';
 
 type TrackingTargets = {
   qualifyConditionIds: string[];

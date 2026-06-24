@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { BookmakerAccountTypeSchema } from "./enums";
-import { PaginationInputSchema, FilterValueSchema } from "./pagination.schema";
+import { BookmakerAccountTypeSchema } from "./enums.js";
+import {
+  PaginationInputSchema,
+  FilterValueSchema,
+} from "./pagination.schema.js";
 
 // =============================================
 // BOOKMAKER ACCOUNT SCHEMA

@@ -7,22 +7,22 @@
 // ENUMS
 // =============================================
 
-export * from "./bet-conditions.schema";
-export * from "./bet.schema";
-export * from "./bookmaker-account.schema";
-export * from "./deposit.schema";
-export * from "./enums";
-export * from "./pagination.schema";
-export * from "./phase.schema";
-export * from "./promotion.schema";
-export * from "./qualify-condition.schema";
-export * from "./qualify-tracking.schema";
-export * from "./reward-related-tracking.schema";
-export * from "./reward.schema";
-export * from "./type-specific-fields.schema";
-export * from "./usage-conditions.schema";
-export * from "./usage-tracking.schema";
-export * from "./utils";
+export * from "./bet-conditions.schema.js";
+export * from "./bet.schema.js";
+export * from "./bookmaker-account.schema.js";
+export * from "./deposit.schema.js";
+export * from "./enums.js";
+export * from "./pagination.schema.js";
+export * from "./phase.schema.js";
+export * from "./promotion.schema.js";
+export * from "./qualify-condition.schema.js";
+export * from "./qualify-tracking.schema.js";
+export * from "./reward-related-tracking.schema.js";
+export * from "./reward.schema.js";
+export * from "./type-specific-fields.schema.js";
+export * from "./usage-conditions.schema.js";
+export * from "./usage-tracking.schema.js";
+export * from "./utils.js";
 export {
   scenarioIds,
   scenarioPromoActions,
@@ -33,7 +33,7 @@ export {
   getScenarioDescriptor,
   isScenarioSupported,
   validateLegShapeByScenario,
-} from "./bet-scenarios";
+} from "./bet-scenarios.js";
 export type {
   ScenarioAvailability,
   ScenarioAvailabilityInput,
@@ -45,7 +45,7 @@ export type {
   ScenarioMode,
   ScenarioPromoAction,
   ScenarioStrategyType,
-} from "./bet-scenarios";
+} from "./bet-scenarios.js";
 
 // Timeframe exports (explicit to avoid conflicts with enums like AnchorEvent)
 export {
@@ -62,7 +62,7 @@ export {
   AnchorCatalogEntitySchema,
   AnchorCatalogByTypeSchema,
   AnchorOccurrenceSchema,
-} from "./timeframe.schema";
+} from "./timeframe.schema.js";
 
 export type {
   AnchorRefType,
@@ -78,4 +78,4 @@ export type {
   AnchorCatalogEntity,
   AnchorCatalogByType,
   AnchorOccurrence,
-} from "./timeframe.schema";
+} from "./timeframe.schema.js";

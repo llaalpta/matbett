@@ -12,17 +12,17 @@ import {
   ScenarioIdSchema,
   StrategyKindSchema,
   StrategyTypeSchema,
-} from "./enums";
+} from "./enums.js";
 import {
   getScenarioId,
   type ScenarioId as ScenarioIdValue,
   type ScenarioPromoAction,
   validateLegShapeByScenario,
-} from "./bet-scenarios";
+} from "./bet-scenarios.js";
 import {
   PaginationInputSchema,
   createPaginatedResponseSchema,
-} from "./pagination.schema";
+} from "./pagination.schema.js";
 
 const EntityIdSchema = z.string().min(1);
 const DutchingOptionsCountSchema = z.union([z.literal(2), z.literal(3)]);

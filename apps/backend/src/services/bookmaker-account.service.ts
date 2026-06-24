@@ -5,16 +5,16 @@ import {
   type BookmakerAccountListInput,
   type PaginatedResponse,
 } from '@matbett/shared';
-import { AppError, BadRequestError } from '@/utils/errors';
+import { AppError, BadRequestError } from '../utils/errors.js';
 import type { IBookmakerAccountService } from '@matbett/api';
 
-import { BookmakerAccountRepository } from '@/repositories/bookmaker-account.repository';
+import { BookmakerAccountRepository } from '../repositories/bookmaker-account.repository.js';
 import {
   toBookmakerAccountCreateInput,
   toBookmakerAccountUpdateInput,
   toBookmakerAccountEntity,
-} from '@/lib/transformers/bookmaker-account.transformer';
-import { prisma } from '@/lib/prisma';
+} from '../lib/transformers/bookmaker-account.transformer.js';
+import { prisma } from '../lib/prisma.js';
 import type { Prisma } from '@prisma/client';
 
 /**

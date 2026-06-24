@@ -7,7 +7,7 @@
 
 import type { Prisma, Promotion } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 
 const promotionQualifyConditionCountSelect = {
   rewards: true,

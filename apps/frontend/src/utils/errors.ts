@@ -1,8 +1,30 @@
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
+const API_UNAVAILABLE_MESSAGE =
+  "No se pudo contactar con la API. Comprueba que el backend está levantado y reintenta.";
+
+const isApiTransportMessage = (message: string): boolean => {
+  const normalized = message.toLowerCase();
+
+  return (
+    normalized.includes("failed to fetch") ||
+    normalized.includes("networkerror") ||
+    normalized.includes("econnrefused") ||
+    normalized.includes("connection refused") ||
+    normalized.includes("socket hang up") ||
+    normalized.includes("fetch failed") ||
+    normalized.includes("internal server error") ||
+    normalized.includes("is not valid json")
+  );
+};
+
 const sanitizeTechnicalMessage = (message: string): string => {
   const normalized = message.replace(/\r/g, "").trim();
+
+  if (isApiTransportMessage(normalized)) {
+    return API_UNAVAILABLE_MESSAGE;
+  }
 
   if (
     normalized.includes("No 'User' record") &&

@@ -48,8 +48,8 @@ import {
   // Timeframe
   timeframeModeOptions,
   entityTypeOptions,
-} from "../options";
-import { scenarioIds } from "./bet-scenarios";
+} from "../options.js";
+import { scenarioIds } from "./bet-scenarios.js";
 
 // =============================================
 // BOOKMAKER & BET REGISTRATION

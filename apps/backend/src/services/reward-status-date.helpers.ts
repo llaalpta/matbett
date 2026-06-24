@@ -1,6 +1,6 @@
 import type { QualifyCondition, Reward } from '@matbett/shared';
 
-import { BadRequestError } from '@/utils/errors';
+import { BadRequestError } from '../utils/errors.js';
 
 export const mapRewardStatusDates = (
   status: Reward['status'] | undefined,

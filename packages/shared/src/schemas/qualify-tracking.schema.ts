@@ -3,8 +3,8 @@
  */
 
 import { z } from "zod";
-import { BetStatusSchema, LegRoleSchema } from "./enums";
-import { jsonDate } from "./utils";
+import { BetStatusSchema, LegRoleSchema } from "./enums.js";
+import { jsonDate } from "./utils.js";
 
 // =============================================
 // COMMON BET REFERENCE

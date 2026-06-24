@@ -1,18 +1,18 @@
-import type { CalculatedBetScenarioId } from "./scenario-registry";
+import type { CalculatedBetScenarioId } from "./scenario-registry.js";
 import {
   isDutchingThreeOptionsScenario,
   isDutchingTwoOptionsScenario,
-} from "./scenario-registry";
+} from "./scenario-registry.js";
 import type {
   CalculatedLegValues,
   StandaloneLegCalculationInput,
-} from "./types";
+} from "./types.js";
 import {
   calculateYield,
   getCommissionRate,
   isPositiveFiniteNumber,
   roundToCents,
-} from "./primitives";
+} from "./primitives.js";
 
 export function emptyLegValues(): CalculatedLegValues {
   return {

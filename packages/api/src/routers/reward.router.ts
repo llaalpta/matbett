@@ -13,7 +13,7 @@ import {
   UpdateRewardInputSchema,
 } from "@matbett/shared";
 
-import { publicProcedure, router } from "../trpc";
+import { publicProcedure, router } from "../trpc.js";
 
 /**
  * Router de recompensas con procedures tipados

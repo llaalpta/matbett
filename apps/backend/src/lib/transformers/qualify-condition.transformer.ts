@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type { QualifyCondition } from '@matbett/shared';
-import { toInputJson } from '@/utils/prisma-json';
+import { toInputJson } from '../../utils/prisma-json.js';
 
 /**
  * Extrae el objeto de condiciones segun el tipo de QualifyCondition.
