@@ -259,6 +259,12 @@ rechecked with Chrome DevTools MCP and snapshot Lighthouse reports 100
 accessibility, 100 best practices, 100 SEO, 100 agentic browsing, and 0 failed
 audits.
 
+The clean-build reproducibility follow-up is closed. Package clean scripts now
+remove TypeScript incremental build info together with generated outputs, and
+the root package build step builds `@matbett/shared` before `@matbett/api`.
+Frontend bet scenario consumers now use shared scenario metadata helpers instead
+of deriving behavior from scenario ID string prefixes/suffixes.
+
 ## Next Milestone
 
 Plan the next functional scenario block from

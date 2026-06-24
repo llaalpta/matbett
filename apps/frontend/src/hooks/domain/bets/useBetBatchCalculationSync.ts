@@ -2,6 +2,8 @@
 
 import {
   calculateStandaloneLegValues,
+  isCalculatedBetScenario,
+  isUnmatchedScenario,
   type CalculatedLegValues,
 } from "@matbett/shared";
 import { useEffect } from "react";
@@ -107,6 +109,9 @@ export function useBetBatchCalculationSync(args: {
 
     const { mainIndex, hedge1Index, hedge2Index, hedge3Index, result } =
       calculationContext;
+    const isUnmatchedScenarioId =
+      isCalculatedBetScenario(nextScenarioId) &&
+      isUnmatchedScenario(nextScenarioId);
     const main = legs[mainIndex];
     const hedge1 = legs[hedge1Index];
     const hedge2 = hedge2Index >= 0 ? legs[hedge2Index] : undefined;
@@ -119,7 +124,7 @@ export function useBetBatchCalculationSync(args: {
       nextValues: result.main,
     });
     if (
-      !nextScenarioId?.endsWith("_UNMATCHED") &&
+      !isUnmatchedScenarioId &&
       !calculationContext.isManualHedgeStake &&
       !areNumbersEqual(hedge1?.stake, result.hedge1.stake)
     ) {

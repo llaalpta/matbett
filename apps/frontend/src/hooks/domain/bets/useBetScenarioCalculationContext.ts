@@ -3,6 +3,10 @@
 import {
   calculateBetScenario,
   isCalculatedBetScenario,
+  isGenerateFreebetScenario,
+  isUnmatchedScenario,
+  shouldUseFourthLeg,
+  shouldUseThirdLeg,
   type BetScenarioResult,
 } from "@matbett/shared";
 import { useMemo, useRef } from "react";
@@ -76,7 +80,7 @@ function buildBetScenarioCalculationContext(args: {
   }
 
   if (
-    scenarioId.endsWith("_GENERATE_FREEBET") &&
+    isGenerateFreebetScenario(scenarioId) &&
     (rewardValue === undefined || retentionRate === undefined)
   ) {
     return undefined;
@@ -100,12 +104,8 @@ function buildBetScenarioCalculationContext(args: {
     return undefined;
   }
 
-  const needsThirdLeg =
-    scenarioId.endsWith("_UNMATCHED") ||
-    scenarioId.endsWith("_PREPAYMENT") ||
-    scenarioId.startsWith("SINGLE_DUTCHING_3_OPTIONS_") ||
-    scenarioId.startsWith("COMBINED_");
-  const needsFourthLeg = scenarioId.startsWith("COMBINED_3_");
+  const needsThirdLeg = shouldUseThirdLeg(scenarioId);
+  const needsFourthLeg = shouldUseFourthLeg(scenarioId);
 
   if (needsThirdLeg && !hedge2Leg) {
     return undefined;
@@ -115,7 +115,7 @@ function buildBetScenarioCalculationContext(args: {
     return undefined;
   }
 
-  const isUnmatchedScenario = scenarioId.endsWith("_UNMATCHED");
+  const isUnmatchedScenarioId = isUnmatchedScenario(scenarioId);
   const mainStake = toFiniteNumber(mainLeg.stake);
   const mainOdds = toFiniteNumber(mainLeg.odds);
   const mainCommission = toFiniteNumber(mainLeg.commission);
@@ -141,7 +141,7 @@ function buildBetScenarioCalculationContext(args: {
     mainCommission,
     hedge1Odds,
     hedge1Commission,
-    originalHedgeStake: isUnmatchedScenario ? hedge1Stake : undefined,
+    originalHedgeStake: isUnmatchedScenarioId ? hedge1Stake : undefined,
     unmatchedMatchedStake,
     unmatchedCancelledStake,
     hedge2Odds,
@@ -160,7 +160,7 @@ function buildBetScenarioCalculationContext(args: {
     mainStake,
     mainOdds,
     mainCommission,
-    hedge1Stake: isUnmatchedScenario ? hedge1Stake : undefined,
+    hedge1Stake: isUnmatchedScenarioId ? hedge1Stake : undefined,
     hedge1Odds,
     hedge1Commission,
     hedge2Odds,
@@ -173,11 +173,11 @@ function buildBetScenarioCalculationContext(args: {
     retentionRate,
   });
   const suggestedHedgeStake =
-    isUnmatchedScenario && isPositiveNumber(hedge1Stake)
+    isUnmatchedScenarioId && isPositiveNumber(hedge1Stake)
       ? hedge1Stake
       : suggestedResult.hedge1.stake;
   const rawSuggestedHedgeStake =
-    isUnmatchedScenario && isPositiveNumber(hedge1Stake)
+    isUnmatchedScenarioId && isPositiveNumber(hedge1Stake)
       ? hedge1Stake
       : (suggestedResult.rawSuggestedHedgeStake ?? suggestedHedgeStake);
   const suggestedHedge2Stake = suggestedResult.hedge2?.stake ?? 0;
@@ -242,7 +242,7 @@ function buildBetScenarioCalculationContext(args: {
   }
 
   const effectiveHedgeStake =
-    isUnmatchedScenario && isPositiveNumber(currentHedgeStake)
+    isUnmatchedScenarioId && isPositiveNumber(currentHedgeStake)
       ? currentHedgeStake
       : nextIsManualHedgeStake && isPositiveNumber(currentHedgeStake)
         ? currentHedgeStake

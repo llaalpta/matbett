@@ -1,6 +1,14 @@
 "use client";
 
 import {
+  isCalculatedBetScenario,
+  isCombinedThreeLinesScenario,
+  isCombinedTwoLinesScenario,
+  isDutchingThreeOptionsScenario,
+  isDutchingTwoOptionsScenario,
+} from "@matbett/shared";
+
+import {
   Table,
   TableBody,
   TableCell,
@@ -46,11 +54,20 @@ export function BetBatchScenarioOutcomeTable({
   const hasHedge3 = Boolean(
     hedge3Leg && summary.totals.hedge3Stake !== undefined
   );
-  const isCombinedScenario = scenarioId?.startsWith("COMBINED_");
-  const isDutchingScenario = scenarioId?.startsWith("SINGLE_DUTCHING_");
-  const isDutchingThreeOptionsScenario = scenarioId?.startsWith(
-    "SINGLE_DUTCHING_3_OPTIONS_"
-  );
+  const calculatedScenarioId = isCalculatedBetScenario(scenarioId)
+    ? scenarioId
+    : undefined;
+  const isCombinedScenario = calculatedScenarioId
+    ? isCombinedTwoLinesScenario(calculatedScenarioId) ||
+      isCombinedThreeLinesScenario(calculatedScenarioId)
+    : false;
+  const isDutchingScenario = calculatedScenarioId
+    ? isDutchingTwoOptionsScenario(calculatedScenarioId) ||
+      isDutchingThreeOptionsScenario(calculatedScenarioId)
+    : false;
+  const isDutchingThreeOptionsScenarioId = calculatedScenarioId
+    ? isDutchingThreeOptionsScenario(calculatedScenarioId)
+    : false;
   const mainLabel = isCombinedScenario ? "Combinada" : "Apuesta principal";
   const hedge1Label = isCombinedScenario
     ? "Cobertura línea 1"
@@ -64,12 +81,12 @@ export function BetBatchScenarioOutcomeTable({
       : "Stake cobertura";
   const hedge2Label = isCombinedScenario
     ? "Cobertura línea 2"
-    : isDutchingThreeOptionsScenario
+    : isDutchingThreeOptionsScenarioId
       ? "Tercera apuesta"
       : "Ajuste";
   const hedge2StakeLabel = isCombinedScenario
     ? "Stake cobertura línea 2"
-    : isDutchingThreeOptionsScenario
+    : isDutchingThreeOptionsScenarioId
       ? "Stake tercera apuesta"
       : "Stake ajuste";
   const hedge3Label = isCombinedScenario ? "Cobertura línea 3" : "Ajuste 2";

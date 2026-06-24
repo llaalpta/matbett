@@ -12,7 +12,20 @@ export type {
 
 export {
   calculatedBetScenarioIds,
+  hasValidRewardInputs,
+  isCombinedThreeDutchingScenario,
+  isCombinedThreeLinesScenario,
+  isCombinedTwoDutchingScenario,
+  isCombinedTwoLinesScenario,
   isCalculatedBetScenario,
+  isDutchingThreeOptionsScenario,
+  isDutchingTwoOptionsScenario,
+  isGenerateFreebetScenario,
+  isPrepaymentScenario,
+  isUnmatchedScenario,
+  isUseFreebetScenario,
+  shouldUseFourthLeg,
+  shouldUseThirdLeg,
 } from "./calculation-engine/scenario-registry";
 export type { CalculatedBetScenarioId } from "./calculation-engine/scenario-registry";
 

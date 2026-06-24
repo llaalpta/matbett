@@ -15,9 +15,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc --build --force",
     "dev": "tsc --watch",
-    "clean": "node ../../scripts/clean.mjs dist",
+    "clean": "node ../../scripts/clean.mjs dist tsconfig.tsbuildinfo",
     "ts": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
