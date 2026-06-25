@@ -12,6 +12,8 @@ code changes:
 - `frontend-form-pattern.md`: frontend form architecture and UX standard.
 - `frontend-feedback-pattern.md`: frontend validation/API feedback standard.
 - `frontend-visual-direction.md`: operational visual direction for frontend UI.
+- `typescript-module-policy.md`: TypeScript module resolution policy for Node
+  ESM packages and Next.js frontend code.
 - `ui-consolidation-plan.md`: current UI consolidation status and remaining UI
   work.
 - `codex-mcp.md`: project MCP inventory and local Codex setup reference.

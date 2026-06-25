@@ -1,13 +1,7 @@
 {
+  "extends": "../../tsconfig.node-esm.json",
   "compilerOptions": {
-    /* Language and Environment */
-    "target": "ES2022",
-    "lib": ["ES2022"],
-
-    /* Modules */
-    "module": "NodeNext",
     "rootDir": "./src",
-    "moduleResolution": "NodeNext",
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
 
@@ -18,8 +12,6 @@
     "noEmit": false,
 
     /* Interop Constraints */
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
 
     /* Type Checking */
@@ -36,9 +28,6 @@
     "noImplicitAny": true,
     "noImplicitThis": true,
     "alwaysStrict": true,
-
-    /* Completeness */
-    "skipLibCheck": true,
 
     /* Experimental */
     "experimentalDecorators": true,
