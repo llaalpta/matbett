@@ -3,11 +3,13 @@ import {
   BetLineModeSchema,
   BetParticipationKindSchema,
   BetStatusSchema,
+  CashbackCalculationMethodSchema,
   HedgeAdjustmentTypeSchema,
   HedgeModeSchema,
   LegRoleSchema,
   OptionsSchema,
   QualifyConditionTypeSchema,
+  RequiredBetOutcomeSchema,
   RewardTypeSchema,
   ScenarioIdSchema,
   StrategyKindSchema,
@@ -347,6 +349,47 @@ export const BetListInputSchema = PaginationInputSchema.extend({
   placedTo: NullAsUndefinedDateSchema,
 });
 
+export const AvailableBetRestrictionPreviewSchema = z.object({
+  minOdds: z.number().optional(),
+  maxOdds: z.number().optional(),
+  minStake: z.number().optional(),
+  maxStake: z.number().optional(),
+  requiredBetOutcome: RequiredBetOutcomeSchema.optional(),
+  allowRetries: z.boolean().optional(),
+  maxAttempts: z.number().optional(),
+  allowMultipleBets: z.boolean().optional(),
+  onlyFirstBetCounts: z.boolean().optional(),
+});
+
+export const AvailableQualifyTrackingPreviewSchema =
+  AvailableBetRestrictionPreviewSchema.extend({
+    targetStake: z.number().optional(),
+    cashbackPercentage: z.number().optional(),
+    maxCashbackAmount: z.number().optional(),
+    calculationMethod: CashbackCalculationMethodSchema.optional(),
+  });
+
+export const AvailableRewardUsagePreviewSchema =
+  AvailableBetRestrictionPreviewSchema.extend({
+    totalUsed: z.number().optional(),
+    remainingBalance: z.number().optional(),
+    rolloverProgress: z.number().optional(),
+    remainingRollover: z.number().optional(),
+    totalCashback: z.number().optional(),
+    oddsUsed: z.number().optional(),
+    balance: z.number().optional(),
+    yield: z.number().optional(),
+    mustUseComplete: z.boolean().optional(),
+    voidConsumesBalance: z.boolean().optional(),
+    stakeNotReturned: z.boolean().optional(),
+    maxConversionMultiplier: z.number().optional(),
+    maxConvertibleAmount: z.number().optional(),
+    normalOdds: z.number().optional(),
+    enhancedOdds: z.number().optional(),
+    enhancedOddsMode: z.enum(["FIXED", "PERCENTAGE"]).optional(),
+    enhancementPercentage: z.number().optional(),
+  });
+
 export const AvailableRewardUsageContextSchema = z.object({
   rewardId: EntityIdSchema,
   rewardType: RewardTypeSchema,
@@ -356,11 +399,13 @@ export const AvailableRewardUsageContextSchema = z.object({
   promotionName: z.string().min(1),
   phaseId: EntityIdSchema,
   phaseName: z.string().min(1),
+  usagePreview: AvailableRewardUsagePreviewSchema.optional(),
 });
 
 export const AvailableQualifyRewardOptionSchema = z.object({
   rewardId: EntityIdSchema,
   rewardType: RewardTypeSchema,
+  rewardValue: z.number(),
   phaseId: EntityIdSchema,
   phaseName: z.string().min(1),
 });
@@ -371,6 +416,7 @@ export const AvailableQualifyTrackingContextSchema = z.object({
   description: z.string().optional(),
   promotionId: EntityIdSchema,
   promotionName: z.string().min(1),
+  conditionPreview: AvailableQualifyTrackingPreviewSchema.optional(),
   rewards: z.array(AvailableQualifyRewardOptionSchema).min(1),
 });
 

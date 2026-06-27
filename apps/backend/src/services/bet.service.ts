@@ -17,10 +17,20 @@ import type {
   UpdateBetsBatch,
 } from '@matbett/shared';
 import {
+  BetConditionsSpecificSchema,
+  BonusRolloverUsageConditionsSchema,
   BonusRolloverUsageTrackingSchema,
+  CashbackUsageConditionsSchema,
+  CashbackUsageTrackingSchema,
   CasinoSpinsUsageTrackingSchema,
+  EnhancedOddsUsageConditionsSchema,
+  EnhancedOddsUsageTrackingSchema,
   FreeBetUsageConditionsSchema,
+  FreeBetTypeSpecificFieldsSchema,
   FreeBetUsageTrackingSchema,
+  LossesCashbackConditionsSchema,
+  BonusNoRolloverUsageConditionsSchema,
+  BonusNoRolloverUsageTrackingSchema,
   BetBatchSummarySchema,
   BetDashboardTotalsSchema,
   BetListItemSchema,
@@ -52,6 +62,7 @@ import {
 } from '../lib/transformers/bet.transformer.js';
 import {
   BetRepository,
+  type BetAvailableQualifyCondition,
   type BetAvailableRewardUsageTracking,
   type BetBatchWithRelations,
 } from '../repositories/bet.repository.js';
@@ -392,7 +403,10 @@ export class BetService implements IBetService {
     return {
       bookmakerAccountId: bookmakerAccount.id,
       rewardUsageContexts: rewardUsageContexts
-        .filter(isRewardUsageTrackingAvailable)
+        .filter(
+          (context) =>
+            context.reward.type !== 'CASINO_SPINS' && isRewardUsageTrackingAvailable(context)
+        )
         .map((context) => ({
           rewardId: context.rewardId,
           rewardType: RewardTypeSchema.parse(context.reward.type),
@@ -402,6 +416,7 @@ export class BetService implements IBetService {
           promotionName: context.reward.promotion.name,
           phaseId: context.reward.phaseId,
           phaseName: context.reward.phase.name,
+          usagePreview: buildRewardUsagePreview(context),
         })),
       qualifyTrackingContexts: qualifyTrackingContexts
         .filter((context) => context.rewards.length > 0)
@@ -411,9 +426,11 @@ export class BetService implements IBetService {
           description: context.description ?? undefined,
           promotionId: context.promotionId,
           promotionName: context.promotion.name,
+          conditionPreview: buildQualifyConditionPreview(context),
           rewards: context.rewards.map((reward) => ({
             rewardId: reward.id,
             rewardType: RewardTypeSchema.parse(reward.type),
+            rewardValue: reward.value,
             phaseId: reward.phaseId,
             phaseName: reward.phase.name,
           })),
@@ -1200,6 +1217,210 @@ function buildBetOrderBy(input: BetListInput): Prisma.BetOrderByWithRelationInpu
   }
 
   return { placedAt: 'desc' };
+}
+
+type BetRestrictionPreviewSource = {
+  oddsRestriction?: {
+    minOdds?: number;
+    maxOdds?: number;
+  };
+  stakeRestriction?: {
+    minStake?: number;
+    maxStake?: number;
+  };
+  requiredBetOutcome?: 'ANY' | 'WIN' | 'LOSE' | 'VOID';
+  allowRetries?: boolean;
+  maxAttempts?: number;
+  allowMultipleBets?: boolean;
+  onlyFirstBetCounts?: boolean;
+};
+
+function buildRestrictionPreview(source: BetRestrictionPreviewSource) {
+  return {
+    minOdds: source.oddsRestriction?.minOdds,
+    maxOdds: source.oddsRestriction?.maxOdds,
+    minStake: source.stakeRestriction?.minStake,
+    maxStake: source.stakeRestriction?.maxStake,
+    requiredBetOutcome: source.requiredBetOutcome,
+    allowRetries: source.allowRetries,
+    maxAttempts: source.maxAttempts,
+    allowMultipleBets: source.allowMultipleBets,
+    onlyFirstBetCounts: source.onlyFirstBetCounts,
+  };
+}
+
+function buildQualifyConditionPreview(context: BetAvailableQualifyCondition) {
+  if (context.type === 'BET') {
+    const parsed = BetConditionsSpecificSchema.safeParse(context.conditions);
+    if (!parsed.success) {
+      return undefined;
+    }
+
+    const conditions = parsed.data;
+    return {
+      ...buildRestrictionPreview(conditions),
+      targetStake: 'targetStake' in conditions ? conditions.targetStake : undefined,
+    };
+  }
+
+  if (context.type === 'LOSSES_CASHBACK') {
+    const parsed = LossesCashbackConditionsSchema.safeParse(context.conditions);
+    if (!parsed.success) {
+      return undefined;
+    }
+
+    const conditions = parsed.data;
+    return {
+      ...buildRestrictionPreview(conditions),
+      cashbackPercentage: conditions.cashbackPercentage,
+      maxCashbackAmount: conditions.maxCashbackAmount,
+      calculationMethod: conditions.calculationMethod,
+    };
+  }
+
+  return undefined;
+}
+
+function buildRewardUsagePreview(context: BetAvailableRewardUsageTracking) {
+  return {
+    ...buildUsageConditionsPreview(context.reward.type, context.reward.usageConditions),
+    ...buildUsageTrackingPreview(context.type, context.usageData),
+    stakeNotReturned: getFreebetStakeNotReturned(
+      context.reward.type,
+      context.reward.typeSpecificFields
+    ),
+  };
+}
+
+function buildUsageConditionsPreview(rewardType: string, usageConditions: Prisma.JsonValue) {
+  switch (rewardType) {
+    case 'FREEBET': {
+      const parsed = FreeBetUsageConditionsSchema.safeParse(usageConditions);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        ...buildRestrictionPreview(parsed.data),
+        mustUseComplete: parsed.data.mustUseComplete,
+        voidConsumesBalance: parsed.data.voidConsumesBalance,
+      };
+    }
+    case 'BET_BONUS_ROLLOVER': {
+      const parsed = BonusRolloverUsageConditionsSchema.safeParse(usageConditions);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        ...buildRestrictionPreview(parsed.data),
+        maxConversionMultiplier: parsed.data.maxConversionMultiplier,
+      };
+    }
+    case 'BET_BONUS_NO_ROLLOVER': {
+      const parsed = BonusNoRolloverUsageConditionsSchema.safeParse(usageConditions);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        ...buildRestrictionPreview(parsed.data),
+        maxConversionMultiplier: parsed.data.maxConversionMultiplier,
+        maxConvertibleAmount: parsed.data.maxConvertibleAmount,
+      };
+    }
+    case 'CASHBACK_FREEBET': {
+      const parsed = CashbackUsageConditionsSchema.safeParse(usageConditions);
+      return parsed.success ? buildRestrictionPreview(parsed.data) : {};
+    }
+    case 'ENHANCED_ODDS': {
+      const parsed = EnhancedOddsUsageConditionsSchema.safeParse(usageConditions);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        ...buildRestrictionPreview(parsed.data),
+        normalOdds: parsed.data.normalOdds,
+        enhancedOdds: parsed.data.enhancedOdds,
+        enhancedOddsMode: parsed.data.enhancedOddsMode,
+        enhancementPercentage: parsed.data.enhancementPercentage,
+      };
+    }
+    default:
+      return {};
+  }
+}
+
+function buildUsageTrackingPreview(type: string, usageData: Prisma.JsonValue) {
+  switch (type) {
+    case 'FREEBET': {
+      const parsed = FreeBetUsageTrackingSchema.safeParse(usageData);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        totalUsed: parsed.data.totalUsed,
+        remainingBalance: parsed.data.remainingBalance,
+        balance: parsed.data.balance,
+        yield: parsed.data.yield,
+      };
+    }
+    case 'BET_BONUS_ROLLOVER': {
+      const parsed = BonusRolloverUsageTrackingSchema.safeParse(usageData);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        totalUsed: parsed.data.totalUsed,
+        rolloverProgress: parsed.data.rolloverProgress,
+        remainingRollover: parsed.data.remainingRollover,
+        balance: parsed.data.balance,
+        yield: parsed.data.yield,
+      };
+    }
+    case 'BET_BONUS_NO_ROLLOVER': {
+      const parsed = BonusNoRolloverUsageTrackingSchema.safeParse(usageData);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        totalUsed: parsed.data.totalUsed,
+        balance: parsed.data.balance,
+        yield: parsed.data.yield,
+      };
+    }
+    case 'CASHBACK_FREEBET': {
+      const parsed = CashbackUsageTrackingSchema.safeParse(usageData);
+      if (!parsed.success) {
+        return {};
+      }
+
+      return {
+        totalCashback: parsed.data.totalCashback,
+        balance: parsed.data.balance,
+        yield: parsed.data.yield,
+      };
+    }
+    case 'ENHANCED_ODDS': {
+      const parsed = EnhancedOddsUsageTrackingSchema.safeParse(usageData);
+      return parsed.success ? { oddsUsed: parsed.data.oddsUsed } : {};
+    }
+    default:
+      return {};
+  }
+}
+
+function getFreebetStakeNotReturned(rewardType: string, typeSpecificFields: Prisma.JsonValue) {
+  if (rewardType !== 'FREEBET') {
+    return undefined;
+  }
+
+  const parsed = FreeBetTypeSpecificFieldsSchema.safeParse(typeSpecificFields);
+  return parsed.success ? parsed.data.stakeNotReturned : undefined;
 }
 
 function collectQualifyConditionIds(

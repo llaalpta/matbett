@@ -12,7 +12,11 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
 import type { BetAvailablePromotionContexts } from "@/types/hooks";
 import { getBetOperationBetSummary } from "@/utils/bets";
-import { formatPhaseContextLabel } from "@/utils/formatters";
+import {
+  formatCurrencyAmount,
+  formatFixedNumber,
+  formatPhaseContextLabel,
+} from "@/utils/formatters";
 
 type BetParticipation = NonNullable<
   BetBatchFormValues["legs"][number]["participations"]
@@ -49,6 +53,51 @@ function getQualifyContextKey(context: QualifyTrackingContext) {
 
 function getRewardUsageContextKey(context: RewardUsageContext) {
   return `REWARD_USAGE:${context.usageTrackingId}`;
+}
+
+function formatContextDetails(items: Array<string | undefined>) {
+  return items.filter(Boolean).join(" · ");
+}
+
+function getQualifyContextDescription(context: QualifyTrackingContext) {
+  const rewardLabels = context.rewards.map((reward) =>
+    getLabel(rewardTypeOptions, reward.rewardType)
+  );
+  const preview = context.conditionPreview;
+
+  return formatContextDetails([
+    getLabel(qualifyConditionTypeOptions, context.qualifyConditionType),
+    preview?.targetStake !== undefined
+      ? `Objetivo ${formatCurrencyAmount(preview.targetStake)}`
+      : undefined,
+    preview?.minOdds !== undefined
+      ? `Cuota min. ${formatFixedNumber(preview.minOdds)}`
+      : undefined,
+    rewardLabels.length > 0 ? `para ${rewardLabels.join(", ")}` : undefined,
+  ]);
+}
+
+function getRewardUsageContextDescription(context: RewardUsageContext) {
+  const phaseLabel = formatPhaseContextLabel({
+    phaseName: context.phaseName,
+    promotionName: context.promotionName,
+  });
+  const preview = context.usagePreview;
+
+  return formatContextDetails([
+    phaseLabel,
+    getLabel(rewardTypeOptions, context.rewardType),
+    formatCurrencyAmount(context.rewardValue),
+    preview?.remainingBalance !== undefined
+      ? `Disponible ${formatCurrencyAmount(preview.remainingBalance)}`
+      : undefined,
+    preview?.remainingRollover !== undefined
+      ? `Rollover pendiente ${formatCurrencyAmount(preview.remainingRollover)}`
+      : undefined,
+    preview?.minOdds !== undefined
+      ? `Cuota min. ${formatFixedNumber(preview.minOdds)}`
+      : undefined,
+  ]);
 }
 
 function buildQualifyParticipation(
@@ -92,39 +141,21 @@ function getContextLabel(
 ) {
   if (participation.kind === "QUALIFY_TRACKING") {
     const context = qualifyContextById.get(participation.qualifyConditionId);
-    const rewardLabels = context?.rewards.map((reward) =>
-      getLabel(rewardTypeOptions, reward.rewardType)
-    ) ?? [getLabel(rewardTypeOptions, participation.rewardType)];
 
     return {
       label: context?.promotionName ?? "Condición de calificación",
       description: context
-        ? `${getLabel(
-            qualifyConditionTypeOptions,
-            context.qualifyConditionType
-          )} para ${rewardLabels.join(", ")}`
+        ? getQualifyContextDescription(context)
         : getLabel(betParticipationKindOptions, participation.kind),
     };
   }
 
   const context = rewardUsageContextById.get(participation.usageTrackingId);
-  const phaseLabel = context
-    ? formatPhaseContextLabel({
-        phaseName: context.phaseName,
-        promotionName: context.promotionName,
-      })
-    : undefined;
 
   return {
     label: context?.promotionName ?? "Uso de recompensa",
     description: context
-      ? [
-          phaseLabel,
-          getLabel(rewardTypeOptions, context.rewardType),
-          context.rewardValue,
-        ]
-          .filter(Boolean)
-          .join(" · ")
+      ? getRewardUsageContextDescription(context)
       : getLabel(betParticipationKindOptions, participation.kind),
   };
 }

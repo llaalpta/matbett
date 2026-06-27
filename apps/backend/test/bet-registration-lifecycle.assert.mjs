@@ -13,6 +13,12 @@ const PHASE_ID = 'qa_bet_registration_lifecycle_phase';
 const QUALIFY_REWARD_ID = 'qa_bet_registration_lifecycle_qualify_reward';
 const USAGE_REWARD_ID = 'qa_bet_registration_lifecycle_usage_reward';
 const USAGE_TRACKING_ID = 'qa_bet_registration_lifecycle_usage_tracking';
+const ROLLOVER_REWARD_ID = 'qa_bet_registration_lifecycle_rollover_reward';
+const ROLLOVER_TRACKING_ID = 'qa_bet_registration_lifecycle_rollover_tracking';
+const NO_ROLLOVER_REWARD_ID = 'qa_bet_registration_lifecycle_no_rollover_reward';
+const NO_ROLLOVER_TRACKING_ID = 'qa_bet_registration_lifecycle_no_rollover_tracking';
+const CASINO_SPINS_REWARD_ID = 'qa_bet_registration_lifecycle_casino_spins_reward';
+const CASINO_SPINS_TRACKING_ID = 'qa_bet_registration_lifecycle_casino_spins_tracking';
 const QUALIFY_CONDITION_ID = 'qa_bet_registration_lifecycle_condition';
 
 const activeTimeframe = {
@@ -34,9 +40,11 @@ await cleanup();
 await createFixtures();
 
 try {
+  await assertAvailablePromotionContextPreview();
   await assertStandaloneBatchLifecycle();
   await assertQualifyTrackingRegistrationAndUpdate();
   await assertRewardUsageRegistrationAndDelete();
+  await assertBonusRewardUsageRegistrationAndDelete();
   await assertBackendBlocksInvalidContexts();
 } finally {
   await cleanup();
@@ -147,6 +155,81 @@ async function createFixtures() {
     },
   });
 
+  await prisma.reward.create({
+    data: {
+      id: ROLLOVER_REWARD_ID,
+      promotionId: PROMOTION_ID,
+      phaseId: PHASE_ID,
+      type: 'BET_BONUS_ROLLOVER',
+      value: 30,
+      valueType: 'FIXED',
+      activationMethod: 'AUTOMATIC',
+      claimMethod: 'AUTOMATIC',
+      status: 'RECEIVED',
+      usageConditions: bonusRolloverUsageConditions(activeTimeframe),
+    },
+  });
+
+  await prisma.rewardUsageTracking.create({
+    data: {
+      id: ROLLOVER_TRACKING_ID,
+      rewardId: ROLLOVER_REWARD_ID,
+      type: 'BET_BONUS_ROLLOVER',
+      balance: 0,
+      usageData: bonusRolloverUsageData(),
+    },
+  });
+
+  await prisma.reward.create({
+    data: {
+      id: NO_ROLLOVER_REWARD_ID,
+      promotionId: PROMOTION_ID,
+      phaseId: PHASE_ID,
+      type: 'BET_BONUS_NO_ROLLOVER',
+      value: 40,
+      valueType: 'FIXED',
+      activationMethod: 'AUTOMATIC',
+      claimMethod: 'AUTOMATIC',
+      status: 'RECEIVED',
+      usageConditions: bonusNoRolloverUsageConditions(activeTimeframe),
+    },
+  });
+
+  await prisma.rewardUsageTracking.create({
+    data: {
+      id: NO_ROLLOVER_TRACKING_ID,
+      rewardId: NO_ROLLOVER_REWARD_ID,
+      type: 'BET_BONUS_NO_ROLLOVER',
+      balance: 0,
+      usageData: bonusNoRolloverUsageData(),
+    },
+  });
+
+  await prisma.reward.create({
+    data: {
+      id: CASINO_SPINS_REWARD_ID,
+      promotionId: PROMOTION_ID,
+      phaseId: PHASE_ID,
+      type: 'CASINO_SPINS',
+      value: 10,
+      valueType: 'FIXED',
+      activationMethod: 'AUTOMATIC',
+      claimMethod: 'AUTOMATIC',
+      status: 'RECEIVED',
+      usageConditions: casinoSpinsUsageConditions(activeTimeframe),
+    },
+  });
+
+  await prisma.rewardUsageTracking.create({
+    data: {
+      id: CASINO_SPINS_TRACKING_ID,
+      rewardId: CASINO_SPINS_REWARD_ID,
+      type: 'CASINO_SPINS',
+      balance: 0,
+      usageData: casinoSpinsUsageData(),
+    },
+  });
+
   await prisma.rewardQualifyCondition.create({
     data: {
       id: QUALIFY_CONDITION_ID,
@@ -163,6 +246,45 @@ async function createFixtures() {
       },
     },
   });
+}
+
+async function assertAvailablePromotionContextPreview() {
+  const contexts = await service.getAvailablePromotionContexts(USER_ID, ACCOUNT_ID);
+  const qualifyContext = contexts.qualifyTrackingContexts.find(
+    (context) => context.qualifyConditionId === QUALIFY_CONDITION_ID
+  );
+  const freebetContext = contexts.rewardUsageContexts.find(
+    (context) => context.rewardId === USAGE_REWARD_ID
+  );
+  const rolloverContext = contexts.rewardUsageContexts.find(
+    (context) => context.rewardId === ROLLOVER_REWARD_ID
+  );
+  const noRolloverContext = contexts.rewardUsageContexts.find(
+    (context) => context.rewardId === NO_ROLLOVER_REWARD_ID
+  );
+
+  assert.ok(qualifyContext);
+  assert.equal(qualifyContext.conditionPreview?.targetStake, 20);
+  assert.equal(qualifyContext.rewards[0].rewardValue, 50);
+
+  assert.ok(freebetContext);
+  assert.equal(freebetContext.usagePreview?.remainingBalance, 50);
+  assert.equal(freebetContext.usagePreview?.mustUseComplete, true);
+  assert.equal(freebetContext.usagePreview?.stakeNotReturned, true);
+
+  assert.ok(rolloverContext);
+  assert.equal(rolloverContext.usagePreview?.remainingRollover, 150);
+  assert.equal(rolloverContext.usagePreview?.minOdds, 1.5);
+  assert.equal(rolloverContext.usagePreview?.minStake, 5);
+
+  assert.ok(noRolloverContext);
+  assert.equal(noRolloverContext.usagePreview?.totalUsed, 0);
+  assert.equal(noRolloverContext.usagePreview?.maxConvertibleAmount, 40);
+
+  assert.equal(
+    contexts.rewardUsageContexts.some((context) => context.rewardType === 'CASINO_SPINS'),
+    false
+  );
 }
 
 async function assertStandaloneBatchLifecycle() {
@@ -266,6 +388,54 @@ async function assertRewardUsageRegistrationAndDelete() {
   await assertUsageTracking({
     expectedTotalUsed: 0,
     expectedRemainingBalance: 50,
+    expectedBalance: 0,
+  });
+}
+
+async function assertBonusRewardUsageRegistrationAndDelete() {
+  const rolloverBatch = await service.registerBetsBatch(
+    USER_ID,
+    rewardUsageBatchInput({
+      rewardType: 'BET_BONUS_ROLLOVER',
+      rewardId: ROLLOVER_REWARD_ID,
+      usageTrackingId: ROLLOVER_TRACKING_ID,
+      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO',
+      participationKey: 'rollover-main',
+    })
+  );
+  const noRolloverBatch = await service.registerBetsBatch(
+    USER_ID,
+    rewardUsageBatchInput({
+      rewardType: 'BET_BONUS_NO_ROLLOVER',
+      rewardId: NO_ROLLOVER_REWARD_ID,
+      usageTrackingId: NO_ROLLOVER_TRACKING_ID,
+      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO',
+      participationKey: 'no-rollover-main',
+    })
+  );
+
+  await assertRolloverUsageTracking({
+    expectedTotalUsed: 25,
+    expectedRolloverProgress: 25,
+    expectedRemainingRollover: 125,
+    expectedBalance: 20,
+  });
+  await assertNoRolloverUsageTracking({
+    expectedTotalUsed: 25,
+    expectedBalance: 20,
+  });
+
+  await service.deleteBatch(USER_ID, rolloverBatch.id);
+  await service.deleteBatch(USER_ID, noRolloverBatch.id);
+
+  await assertRolloverUsageTracking({
+    expectedTotalUsed: 0,
+    expectedRolloverProgress: 0,
+    expectedRemainingRollover: 150,
+    expectedBalance: 0,
+  });
+  await assertNoRolloverUsageTracking({
+    expectedTotalUsed: 0,
     expectedBalance: 0,
   });
 }
@@ -460,7 +630,15 @@ function qualifyTrackingBatchInput({
   };
 }
 
-function rewardUsageBatchInput({ accountId = ACCOUNT_ID, contributesToTracking = true } = {}) {
+function rewardUsageBatchInput({
+  accountId = ACCOUNT_ID,
+  contributesToTracking = true,
+  rewardType = 'FREEBET',
+  rewardId = USAGE_REWARD_ID,
+  usageTrackingId = USAGE_TRACKING_ID,
+  scenarioId = 'SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET',
+  participationKey = 'usage-main',
+} = {}) {
   return {
     operation: { lineMode: 'SINGLE' },
     strategy: {
@@ -470,8 +648,8 @@ function rewardUsageBatchInput({ accountId = ACCOUNT_ID, contributesToTracking =
       mode: 'STANDARD',
     },
     calculation: {
-      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET',
-      target: { participationKey: 'usage-main' },
+      scenarioId,
+      target: { participationKey },
     },
     events: [baseEvent()],
     legs: [
@@ -490,12 +668,12 @@ function rewardUsageBatchInput({ accountId = ACCOUNT_ID, contributesToTracking =
         placedAt,
         participations: [
           {
-            participationKey: 'usage-main',
+            participationKey,
             kind: 'REWARD_USAGE',
-            rewardType: 'FREEBET',
+            rewardType,
             contributesToTracking,
-            usageTrackingId: USAGE_TRACKING_ID,
-            rewardId: USAGE_REWARD_ID,
+            usageTrackingId,
+            rewardId,
           },
         ],
       },
@@ -550,6 +728,46 @@ function freebetUsageConditions(timeframe) {
   };
 }
 
+function bonusRolloverUsageConditions(timeframe) {
+  return {
+    type: 'BET_BONUS_ROLLOVER',
+    timeframe,
+    multiplier: 5,
+    expectedLossPercentage: 5,
+    oddsRestriction: {
+      minOdds: 1.5,
+    },
+    stakeRestriction: {
+      minStake: 5,
+    },
+    allowMultipleBets: true,
+  };
+}
+
+function bonusNoRolloverUsageConditions(timeframe) {
+  return {
+    type: 'BET_BONUS_NO_ROLLOVER',
+    timeframe,
+    maxConvertibleAmount: 40,
+    oddsRestriction: {
+      minOdds: 1.4,
+    },
+    stakeRestriction: {
+      minStake: 5,
+    },
+    allowMultipleBets: true,
+  };
+}
+
+function casinoSpinsUsageConditions(timeframe) {
+  return {
+    type: 'CASINO_SPINS',
+    timeframe,
+    spinsCount: 10,
+    gameTitle: 'QA game',
+  };
+}
+
 function freebetUsageData(overrides = {}) {
   return {
     type: 'FREEBET',
@@ -559,6 +777,45 @@ function freebetUsageData(overrides = {}) {
     yield: 0,
     totalUsed: 0,
     remainingBalance: 50,
+    ...overrides,
+  };
+}
+
+function bonusRolloverUsageData(overrides = {}) {
+  return {
+    type: 'BET_BONUS_ROLLOVER',
+    totalRisk: 0,
+    totalProfit: 0,
+    balance: 0,
+    yield: 0,
+    totalUsed: 0,
+    rolloverProgress: 0,
+    remainingRollover: 150,
+    ...overrides,
+  };
+}
+
+function bonusNoRolloverUsageData(overrides = {}) {
+  return {
+    type: 'BET_BONUS_NO_ROLLOVER',
+    totalRisk: 0,
+    totalProfit: 0,
+    balance: 0,
+    yield: 0,
+    totalUsed: 0,
+    ...overrides,
+  };
+}
+
+function casinoSpinsUsageData(overrides = {}) {
+  return {
+    type: 'CASINO_SPINS',
+    totalRisk: 0,
+    totalProfit: 0,
+    balance: 0,
+    yield: 0,
+    spinsUsed: 0,
+    remainingSpins: 10,
     ...overrides,
   };
 }
@@ -587,6 +844,33 @@ async function assertUsageTracking({
   assert.equal(usageTracking.usageData?.type, 'FREEBET');
   assert.equal(usageTracking.usageData?.totalUsed, expectedTotalUsed);
   assert.equal(usageTracking.usageData?.remainingBalance, expectedRemainingBalance);
+}
+
+async function assertRolloverUsageTracking({
+  expectedTotalUsed,
+  expectedRolloverProgress,
+  expectedRemainingRollover,
+  expectedBalance,
+}) {
+  const usageTracking = await prisma.rewardUsageTracking.findUniqueOrThrow({
+    where: { id: ROLLOVER_TRACKING_ID },
+  });
+
+  assert.equal(usageTracking.balance, expectedBalance);
+  assert.equal(usageTracking.usageData?.type, 'BET_BONUS_ROLLOVER');
+  assert.equal(usageTracking.usageData?.totalUsed, expectedTotalUsed);
+  assert.equal(usageTracking.usageData?.rolloverProgress, expectedRolloverProgress);
+  assert.equal(usageTracking.usageData?.remainingRollover, expectedRemainingRollover);
+}
+
+async function assertNoRolloverUsageTracking({ expectedTotalUsed, expectedBalance }) {
+  const usageTracking = await prisma.rewardUsageTracking.findUniqueOrThrow({
+    where: { id: NO_ROLLOVER_TRACKING_ID },
+  });
+
+  assert.equal(usageTracking.balance, expectedBalance);
+  assert.equal(usageTracking.usageData?.type, 'BET_BONUS_NO_ROLLOVER');
+  assert.equal(usageTracking.usageData?.totalUsed, expectedTotalUsed);
 }
 
 async function assertBatchDeleted(batchId) {

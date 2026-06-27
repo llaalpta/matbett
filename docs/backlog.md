@@ -286,14 +286,25 @@ backend blocks for wrong account, closed qualification condition, unusable
 reward status, exhausted freebet usage, expired usage window, and non-
 contributing targets.
 
+The contextual participation selector pass is applied. `getAvailablePromotionContexts`
+now returns structured preview data for qualify conditions and reward usage
+contexts, excluding casino spins from bet usage options. The bet-leg context
+dialog now renders operational option cards with condition, reward, progress,
+restriction, and target-relevant details instead of a sparse ID/type table.
+Backend assertions also cover `BET_BONUS_ROLLOVER` and
+`BET_BONUS_NO_ROLLOVER` usage registration, tracking snapshots, rollover
+progress, total usage, and recalculation after delete.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
 `docs/bet-registration-implementation-plan.md`. The representative no-promo
 scenario families, combined-two/three persistence, promotional `USE_FREEBET` /
 `GENERATE_FREEBET` runtime paths, and bet registration persistence/tracking
-regressions are validated, so the next block can add the next missing business
-scenario family.
+regressions are validated. The next runtime pass should verify the enriched
+participation selector in `/bets/new` with real promotion data, then continue
+with the next missing business family: `ENHANCED_ODDS` as a leg-level cuota
+mejorada flow.
 
 ## Active UI Follow-Ups
 
@@ -382,6 +393,10 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 - Bet registration persistence/tracking regression coverage is closed at the
   backend service layer for standalone, qualification tracking, reward usage,
   update, delete, and expected blocked-context paths.
+- Contextual participation selection now has enriched preview data and an
+  operational card selector. Backend coverage confirms bonus rollover and
+  no-rollover reward usage tracking; UI/runtime evidence for those contexts is
+  still the next verification step.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
@@ -394,9 +409,11 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 Tests are intentionally lightweight but no longer fully deferred. Shared
 assertions cover the calculation catalog and backend assertions now cover the
 reward-usage lifecycle guard plus bet registration persistence/tracking
-regressions. When extending coverage, prioritize:
+regressions, contextual selector previews, and bonus reward usage tracking. When
+extending coverage, prioritize:
 
 - Lifecycle policy status-transition tests.
+- Enhanced odds bet-registration tests.
 - Table read-model regression tests for promotion/reward/condition aggregation.
 
 ## Documentation Rule
