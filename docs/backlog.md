@@ -277,14 +277,23 @@ legs, scenario ID, metrics, and outcome rows intact. The pass also fixed the
 frontend strategy normalization that could preserve a matched-betting `2%`
 commission when switching an existing hedge row into dutching.
 
+The bet registration persistence/tracking regression pass is closed. Backend
+assertions now run through a shared test runner and include a real Prisma
+fixture around `BetService.registerBetsBatch`, `updateBatch`, and `deleteBatch`.
+The coverage verifies standalone batches, `QUALIFY_TRACKING`, `REWARD_USAGE`,
+calculation target persistence, tracking recalculation after edit/delete, and
+backend blocks for wrong account, closed qualification condition, unusable
+reward status, exhausted freebet usage, expired usage window, and non-
+contributing targets.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
 `docs/bet-registration-implementation-plan.md`. The representative no-promo
-scenario families, combined-two/three persistence, and promotional `USE_FREEBET`
-/ `GENERATE_FREEBET` runtime paths are validated; the next block should focus on
-regression tests for bet registration persistence/tracking before adding new
-business scenarios.
+scenario families, combined-two/three persistence, promotional `USE_FREEBET` /
+`GENERATE_FREEBET` runtime paths, and bet registration persistence/tracking
+regressions are validated, so the next block can add the next missing business
+scenario family.
 
 ## Active UI Follow-Ups
 
@@ -370,6 +379,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   `USE_FREEBET` and `GENERATE_FREEBET` scenarios. The representative no-promo
   single dutching 3, combined-two, and combined-three persistence paths are
   validated.
+- Bet registration persistence/tracking regression coverage is closed at the
+  backend service layer for standalone, qualification tracking, reward usage,
+  update, delete, and expected blocked-context paths.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
@@ -381,11 +393,10 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 
 Tests are intentionally lightweight but no longer fully deferred. Shared
 assertions cover the calculation catalog and backend assertions now cover the
-reward-usage lifecycle guard. When extending coverage, prioritize:
+reward-usage lifecycle guard plus bet registration persistence/tracking
+regressions. When extending coverage, prioritize:
 
 - Lifecycle policy status-transition tests.
-- Bet registration batch integration tests.
-- Contextual tracking recalculation tests.
 - Table read-model regression tests for promotion/reward/condition aggregation.
 
 ## Documentation Rule
