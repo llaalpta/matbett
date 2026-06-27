@@ -164,6 +164,11 @@ function BetBatchLegRow({
   const { removeContextsFromLeg } = useBetPromotionContextAssignment();
   const shouldRenderUnmatchedAdjustment =
     selectedAdjustment === "UNMATCHED" && leg?.legRole === "HEDGE1";
+  const shouldRenderEnhancedOdds = (leg?.participations ?? []).some(
+    (participation) =>
+      participation.kind === "REWARD_USAGE" &&
+      participation.rewardType === "ENHANCED_ODDS"
+  );
 
   useEffect(() => {
     if (!leg || !shouldRenderUnmatchedAdjustment) {
@@ -240,6 +245,14 @@ function BetBatchLegRow({
             <Badge variant="outline" className="leading-none whitespace-nowrap">
               {roleSummary.label}
             </Badge>
+            {shouldRenderEnhancedOdds ? (
+              <Badge
+                variant="secondary"
+                className="ml-1 leading-none whitespace-nowrap"
+              >
+                Cuota mejorada
+              </Badge>
+            ) : null}
             <div
               className="text-muted-foreground mt-1 truncate text-[11px]"
               title={roleSummary.description}
@@ -401,6 +414,31 @@ function BetBatchLegRow({
           </div>
         </TableCell>
       </TableRow>
+      {shouldRenderEnhancedOdds ? (
+        <TableRow className="block rounded-md border border-dashed bg-sky-50/40 hover:bg-sky-50/40 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0">
+          <TableCell colSpan={12} className="px-3 py-2">
+            <div className="grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-[minmax(0,160px)_minmax(0,1fr)] sm:items-end">
+              <InputField<BetBatchFormValues>
+                name={`legs.${legIndex}.enhancedOdds.originalOdds`}
+                label="Cuota original"
+                labelClassName={compactLegLabelClassName}
+                type="number"
+                min={0}
+                step="any"
+                size="sm"
+                required
+                treatZeroAsEmpty
+                containerClassName="min-w-0"
+                inputClassName="text-right"
+              />
+              <div className="text-muted-foreground pb-1 text-xs">
+                La columna Cuota contiene la cuota mejorada efectiva usada en el
+                cálculo.
+              </div>
+            </div>
+          </TableCell>
+        </TableRow>
+      ) : null}
       {shouldRenderUnmatchedAdjustment ? (
         <TableRow className="bg-muted/15 hover:bg-muted/15 block rounded-md border border-dashed 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0">
           <TableCell colSpan={12} className="px-3 py-2">

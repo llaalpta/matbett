@@ -33,6 +33,10 @@ export type BetBatchInitialParticipation =
       rewardType: BetParticipation["rewardType"];
       usageTrackingId: string;
       rewardId: string;
+      enhancedOddsDefaults?: {
+        originalOdds?: number;
+        enhancedOdds?: number;
+      };
     };
 
 export type BetBatchInitialContext = {
@@ -126,6 +130,17 @@ function buildBetBatchEditorDefaults(
       ? buildInitialParticipation(initialContext)
       : undefined;
 
+    const defaultLeg = createDefaultLeg(
+      0,
+      undefined,
+      1,
+      initialContext?.bookmakerAccountId ?? defaultBookmakerAccountId
+    );
+    const enhancedOddsDefaults =
+      initialContext?.initialParticipation.kind === "REWARD_USAGE"
+        ? initialContext.initialParticipation.enhancedOddsDefaults
+        : undefined;
+
     return {
       operation: {
         lineMode: "SINGLE",
@@ -135,12 +150,16 @@ function buildBetBatchEditorDefaults(
       events: [createDefaultBatchEvent(0)],
       legs: [
         {
-          ...createDefaultLeg(
-            0,
-            undefined,
-            1,
-            initialContext?.bookmakerAccountId ?? defaultBookmakerAccountId
-          ),
+          ...defaultLeg,
+          odds:
+            enhancedOddsDefaults?.enhancedOdds !== undefined &&
+            defaultLeg.odds === 0
+              ? enhancedOddsDefaults.enhancedOdds
+              : defaultLeg.odds,
+          enhancedOdds:
+            enhancedOddsDefaults?.originalOdds !== undefined
+              ? { originalOdds: enhancedOddsDefaults.originalOdds }
+              : defaultLeg.enhancedOdds,
           participations: contextualParticipation
             ? [contextualParticipation]
             : [],

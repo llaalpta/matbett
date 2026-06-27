@@ -1077,6 +1077,22 @@ function isRewardUsageTrackingUsable(context: RewardUsageTrackingAvailabilitySou
       const usageTracking = BonusRolloverUsageTrackingSchema.safeParse(context.usageData);
       return !usageTracking.success || usageTracking.data.remainingRollover > 0;
     }
+    case 'ENHANCED_ODDS': {
+      const usageTracking = EnhancedOddsUsageTrackingSchema.safeParse(context.usageData);
+      const usageConditions = EnhancedOddsUsageConditionsSchema.safeParse(
+        context.reward.usageConditions
+      );
+
+      if (!usageTracking.success || !usageConditions.success) {
+        return true;
+      }
+
+      if (usageConditions.data.allowMultipleBets === false) {
+        return usageTracking.data.oddsUsed === 0;
+      }
+
+      return true;
+    }
     case 'CASINO_SPINS': {
       const usageTracking = CasinoSpinsUsageTrackingSchema.safeParse(context.usageData);
       return !usageTracking.success || usageTracking.data.remainingSpins > 0;

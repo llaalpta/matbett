@@ -707,6 +707,7 @@ function validateBatch(
   validateLegOrders(batch.legs, ctx);
   validateParticipationKeys(batch.legs, ctx);
   validateTrackingContributionUniqueness(batch.legs, ctx);
+  validateEnhancedOddsConsistency(batch.legs, ctx);
   validateSelections(batch, ctx);
 
   const hasParticipations = batch.legs.some(
@@ -996,6 +997,56 @@ function validateTrackingContributionUniqueness(
         code: "custom",
         message: `Cada objetivo de tracking debe tener exactamente una participacion con contributesToTracking=true. Objetivo afectado: ${objectiveKey}.`,
         path: ["legs"],
+      });
+    }
+  });
+}
+
+function validateEnhancedOddsConsistency(
+  legs: ReadonlyArray<BetLegInput | UpdateBetLegInput>,
+  ctx: z.RefinementCtx,
+) {
+  legs.forEach((leg, legIndex) => {
+    const enhancedOdds = leg.enhancedOdds;
+    const hasEnhancedOddsUsage = leg.participations.some(
+      (participation) =>
+        participation.kind === "REWARD_USAGE" &&
+        participation.rewardType === "ENHANCED_ODDS",
+    );
+    const hasEnhancedOddsData = enhancedOdds !== undefined;
+
+    if (hasEnhancedOddsUsage && !hasEnhancedOddsData) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Las apuestas con uso de cuota mejorada requieren enhancedOdds.originalOdds.",
+        path: ["legs", legIndex, "enhancedOdds", "originalOdds"],
+      });
+    }
+
+    if (hasEnhancedOddsData && !hasEnhancedOddsUsage) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "enhancedOdds solo puede informarse si la apuesta usa una recompensa de cuota mejorada.",
+        path: ["legs", legIndex, "enhancedOdds"],
+      });
+    }
+
+    if (enhancedOdds !== undefined && enhancedOdds.originalOdds <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "La cuota original debe ser mayor que 0.",
+        path: ["legs", legIndex, "enhancedOdds", "originalOdds"],
+      });
+    }
+
+    if (hasEnhancedOddsUsage && leg.odds <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "La cuota efectiva debe ser mayor que 0 cuando se usa cuota mejorada.",
+        path: ["legs", legIndex, "odds"],
       });
     }
   });

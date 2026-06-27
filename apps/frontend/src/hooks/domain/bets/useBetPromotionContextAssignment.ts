@@ -134,6 +134,51 @@ function buildRewardUsageParticipation(
   };
 }
 
+function applyEnhancedOddsDefaults(
+  leg: BetBatchFormValues["legs"][number],
+  context: RewardUsageContext
+): BetBatchFormValues["legs"][number] {
+  if (context.rewardType !== "ENHANCED_ODDS") {
+    return leg;
+  }
+
+  const originalOdds =
+    leg.enhancedOdds?.originalOdds ?? context.usagePreview?.normalOdds;
+  const enhancedOdds = context.usagePreview?.enhancedOdds;
+  const currentOdds = Number(leg.odds);
+  const shouldApplyEnhancedOdds =
+    enhancedOdds !== undefined &&
+    (!Number.isFinite(currentOdds) || currentOdds === 0);
+
+  return {
+    ...leg,
+    odds: shouldApplyEnhancedOdds ? enhancedOdds : leg.odds,
+    enhancedOdds:
+      originalOdds !== undefined
+        ? {
+            originalOdds,
+          }
+        : leg.enhancedOdds,
+  };
+}
+
+function clearEnhancedOddsIfUnused(
+  leg: BetBatchFormValues["legs"][number]
+): BetBatchFormValues["legs"][number] {
+  const hasEnhancedOddsUsage = (leg.participations ?? []).some(
+    (participation) =>
+      participation.kind === "REWARD_USAGE" &&
+      participation.rewardType === "ENHANCED_ODDS"
+  );
+
+  return hasEnhancedOddsUsage
+    ? leg
+    : {
+        ...leg,
+        enhancedOdds: undefined,
+      };
+}
+
 function getContextLabel(
   participation: BetParticipation,
   qualifyContextById: Map<string, QualifyTrackingContext>,
@@ -274,17 +319,22 @@ export function useBetPromotionContextAssignment({
   const addParticipationToLeg = (
     legIndex: number,
     objectiveKey: string,
-    buildParticipation: () => BetParticipation
+    buildParticipation: () => BetParticipation,
+    applyLegDefaults?: (
+      leg: BetBatchFormValues["legs"][number]
+    ) => BetBatchFormValues["legs"][number]
   ) => {
     if (hasContext(objectiveKey)) {
-      return;
+      return false;
     }
 
     const participation = buildParticipation();
     form.setValue(
       "legs",
       legs.map((leg, currentLegIndex) => ({
-        ...leg,
+        ...(currentLegIndex === legIndex && applyLegDefaults
+          ? applyLegDefaults(leg)
+          : leg),
         participations:
           currentLegIndex === legIndex
             ? [...(leg.participations ?? []), participation]
@@ -302,6 +352,8 @@ export function useBetPromotionContextAssignment({
         { shouldDirty: true }
       );
     }
+
+    return true;
   };
 
   const addQualifyContextToLeg = (
@@ -317,20 +369,52 @@ export function useBetPromotionContextAssignment({
     legIndex: number,
     context: RewardUsageContext
   ) => {
-    addParticipationToLeg(legIndex, getRewardUsageContextKey(context), () =>
-      buildRewardUsageParticipation(context, true)
+    const oddsBeforeAdd = Number(form.getValues(`legs.${legIndex}.odds`));
+    const wasAdded = addParticipationToLeg(
+      legIndex,
+      getRewardUsageContextKey(context),
+      () => buildRewardUsageParticipation(context, true),
+      (leg) => applyEnhancedOddsDefaults(leg, context)
     );
+
+    if (!wasAdded || context.rewardType !== "ENHANCED_ODDS") {
+      return;
+    }
+
+    const originalOdds = context.usagePreview?.normalOdds;
+    const enhancedOdds = context.usagePreview?.enhancedOdds;
+
+    if (originalOdds !== undefined) {
+      form.setValue(
+        `legs.${legIndex}.enhancedOdds.originalOdds`,
+        originalOdds,
+        {
+          shouldDirty: true,
+        }
+      );
+    }
+
+    if (
+      enhancedOdds !== undefined &&
+      (!Number.isFinite(oddsBeforeAdd) || oddsBeforeAdd === 0)
+    ) {
+      form.setValue(`legs.${legIndex}.odds`, enhancedOdds, {
+        shouldDirty: true,
+      });
+    }
   };
 
   const removeContext = (summary: BetPromotionContextSummary) => {
     form.setValue(
       "legs",
-      legs.map((leg) => ({
-        ...leg,
-        participations: (leg.participations ?? []).filter(
-          (participation) => getObjectiveKey(participation) !== summary.key
-        ),
-      })),
+      legs.map((leg) =>
+        clearEnhancedOddsIfUnused({
+          ...leg,
+          participations: (leg.participations ?? []).filter(
+            (participation) => getObjectiveKey(participation) !== summary.key
+          ),
+        })
+      ),
       { shouldDirty: true }
     );
 
@@ -356,6 +440,8 @@ export function useBetPromotionContextAssignment({
         ...leg,
         participations:
           currentLegIndex === legIndex ? [] : (leg.participations ?? []),
+        enhancedOdds:
+          currentLegIndex === legIndex ? undefined : leg.enhancedOdds,
       })),
       { shouldDirty: true }
     );

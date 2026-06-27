@@ -17,6 +17,8 @@ const ROLLOVER_REWARD_ID = 'qa_bet_registration_lifecycle_rollover_reward';
 const ROLLOVER_TRACKING_ID = 'qa_bet_registration_lifecycle_rollover_tracking';
 const NO_ROLLOVER_REWARD_ID = 'qa_bet_registration_lifecycle_no_rollover_reward';
 const NO_ROLLOVER_TRACKING_ID = 'qa_bet_registration_lifecycle_no_rollover_tracking';
+const ENHANCED_ODDS_REWARD_ID = 'qa_bet_registration_lifecycle_enhanced_odds_reward';
+const ENHANCED_ODDS_TRACKING_ID = 'qa_bet_registration_lifecycle_enhanced_odds_tracking';
 const CASINO_SPINS_REWARD_ID = 'qa_bet_registration_lifecycle_casino_spins_reward';
 const CASINO_SPINS_TRACKING_ID = 'qa_bet_registration_lifecycle_casino_spins_tracking';
 const QUALIFY_CONDITION_ID = 'qa_bet_registration_lifecycle_condition';
@@ -45,6 +47,7 @@ try {
   await assertQualifyTrackingRegistrationAndUpdate();
   await assertRewardUsageRegistrationAndDelete();
   await assertBonusRewardUsageRegistrationAndDelete();
+  await assertEnhancedOddsUsageRegistrationAndDelete();
   await assertBackendBlocksInvalidContexts();
 } finally {
   await cleanup();
@@ -207,6 +210,31 @@ async function createFixtures() {
 
   await prisma.reward.create({
     data: {
+      id: ENHANCED_ODDS_REWARD_ID,
+      promotionId: PROMOTION_ID,
+      phaseId: PHASE_ID,
+      type: 'ENHANCED_ODDS',
+      value: 0,
+      valueType: 'FIXED',
+      activationMethod: 'AUTOMATIC',
+      claimMethod: 'AUTOMATIC',
+      status: 'RECEIVED',
+      usageConditions: enhancedOddsUsageConditions(activeTimeframe),
+    },
+  });
+
+  await prisma.rewardUsageTracking.create({
+    data: {
+      id: ENHANCED_ODDS_TRACKING_ID,
+      rewardId: ENHANCED_ODDS_REWARD_ID,
+      type: 'ENHANCED_ODDS',
+      balance: 0,
+      usageData: enhancedOddsUsageData(),
+    },
+  });
+
+  await prisma.reward.create({
+    data: {
       id: CASINO_SPINS_REWARD_ID,
       promotionId: PROMOTION_ID,
       phaseId: PHASE_ID,
@@ -262,6 +290,9 @@ async function assertAvailablePromotionContextPreview() {
   const noRolloverContext = contexts.rewardUsageContexts.find(
     (context) => context.rewardId === NO_ROLLOVER_REWARD_ID
   );
+  const enhancedOddsContext = contexts.rewardUsageContexts.find(
+    (context) => context.rewardId === ENHANCED_ODDS_REWARD_ID
+  );
 
   assert.ok(qualifyContext);
   assert.equal(qualifyContext.conditionPreview?.targetStake, 20);
@@ -280,6 +311,12 @@ async function assertAvailablePromotionContextPreview() {
   assert.ok(noRolloverContext);
   assert.equal(noRolloverContext.usagePreview?.totalUsed, 0);
   assert.equal(noRolloverContext.usagePreview?.maxConvertibleAmount, 40);
+
+  assert.ok(enhancedOddsContext);
+  assert.equal(enhancedOddsContext.usagePreview?.normalOdds, 2);
+  assert.equal(enhancedOddsContext.usagePreview?.enhancedOdds, 2.5);
+  assert.equal(enhancedOddsContext.usagePreview?.enhancedOddsMode, 'FIXED');
+  assert.equal(enhancedOddsContext.usagePreview?.oddsUsed, 0);
 
   assert.equal(
     contexts.rewardUsageContexts.some((context) => context.rewardType === 'CASINO_SPINS'),
@@ -436,6 +473,77 @@ async function assertBonusRewardUsageRegistrationAndDelete() {
   });
   await assertNoRolloverUsageTracking({
     expectedTotalUsed: 0,
+    expectedBalance: 0,
+  });
+}
+
+async function assertEnhancedOddsUsageRegistrationAndDelete() {
+  const created = await service.registerBetsBatch(
+    USER_ID,
+    rewardUsageBatchInput({
+      rewardType: 'ENHANCED_ODDS',
+      rewardId: ENHANCED_ODDS_REWARD_ID,
+      usageTrackingId: ENHANCED_ODDS_TRACKING_ID,
+      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO',
+      participationKey: 'enhanced-odds-main',
+      odds: 2.5,
+      enhancedOdds: { originalOdds: 2 },
+    })
+  );
+
+  assert.equal(created.scenarioId, 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO');
+  assert.ok(created.calculationParticipationId);
+  assert.equal(created.legs[0].enhancedOdds?.originalOdds, 2);
+  assert.equal(created.legs[0].odds, 2.5);
+
+  const bet = await prisma.bet.findUniqueOrThrow({
+    where: { id: created.legs[0].id },
+  });
+  assert.equal(bet.enhancedOdds?.originalOdds, 2);
+
+  const participation = await prisma.betParticipation.findUniqueOrThrow({
+    where: { id: created.calculationParticipationId },
+  });
+  assert.equal(participation.kind, 'REWARD_USAGE');
+  assert.equal(participation.rewardType, 'ENHANCED_ODDS');
+  assert.equal(participation.rewardId, ENHANCED_ODDS_REWARD_ID);
+  assert.equal(participation.usageTrackingId, ENHANCED_ODDS_TRACKING_ID);
+  assert.equal(participation.contributesToTracking, true);
+
+  await assertEnhancedOddsUsageTracking({
+    expectedOddsUsed: 1,
+    expectedBalance: 20,
+  });
+
+  const unavailableContexts = await service.getAvailablePromotionContexts(USER_ID, ACCOUNT_ID);
+  assert.equal(
+    unavailableContexts.rewardUsageContexts.some(
+      (context) => context.rewardId === ENHANCED_ODDS_REWARD_ID
+    ),
+    false
+  );
+
+  await assert.rejects(
+    () =>
+      service.registerBetsBatch(
+        USER_ID,
+        rewardUsageBatchInput({
+          rewardType: 'ENHANCED_ODDS',
+          rewardId: ENHANCED_ODDS_REWARD_ID,
+          usageTrackingId: ENHANCED_ODDS_TRACKING_ID,
+          scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO',
+          participationKey: 'enhanced-odds-duplicate',
+          odds: 2.5,
+          enhancedOdds: { originalOdds: 2 },
+        })
+      ),
+    /no remaining usage available/
+  );
+
+  await service.deleteBatch(USER_ID, created.id);
+  await assertBatchDeleted(created.id);
+  await assertEnhancedOddsUsageTracking({
+    expectedOddsUsed: 0,
     expectedBalance: 0,
   });
 }
@@ -638,6 +746,8 @@ function rewardUsageBatchInput({
   usageTrackingId = USAGE_TRACKING_ID,
   scenarioId = 'SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET',
   participationKey = 'usage-main',
+  odds = 2.8,
+  enhancedOdds,
 } = {}) {
   return {
     operation: { lineMode: 'SINGLE' },
@@ -658,7 +768,7 @@ function rewardUsageBatchInput({
         legOrder: 0,
         bookmakerAccountId: accountId,
         selections: [{ eventIndex: 0, selection: 'Local' }],
-        odds: 2.8,
+        odds,
         stake: 25,
         commission: 0,
         profit: 45,
@@ -666,6 +776,7 @@ function rewardUsageBatchInput({
         yield: 80,
         status: 'PENDING',
         placedAt,
+        ...(enhancedOdds ? { enhancedOdds } : {}),
         participations: [
           {
             participationKey,
@@ -759,6 +870,17 @@ function bonusNoRolloverUsageConditions(timeframe) {
   };
 }
 
+function enhancedOddsUsageConditions(timeframe) {
+  return {
+    type: 'ENHANCED_ODDS',
+    timeframe,
+    normalOdds: 2,
+    enhancedOdds: 2.5,
+    enhancedOddsMode: 'FIXED',
+    allowMultipleBets: false,
+  };
+}
+
 function casinoSpinsUsageConditions(timeframe) {
   return {
     type: 'CASINO_SPINS',
@@ -803,6 +925,18 @@ function bonusNoRolloverUsageData(overrides = {}) {
     balance: 0,
     yield: 0,
     totalUsed: 0,
+    ...overrides,
+  };
+}
+
+function enhancedOddsUsageData(overrides = {}) {
+  return {
+    type: 'ENHANCED_ODDS',
+    totalRisk: 0,
+    totalProfit: 0,
+    balance: 0,
+    yield: 0,
+    oddsUsed: 0,
     ...overrides,
   };
 }
@@ -871,6 +1005,16 @@ async function assertNoRolloverUsageTracking({ expectedTotalUsed, expectedBalanc
   assert.equal(usageTracking.balance, expectedBalance);
   assert.equal(usageTracking.usageData?.type, 'BET_BONUS_NO_ROLLOVER');
   assert.equal(usageTracking.usageData?.totalUsed, expectedTotalUsed);
+}
+
+async function assertEnhancedOddsUsageTracking({ expectedOddsUsed, expectedBalance }) {
+  const usageTracking = await prisma.rewardUsageTracking.findUniqueOrThrow({
+    where: { id: ENHANCED_ODDS_TRACKING_ID },
+  });
+
+  assert.equal(usageTracking.balance, expectedBalance);
+  assert.equal(usageTracking.usageData?.type, 'ENHANCED_ODDS');
+  assert.equal(usageTracking.usageData?.oddsUsed, expectedOddsUsed);
 }
 
 async function assertBatchDeleted(batchId) {

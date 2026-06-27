@@ -295,16 +295,27 @@ Backend assertions also cover `BET_BONUS_ROLLOVER` and
 `BET_BONUS_NO_ROLLOVER` usage registration, tracking snapshots, rollover
 progress, total usage, and recalculation after delete.
 
+The `ENHANCED_ODDS` reward-usage pass is applied. Shared bet schemas now enforce
+that a leg using an enhanced-odds reward stores `enhancedOdds.originalOdds`,
+while legs cannot carry enhanced-odds data without the corresponding
+`REWARD_USAGE` participation. The bet context selector pre-fills cuota normal
+and cuota mejorada from reward usage preview data, the leg editor shows a compact
+secondary cuota-original row, and backend lifecycle assertions cover preview,
+registration, usage tracking, single-use availability, persistence, and reset on
+delete. Chrome DevTools MCP runtime QA created and reopened batch
+`cmqwzfoio00002sibx4mucjpa`, confirming `Cuota=2.5`, `Cuota original=2`,
+persisted participation, and `oddsUsed=1`.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
 `docs/bet-registration-implementation-plan.md`. The representative no-promo
 scenario families, combined-two/three persistence, promotional `USE_FREEBET` /
-`GENERATE_FREEBET` runtime paths, and bet registration persistence/tracking
-regressions are validated. The next runtime pass should verify the enriched
-participation selector in `/bets/new` with real promotion data, then continue
-with the next missing business family: `ENHANCED_ODDS` as a leg-level cuota
-mejorada flow.
+`GENERATE_FREEBET` runtime paths, bet registration persistence/tracking
+regressions, contextual selector previews, bonus usage tracking, and
+`ENHANCED_ODDS` leg-level cuota mejorada flow are validated. The next functional
+family to plan should focus on the remaining cashback-related paths, especially
+`CASHBACK_FREEBET` usage and `LOSSES_CASHBACK` qualification/runtime evidence.
 
 ## Active UI Follow-Ups
 
@@ -395,8 +406,8 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   update, delete, and expected blocked-context paths.
 - Contextual participation selection now has enriched preview data and an
   operational card selector. Backend coverage confirms bonus rollover and
-  no-rollover reward usage tracking; UI/runtime evidence for those contexts is
-  still the next verification step.
+  no-rollover reward usage tracking. `ENHANCED_ODDS` now has backend and runtime
+  evidence as a leg-level reward usage flow.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
@@ -413,7 +424,7 @@ regressions, contextual selector previews, and bonus reward usage tracking. When
 extending coverage, prioritize:
 
 - Lifecycle policy status-transition tests.
-- Enhanced odds bet-registration tests.
+- Cashback freebet and losses-cashback bet-registration tests.
 - Table read-model regression tests for promotion/reward/condition aggregation.
 
 ## Documentation Rule

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   BetBatchListInputSchema,
   BetListInputSchema,
+  RegisterBetsBatchSchema,
   calculateBetScenario,
   calculatedBetScenarioIds,
   getAvailableScenarioOptions,
@@ -544,3 +545,74 @@ assert.equal(
   ),
   true,
 );
+
+const enhancedOddsBatch = createEnhancedOddsBatch();
+assert.equal(
+  RegisterBetsBatchSchema.safeParse(enhancedOddsBatch).success,
+  true,
+);
+
+assert.equal(
+  RegisterBetsBatchSchema.safeParse({
+    ...enhancedOddsBatch,
+    legs: enhancedOddsBatch.legs.map((leg) => ({
+      ...leg,
+      enhancedOdds: undefined,
+    })),
+  }).success,
+  false,
+);
+
+assert.equal(
+  RegisterBetsBatchSchema.safeParse({
+    ...enhancedOddsBatch,
+    legs: enhancedOddsBatch.legs.map((leg) => ({
+      ...leg,
+      participations: [],
+    })),
+  }).success,
+  false,
+);
+
+function createEnhancedOddsBatch() {
+  return {
+    operation: { lineMode: "SINGLE" },
+    strategy: { kind: "NONE" },
+    calculation: {},
+    events: [
+      {
+        eventName: "Enhanced odds event",
+        marketName: "1x2",
+        eventOptions: "TWO_OPTIONS",
+      },
+    ],
+    legs: [
+      {
+        legOrder: 0,
+        bookmakerAccountId: "account_enhanced_odds",
+        selections: [{ eventIndex: 0, selection: "Local" }],
+        stake: 10,
+        odds: 2.5,
+        commission: 0,
+        profit: 15,
+        risk: -10,
+        yield: 50,
+        status: "PENDING",
+        enhancedOdds: { originalOdds: 2 },
+        participations: [
+          {
+            participationKey: "enhanced-odds-participation",
+            kind: "REWARD_USAGE",
+            rewardType: "ENHANCED_ODDS",
+            contributesToTracking: true,
+            usageTrackingId: "usage_tracking_enhanced_odds",
+            rewardId: "reward_enhanced_odds",
+          },
+        ],
+      },
+    ],
+    profit: 15,
+    risk: -10,
+    yield: 50,
+  };
+}

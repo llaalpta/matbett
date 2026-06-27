@@ -50,6 +50,13 @@ export function useBetNewFromRewardContext(rewardId: string | undefined) {
         rewardType: matchingContext.rewardType,
         usageTrackingId: matchingContext.usageTrackingId,
         rewardId: matchingContext.rewardId,
+        enhancedOddsDefaults:
+          matchingContext.rewardType === "ENHANCED_ODDS"
+            ? {
+                originalOdds: matchingContext.usagePreview?.normalOdds,
+                enhancedOdds: matchingContext.usagePreview?.enhancedOdds,
+              }
+            : undefined,
       },
     };
   }, [
