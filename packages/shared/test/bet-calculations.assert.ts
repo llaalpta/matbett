@@ -5,6 +5,7 @@ import {
   BetListInputSchema,
   RegisterBetsBatchSchema,
   calculateBetScenario,
+  calculateLossesCashbackAmount,
   calculatedBetScenarioIds,
   getAvailableScenarioOptions,
   getRewardLifecyclePolicy,
@@ -544,6 +545,74 @@ assert.equal(
     (reason) => reason.code === "reward_usage_unavailable",
   ),
   true,
+);
+
+assert.deepEqual(
+  calculateLossesCashbackAmount({
+    calculationMethod: "NET_LOSS",
+    cashbackPercentage: 50,
+    maxCashbackAmount: 100,
+    totalStakes: 80,
+    totalWinnings: 20,
+    totalLosses: 60,
+  }),
+  {
+    baseAmount: 40,
+    rawCashbackAmount: 20,
+    calculatedCashbackAmount: 20,
+    appliedMaxLimit: 0,
+  },
+);
+
+assert.deepEqual(
+  calculateLossesCashbackAmount({
+    calculationMethod: "GROSS_LOSS",
+    cashbackPercentage: 50,
+    maxCashbackAmount: 20,
+    totalStakes: 80,
+    totalWinnings: 50,
+    totalLosses: 60,
+  }),
+  {
+    baseAmount: 60,
+    rawCashbackAmount: 30,
+    calculatedCashbackAmount: 20,
+    appliedMaxLimit: 10,
+  },
+);
+
+assert.deepEqual(
+  calculateLossesCashbackAmount({
+    calculationMethod: "STAKES_ONLY",
+    cashbackPercentage: 25,
+    maxCashbackAmount: 100,
+    totalStakes: 33.33,
+    totalWinnings: 0,
+    totalLosses: 0,
+  }),
+  {
+    baseAmount: 33.33,
+    rawCashbackAmount: 8.33,
+    calculatedCashbackAmount: 8.33,
+    appliedMaxLimit: 0,
+  },
+);
+
+assert.deepEqual(
+  calculateLossesCashbackAmount({
+    calculationMethod: "NET_LOSS",
+    cashbackPercentage: 0,
+    maxCashbackAmount: 0,
+    totalStakes: 25,
+    totalWinnings: 5,
+    totalLosses: 30,
+  }),
+  {
+    baseAmount: 25,
+    rawCashbackAmount: 0,
+    calculatedCashbackAmount: 0,
+    appliedMaxLimit: 0,
+  },
 );
 
 const enhancedOddsBatch = createEnhancedOddsBatch();

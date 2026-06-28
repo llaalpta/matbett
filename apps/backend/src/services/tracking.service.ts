@@ -3,6 +3,8 @@ import {
   BonusRolloverUsageConditionsSchema,
   CasinoSpinsUsageConditionsSchema,
   FreeBetTypeSpecificFieldsSchema,
+  LossesCashbackConditionsSchema,
+  calculateLossesCashbackAmount,
 } from '@matbett/shared';
 import type { Prisma } from '@prisma/client';
 
@@ -226,6 +228,7 @@ function buildQualifyTrackingData(
   }
 
   if (condition.type === 'LOSSES_CASHBACK') {
+    const parsedConditions = LossesCashbackConditionsSchema.safeParse(condition.conditions);
     const totalStakes = participations.reduce(
       (sum, participation) => sum + participation.bet.stake,
       0
@@ -239,6 +242,16 @@ function buildQualifyTrackingData(
         sum + (participation.bet.profit < 0 ? Math.abs(participation.bet.profit) : 0),
       0
     );
+    const cashback = parsedConditions.success
+      ? calculateLossesCashbackAmount({
+          calculationMethod: parsedConditions.data.calculationMethod,
+          cashbackPercentage: parsedConditions.data.cashbackPercentage ?? 0,
+          maxCashbackAmount: parsedConditions.data.maxCashbackAmount ?? 0,
+          totalStakes,
+          totalWinnings,
+          totalLosses,
+        })
+      : { calculatedCashbackAmount: 0, appliedMaxLimit: 0 };
 
     return {
       type: 'LOSSES_CASHBACK',
@@ -246,8 +259,8 @@ function buildQualifyTrackingData(
       totalStakes,
       totalWinnings,
       totalLosses,
-      calculatedCashbackAmount: 0,
-      appliedMaxLimit: 0,
+      calculatedCashbackAmount: cashback.calculatedCashbackAmount,
+      appliedMaxLimit: cashback.appliedMaxLimit,
       ...totals,
     };
   }

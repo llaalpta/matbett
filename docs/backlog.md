@@ -306,6 +306,18 @@ delete. Chrome DevTools MCP runtime QA created and reopened batch
 `cmqwzfoio00002sibx4mucjpa`, confirming `Cuota=2.5`, `Cuota original=2`,
 persisted participation, and `oddsUsed=1`.
 
+The cashback bet-registration pass is applied. `LOSSES_CASHBACK` qualification
+tracking now calculates cashback from tracked bet metrics for net loss, gross
+loss, and stake-only methods, including max-limit clipping. `CASHBACK_FREEBET`
+reward usage remains a `USE_FREEBET` calculation path once received, now with
+single-use availability handling and backend lifecycle assertions for preview,
+registration, usage tracking, duplicate-use blocking, and reset on delete.
+Chrome DevTools MCP runtime QA loaded the contextual losses-cashback route,
+registered batch `cmqxhoj8a0000f4ibo132r4bw`, then loaded the cashback-freebet
+reward route and registered batch `cmqxhyleu0000y0ibk8c2qs3l`; the latter
+reopened cleanly, updated `totalCashback=5`, and disappeared from available
+reward-usage contexts because `allowMultipleBets=false`.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
@@ -313,9 +325,10 @@ Plan the next functional scenario block from
 scenario families, combined-two/three persistence, promotional `USE_FREEBET` /
 `GENERATE_FREEBET` runtime paths, bet registration persistence/tracking
 regressions, contextual selector previews, bonus usage tracking, and
-`ENHANCED_ODDS` leg-level cuota mejorada flow are validated. The next functional
-family to plan should focus on the remaining cashback-related paths, especially
-`CASHBACK_FREEBET` usage and `LOSSES_CASHBACK` qualification/runtime evidence.
+`ENHANCED_ODDS` leg-level cuota mejorada flow are validated. `CASHBACK_FREEBET`
+usage and `LOSSES_CASHBACK` qualification now also have shared/backend coverage.
+The next functional family to plan should be selected from the remaining
+bet-registration gaps in `docs/bet-registration-implementation-plan.md`.
 
 ## Active UI Follow-Ups
 
@@ -424,7 +437,8 @@ regressions, contextual selector previews, and bonus reward usage tracking. When
 extending coverage, prioritize:
 
 - Lifecycle policy status-transition tests.
-- Cashback freebet and losses-cashback bet-registration tests.
+- Runtime UI evidence for cashback freebet and losses-cashback if future UI
+  changes touch those flows; backend lifecycle coverage is in place.
 - Table read-model regression tests for promotion/reward/condition aggregation.
 
 ## Documentation Rule

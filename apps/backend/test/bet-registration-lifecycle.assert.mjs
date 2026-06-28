@@ -13,6 +13,10 @@ const PHASE_ID = 'qa_bet_registration_lifecycle_phase';
 const QUALIFY_REWARD_ID = 'qa_bet_registration_lifecycle_qualify_reward';
 const USAGE_REWARD_ID = 'qa_bet_registration_lifecycle_usage_reward';
 const USAGE_TRACKING_ID = 'qa_bet_registration_lifecycle_usage_tracking';
+const LOSSES_CASHBACK_REWARD_ID = 'qa_bet_registration_lifecycle_losses_cashback_reward';
+const LOSSES_CASHBACK_CONDITION_ID = 'qa_bet_registration_lifecycle_losses_cashback_condition';
+const CASHBACK_USAGE_REWARD_ID = 'qa_bet_registration_lifecycle_cashback_usage_reward';
+const CASHBACK_USAGE_TRACKING_ID = 'qa_bet_registration_lifecycle_cashback_usage_tracking';
 const ROLLOVER_REWARD_ID = 'qa_bet_registration_lifecycle_rollover_reward';
 const ROLLOVER_TRACKING_ID = 'qa_bet_registration_lifecycle_rollover_tracking';
 const NO_ROLLOVER_REWARD_ID = 'qa_bet_registration_lifecycle_no_rollover_reward';
@@ -45,7 +49,9 @@ try {
   await assertAvailablePromotionContextPreview();
   await assertStandaloneBatchLifecycle();
   await assertQualifyTrackingRegistrationAndUpdate();
+  await assertLossesCashbackTrackingRegistrationAndDelete();
   await assertRewardUsageRegistrationAndDelete();
+  await assertCashbackFreebetUsageRegistrationAndDelete();
   await assertBonusRewardUsageRegistrationAndDelete();
   await assertEnhancedOddsUsageRegistrationAndDelete();
   await assertBackendBlocksInvalidContexts();
@@ -155,6 +161,46 @@ async function createFixtures() {
       type: 'FREEBET',
       balance: 0,
       usageData: freebetUsageData(),
+    },
+  });
+
+  await prisma.reward.create({
+    data: {
+      id: LOSSES_CASHBACK_REWARD_ID,
+      promotionId: PROMOTION_ID,
+      phaseId: PHASE_ID,
+      type: 'CASHBACK_FREEBET',
+      value: 30,
+      valueType: 'FIXED',
+      activationMethod: 'AUTOMATIC',
+      claimMethod: 'AUTOMATIC',
+      status: 'QUALIFYING',
+      usageConditions: cashbackUsageConditions(activeTimeframe),
+    },
+  });
+
+  await prisma.reward.create({
+    data: {
+      id: CASHBACK_USAGE_REWARD_ID,
+      promotionId: PROMOTION_ID,
+      phaseId: PHASE_ID,
+      type: 'CASHBACK_FREEBET',
+      value: 30,
+      valueType: 'FIXED',
+      activationMethod: 'AUTOMATIC',
+      claimMethod: 'AUTOMATIC',
+      status: 'RECEIVED',
+      usageConditions: cashbackUsageConditions(activeTimeframe),
+    },
+  });
+
+  await prisma.rewardUsageTracking.create({
+    data: {
+      id: CASHBACK_USAGE_TRACKING_ID,
+      rewardId: CASHBACK_USAGE_REWARD_ID,
+      type: 'CASHBACK_FREEBET',
+      balance: 0,
+      usageData: cashbackUsageData(),
     },
   });
 
@@ -274,6 +320,23 @@ async function createFixtures() {
       },
     },
   });
+
+  await prisma.rewardQualifyCondition.create({
+    data: {
+      id: LOSSES_CASHBACK_CONDITION_ID,
+      promotionId: PROMOTION_ID,
+      type: 'LOSSES_CASHBACK',
+      description: 'QA losses cashback condition',
+      status: 'PENDING',
+      priority: 2,
+      balance: 0,
+      timeframe: activeTimeframe,
+      conditions: lossesCashbackConditions(),
+      rewards: {
+        connect: [{ id: LOSSES_CASHBACK_REWARD_ID }],
+      },
+    },
+  });
 }
 
 async function assertAvailablePromotionContextPreview() {
@@ -281,8 +344,14 @@ async function assertAvailablePromotionContextPreview() {
   const qualifyContext = contexts.qualifyTrackingContexts.find(
     (context) => context.qualifyConditionId === QUALIFY_CONDITION_ID
   );
+  const lossesCashbackContext = contexts.qualifyTrackingContexts.find(
+    (context) => context.qualifyConditionId === LOSSES_CASHBACK_CONDITION_ID
+  );
   const freebetContext = contexts.rewardUsageContexts.find(
     (context) => context.rewardId === USAGE_REWARD_ID
+  );
+  const cashbackUsageContext = contexts.rewardUsageContexts.find(
+    (context) => context.rewardId === CASHBACK_USAGE_REWARD_ID
   );
   const rolloverContext = contexts.rewardUsageContexts.find(
     (context) => context.rewardId === ROLLOVER_REWARD_ID
@@ -298,10 +367,22 @@ async function assertAvailablePromotionContextPreview() {
   assert.equal(qualifyContext.conditionPreview?.targetStake, 20);
   assert.equal(qualifyContext.rewards[0].rewardValue, 50);
 
+  assert.ok(lossesCashbackContext);
+  assert.equal(lossesCashbackContext.conditionPreview?.cashbackPercentage, 50);
+  assert.equal(lossesCashbackContext.conditionPreview?.maxCashbackAmount, 20);
+  assert.equal(lossesCashbackContext.conditionPreview?.calculationMethod, 'NET_LOSS');
+  assert.equal(lossesCashbackContext.conditionPreview?.minOdds, 1.5);
+  assert.equal(lossesCashbackContext.rewards[0].rewardType, 'CASHBACK_FREEBET');
+
   assert.ok(freebetContext);
   assert.equal(freebetContext.usagePreview?.remainingBalance, 50);
   assert.equal(freebetContext.usagePreview?.mustUseComplete, true);
   assert.equal(freebetContext.usagePreview?.stakeNotReturned, true);
+
+  assert.ok(cashbackUsageContext);
+  assert.equal(cashbackUsageContext.usagePreview?.totalCashback, 0);
+  assert.equal(cashbackUsageContext.usagePreview?.minStake, 5);
+  assert.equal(cashbackUsageContext.usagePreview?.allowMultipleBets, false);
 
   assert.ok(rolloverContext);
   assert.equal(rolloverContext.usagePreview?.remainingRollover, 150);
@@ -399,6 +480,63 @@ async function assertQualifyTrackingRegistrationAndUpdate() {
   });
 }
 
+async function assertLossesCashbackTrackingRegistrationAndDelete() {
+  const created = await service.registerBetsBatch(
+    USER_ID,
+    qualifyTrackingBatchInput({
+      qualifyConditionId: LOSSES_CASHBACK_CONDITION_ID,
+      rewardType: 'CASHBACK_FREEBET',
+      rewardIds: [LOSSES_CASHBACK_REWARD_ID],
+      calculationRewardId: LOSSES_CASHBACK_REWARD_ID,
+      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO',
+      participationKey: 'losses-cashback-main',
+      mainStake: 30,
+      mainProfit: -30,
+      mainRisk: -30,
+      hedgeStake: 24,
+      hedgeProfit: 12,
+      hedgeRisk: -24,
+      batchProfit: -18,
+      batchRisk: -54,
+    })
+  );
+
+  assert.equal(created.scenarioId, 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO');
+  assert.ok(created.calculationParticipationId);
+
+  const participation = await prisma.betParticipation.findUniqueOrThrow({
+    where: { id: created.calculationParticipationId },
+  });
+  assert.equal(participation.kind, 'QUALIFY_TRACKING');
+  assert.equal(participation.rewardType, 'CASHBACK_FREEBET');
+  assert.equal(participation.qualifyConditionId, LOSSES_CASHBACK_CONDITION_ID);
+  assert.deepEqual(participation.rewardIds, [LOSSES_CASHBACK_REWARD_ID]);
+  assert.equal(participation.calculationRewardId, LOSSES_CASHBACK_REWARD_ID);
+  assert.equal(participation.contributesToTracking, true);
+
+  await assertLossesCashbackTracking({
+    expectedBalance: -60,
+    expectedQualifyingBets: 1,
+    expectedTotalStakes: 30,
+    expectedTotalWinnings: 0,
+    expectedTotalLosses: 30,
+    expectedCashbackAmount: 15,
+    expectedAppliedMaxLimit: 0,
+  });
+
+  await service.deleteBatch(USER_ID, created.id);
+  await assertBatchDeleted(created.id);
+  await assertLossesCashbackTracking({
+    expectedBalance: 0,
+    expectedQualifyingBets: 0,
+    expectedTotalStakes: 0,
+    expectedTotalWinnings: 0,
+    expectedTotalLosses: 0,
+    expectedCashbackAmount: 0,
+    expectedAppliedMaxLimit: 0,
+  });
+}
+
 async function assertRewardUsageRegistrationAndDelete() {
   const created = await service.registerBetsBatch(USER_ID, rewardUsageBatchInput());
 
@@ -425,6 +563,66 @@ async function assertRewardUsageRegistrationAndDelete() {
   await assertUsageTracking({
     expectedTotalUsed: 0,
     expectedRemainingBalance: 50,
+    expectedBalance: 0,
+  });
+}
+
+async function assertCashbackFreebetUsageRegistrationAndDelete() {
+  const created = await service.registerBetsBatch(
+    USER_ID,
+    rewardUsageBatchInput({
+      rewardType: 'CASHBACK_FREEBET',
+      rewardId: CASHBACK_USAGE_REWARD_ID,
+      usageTrackingId: CASHBACK_USAGE_TRACKING_ID,
+      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET',
+      participationKey: 'cashback-usage-main',
+    })
+  );
+
+  assert.equal(created.scenarioId, 'SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET');
+  assert.ok(created.calculationParticipationId);
+
+  const participation = await prisma.betParticipation.findUniqueOrThrow({
+    where: { id: created.calculationParticipationId },
+  });
+  assert.equal(participation.kind, 'REWARD_USAGE');
+  assert.equal(participation.rewardType, 'CASHBACK_FREEBET');
+  assert.equal(participation.rewardId, CASHBACK_USAGE_REWARD_ID);
+  assert.equal(participation.usageTrackingId, CASHBACK_USAGE_TRACKING_ID);
+  assert.equal(participation.contributesToTracking, true);
+
+  await assertCashbackUsageTracking({
+    expectedTotalCashback: 20,
+    expectedBalance: 20,
+  });
+
+  const unavailableContexts = await service.getAvailablePromotionContexts(USER_ID, ACCOUNT_ID);
+  assert.equal(
+    unavailableContexts.rewardUsageContexts.some(
+      (context) => context.rewardId === CASHBACK_USAGE_REWARD_ID
+    ),
+    false
+  );
+
+  await assert.rejects(
+    () =>
+      service.registerBetsBatch(
+        USER_ID,
+        rewardUsageBatchInput({
+          rewardType: 'CASHBACK_FREEBET',
+          rewardId: CASHBACK_USAGE_REWARD_ID,
+          usageTrackingId: CASHBACK_USAGE_TRACKING_ID,
+          scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET',
+          participationKey: 'cashback-usage-duplicate',
+        })
+      ),
+    /no remaining usage available/
+  );
+
+  await service.deleteBatch(USER_ID, created.id);
+  await assertBatchDeleted(created.id);
+  await assertCashbackUsageTracking({
+    expectedTotalCashback: 0,
     expectedBalance: 0,
   });
 }
@@ -661,6 +859,12 @@ function qualifyTrackingBatchInput({
   existingMainBetId,
   existingHedgeBetId,
   targetParticipationId,
+  qualifyConditionId = QUALIFY_CONDITION_ID,
+  rewardType = 'FREEBET',
+  rewardIds = [QUALIFY_REWARD_ID],
+  calculationRewardId = QUALIFY_REWARD_ID,
+  scenarioId = 'SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET',
+  participationKey = 'qualify-main',
   mainStake = 25,
   mainProfit = 30,
   mainRisk = -25,
@@ -680,10 +884,10 @@ function qualifyTrackingBatchInput({
       mode: 'STANDARD',
     },
     calculation: {
-      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET',
+      scenarioId,
       target: targetParticipationId
         ? { participationId: targetParticipationId }
-        : { participationKey: 'qualify-main' },
+        : { participationKey },
     },
     events: [baseEvent()],
     legs: [
@@ -705,13 +909,13 @@ function qualifyTrackingBatchInput({
           {
             participationKey: targetParticipationId
               ? `persisted:${targetParticipationId}`
-              : 'qualify-main',
+              : participationKey,
             kind: 'QUALIFY_TRACKING',
-            rewardType: 'FREEBET',
+            rewardType,
             contributesToTracking: true,
-            qualifyConditionId: QUALIFY_CONDITION_ID,
-            rewardIds: [QUALIFY_REWARD_ID],
-            calculationRewardId: QUALIFY_REWARD_ID,
+            qualifyConditionId,
+            rewardIds,
+            calculationRewardId,
           },
         ],
       },
@@ -829,12 +1033,41 @@ function betQualifyConditions() {
   };
 }
 
+function lossesCashbackConditions() {
+  return {
+    cashbackPercentage: 50,
+    maxCashbackAmount: 20,
+    calculationMethod: 'NET_LOSS',
+    oddsRestriction: {
+      minOdds: 1.5,
+    },
+    stakeRestriction: {
+      minStake: 5,
+    },
+    requiredBetOutcome: 'LOSE',
+    allowMultipleBets: true,
+    countOnlySettledBets: true,
+  };
+}
+
 function freebetUsageConditions(timeframe) {
   return {
     type: 'FREEBET',
     timeframe,
     mustUseComplete: true,
     voidConsumesBalance: true,
+    allowMultipleBets: false,
+  };
+}
+
+function cashbackUsageConditions(timeframe) {
+  return {
+    type: 'CASHBACK_FREEBET',
+    timeframe,
+    stakeRestriction: {
+      minStake: 5,
+    },
+    requiredBetOutcome: 'ANY',
     allowMultipleBets: false,
   };
 }
@@ -899,6 +1132,18 @@ function freebetUsageData(overrides = {}) {
     yield: 0,
     totalUsed: 0,
     remainingBalance: 50,
+    ...overrides,
+  };
+}
+
+function cashbackUsageData(overrides = {}) {
+  return {
+    type: 'CASHBACK_FREEBET',
+    totalRisk: 0,
+    totalProfit: 0,
+    balance: 0,
+    yield: 0,
+    totalCashback: 0,
     ...overrides,
   };
 }
@@ -978,6 +1223,39 @@ async function assertUsageTracking({
   assert.equal(usageTracking.usageData?.type, 'FREEBET');
   assert.equal(usageTracking.usageData?.totalUsed, expectedTotalUsed);
   assert.equal(usageTracking.usageData?.remainingBalance, expectedRemainingBalance);
+}
+
+async function assertLossesCashbackTracking({
+  expectedBalance,
+  expectedQualifyingBets,
+  expectedTotalStakes,
+  expectedTotalWinnings,
+  expectedTotalLosses,
+  expectedCashbackAmount,
+  expectedAppliedMaxLimit,
+}) {
+  const condition = await prisma.rewardQualifyCondition.findUniqueOrThrow({
+    where: { id: LOSSES_CASHBACK_CONDITION_ID },
+  });
+
+  assert.equal(condition.balance, expectedBalance);
+  assert.equal(condition.trackingData?.type, 'LOSSES_CASHBACK');
+  assert.equal(condition.trackingData?.qualifyingBets.length, expectedQualifyingBets);
+  assert.equal(condition.trackingData?.totalStakes, expectedTotalStakes);
+  assert.equal(condition.trackingData?.totalWinnings, expectedTotalWinnings);
+  assert.equal(condition.trackingData?.totalLosses, expectedTotalLosses);
+  assert.equal(condition.trackingData?.calculatedCashbackAmount, expectedCashbackAmount);
+  assert.equal(condition.trackingData?.appliedMaxLimit, expectedAppliedMaxLimit);
+}
+
+async function assertCashbackUsageTracking({ expectedTotalCashback, expectedBalance }) {
+  const usageTracking = await prisma.rewardUsageTracking.findUniqueOrThrow({
+    where: { id: CASHBACK_USAGE_TRACKING_ID },
+  });
+
+  assert.equal(usageTracking.balance, expectedBalance);
+  assert.equal(usageTracking.usageData?.type, 'CASHBACK_FREEBET');
+  assert.equal(usageTracking.usageData?.totalCashback, expectedTotalCashback);
 }
 
 async function assertRolloverUsageTracking({
