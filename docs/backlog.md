@@ -417,6 +417,11 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 - Bet registration persistence/tracking regression coverage is closed at the
   backend service layer for standalone, qualification tracking, reward usage,
   update, delete, and expected blocked-context paths.
+- Promotional read-model regression coverage is closed at the backend service
+  layer for promotion totals, reward related activity counts, qualify condition
+  tracking stats, and related activity details.
+- Lifecycle policy status-transition coverage is now split from calculation
+  assertions and covers promotion, phase, reward, and qualify condition policies.
 - Contextual participation selection now has enriched preview data and an
   operational card selector. Backend coverage confirms bonus rollover and
   no-rollover reward usage tracking. `ENHANCED_ODDS` now has backend and runtime
@@ -425,21 +430,25 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
   `Reward`.
+- Manual SQL constraints from bet registration plan N6 remain defense-in-depth
+  work. See `backend-data-integrity-audit.md`; do not add ad hoc SQL until a
+  dedicated integrity slice is planned.
 - Validate whether any remaining calculation formulas still depend on legacy
   naming or field-shape assumptions.
 
 ## Deferred Tests
 
 Tests are intentionally lightweight but no longer fully deferred. Shared
-assertions cover the calculation catalog and backend assertions now cover the
-reward-usage lifecycle guard plus bet registration persistence/tracking
-regressions, contextual selector previews, and bonus reward usage tracking. When
-extending coverage, prioritize:
+assertions cover the calculation catalog and lifecycle policies. Backend
+assertions now cover the reward-usage lifecycle guard, bet registration
+persistence/tracking regressions, contextual selector previews, bonus reward
+usage tracking, and promotional read-model aggregation. When extending coverage,
+prioritize:
 
-- Lifecycle policy status-transition tests.
 - Runtime UI evidence for cashback freebet and losses-cashback if future UI
   changes touch those flows; backend lifecycle coverage is in place.
-- Table read-model regression tests for promotion/reward/condition aggregation.
+- SQL constraint failure-mode tests after the dedicated manual-constraint
+  migration policy is chosen.
 
 ## Documentation Rule
 

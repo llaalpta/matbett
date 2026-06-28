@@ -24,7 +24,7 @@
     "clean": "node ../../scripts/clean.mjs dist tsconfig.tsbuildinfo",
     "ts": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx test/bet-calculations.assert.ts",
+    "test": "tsx test/bet-calculations.assert.ts && tsx test/lifecycle-policies.assert.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
