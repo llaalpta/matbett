@@ -318,6 +318,19 @@ reward route and registered batch `cmqxhyleu0000y0ibk8c2qs3l`; the latter
 reopened cleanly, updated `totalCashback=5`, and disappeared from available
 reward-usage contexts because `allowMultipleBets=false`.
 
+The functional closeout audit for cashback registration is also closed. Stale
+frontend bet-type aliases were removed, the editable bet table now reuses the
+shared numeric rounding helper, and backend tracking no longer infers
+`LOSSES_CASHBACK` losses from signed profit alone; it derives effective
+winnings/losses from bet status so UI-originated lost bets with positive
+`profit` estimates still update cashback correctly. `CASHBACK_FREEBET` usage
+tracking now stores `totalUsed` as part of its mutable tracking state, so a
+single-use cashback reward is consumed after any tracking participation even
+when the resulting `totalCashback` is `0`. Chrome DevTools MCP runtime QA
+validated losses-cashback batch `cmqybjorj0000bwibgktceq4d` and cashback
+single-use batch `cmqybzcl000004gibwm5fz3yp`; the latter reopened cleanly,
+persisted `totalUsed=10`, and disappeared from available reward-usage contexts.
+
 ## Next Milestone
 
 Plan the next functional scenario block from
@@ -426,6 +439,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   operational card selector. Backend coverage confirms bonus rollover and
   no-rollover reward usage tracking. `ENHANCED_ODDS` now has backend and runtime
   evidence as a leg-level reward usage flow.
+- `LOSSES_CASHBACK` and `CASHBACK_FREEBET` now have backend and runtime evidence
+  for UI-originated simple registrations, including zero-cashback single-use
+  consumption.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
@@ -433,8 +449,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 - Manual SQL constraints from bet registration plan N6 remain defense-in-depth
   work. See `backend-data-integrity-audit.md`; do not add ad hoc SQL until a
   dedicated integrity slice is planned.
-- Validate whether any remaining calculation formulas still depend on legacy
-  naming or field-shape assumptions.
+- Calculation legacy audit is closed for active bet registration paths: formula
+  work stays in the shared engine, and removed stale frontend-only aliases
+  should not be reintroduced.
 
 ## Deferred Tests
 

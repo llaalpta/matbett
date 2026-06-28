@@ -32,6 +32,7 @@ export const BonusNoRolloverUsageTrackingSchema =
 
 export const CashbackUsageTrackingSchema = UsageTrackingBaseSchema.extend({
   type: z.literal("CASHBACK_FREEBET"),
+  totalUsed: z.number().default(0),
   totalCashback: z.number(),
 });
 

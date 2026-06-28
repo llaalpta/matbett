@@ -241,7 +241,7 @@ model RewardUsageTracking {
   usageData Json // Ejemplos por tipo:
   // BET_BONUS_ROLLOVER: { totalUsed: 50, rolloverProgress: 250, remainingRollover: 250 }
   // FREEBET: { totalUsed: 25, remainingBalance: 25 }
-  // CASHBACK_FREEBET: { totalCashback: 15.50 }
+  // CASHBACK_FREEBET: { totalUsed: 25, totalCashback: 15.50 }
   // CASINO_SPINS: { spinsUsed: 10, spinsRemaining: 10, totalWinnings: 32.50 }
   // ENHANCED_ODDS: { oddsUsed: 1 }
 

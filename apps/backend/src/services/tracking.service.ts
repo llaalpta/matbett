@@ -233,13 +233,19 @@ function buildQualifyTrackingData(
       (sum, participation) => sum + participation.bet.stake,
       0
     );
-    const totalWinnings = participations.reduce(
-      (sum, participation) => sum + (participation.bet.profit > 0 ? participation.bet.profit : 0),
+    const effectiveBalances = participations.map((participation) =>
+      resolveBetBalanceFromStatus(
+        participation.bet.status,
+        participation.bet.profit,
+        participation.bet.risk
+      )
+    );
+    const totalWinnings = effectiveBalances.reduce(
+      (sum, balance) => sum + (balance > 0 ? balance : 0),
       0
     );
-    const totalLosses = participations.reduce(
-      (sum, participation) =>
-        sum + (participation.bet.profit < 0 ? Math.abs(participation.bet.profit) : 0),
+    const totalLosses = effectiveBalances.reduce(
+      (sum, balance) => sum + (balance < 0 ? Math.abs(balance) : 0),
       0
     );
     const cashback = parsedConditions.success
@@ -414,6 +420,7 @@ function buildUsageTrackingData(
     case 'CASHBACK_FREEBET':
       return {
         type: 'CASHBACK_FREEBET',
+        totalUsed,
         totalCashback: Math.max(totals.balance, 0),
         ...totals,
       };
@@ -464,6 +471,20 @@ function aggregateBetMetrics(
     balance,
     yield: totalRisk === 0 ? 0 : (balance / Math.abs(totalRisk)) * 100,
   };
+}
+
+function resolveBetBalanceFromStatus(status: string, profit: number, risk: number) {
+  switch (status) {
+    case 'WON':
+    case 'CASHOUT':
+      return profit;
+    case 'LOST':
+      return risk;
+    case 'VOID':
+      return 0;
+    default:
+      return 0;
+  }
 }
 
 function toTrackingBetRef(bet: TrackingBetParticipation['bet']): Prisma.JsonObject {

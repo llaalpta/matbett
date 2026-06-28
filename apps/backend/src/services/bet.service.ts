@@ -1047,6 +1047,9 @@ function buildBatchWhereInput(input: BetBatchListInput): Prisma.BetRegistrationB
 type RewardUsageTrackingAvailabilitySource = {
   type: string;
   usageData: Prisma.JsonValue;
+  _count?: {
+    betParticipations: number;
+  };
   reward: {
     usageConditions: Prisma.JsonValue;
   };
@@ -1088,7 +1091,11 @@ function isRewardUsageTrackingUsable(context: RewardUsageTrackingAvailabilitySou
       }
 
       if (usageConditions.data.allowMultipleBets === false) {
-        return usageTracking.data.totalCashback === 0;
+        return (
+          (context._count?.betParticipations ?? 0) === 0 &&
+          usageTracking.data.totalUsed === 0 &&
+          usageTracking.data.totalCashback === 0
+        );
       }
 
       return true;

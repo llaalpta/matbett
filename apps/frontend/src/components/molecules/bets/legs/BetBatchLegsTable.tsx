@@ -24,6 +24,7 @@ import {
   formatSignedCurrencyAmount,
   getSignedMetricToneClass,
 } from "@/utils/formatters";
+import { roundToCents } from "@/utils/numberHelpers";
 
 import type { BookmakerAccountLike } from "../types";
 
@@ -52,10 +53,6 @@ const responsiveNumericCellClassName = cn(
   responsiveCellClassName,
   "2xl:text-right"
 );
-
-function roundToCents(value: number) {
-  return Math.round((value + Math.sign(value) * 1e-10) * 100) / 100;
-}
 
 export function BetBatchLegsTable({
   mode,

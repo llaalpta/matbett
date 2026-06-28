@@ -76,6 +76,15 @@ const betReferenceQualifyConditionInclude = {
 } satisfies Prisma.RewardQualifyConditionInclude;
 
 const betReferenceUsageTrackingInclude = {
+  _count: {
+    select: {
+      betParticipations: {
+        where: {
+          contributesToTracking: true,
+        },
+      },
+    },
+  },
   reward: {
     include: {
       phase: {
@@ -99,6 +108,15 @@ const betReferenceUsageTrackingInclude = {
 } satisfies Prisma.RewardUsageTrackingInclude;
 
 const betAvailableRewardUsageTrackingInclude = {
+  _count: {
+    select: {
+      betParticipations: {
+        where: {
+          contributesToTracking: true,
+        },
+      },
+    },
+  },
   reward: {
     include: {
       promotion: {

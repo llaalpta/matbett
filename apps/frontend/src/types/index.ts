@@ -10,6 +10,3 @@ export * from "./ui";
 
 // Calculators & Analysis
 export * from "./calculators";
-
-// Bet types (frontend-specific, will be migrated to schemas)
-// export * from './bet';k
