@@ -43,7 +43,11 @@ pnpm prisma:migrate:reset
 
 - Read this file before implementing backend changes.
 - Keep router definitions in `packages/api`; backend only provides implementations via context services.
-- Do not edit migration SQL manually; change `schema.prisma` and run Prisma migrations.
+- Do not edit migration SQL manually for schema changes that Prisma can express;
+  change `schema.prisma` and run Prisma migrations.
+- Manual migration SQL is allowed only for PostgreSQL features Prisma cannot
+  express, such as CHECK constraints, partial indexes, and GIN indexes. Keep
+  those migrations small, documented, and covered by backend failure-mode tests.
 - Parse and validate JSON fields with shared schemas.
 - Keep one business operation inside one transaction scope.
 - Keep structure aligned with `router -> service -> repository/transformer`.

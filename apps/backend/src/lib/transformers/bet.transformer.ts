@@ -66,7 +66,7 @@ export function toBetBatchCreateInput(
     userId,
     strategyKind: input.strategy.kind,
     strategyType: input.strategy.kind === 'HEDGE' ? input.strategy.strategyType : null,
-    lineMode: input.operation.lineMode,
+    lineMode: input.strategy.kind === 'HEDGE' ? input.operation.lineMode : null,
     mode: input.strategy.kind === 'HEDGE' ? input.strategy.mode : null,
     dutchingOptionsCount:
       input.strategy.kind === 'HEDGE' ? (input.strategy.dutchingOptionsCount ?? null) : null,
@@ -87,7 +87,7 @@ export function toBetBatchUpdateInput(
   return {
     strategyKind: input.strategy.kind,
     strategyType: input.strategy.kind === 'HEDGE' ? input.strategy.strategyType : null,
-    lineMode: input.operation.lineMode,
+    lineMode: input.strategy.kind === 'HEDGE' ? input.operation.lineMode : null,
     mode: input.strategy.kind === 'HEDGE' ? input.strategy.mode : null,
     dutchingOptionsCount:
       input.strategy.kind === 'HEDGE' ? (input.strategy.dutchingOptionsCount ?? null) : null,
