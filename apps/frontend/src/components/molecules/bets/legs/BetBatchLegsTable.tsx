@@ -79,14 +79,14 @@ export function BetBatchLegsTable({
             <col className="2xl:w-[180px]" />
             <col />
             <col className="2xl:w-[72px]" />
-            <col className="2xl:w-[96px]" />
-            <col className="2xl:w-[64px]" />
-            <col className="2xl:w-[96px]" />
-            <col className="2xl:w-[96px]" />
+            <col className="2xl:w-24" />
+            <col className="2xl:w-16" />
+            <col className="2xl:w-24" />
+            <col className="2xl:w-24" />
             <col className="2xl:w-[84px]" />
-            <col className="2xl:w-[112px]" />
+            <col className="2xl:w-28" />
             <col className="2xl:w-[116px]" />
-            <col className="2xl:w-[96px]" />
+            <col className="2xl:w-24" />
           </colgroup>
           <TableHeader className="hidden 2xl:table-header-group">
             <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">

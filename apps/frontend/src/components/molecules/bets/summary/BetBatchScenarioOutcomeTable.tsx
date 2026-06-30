@@ -143,11 +143,11 @@ export function BetBatchScenarioOutcomeTable({
         <Table className="w-full table-fixed border-separate border-spacing-0 text-xs">
           <colgroup>
             <col />
-            <col className="w-[112px]" />
-            <col className="w-[112px]" />
-            {hasHedge2 ? <col className="w-[112px]" /> : null}
-            {hasHedge3 ? <col className="w-[112px]" /> : null}
-            <col className="w-[112px]" />
+            <col className="w-28" />
+            <col className="w-28" />
+            {hasHedge2 ? <col className="w-28" /> : null}
+            {hasHedge3 ? <col className="w-28" /> : null}
+            <col className="w-28" />
             <col className="w-[92px]" />
           </colgroup>
           <TableHeader>

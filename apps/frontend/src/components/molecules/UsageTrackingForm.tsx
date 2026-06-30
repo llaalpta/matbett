@@ -29,7 +29,7 @@ function UsageMetricGrid({ metrics }: { metrics: UsageMetric[] }) {
           key={metric.label}
           className="bg-background rounded-md border px-3 py-2"
         >
-          <div className="text-muted-foreground text-xs font-medium tracking-[0.05em] uppercase">
+          <div className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
             {metric.label}
           </div>
           <div

@@ -700,7 +700,7 @@ export function DataTable<TData>({
                   <EmptyState
                     title="No hay registros"
                     description="Ajusta los filtros o crea un nuevo registro."
-                    className="min-h-[160px] border-none px-0 py-0"
+                    className="min-h-40 border-none px-0 py-0"
                   />
                 )}
               </div>

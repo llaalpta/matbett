@@ -4,6 +4,7 @@ import importPlugin from "eslint-plugin-import";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import tailwindcssPlugin from "eslint-plugin-tailwindcss";
 import unusedImports from "eslint-plugin-unused-imports";
 import tseslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
@@ -44,6 +45,7 @@ const eslintConfig = [
       "@typescript-eslint": tseslint,
       "unused-imports": unusedImports,
       "react-hooks": reactHooks,
+      tailwindcss: tailwindcssPlugin,
       react,
       "jsx-a11y": jsxA11y,
       import: importPlugin,
@@ -54,6 +56,10 @@ const eslintConfig = [
         typescript: {
           project: "./tsconfig.json",
         },
+      },
+      tailwindcss: {
+        cssConfigPath: "src/app/globals.css",
+        functions: ["cn", "clsx", "cva"],
       },
     },
     rules: {
@@ -70,6 +76,7 @@ const eslintConfig = [
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
       "@typescript-eslint/no-explicit-any": "error",
+      "tailwindcss/no-unnecessary-arbitrary-value": "error",
       "unused-imports/no-unused-imports": "warn",
       "no-restricted-syntax": [
         "error",

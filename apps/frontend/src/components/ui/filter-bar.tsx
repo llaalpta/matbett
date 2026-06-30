@@ -49,7 +49,7 @@ const filterBarFieldWidthClassName: Record<FilterBarFieldWidth, string> = {
   select: "w-full sm:w-[180px]",
   wideSelect: "w-full sm:w-[260px]",
   date: "w-full sm:w-[150px]",
-  search: "w-full sm:w-[280px] lg:w-[320px]",
+  search: "w-full sm:w-[280px] lg:w-80",
 };
 
 type FilterBarFieldProps = {
