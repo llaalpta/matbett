@@ -12,6 +12,7 @@ const USAGE_TRACKING_ID = 'qa_bet_registration_integrity_usage_tracking';
 const QUALIFY_CONDITION_ID = 'qa_bet_registration_integrity_condition';
 const BATCH_ID = 'qa_bet_registration_integrity_batch';
 const BET_ID = 'qa_bet_registration_integrity_bet';
+const NONE_BATCH_ID = 'qa_bet_registration_integrity_none_batch';
 
 const timeframe = {
   mode: 'ABSOLUTE',
@@ -27,6 +28,8 @@ try {
   await assertBatchStrategyChecks();
   await assertBetLegChecks();
   await assertParticipationChecks();
+  await assertPartialUniqueIndexes();
+  await assertRewardIdsGinIndex();
 } finally {
   await cleanup();
 }
@@ -187,7 +190,7 @@ async function createFixtures() {
 async function assertStandaloneBatchDoesNotPersistStrategyFields() {
   const created = await prisma.betRegistrationBatch.create({
     data: {
-      id: 'qa_bet_registration_integrity_none_batch',
+      id: NONE_BATCH_ID,
       userId: USER_ID,
       strategyKind: 'NONE',
       strategyType: null,
@@ -240,6 +243,146 @@ async function assertBatchStrategyChecks() {
       `,
     'bet_registration_batches_strategy_matrix_check'
   );
+}
+
+async function assertPartialUniqueIndexes() {
+  await assertSingleNullLegPerBatchIndex();
+  await assertQualifyTrackingUniquePerBetIndex();
+  await assertRewardUsageUniquePerBetIndex();
+  await assertQualifyTrackingContributesUniquePerBatchIndex();
+  await assertRewardUsageContributesUniquePerBatchIndex();
+}
+
+async function assertSingleNullLegPerBatchIndex() {
+  await insertBet({
+    id: 'qa_integrity_null_leg_1',
+    batchId: NONE_BATCH_ID,
+    legRole: null,
+    legOrder: 0,
+  });
+
+  await assertUniqueRejects(
+    () =>
+      insertBet({
+        id: 'qa_integrity_null_leg_2',
+        batchId: NONE_BATCH_ID,
+        legRole: null,
+        legOrder: 1,
+      }),
+    'bets_single_null_leg_role_per_batch_idx'
+  );
+}
+
+async function assertQualifyTrackingUniquePerBetIndex() {
+  const batchId = 'qa_integrity_qt_per_bet_batch';
+  const betId = 'qa_integrity_qt_per_bet_bet';
+  await createHedgeBatchWithBets(batchId, [betId]);
+
+  await insertQualifyTrackingParticipation({
+    id: 'qa_integrity_qt_per_bet_1',
+    batchId,
+    betId,
+    contributesToTracking: false,
+  });
+
+  await assertUniqueRejects(
+    () =>
+      insertQualifyTrackingParticipation({
+        id: 'qa_integrity_qt_per_bet_2',
+        batchId,
+        betId,
+        contributesToTracking: false,
+      }),
+    'bet_participations_qt_unique_per_bet_idx'
+  );
+}
+
+async function assertRewardUsageUniquePerBetIndex() {
+  const batchId = 'qa_integrity_ru_per_bet_batch';
+  const betId = 'qa_integrity_ru_per_bet_bet';
+  await createHedgeBatchWithBets(batchId, [betId]);
+
+  await insertRewardUsageParticipation({
+    id: 'qa_integrity_ru_per_bet_1',
+    batchId,
+    betId,
+    contributesToTracking: false,
+  });
+
+  await assertUniqueRejects(
+    () =>
+      insertRewardUsageParticipation({
+        id: 'qa_integrity_ru_per_bet_2',
+        batchId,
+        betId,
+        contributesToTracking: false,
+      }),
+    'bet_participations_ru_unique_per_bet_idx'
+  );
+}
+
+async function assertQualifyTrackingContributesUniquePerBatchIndex() {
+  const batchId = 'qa_integrity_qt_contrib_batch';
+  const firstBetId = 'qa_integrity_qt_contrib_bet_1';
+  const secondBetId = 'qa_integrity_qt_contrib_bet_2';
+  await createHedgeBatchWithBets(batchId, [firstBetId, secondBetId]);
+
+  await insertQualifyTrackingParticipation({
+    id: 'qa_integrity_qt_contrib_1',
+    batchId,
+    betId: firstBetId,
+    contributesToTracking: true,
+  });
+
+  await assertUniqueRejects(
+    () =>
+      insertQualifyTrackingParticipation({
+        id: 'qa_integrity_qt_contrib_2',
+        batchId,
+        betId: secondBetId,
+        contributesToTracking: true,
+      }),
+    'bet_participations_qt_contributes_unique_per_batch_idx'
+  );
+}
+
+async function assertRewardUsageContributesUniquePerBatchIndex() {
+  const batchId = 'qa_integrity_ru_contrib_batch';
+  const firstBetId = 'qa_integrity_ru_contrib_bet_1';
+  const secondBetId = 'qa_integrity_ru_contrib_bet_2';
+  await createHedgeBatchWithBets(batchId, [firstBetId, secondBetId]);
+
+  await insertRewardUsageParticipation({
+    id: 'qa_integrity_ru_contrib_1',
+    batchId,
+    betId: firstBetId,
+    contributesToTracking: true,
+  });
+
+  await assertUniqueRejects(
+    () =>
+      insertRewardUsageParticipation({
+        id: 'qa_integrity_ru_contrib_2',
+        batchId,
+        betId: secondBetId,
+        contributesToTracking: true,
+      }),
+    'bet_participations_ru_contributes_unique_per_batch_idx'
+  );
+}
+
+async function assertRewardIdsGinIndex() {
+  const indexes = await prisma.$queryRaw`
+    SELECT indexdef
+    FROM pg_indexes
+    WHERE schemaname = 'public'
+      AND tablename = 'bet_participations'
+      AND indexname = 'bet_participations_rewardIds_gin_idx'
+  `;
+
+  assert.equal(indexes.length, 1);
+  assert.match(indexes[0].indexdef, /USING gin/i);
+  assert.match(indexes[0].indexdef, /"rewardIds"/);
 }
 
 async function assertBetLegChecks() {
@@ -312,9 +455,70 @@ async function assertParticipationChecks() {
   );
 }
 
+async function createHedgeBatchWithBets(batchId, betIds) {
+  await prisma.betRegistrationBatch.create({
+    data: {
+      id: batchId,
+      userId: USER_ID,
+      strategyKind: 'HEDGE',
+      strategyType: 'MATCHED_BETTING',
+      lineMode: 'SINGLE',
+      mode: 'STANDARD',
+      scenarioId: 'SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO',
+      events: [],
+      profit: 0,
+      risk: 0,
+      yield: 0,
+    },
+  });
+
+  for (const [index, betId] of betIds.entries()) {
+    await insertBet({
+      id: betId,
+      batchId,
+      legRole: index === 0 ? 'MAIN' : `HEDGE${index}`,
+      legOrder: index,
+    });
+  }
+}
+
+function insertBet({ id, batchId, legRole, legOrder }) {
+  return prisma.$executeRaw`
+    INSERT INTO "bets"
+      ("id", "batchId", "bookmakerAccountId", "legRole", "legOrder", "selections", "odds", "stake", "commission", "status", "profit", "risk", "yield", "userId", "placedAt", "createdAt", "updatedAt")
+    VALUES
+      (${id}, ${batchId}, ${ACCOUNT_ID}, ${legRole}, ${legOrder}, '[{"eventIndex":0,"selection":"QA"}]'::jsonb, 2, 10, 0, 'PENDING', 10, -10, 100, ${USER_ID}, NOW(), NOW(), NOW())
+  `;
+}
+
+function insertQualifyTrackingParticipation({ id, batchId, betId, contributesToTracking }) {
+  return prisma.$executeRaw`
+    INSERT INTO "bet_participations"
+      ("id", "kind", "batchId", "betId", "promotionId", "phaseId", "rewardIds", "calculationRewardId", "rewardType", "qualifyConditionId", "contributesToTracking", "createdAt", "updatedAt")
+    VALUES
+      (${id}, 'QUALIFY_TRACKING', ${batchId}, ${betId}, ${PROMOTION_ID}, ${PHASE_ID}, ARRAY[${QUALIFY_REWARD_ID}], ${QUALIFY_REWARD_ID}, 'FREEBET', ${QUALIFY_CONDITION_ID}, ${contributesToTracking}, NOW(), NOW())
+  `;
+}
+
+function insertRewardUsageParticipation({ id, batchId, betId, contributesToTracking }) {
+  return prisma.$executeRaw`
+    INSERT INTO "bet_participations"
+      ("id", "kind", "batchId", "betId", "promotionId", "phaseId", "rewardId", "rewardType", "usageTrackingId", "contributesToTracking", "createdAt", "updatedAt")
+    VALUES
+      (${id}, 'REWARD_USAGE', ${batchId}, ${betId}, ${PROMOTION_ID}, ${PHASE_ID}, ${USAGE_REWARD_ID}, 'FREEBET', ${USAGE_TRACKING_ID}, ${contributesToTracking}, NOW(), NOW())
+  `;
+}
+
 async function assertConstraintRejects(operation, constraintName) {
   await assert.rejects(operation, (error) => {
     const message = String(error?.message ?? '');
     return message.includes(constraintName) || message.includes('violates check constraint');
+  });
+}
+
+async function assertUniqueRejects(operation, indexName) {
+  await assert.rejects(operation, (error) => {
+    const message = String(error?.message ?? '');
+    return message.includes(indexName) || message.includes('duplicate key value');
   });
 }

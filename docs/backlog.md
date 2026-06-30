@@ -446,10 +446,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by
   `Reward`.
-- Manual SQL constraints from bet registration plan N6 are partially applied.
-  The first integrity slice adds CHECK constraints for bet registration strategy
-  shape, bet leg role/order, and participation shape, with backend failure-mode
-  tests. Partial unique indexes and the `rewardIds` GIN index remain deferred;
+- Manual SQL constraints from bet registration plan N6 are closed for the MVP.
+  CHECK constraints, partial unique indexes, and the `rewardIds` GIN index are
+  applied through focused manual SQL migrations with backend failure-mode tests;
   see `backend-data-integrity-audit.md`.
 - Calculation legacy audit is closed for active bet registration paths: formula
   work stays in the shared engine, and removed stale frontend-only aliases
@@ -466,8 +465,8 @@ prioritize:
 
 - Runtime UI evidence for cashback freebet and losses-cashback if future UI
   changes touch those flows; backend lifecycle coverage is in place.
-- Partial unique / GIN index failure-mode tests only if those deferred database
-  constraints are selected in a future integrity slice.
+- New database-integrity tests only when adding new participation shapes, array
+  lookup patterns, or direct database write paths.
 
 ## Documentation Rule
 

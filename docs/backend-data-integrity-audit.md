@@ -20,8 +20,10 @@ section N6 to the current Prisma/schema/service/test coverage.
   `20260630120000_add_bet_registration_integrity_checks`. It covers CHECK
   constraints for bet registration strategy shape, bet leg role/order, and bet
   participation kind/type-specific shape.
-- Partial unique and GIN constraints from N6 remain unapplied. They remain
-  defense-in-depth/performance work, not active functional behavior.
+- The second manual SQL integrity slice is implemented in migration
+  `20260630123000_add_bet_registration_partial_indexes`. It covers partial
+  unique indexes for duplicate prevention and a GIN index for `rewardIds`
+  array lookups used by reward read models.
 
 ## N6 Coverage Map
 
@@ -31,21 +33,21 @@ section N6 to the current Prisma/schema/service/test coverage.
 | `QUALIFY_TRACKING` required fields       | Service resolution and SQL CHECKs require `qualifyConditionId`, non-empty `rewardIds`, `calculationRewardId`, and null-exclusive usage relation fields.  | Closed for the current persisted shape.                                                                                                                                         |
 | `REWARD_USAGE` required fields           | Service resolution and SQL CHECKs require `rewardId`, `usageTrackingId`, null-exclusive qualify fields, and reject `CASINO_SPINS` as bet usage.           | Closed for the current persisted shape.                                                                                                                                         |
 | Batch strategy matrix                    | Shared schemas and SQL CHECKs validate persisted strategy, line mode, mode, dutching count, adjustment, and scenario shape.                               | Closed for the current persisted shape.                                                                                                                                         |
-| Bet leg role/order                       | Shared schemas and SQL CHECKs cover supported roles and non-negative order. Prisma has `@@unique([batchId, legRole])` and `@@unique([batchId, legOrder])`. | Prisma unique on nullable `legRole` is not equivalent to the planned partial index for no-role single-leg batches on all databases; keep service validation as source of truth. |
-| Tracking contribution cardinality        | Service controls contextual participation creation and updates.                                                                                           | Add partial unique indexes for one active contribution per batch/object if direct database writes must be defended.                                                             |
-| `rewardIds[]` lookup                     | Service validates IDs transactionally.                                                                                                                    | Add GIN index only if query volume justifies it; not needed for v1 correctness.                                                                                                 |
+| Bet leg role/order                       | Shared schemas, SQL CHECKs, Prisma unique indexes, and a partial unique index cover supported roles, non-negative order, and single no-role standalone bets. | Closed for the current persisted shape.                                                                                                                                         |
+| Tracking contribution cardinality        | Service validation plus partial unique indexes prevent duplicate active contributions per batch/object.                                                   | Closed for the current persisted shape.                                                                                                                                         |
+| `rewardIds[]` lookup                     | Service validates IDs transactionally and a GIN index supports array membership queries.                                                                   | Closed for current read-model queries.                                                                                                                                          |
 | Operational read-model counts            | Backend read-model assertions cover promotion totals, reward related counts, qualify condition tracking stats, and related activity details.              | Expand only when adding new read-model fields.                                                                                                                                  |
 
 ## Decision
 
 Manual SQL migrations are allowed only for PostgreSQL features Prisma cannot
 express. They must stay small, document the reason, and include backend
-failure-mode tests. The first slice applies only CHECK constraints; it
-intentionally does not apply partial unique or GIN indexes.
+failure-mode tests. The first slice applies CHECK constraints. The second slice
+applies the N6 partial unique indexes and the `rewardIds` GIN index that are
+needed by current read-model queries.
 
 ## Next Recommended Integrity Slice
 
-1. Reassess partial unique indexes after confirming the current service-level
-   transition flows cannot be broken by intermediate update states.
-2. Add the GIN index for `rewardIds` only if query plans or production-like data
-   show it is needed.
+No remaining N6 database-integrity work is planned for the MVP. Reopen this
+audit only when adding new participation shapes, new array lookups, or new
+direct database write paths.
