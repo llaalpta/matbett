@@ -47,11 +47,7 @@ export class AccountLedgerRepository {
     });
   }
 
-  async findBySource(
-    sourceType: string,
-    sourceId: string,
-    tx: Prisma.TransactionClient = prisma
-  ) {
+  async findBySource(sourceType: string, sourceId: string, tx: Prisma.TransactionClient = prisma) {
     return tx.bookmakerAccountLedgerEntry.findMany({
       where: {
         sourceType,

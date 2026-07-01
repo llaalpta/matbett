@@ -922,7 +922,9 @@ function validatePrepaymentLegAdjustment(
     return;
   }
 
-  if (roundToCents(main.adjustment.originalStake) !== roundToCents(main.stake)) {
+  if (
+    roundToCents(main.adjustment.originalStake) !== roundToCents(main.stake)
+  ) {
     ctx.addIssue({
       code: "custom",
       message:

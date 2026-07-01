@@ -24,7 +24,8 @@ const BookmakerAccountUpdateDataSchema = z
   .object({
     bookmaker: BookmakerAccountSchema.shape.bookmaker.optional(),
     accountType: BookmakerAccountSchema.shape.accountType.optional(),
-    accountIdentifier: BookmakerAccountSchema.shape.accountIdentifier.optional(),
+    accountIdentifier:
+      BookmakerAccountSchema.shape.accountIdentifier.optional(),
   })
   .strict();
 

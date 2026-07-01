@@ -48,7 +48,9 @@ export function normalizeStakeAllocation(
   };
 }
 
-export function sumStakeAllocation(allocation: Partial<StakeAllocation> | undefined): number {
+export function sumStakeAllocation(
+  allocation: Partial<StakeAllocation> | undefined,
+): number {
   const normalized = normalizeStakeAllocation(allocation);
 
   return roundMoney(normalized.real + normalized.bonus + normalized.freebet);
@@ -95,7 +97,12 @@ export function calculateSuggestedActualProfit(args: {
 }
 
 export function isSettledBetStatus(status: string): boolean {
-  return status === "WON" || status === "LOST" || status === "VOID" || status === "CASHOUT";
+  return (
+    status === "WON" ||
+    status === "LOST" ||
+    status === "VOID" ||
+    status === "CASHOUT"
+  );
 }
 
 export function calculateSettlementMovementAmount(args: {
@@ -103,7 +110,9 @@ export function calculateSettlementMovementAmount(args: {
   returnedStake?: number;
   actualProfit: number;
 }): number {
-  return roundMoney((args.returnedStake ?? args.exposure ?? 0) + args.actualProfit);
+  return roundMoney(
+    (args.returnedStake ?? args.exposure ?? 0) + args.actualProfit,
+  );
 }
 
 export function roundMoney(value: number | undefined): number {

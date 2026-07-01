@@ -376,12 +376,21 @@ freebet:0}`, `actualProfit=25`, one `BET_PLACEMENT` entry, one
 `BET_SETTLEMENT` entry, and six ledger rows total. DevTools console showed no
 errors and the final ledger/account/bet tRPC requests returned 200.
 
+The MVP domain and architecture baseline is documented in
+`docs/mvp-domain-architecture-baseline.md`. The current reusable foundation is
+`PageContent`, `DataTable`, fixed form action bars, operational sections/lists,
+shared status/metric primitives, feature-scoped molecules, and domain hooks.
+The current domain boundary is explicit: promotion structure, operational
+activity, and account ledger/accounting are separate layers. Remaining
+architecture work should be driven by concrete hotspots or regressions, not by
+new broad abstractions.
+
 ## Next Milestone
 
-Move to the remaining UI/architecture cleanup block. The scenario engine,
-persistence matrix, and ledger-backed balances are validated; do not rework
-closed adjustment semantics or ledger accounting unless a concrete regression
-appears.
+Move to the next concrete functional or QA block. The scenario engine,
+persistence matrix, reusable UI foundation, architecture baseline, and
+ledger-backed balances are validated; do not rework closed adjustment semantics,
+table foundations, or ledger accounting unless a concrete regression appears.
 
 ## Active UI Follow-Ups
 

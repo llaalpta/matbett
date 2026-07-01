@@ -1163,10 +1163,7 @@ function resolveSettlementWallet(
 ): BalanceWallet {
   const usage = participations.find((participation) => participation.kind === 'REWARD_USAGE');
 
-  if (
-    usage?.rewardType === 'BET_BONUS_ROLLOVER' ||
-    usage?.rewardType === 'BET_BONUS_NO_ROLLOVER'
-  ) {
+  if (usage?.rewardType === 'BET_BONUS_ROLLOVER' || usage?.rewardType === 'BET_BONUS_NO_ROLLOVER') {
     return 'BONUS';
   }
 

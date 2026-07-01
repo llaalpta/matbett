@@ -36,7 +36,10 @@ export class AccountLedgerService {
     movements: LedgerMovementInput[]
   ): Promise<void> {
     const existing = await this.repository.findBySource(sourceType, sourceId, tx);
-    const deltas = new Map<BalanceDeltaKey, { accountId: string; wallet: BalanceWallet; amount: number }>();
+    const deltas = new Map<
+      BalanceDeltaKey,
+      { accountId: string; wallet: BalanceWallet; amount: number }
+    >();
 
     for (const entry of existing) {
       addDelta(deltas, entry.bookmakerAccountId, parseBalanceWallet(entry.wallet), -entry.amount);

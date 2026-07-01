@@ -171,7 +171,8 @@ export function useBetLegCardLogic({
     allLegs.forEach((candidate, candidateIndex) => {
       if (
         candidate.adjustment &&
-        (candidate.legRole !== targetRole || candidate.adjustment.type !== value)
+        (candidate.legRole !== targetRole ||
+          candidate.adjustment.type !== value)
       ) {
         form.setValue(`legs.${candidateIndex}.adjustment`, undefined);
       }

@@ -100,9 +100,7 @@ async function assertAdjustmentScenarioPersists(scenarioId, context) {
   });
   const created = await service.registerBetsBatch(USER_ID, baseInput);
   const targetParticipationId =
-    context && created.calculationParticipationId
-      ? created.calculationParticipationId
-      : undefined;
+    context && created.calculationParticipationId ? created.calculationParticipationId : undefined;
 
   const result = calculateValidScenario(scenarioId);
   const updateInput = buildBatchInput({
@@ -130,10 +128,7 @@ function calculateValidScenario(scenarioId) {
   const args = buildCalculationArgs(scenarioId);
   const result = calculateBetScenario(args);
 
-  assert.ok(
-    result.outcomes.rows.length > 0,
-    `${scenarioId} produced an empty outcome summary`
-  );
+  assert.ok(result.outcomes.rows.length > 0, `${scenarioId} produced an empty outcome summary`);
 
   return result;
 }
@@ -303,9 +298,7 @@ function buildLeg({
       ? buildUnmatchedAdjustment(scenarioId)
       : undefined;
   const prepaymentAdjustment =
-    isPrepaymentScenario(scenarioId) && role === 'MAIN'
-      ? result.adjustment
-      : undefined;
+    isPrepaymentScenario(scenarioId) && role === 'MAIN' ? result.adjustment : undefined;
 
   return {
     ...(existingLeg ? { betId: existingLeg.id } : {}),
@@ -456,7 +449,10 @@ function roleIndex(role) {
   return role === 'HEDGE1' ? 1 : role === 'HEDGE2' ? 2 : role === 'HEDGE3' ? 3 : 0;
 }
 
-function assertPersistedScenario(batch, { scenarioId, descriptor, input, context, targetParticipationId }) {
+function assertPersistedScenario(
+  batch,
+  { scenarioId, descriptor, input, context, targetParticipationId }
+) {
   assert.ok(batch, `${scenarioId} was not persisted`);
   assert.equal(batch.scenarioId, scenarioId);
   assert.deepEqual(batch.operation, input.operation);
@@ -488,10 +484,7 @@ function assertPersistedScenario(batch, { scenarioId, descriptor, input, context
 
   if (!context) {
     assert.equal(batch.calculationParticipationId, undefined);
-    assert.equal(
-      batch.legs.flatMap((leg) => leg.participations).length,
-      0
-    );
+    assert.equal(batch.legs.flatMap((leg) => leg.participations).length, 0);
     return;
   }
 

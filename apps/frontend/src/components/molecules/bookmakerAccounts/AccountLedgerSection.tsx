@@ -66,7 +66,10 @@ export function AccountLedgerSection({ accountId }: AccountLedgerSectionProps) {
         header: "Wallet",
         meta: { table: dataTableColumnMeta("label", { minWidth: 96 }) },
         cell: ({ row }) => (
-          <StatusBadge tone="neutral" label={walletLabels[row.original.wallet]} />
+          <StatusBadge
+            tone="neutral"
+            label={walletLabels[row.original.wallet]}
+          />
         ),
       },
       {
@@ -75,7 +78,10 @@ export function AccountLedgerSection({ accountId }: AccountLedgerSectionProps) {
         meta: { table: dataTableColumnMeta("description", { weight: 1.2 }) },
         cell: ({ row }) => (
           <div className="min-w-0">
-            <div className="truncate font-medium" title={sourceLabels[row.original.sourceType]}>
+            <div
+              className="truncate font-medium"
+              title={sourceLabels[row.original.sourceType]}
+            >
               {sourceLabels[row.original.sourceType]}
             </div>
             <div
@@ -115,27 +121,30 @@ export function AccountLedgerSection({ accountId }: AccountLedgerSectionProps) {
           className="min-h-40 rounded-md border border-dashed px-4 py-5"
         />
       ) : (
-      <DataTable
-        columns={columns}
-        data={entries}
-        variant="embedded"
-        surface="subtle"
-        widthMode="intrinsic"
-        pagination={pagination}
-        onPaginationChange={setPagination}
-        rowCount={meta?.rowCount ?? 0}
-        pageCount={meta?.pageCount ?? 1}
-        pageSizeOptions={[10, 20, 50]}
-        isLoading={ledgerQuery.isLoading}
-        renderMobileRow={(row) => (
-          <AccountLedgerMobileCard key={row.original.id} entry={row.original} />
-        )}
-        emptyState={
-          <div className="text-muted-foreground px-3 py-6 text-center text-sm">
-            No hay movimientos registrados.
-          </div>
-        }
-      />
+        <DataTable
+          columns={columns}
+          data={entries}
+          variant="embedded"
+          surface="subtle"
+          widthMode="intrinsic"
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          rowCount={meta?.rowCount ?? 0}
+          pageCount={meta?.pageCount ?? 1}
+          pageSizeOptions={[10, 20, 50]}
+          isLoading={ledgerQuery.isLoading}
+          renderMobileRow={(row) => (
+            <AccountLedgerMobileCard
+              key={row.original.id}
+              entry={row.original}
+            />
+          )}
+          emptyState={
+            <div className="text-muted-foreground px-3 py-6 text-center text-sm">
+              No hay movimientos registrados.
+            </div>
+          }
+        />
       )}
     </OperationalSection>
   );

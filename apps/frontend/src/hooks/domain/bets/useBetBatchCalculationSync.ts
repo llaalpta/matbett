@@ -65,7 +65,9 @@ function syncUnmatchedAdjustmentMetadata(args: {
     originalYield: adjustment.originalYield,
   };
 
-  if (JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)) {
+  if (
+    JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)
+  ) {
     form.setValue(`legs.${hedge1Index}.adjustment`, nextAdjustment);
   }
 }
@@ -94,7 +96,9 @@ function syncPrepaymentAdjustmentMetadata(args: {
     originalYield: adjustment.originalYield,
   };
 
-  if (JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)) {
+  if (
+    JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)
+  ) {
     form.setValue(`legs.${mainIndex}.adjustment`, nextAdjustment);
   }
 }
