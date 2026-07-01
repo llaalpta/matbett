@@ -79,11 +79,10 @@ recorded in `docs/backlog.md` and the implementation plan:
 - cashback and losses-cashback contextual runtime flows
 
 This pass did not add a new DevTools MCP sweep for all 41 scenarios. Chrome
-DevTools MCP was available, but the currently running development frontend
-returned `500 Internal Server Error` for `GET /bets/new` during the smoke check.
-The frontend production build still passed, so the failure is recorded as a
-runtime-server blocker for this smoke pass rather than as a confirmed source
-regression. Full scenario-by-scenario UI runtime execution remains deferred
+DevTools MCP smoke QA passed on the already-running `pnpm run dev` stack for
+`/bets/new`: the page returned `200`, `bookmakerAccount.list` returned `200`,
+`bet.getAvailablePromotionContexts` returned `200`, and the post-reload console
+was clean. Full scenario-by-scenario UI runtime execution remains deferred
 unless a concrete UI regression appears, because backend persistence now covers
 the complete catalog and previous runtime passes cover the high-risk families.
 
