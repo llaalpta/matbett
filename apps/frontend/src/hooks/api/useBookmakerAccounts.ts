@@ -11,6 +11,9 @@ export const useBookmakerAccounts = (params?: BookmakerAccountListInput) => {
       params ?? {
         pageIndex: 0,
         pageSize: 100,
+      },
+      {
+        retry: false,
       }
     ),
   });

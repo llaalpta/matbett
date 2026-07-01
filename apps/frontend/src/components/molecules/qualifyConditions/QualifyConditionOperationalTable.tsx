@@ -19,9 +19,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
+import { CenteredErrorState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DataTable, dataTableWidthPresets } from "@/components/ui/data-table";
-import { EmptyState } from "@/components/ui/empty-state";
 import { OperationalEmptyState } from "@/components/ui/operational-empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -334,23 +334,26 @@ export function QualifyConditionOperationalTable({
     />
   ) : undefined;
 
-  if (error && !data) {
+  const blockingError =
+    error && !data
+      ? error
+      : promotionsQuery.error && !promotionsQuery.data
+        ? promotionsQuery.error
+        : bookmakerAccountsQuery.error && !bookmakerAccountsQuery.data
+          ? bookmakerAccountsQuery.error
+          : null;
+
+  if (blockingError) {
     return (
-      <EmptyState
-        title="No se pudieron cargar las condiciones"
-        description="Reintenta más tarde o revisa el estado de la conexión."
-        action={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              void refetch();
-            }}
-          >
-            Reintentar
-          </Button>
-        }
-        className="min-h-[180px]"
+      <CenteredErrorState
+        error={blockingError}
+        fallbackMessage="No se pudieron cargar las condiciones de calificación."
+        onRetry={() => {
+          void refetch();
+          void promotionsQuery.refetch();
+          void bookmakerAccountsQuery.refetch();
+        }}
+        className={variant === "embedded" ? "min-h-[180px]" : undefined}
       />
     );
   }

@@ -65,7 +65,9 @@ export const usePromotions = (params?: PromotionListInput) => {
   };
 
   return useQuery({
-    ...trpc.promotion.list.queryOptions(safeParams),
+    ...trpc.promotion.list.queryOptions(safeParams, {
+      retry: false,
+    }),
   });
 };
 

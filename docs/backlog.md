@@ -65,6 +65,13 @@ decorative scrollbars, scrolls the active item into view, fixed form action bars
 stack actions on narrow screens, and pages with fixed action bars reserve enough
 bottom space so final fields and embedded tables are not covered.
 
+The promotion read-model regression is closed: the development seed now
+validates bounded timeframe and usage-condition JSON against shared schemas
+before writing fixtures, list fetch errors use one stable error state instead of
+surfacing raw tRPC/Zod JSON, and commits that affect promotion/reward/condition
+read models require Chrome DevTools MCP smoke checks for `/promotions`,
+`/rewards`, and `/qualify-conditions` before being considered complete.
+
 The final Chrome DevTools MCP UI pass is acceptable for layout/table/form
 behavior on the reviewed routes. Desktop index routes keep the intended
 workspace width and viewport-bounded table behavior, short tables keep natural

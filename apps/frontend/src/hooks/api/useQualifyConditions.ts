@@ -11,6 +11,9 @@ export const useQualifyConditions = (params?: QualifyConditionListInput) => {
       params ?? {
         pageIndex: 0,
         pageSize: 20,
+      },
+      {
+        retry: false,
       }
     ),
   });

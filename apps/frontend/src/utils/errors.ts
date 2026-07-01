@@ -19,8 +19,23 @@ const isApiTransportMessage = (message: string): boolean => {
   );
 };
 
-const sanitizeTechnicalMessage = (message: string): string => {
+const isStructuredTechnicalMessage = (message: string): boolean => {
+  const normalized = message.trim();
+
+  return (
+    normalized.startsWith("ZodError:") ||
+    ((normalized.startsWith("[") || normalized.startsWith("{")) &&
+      normalized.includes('"code"') &&
+      normalized.includes('"message"'))
+  );
+};
+
+const sanitizeTechnicalMessage = (message: string): string | null => {
   const normalized = message.replace(/\r/g, "").trim();
+
+  if (isStructuredTechnicalMessage(normalized)) {
+    return null;
+  }
 
   if (isApiTransportMessage(normalized)) {
     return API_UNAVAILABLE_MESSAGE;
@@ -43,7 +58,10 @@ const sanitizeTechnicalMessage = (message: string): string => {
     .filter((line) => line.length > 0);
 
   const meaningfulLine = lines.find(
-    (line) => !line.startsWith("Invalid `") && !line.startsWith("at ")
+    (line) =>
+      !line.startsWith("Invalid `") &&
+      !line.startsWith("at ") &&
+      !["[", "]", "{", "}"].includes(line)
   );
 
   return meaningfulLine ?? normalized;

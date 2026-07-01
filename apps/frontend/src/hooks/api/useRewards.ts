@@ -11,6 +11,9 @@ export const useRewards = (params?: RewardListInput) => {
       params ?? {
         pageIndex: 0,
         pageSize: 20,
+      },
+      {
+        retry: false,
       }
     ),
   });
