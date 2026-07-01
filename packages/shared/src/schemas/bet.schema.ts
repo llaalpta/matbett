@@ -15,6 +15,7 @@ import {
   StrategyKindSchema,
   StrategyTypeSchema,
 } from "./enums.js";
+import { StakeAllocationSchema } from "./account-ledger.schema.js";
 import {
   getScenarioId,
   type ScenarioId as ScenarioIdValue,
@@ -235,9 +236,11 @@ export const BetLegInputSchema = z.object({
   stake: z.number(),
   odds: z.number(),
   commission: z.number().min(0).default(0),
+  stakeAllocation: StakeAllocationSchema.optional(),
   profit: z.number(),
   risk: z.number(),
   yield: z.number(),
+  actualProfit: z.number().nullable().optional(),
   status: BetStatusSchema.default("PENDING"),
   placedAt: z.date().optional(),
   settledAt: z.date().nullable().optional(),

@@ -20,6 +20,14 @@ export const BookmakerAccountSchema = z.object({
   freebetBalance: z.number().default(0),
 });
 
+const BookmakerAccountUpdateDataSchema = z
+  .object({
+    bookmaker: BookmakerAccountSchema.shape.bookmaker.optional(),
+    accountType: BookmakerAccountSchema.shape.accountType.optional(),
+    accountIdentifier: BookmakerAccountSchema.shape.accountIdentifier.optional(),
+  })
+  .strict();
+
 // =============================================
 // ENTITY SCHEMA (con campos de BD)
 // =============================================
@@ -63,7 +71,7 @@ export const BookmakerAccountListInputSchema = PaginationInputSchema.extend({
  */
 export const UpdateBookmakerAccountInputSchema = z.object({
   id: z.string(),
-  data: BookmakerAccountSchema.partial(),
+  data: BookmakerAccountUpdateDataSchema,
 });
 
 // =============================================

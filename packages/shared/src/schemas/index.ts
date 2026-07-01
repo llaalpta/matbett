@@ -10,6 +10,7 @@
 export * from "./bet-conditions.schema.js";
 export * from "./bet.schema.js";
 export * from "./bookmaker-account.schema.js";
+export * from "./account-ledger.schema.js";
 export * from "./deposit.schema.js";
 export * from "./enums.js";
 export * from "./pagination.schema.js";

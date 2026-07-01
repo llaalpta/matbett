@@ -5,6 +5,8 @@
 
 import { z } from "zod";
 import {
+  AccountLedgerEntrySchema,
+  AccountLedgerListInputSchema,
   BookmakerAccountSchema,
   BookmakerAccountEntitySchema,
   UpdateBookmakerAccountInputSchema,
@@ -41,6 +43,20 @@ export const bookmakerAccountRouter = router({
         input.id,
       );
       return account;
+    }),
+
+  /**
+   * Get account ledger entries for the user with pagination
+   */
+  listLedgerEntries: publicProcedure
+    .input(AccountLedgerListInputSchema)
+    .output(createPaginatedResponseSchema(AccountLedgerEntrySchema))
+    .query(async ({ ctx, input }) => {
+      const result = await ctx.bookmakerAccountService.listLedgerEntries(
+        ctx.userId,
+        input,
+      );
+      return result;
     }),
 
   /**

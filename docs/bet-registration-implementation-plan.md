@@ -365,9 +365,12 @@ BetSelection = {
   para MAIN combinada = producto de odds individuales),
   `commission?` (porcentaje de comisión de la exchange, ej: 2 para 2%, default funcional:
   2 en legs de exchange/cobertura y 0 en el resto),
+  `stakeAllocation?` ({ real, bonus, freebet }, importes reales por wallet usados para
+  colocar la apuesta; por defecto se normaliza a stake/exposición real),
   `profit` (beneficio estimado, calculado por frontend),
   `risk` (riesgo/pérdida potencial, calculado por frontend),
   `yield` (rendimiento %, calculado por frontend: profit / |risk| * 100),
+  `actualProfit?` (resultado real liquidado editable; null hasta resolver la apuesta),
   `status?` (BetStatus, default PENDING),
   `placedAt?` (timestamp, default now),
   `settledAt?` (timestamp de liquidación, null hasta que la apuesta se resuelve),
@@ -402,6 +405,11 @@ BetSelection = {
   - No-MAIN o no-combinada: `selections[i].odds` debe ser undefined (evitar redundancia).
 - **Comisión:** Solo aplica a exchanges (Betfair). Por defecto 0 en bookmakers.
   Cada leg tiene su propia comisión (son apuestas independientes en distintos sitios).
+- **Contabilidad de saldos:** La colocación de la apuesta genera movimientos negativos
+  por wallet según `stakeAllocation`. La liquidación genera un movimiento de cierre
+  usando `actualProfit` y la parte retornable del wallet de liquidación. Editar una
+  apuesta reemplaza sus movimientos `BET_PLACEMENT`/`BET_SETTLEMENT`; no se acumulan
+  deltas artificiales.
 - NO incluir `type` (BACK/LAY) — derivable, no es input.
 
 #### 1.5 Refactor `RegisterBetsBatchSchema`

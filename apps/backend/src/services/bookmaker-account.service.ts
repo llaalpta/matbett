@@ -1,9 +1,12 @@
 import {
+  AccountLedgerEntrySchema,
+  type AccountLedgerEntry,
+  type AccountLedgerListInput,
   type BookmakerAccount,
   type BookmakerAccountEntity,
-  BookmakerAccountSchema,
   type BookmakerAccountListInput,
   type PaginatedResponse,
+  UpdateBookmakerAccountInputSchema,
 } from '@matbett/shared';
 import { AppError, BadRequestError } from '../utils/errors.js';
 import type { IBookmakerAccountService } from '@matbett/api';
@@ -16,15 +19,21 @@ import {
 } from '../lib/transformers/bookmaker-account.transformer.js';
 import { prisma } from '../lib/prisma.js';
 import type { Prisma } from '@prisma/client';
+import { AccountLedgerRepository } from '../repositories/account-ledger.repository.js';
+import { AccountLedgerService } from './account-ledger.service.js';
 
 /**
  * Service for managing Bookmaker Accounts
  */
 export class BookmakerAccountService implements IBookmakerAccountService {
   private readonly repository: BookmakerAccountRepository;
+  private readonly ledgerRepository: AccountLedgerRepository;
+  private readonly ledgerService: AccountLedgerService;
 
   constructor() {
     this.repository = new BookmakerAccountRepository();
+    this.ledgerRepository = new AccountLedgerRepository();
+    this.ledgerService = new AccountLedgerService();
   }
 
   /**
@@ -153,6 +162,41 @@ export class BookmakerAccountService implements IBookmakerAccountService {
     return toBookmakerAccountEntity(account);
   }
 
+  async listLedgerEntries(
+    userId: string,
+    input: AccountLedgerListInput
+  ): Promise<PaginatedResponse<AccountLedgerEntry>> {
+    const account = await this.repository.findByIdForUser(userId, input.accountId);
+    if (!account) {
+      throw new AppError('Bookmaker account not found', 404);
+    }
+
+    const [rows, total] = await prisma.$transaction(async (tx) =>
+      Promise.all([
+        this.ledgerRepository.findManyForAccount(
+          userId,
+          input.accountId,
+          {
+            skip: input.pageIndex * input.pageSize,
+            take: input.pageSize,
+          },
+          tx
+        ),
+        this.ledgerRepository.countForAccount(userId, input.accountId, tx),
+      ])
+    );
+
+    return {
+      data: rows.map((row) => AccountLedgerEntrySchema.parse(row)),
+      meta: {
+        pageCount: Math.ceil(total / input.pageSize),
+        rowCount: total,
+        pageIndex: input.pageIndex,
+        pageSize: input.pageSize,
+      },
+    };
+  }
+
   /**
    * Creates a new bookmaker account
    */
@@ -169,8 +213,58 @@ export class BookmakerAccountService implements IBookmakerAccountService {
       );
     }
 
-    const prismaData = toBookmakerAccountCreateInput(data, userId);
-    const newAccount = await this.repository.create(prismaData);
+    const newAccount = await prisma.$transaction(async (tx) => {
+      const prismaData = toBookmakerAccountCreateInput(
+        {
+          ...data,
+          realBalance: 0,
+          bonusBalance: 0,
+          freebetBalance: 0,
+        },
+        userId
+      );
+      const account = await this.repository.create(prismaData, tx);
+
+      await this.ledgerService.replaceSourceMovements(tx, 'OPENING', account.id, [
+        {
+          userId,
+          bookmakerAccountId: account.id,
+          wallet: 'REAL',
+          amount: data.realBalance,
+          sourceType: 'OPENING',
+          sourceId: account.id,
+          occurredAt: account.createdAt,
+          metadata: { reason: 'Saldo inicial' },
+        },
+        {
+          userId,
+          bookmakerAccountId: account.id,
+          wallet: 'BONUS',
+          amount: data.bonusBalance,
+          sourceType: 'OPENING',
+          sourceId: account.id,
+          occurredAt: account.createdAt,
+          metadata: { reason: 'Saldo inicial' },
+        },
+        {
+          userId,
+          bookmakerAccountId: account.id,
+          wallet: 'FREEBET',
+          amount: data.freebetBalance,
+          sourceType: 'OPENING',
+          sourceId: account.id,
+          occurredAt: account.createdAt,
+          metadata: { reason: 'Saldo inicial' },
+        },
+      ]);
+
+      const refreshed = await this.repository.findByIdForUser(userId, account.id, tx);
+      if (!refreshed) {
+        throw new AppError('Bookmaker account not found after create', 404);
+      }
+
+      return refreshed;
+    });
 
     return toBookmakerAccountEntity(newAccount);
   }
@@ -189,8 +283,8 @@ export class BookmakerAccountService implements IBookmakerAccountService {
       throw new AppError('Bookmaker account not found', 404);
     }
 
-    // Validate with partial Zod schema
-    const validatedData = BookmakerAccountSchema.partial().parse(data);
+    assertBalanceFieldsNotProvided(data);
+    const validatedData = UpdateBookmakerAccountInputSchema.parse({ id, data }).data;
 
     const nextBookmaker = validatedData.bookmaker ?? existing.bookmaker;
     const nextAccountIdentifier = validatedData.accountIdentifier ?? existing.accountIdentifier;
@@ -250,5 +344,17 @@ export class BookmakerAccountService implements IBookmakerAccountService {
 
       await this.repository.delete(id, tx);
     });
+  }
+}
+
+function assertBalanceFieldsNotProvided(data: Partial<BookmakerAccount>) {
+  if (
+    data.realBalance !== undefined ||
+    data.bonusBalance !== undefined ||
+    data.freebetBalance !== undefined
+  ) {
+    throw new BadRequestError(
+      'Los saldos de cuenta se modifican desde movimientos contables, no editando la cuenta directamente.'
+    );
   }
 }

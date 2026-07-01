@@ -30,6 +30,7 @@ type BookmakerAccountFormProps = {
   showBackButton?: boolean;
   backHref?: string;
   backToLabel?: string;
+  balancesReadOnly?: boolean;
 };
 
 export function BookmakerAccountForm({
@@ -42,6 +43,7 @@ export function BookmakerAccountForm({
   showBackButton = false,
   backHref,
   backToLabel,
+  balancesReadOnly = false,
 }: BookmakerAccountFormProps) {
   const defaultValues = useMemo<BookmakerAccountFormValues>(
     () => ({
@@ -120,7 +122,11 @@ export function BookmakerAccountForm({
 
         <FormSectionCard
           title="Saldos"
-          description="Saldo inicial o corrección manual. Después se actualizarán por depósitos, apuestas y operativa promocional."
+          description={
+            balancesReadOnly
+              ? "Saldos calculados desde movimientos de apertura, depósitos y apuestas."
+              : "Saldo inicial de la cuenta. Después se actualizará por depósitos y apuestas."
+          }
         >
           <FormFieldGrid density="compact" align="end">
             <InputField<BookmakerAccountFormValues>
@@ -130,6 +136,7 @@ export function BookmakerAccountForm({
               min={0}
               step={0.01}
               placeholder="0.00"
+              readOnly={balancesReadOnly}
             />
             <InputField<BookmakerAccountFormValues>
               name="bonusBalance"
@@ -138,6 +145,7 @@ export function BookmakerAccountForm({
               min={0}
               step={0.01}
               placeholder="0.00"
+              readOnly={balancesReadOnly}
             />
             <InputField<BookmakerAccountFormValues>
               name="freebetBalance"
@@ -146,6 +154,7 @@ export function BookmakerAccountForm({
               min={0}
               step={0.01}
               placeholder="0.00"
+              readOnly={balancesReadOnly}
             />
           </FormFieldGrid>
         </FormSectionCard>

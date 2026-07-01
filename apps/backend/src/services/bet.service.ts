@@ -1,6 +1,8 @@
 import type { IBetService } from '@matbett/api';
 import type {
   AvailablePromotionContexts,
+  BalanceWallet,
+  BetAccountingStrategy,
   BetBatchListInput,
   BetBatchSummary,
   BetDashboardTotals,
@@ -42,7 +44,16 @@ import {
   TimeframeSchema,
   UpdateBetsBatchSchema,
   betStatusOptions,
+  buildDefaultStakeAllocation,
+  calculateOpenExposure,
+  calculateSettlementMovementAmount,
+  calculateSuggestedActualProfit,
+  deriveBetSide,
   evaluateTimeframeState,
+  isSettledBetStatus,
+  normalizeAllocationToExposure,
+  roundMoney,
+  sumStakeAllocation,
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
 
@@ -67,6 +78,7 @@ import {
   type BetBatchWithRelations,
 } from '../repositories/bet.repository.js';
 import { AppError, BadRequestError } from '../utils/errors.js';
+import { AccountLedgerService } from './account-ledger.service.js';
 import { TrackingService } from './tracking.service.js';
 
 type ResolvedBookmakerAccount = {
@@ -146,10 +158,12 @@ const isRewardStatusUsableInBet = (status: string) => status === 'RECEIVED' || s
 
 export class BetService implements IBetService {
   private readonly repository: BetRepository;
+  private readonly ledgerService: AccountLedgerService;
   private readonly trackingService: TrackingService;
 
   constructor() {
     this.repository = new BetRepository();
+    this.ledgerService = new AccountLedgerService();
     this.trackingService = new TrackingService();
   }
 
@@ -187,6 +201,7 @@ export class BetService implements IBetService {
       );
 
       await this.recalculateTrackingForLegs(tx, validated.legs);
+      await this.syncBatchLedger(tx, updatedBatch);
 
       return BetRegistrationBatchSchema.parse(toBetBatchEntity(updatedBatch));
     });
@@ -212,6 +227,8 @@ export class BetService implements IBetService {
       const previousTargets = extractTrackingTargets(existing);
       const diff = toBetBatchUpdateDiff(existing, validated);
       const createdParticipationIdsByKey = new Map<string, string>();
+
+      await this.removeBetLedger(tx, diff.deletes);
 
       await this.applyBetBatchDiff(
         tx,
@@ -245,6 +262,7 @@ export class BetService implements IBetService {
       }
 
       await this.recalculateTrackingForBatchTransition(tx, previousTargets, finalBatch);
+      await this.syncBatchLedger(tx, finalBatch);
 
       return BetRegistrationBatchSchema.parse(toBetBatchEntity(finalBatch));
     });
@@ -258,6 +276,10 @@ export class BetService implements IBetService {
       }
 
       const previousTargets = extractTrackingTargets(existing);
+      await this.removeBetLedger(
+        tx,
+        existing.bets.map((bet) => bet.id)
+      );
       await this.repository.deleteBatch(batchId, tx);
 
       await this.trackingService.recalculate(tx, previousTargets);
@@ -947,6 +969,117 @@ export class BetService implements IBetService {
     }
   }
 
+  private async syncBatchLedger(tx: Prisma.TransactionClient, batch: BetBatchWithRelations) {
+    for (const bet of batch.bets) {
+      await this.syncBetLedger(tx, batch, bet);
+    }
+  }
+
+  private async removeBetLedger(tx: Prisma.TransactionClient, betIds: string[]) {
+    for (const betId of betIds) {
+      await this.ledgerService.replaceSourceMovements(tx, 'BET_PLACEMENT', betId, []);
+      await this.ledgerService.replaceSourceMovements(tx, 'BET_SETTLEMENT', betId, []);
+    }
+  }
+
+  private async syncBetLedger(
+    tx: Prisma.TransactionClient,
+    batch: BetBatchWithRelations,
+    bet: BetBatchWithRelations['bets'][number]
+  ) {
+    const side = deriveBetSide({
+      strategy: toStrategyContextForAccounting(batch),
+      legRole: bet.legRole === null ? undefined : parseAccountingLegRole(bet.legRole),
+    });
+    const exposure = calculateOpenExposure({
+      side,
+      stake: bet.stake,
+      risk: bet.risk,
+    });
+    const allocation = normalizeAllocationToExposure({
+      allocation: parseBetStakeAllocation(bet.stakeAllocation),
+      exposure,
+    });
+    const allocatedExposure = sumStakeAllocation(allocation);
+
+    if (allocatedExposure !== exposure) {
+      throw new BadRequestError(
+        'La distribución de stake entre saldo real, bono y freebet debe coincidir con la exposición de la apuesta.'
+      );
+    }
+
+    await this.ledgerService.replaceSourceMovements(tx, 'BET_PLACEMENT', bet.id, [
+      {
+        userId: bet.userId,
+        bookmakerAccountId: bet.bookmakerAccountId,
+        wallet: 'REAL',
+        amount: -allocation.real,
+        sourceType: 'BET_PLACEMENT',
+        sourceId: bet.id,
+        occurredAt: bet.placedAt,
+        metadata: { side, status: bet.status, legOrder: bet.legOrder },
+      },
+      {
+        userId: bet.userId,
+        bookmakerAccountId: bet.bookmakerAccountId,
+        wallet: 'BONUS',
+        amount: -allocation.bonus,
+        sourceType: 'BET_PLACEMENT',
+        sourceId: bet.id,
+        occurredAt: bet.placedAt,
+        metadata: { side, status: bet.status, legOrder: bet.legOrder },
+      },
+      {
+        userId: bet.userId,
+        bookmakerAccountId: bet.bookmakerAccountId,
+        wallet: 'FREEBET',
+        amount: -allocation.freebet,
+        sourceType: 'BET_PLACEMENT',
+        sourceId: bet.id,
+        occurredAt: bet.placedAt,
+        metadata: { side, status: bet.status, legOrder: bet.legOrder },
+      },
+    ]);
+
+    if (!isSettledBetStatus(bet.status)) {
+      await this.ledgerService.replaceSourceMovements(tx, 'BET_SETTLEMENT', bet.id, []);
+      return;
+    }
+
+    const wallet = resolveSettlementWallet(bet.participations);
+    const returnedStake = resolveReturnedStake(allocation, wallet);
+    const actualProfit = resolveActualProfit({
+      status: bet.status,
+      profit: bet.profit,
+      risk: bet.risk,
+      actualProfit: bet.actualProfit,
+      allocation,
+    });
+    const amount = calculateSettlementMovementAmount({
+      returnedStake,
+      actualProfit,
+    });
+
+    await this.ledgerService.replaceSourceMovements(tx, 'BET_SETTLEMENT', bet.id, [
+      {
+        userId: bet.userId,
+        bookmakerAccountId: bet.bookmakerAccountId,
+        wallet,
+        amount,
+        sourceType: 'BET_SETTLEMENT',
+        sourceId: bet.id,
+        occurredAt: bet.settledAt ?? bet.updatedAt,
+        metadata: {
+          side,
+          status: bet.status,
+          legOrder: bet.legOrder,
+          actualProfit,
+          returnedStake,
+        },
+      },
+    ]);
+  }
+
   private validateUpdateIdentifiers(existing: BetBatchWithRelations, input: UpdateBetsBatch) {
     const existingBetsById = new Map(existing.bets.map((bet) => [bet.id, bet]));
 
@@ -983,6 +1116,99 @@ export class BetService implements IBetService {
 
 function isPersistedParticipationKey(participationKey: string) {
   return participationKey.startsWith(persistedParticipationPrefix);
+}
+
+function parseAccountingLegRole(value: string) {
+  if (value === 'MAIN' || value === 'HEDGE1' || value === 'HEDGE2' || value === 'HEDGE3') {
+    return value;
+  }
+
+  return undefined;
+}
+
+function toStrategyContextForAccounting(batch: BetBatchWithRelations): BetAccountingStrategy {
+  if (batch.strategyKind !== 'HEDGE') {
+    return { kind: 'NONE' as const };
+  }
+
+  const strategyType =
+    batch.strategyType === 'MATCHED_BETTING' || batch.strategyType === 'DUTCHING'
+      ? batch.strategyType
+      : undefined;
+
+  return {
+    kind: 'HEDGE' as const,
+    strategyType,
+  };
+}
+
+function parseBetStakeAllocation(value: Prisma.JsonValue | null) {
+  if (!isJsonRecord(value)) {
+    return buildDefaultStakeAllocation(0);
+  }
+
+  return {
+    real: typeof value.real === 'number' ? value.real : 0,
+    bonus: typeof value.bonus === 'number' ? value.bonus : 0,
+    freebet: typeof value.freebet === 'number' ? value.freebet : 0,
+  };
+}
+
+function isJsonRecord(value: Prisma.JsonValue | null): value is Record<string, Prisma.JsonValue> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function resolveSettlementWallet(
+  participations: BetBatchWithRelations['bets'][number]['participations']
+): BalanceWallet {
+  const usage = participations.find((participation) => participation.kind === 'REWARD_USAGE');
+
+  if (
+    usage?.rewardType === 'BET_BONUS_ROLLOVER' ||
+    usage?.rewardType === 'BET_BONUS_NO_ROLLOVER'
+  ) {
+    return 'BONUS';
+  }
+
+  return 'REAL';
+}
+
+function resolveReturnedStake(
+  allocation: ReturnType<typeof normalizeAllocationToExposure>,
+  wallet: BalanceWallet
+) {
+  if (wallet === 'BONUS') {
+    return allocation.bonus;
+  }
+  if (wallet === 'FREEBET') {
+    return allocation.freebet;
+  }
+
+  return allocation.real;
+}
+
+function resolveActualProfit(args: {
+  status: string;
+  profit: number;
+  risk: number;
+  actualProfit: number | null;
+  allocation: ReturnType<typeof normalizeAllocationToExposure>;
+}) {
+  if (typeof args.actualProfit === 'number' && Number.isFinite(args.actualProfit)) {
+    return roundMoney(args.actualProfit);
+  }
+
+  if (args.status === 'LOST' && args.allocation.real === 0 && args.allocation.bonus === 0) {
+    return 0;
+  }
+
+  return (
+    calculateSuggestedActualProfit({
+      status: args.status,
+      profit: args.profit,
+      risk: args.risk,
+    }) ?? 0
+  );
 }
 
 function extractPersistedParticipationId(participationKey: string) {

@@ -28,6 +28,7 @@ model User {
   deposits          Deposit[]
   betRegistrationBatches BetRegistrationBatch[]
   bets              Bet[]
+  ledgerEntries     BookmakerAccountLedgerEntry[]
   refreshTokens     RefreshToken[]
   bookmakerAccounts BookmakerAccount[]
 
@@ -74,11 +75,33 @@ model BookmakerAccount {
   promotions        Promotion[]
   deposits          Deposit[]
   bets              Bet[]
+  ledgerEntries     BookmakerAccountLedgerEntry[]
 
   @@unique([userId, bookmaker, accountIdentifier])
   @@index([userId])
   @@index([userId, accountType])
   @@map("bookmaker_accounts")
+}
+
+model BookmakerAccountLedgerEntry {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookmakerAccountId String
+  bookmakerAccount   BookmakerAccount @relation(fields: [bookmakerAccountId], references: [id], onDelete: Cascade)
+  wallet             String
+  amount             Float
+  sourceType         String
+  sourceId           String
+  occurredAt         DateTime
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([userId, occurredAt])
+  @@index([bookmakerAccountId, occurredAt])
+  @@index([sourceType, sourceId])
+  @@map("bookmaker_account_ledger_entries")
 }
 
 
@@ -386,6 +409,7 @@ model Bet {
   odds              Float
   stake             Float
   commission        Float   @default(0)
+  stakeAllocation   Json?
   enhancedOdds      Json?
   adjustment        Json?
 
@@ -394,6 +418,7 @@ model Bet {
   profit Float
   risk   Float
   yield  Float
+  actualProfit Float?
 
   // Participaciones contextuales
   participations BetParticipation[]

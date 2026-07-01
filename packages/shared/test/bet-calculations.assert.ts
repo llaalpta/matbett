@@ -3,12 +3,19 @@ import assert from "node:assert/strict";
 import {
   BetBatchListInputSchema,
   BetListInputSchema,
+  AccountLedgerListInputSchema,
   RegisterBetsBatchSchema,
+  UpdateBookmakerAccountInputSchema,
+  buildDefaultStakeAllocation,
+  calculateOpenExposure,
   calculateBetScenario,
   calculateLossesCashbackAmount,
+  calculateSettlementMovementAmount,
   calculatedBetScenarioIds,
+  deriveBetSide,
   getAvailableScenarioOptions,
   getRewardLifecyclePolicy,
+  normalizeAllocationToExposure,
   scenarioIds,
   type CalculatedBetScenarioId,
 } from "../src";
@@ -669,6 +676,62 @@ assert.equal(
     })),
   }).success,
   false,
+);
+
+assert.equal(
+  deriveBetSide({
+    strategy: { kind: "HEDGE", strategyType: "MATCHED_BETTING" },
+    legRole: "HEDGE1",
+  }),
+  "LAY",
+);
+
+assert.equal(
+  calculateOpenExposure({ side: "LAY", stake: 24.5, risk: -44.24 }),
+  44.24,
+);
+
+assert.deepEqual(
+  normalizeAllocationToExposure({
+    allocation: { ...buildDefaultStakeAllocation(10), bonus: 5 },
+    exposure: 20,
+  }),
+  { real: 15, bonus: 5, freebet: 0 },
+);
+
+assert.equal(
+  calculateSettlementMovementAmount({
+    returnedStake: 20,
+    actualProfit: 14.25,
+  }),
+  34.25,
+);
+
+assert.deepEqual(
+  UpdateBookmakerAccountInputSchema.parse({
+    id: "account_update_without_balance_defaults",
+    data: { bookmaker: "Bet365" },
+  }).data,
+  { bookmaker: "Bet365" },
+);
+
+assert.equal(
+  UpdateBookmakerAccountInputSchema.safeParse({
+    id: "account_update_with_balance",
+    data: { realBalance: 100 },
+  }).success,
+  false,
+);
+
+assert.deepEqual(
+  AccountLedgerListInputSchema.parse({
+    accountId: "account_ledger_list",
+  }),
+  {
+    accountId: "account_ledger_list",
+    pageIndex: 0,
+    pageSize: 20,
+  },
 );
 
 function createEnhancedOddsBatch() {

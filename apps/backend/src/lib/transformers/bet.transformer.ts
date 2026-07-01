@@ -24,6 +24,7 @@ import {
   HedgeModeSchema,
   RewardTypeSchema,
   ScenarioIdSchema,
+  StakeAllocationSchema,
   StrategyTypeSchema,
 } from '@matbett/shared';
 import { Prisma } from '@prisma/client';
@@ -117,9 +118,11 @@ export function toBetCreateInput(
     stake: input.stake,
     odds: input.odds,
     commission: input.commission,
+    stakeAllocation: input.stakeAllocation ? toInputJson(input.stakeAllocation) : Prisma.DbNull,
     profit: input.profit,
     risk: input.risk,
     yield: input.yield,
+    actualProfit: input.actualProfit ?? null,
     status: input.status,
     placedAt: input.placedAt ?? new Date(),
     settledAt: input.settledAt ?? null,
@@ -137,9 +140,11 @@ export function toBetUpdateInput(input: UpdateBetLegInput): Prisma.BetUncheckedU
     stake: input.stake,
     odds: input.odds,
     commission: input.commission,
+    stakeAllocation: input.stakeAllocation ? toInputJson(input.stakeAllocation) : Prisma.DbNull,
     profit: input.profit,
     risk: input.risk,
     yield: input.yield,
+    actualProfit: input.actualProfit ?? null,
     status: input.status,
     placedAt: input.placedAt ?? new Date(),
     settledAt: input.settledAt ?? null,
@@ -300,9 +305,11 @@ function toBetEntity(bet: {
   stake: number;
   odds: number;
   commission: number;
+  stakeAllocation: Prisma.JsonValue | null;
   profit: number;
   risk: number;
   yield: number;
+  actualProfit: number | null;
   status: string;
   placedAt: Date;
   settledAt: Date | null;
@@ -322,9 +329,11 @@ function toBetEntity(bet: {
     stake: bet.stake,
     odds: bet.odds,
     commission: bet.commission,
+    stakeAllocation: parseStakeAllocation(bet.stakeAllocation),
     profit: bet.profit,
     risk: bet.risk,
     yield: bet.yield,
+    actualProfit: bet.actualProfit,
     status: BetStatusSchema.parse(bet.status),
     placedAt: bet.placedAt,
     settledAt: bet.settledAt ?? null,
@@ -528,6 +537,14 @@ function parseBetLegAdjustment(value: Prisma.JsonValue | null) {
   }
 
   return BetLegAdjustmentSchema.parse(value);
+}
+
+function parseStakeAllocation(value: Prisma.JsonValue | null) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+
+  return StakeAllocationSchema.parse(value);
 }
 
 function isJsonObject(value: Prisma.JsonValue | null): value is Prisma.JsonObject {

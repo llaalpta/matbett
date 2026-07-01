@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useBetLegAccountingSync } from "@/hooks/domain/bets/useBetLegAccountingSync";
 import { useBetLegCardLogic } from "@/hooks/domain/bets/useBetLegCardLogic";
 import { useBetPromotionContextAssignment } from "@/hooks/domain/bets/useBetPromotionContextAssignment";
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
@@ -166,6 +167,13 @@ function BetBatchLegRow({
       participation.kind === "REWARD_USAGE" &&
       participation.rewardType === "ENHANCED_ODDS"
   );
+  const shouldRenderSettlementFields =
+    leg?.status === "WON" ||
+    leg?.status === "LOST" ||
+    leg?.status === "VOID" ||
+    leg?.status === "CASHOUT";
+
+  useBetLegAccountingSync({ legIndex, leg, strategy });
 
   useEffect(() => {
     if (!leg || !shouldRenderUnmatchedAdjustment) {
@@ -429,6 +437,70 @@ function BetBatchLegRow({
                 onValueChange={setSelectedAdjustment}
               />
             ) : null}
+          </div>
+        </TableCell>
+      </TableRow>
+      <TableRow className="bg-muted/10 hover:bg-muted/10 block rounded-md border border-dashed 2xl:table-row 2xl:rounded-none 2xl:border-x-0 2xl:border-t-0">
+        <TableCell colSpan={12} className="px-3 py-2">
+          <div className="grid max-w-4xl grid-cols-1 gap-2 sm:grid-cols-[repeat(3,minmax(0,120px))_minmax(0,140px)_minmax(0,150px)] sm:items-end">
+            <InputField<BetBatchFormValues>
+              name={`legs.${legIndex}.stakeAllocation.real`}
+              label="Stake real"
+              labelClassName={compactLegLabelClassName}
+              type="number"
+              min={0}
+              step={0.01}
+              size="sm"
+              containerClassName="min-w-0"
+              inputClassName="text-right"
+            />
+            <InputField<BetBatchFormValues>
+              name={`legs.${legIndex}.stakeAllocation.bonus`}
+              label="Stake bono"
+              labelClassName={compactLegLabelClassName}
+              type="number"
+              min={0}
+              step={0.01}
+              size="sm"
+              containerClassName="min-w-0"
+              inputClassName="text-right"
+            />
+            <InputField<BetBatchFormValues>
+              name={`legs.${legIndex}.stakeAllocation.freebet`}
+              label="Stake freebet"
+              labelClassName={compactLegLabelClassName}
+              type="number"
+              min={0}
+              step={0.01}
+              size="sm"
+              containerClassName="min-w-0"
+              inputClassName="text-right"
+            />
+            {shouldRenderSettlementFields ? (
+              <>
+                <InputField<BetBatchFormValues>
+                  name={`legs.${legIndex}.actualProfit`}
+                  label="Resultado real"
+                  labelClassName={compactLegLabelClassName}
+                  type="number"
+                  step={0.01}
+                  size="sm"
+                  containerClassName="min-w-0"
+                  inputClassName="text-right"
+                />
+                <DateTimeField<BetBatchFormValues>
+                  name={`legs.${legIndex}.settledAt`}
+                  label="Fecha liquidación"
+                  labelClassName={compactLegLabelClassName}
+                  size="sm"
+                  containerClassName="min-w-0"
+                />
+              </>
+            ) : (
+              <div className="text-muted-foreground pb-1 text-xs sm:col-span-2">
+                El resultado real se registra al cerrar la apuesta.
+              </div>
+            )}
           </div>
         </TableCell>
       </TableRow>

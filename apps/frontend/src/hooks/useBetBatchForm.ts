@@ -116,6 +116,8 @@ function createDefaultLeg(
     status: "PENDING",
     placedAt: new Date(),
     settledAt: null,
+    stakeAllocation: { real: 0, bonus: 0, freebet: 0 },
+    actualProfit: null,
     participations: [],
   };
 }
@@ -207,6 +209,8 @@ function buildBetBatchEditorDefaults(
       status: leg.status,
       placedAt: leg.placedAt,
       settledAt: leg.settledAt ?? null,
+      stakeAllocation: leg.stakeAllocation ?? { real: 0, bonus: 0, freebet: 0 },
+      actualProfit: leg.actualProfit ?? null,
       enhancedOdds: leg.enhancedOdds,
       adjustment: leg.adjustment,
       participations: leg.participations.map((participation) =>
