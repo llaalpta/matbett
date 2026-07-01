@@ -6,6 +6,7 @@ import {
   isCombinedTwoLinesScenario,
   isDutchingThreeOptionsScenario,
   isDutchingTwoOptionsScenario,
+  isUnmatchedScenario,
 } from "@matbett/shared";
 
 import {
@@ -45,6 +46,7 @@ const numericCellClassName = cn(cellClassName, "text-right tabular-nums");
 export function BetBatchScenarioOutcomeTable({
   summary,
   scenarioId,
+  hedge1Leg,
   hedge2Leg,
   hedge3Leg,
 }: BetBatchScenarioOutcomeTableProps) {
@@ -68,6 +70,9 @@ export function BetBatchScenarioOutcomeTable({
   const isDutchingThreeOptionsScenarioId = calculatedScenarioId
     ? isDutchingThreeOptionsScenario(calculatedScenarioId)
     : false;
+  const isUnmatchedScenarioId = calculatedScenarioId
+    ? isUnmatchedScenario(calculatedScenarioId)
+    : false;
   const mainLabel = isCombinedScenario ? "Combinada" : "Apuesta principal";
   const hedge1Label = isCombinedScenario
     ? "Cobertura línea 1"
@@ -76,9 +81,11 @@ export function BetBatchScenarioOutcomeTable({
       : "Cobertura";
   const hedge1StakeLabel = isCombinedScenario
     ? "Stake cobertura línea 1"
-    : isDutchingScenario
-      ? "Stake segunda apuesta"
-      : "Stake cobertura";
+    : isUnmatchedScenarioId
+      ? "Stake cobertura original"
+      : isDutchingScenario
+        ? "Stake segunda apuesta"
+        : "Stake cobertura";
   const hedge2Label = isCombinedScenario
     ? "Cobertura línea 2"
     : isDutchingThreeOptionsScenarioId
@@ -94,6 +101,10 @@ export function BetBatchScenarioOutcomeTable({
     ? "Stake cobertura línea 3"
     : "Stake ajuste 2";
   const rows = summary.rows.length > 0 ? summary.rows : [];
+  const hedge1StakeValue =
+    isUnmatchedScenarioId && hedge1Leg
+      ? hedge1Leg.stake
+      : summary.totals.hedge1Stake;
 
   return (
     <div className="space-y-2">
@@ -104,8 +115,14 @@ export function BetBatchScenarioOutcomeTable({
         />
         <SummaryMetric
           label={hedge1StakeLabel}
-          value={formatCurrencyAmount(summary.totals.hedge1Stake)}
+          value={formatCurrencyAmount(hedge1StakeValue)}
         />
+        {isUnmatchedScenarioId ? (
+          <SummaryMetric
+            label="Stake igualado"
+            value={formatCurrencyAmount(summary.totals.hedge1Stake)}
+          />
+        ) : null}
         {hasHedge2 ? (
           <SummaryMetric
             label={hedge2StakeLabel}

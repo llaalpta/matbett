@@ -180,6 +180,11 @@ function BetBatchLegRow({
         type: "UNMATCHED",
         matchedStake,
         cancelledStake,
+        originalStake: leg.stake,
+        activeStake: matchedStake,
+        originalProfit: leg.profit,
+        originalRisk: leg.risk,
+        originalYield: leg.yield,
       });
       return;
     }
@@ -193,6 +198,9 @@ function BetBatchLegRow({
         `legs.${legIndex}.adjustment.cancelledStake`,
         cancelledStake
       );
+    }
+    if (leg.adjustment.originalStake !== leg.stake) {
+      form.setValue(`legs.${legIndex}.adjustment.originalStake`, leg.stake);
     }
   }, [form, leg, legIndex, shouldRenderUnmatchedAdjustment]);
 
@@ -460,6 +468,10 @@ function BetBatchLegRow({
                   form.setValue(
                     `legs.${legIndex}.adjustment.cancelledStake`,
                     roundToCents(Math.max(0, leg.stake - matchedStake))
+                  );
+                  form.setValue(
+                    `legs.${legIndex}.adjustment.activeStake`,
+                    matchedStake
                   );
                 }}
               />

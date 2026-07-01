@@ -80,6 +80,16 @@ export type BetScenarioResult = {
   hedge2?: CalculatedLegValues;
   hedge3?: CalculatedLegValues;
   outcomes: ScenarioOutcomeSummary;
+  adjustment?: {
+    type: "UNMATCHED";
+    originalStake: number;
+    activeStake: number;
+    matchedStake: number;
+    cancelledStake: number;
+    originalProfit: number;
+    originalRisk: number;
+    originalYield: number;
+  };
   rawSuggestedHedgeStake?: number;
   rawSuggestedHedge2Stake?: number;
   rawSuggestedHedge3Stake?: number;

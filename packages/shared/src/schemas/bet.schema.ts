@@ -72,6 +72,11 @@ export const BetLegAdjustmentSchema = z.object({
   type: z.literal("UNMATCHED"),
   matchedStake: z.number().min(0),
   cancelledStake: z.number().min(0),
+  originalStake: z.number().min(0).optional(),
+  activeStake: z.number().min(0).optional(),
+  originalProfit: z.number().optional(),
+  originalRisk: z.number().optional(),
+  originalYield: z.number().optional(),
 });
 
 // =============================================
@@ -820,6 +825,14 @@ function validateBetLegAdjustments(
   const matchedStake = roundToCents(hedge1.adjustment.matchedStake);
   const cancelledStake = roundToCents(hedge1.adjustment.cancelledStake);
   const originalStake = roundToCents(hedge1.stake);
+  const adjustmentOriginalStake =
+    hedge1.adjustment.originalStake !== undefined
+      ? roundToCents(hedge1.adjustment.originalStake)
+      : undefined;
+  const activeStake =
+    hedge1.adjustment.activeStake !== undefined
+      ? roundToCents(hedge1.adjustment.activeStake)
+      : undefined;
 
   if (roundToCents(matchedStake + cancelledStake) !== originalStake) {
     ctx.addIssue({
@@ -827,6 +840,27 @@ function validateBetLegAdjustments(
       message:
         "En UNMATCHED, stake igualado + stake cancelado debe coincidir con el stake original de HEDGE1.",
       path: ["legs", hedge1Index, "adjustment"],
+    });
+  }
+
+  if (
+    adjustmentOriginalStake !== undefined &&
+    adjustmentOriginalStake !== originalStake
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En UNMATCHED, adjustment.originalStake debe coincidir con el stake original de HEDGE1.",
+      path: ["legs", hedge1Index, "adjustment", "originalStake"],
+    });
+  }
+
+  if (activeStake !== undefined && activeStake !== matchedStake) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En UNMATCHED, adjustment.activeStake debe coincidir con el stake igualado.",
+      path: ["legs", hedge1Index, "adjustment", "activeStake"],
     });
   }
 }

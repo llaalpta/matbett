@@ -338,10 +338,9 @@ regression through the real `BetService` path. The new assertions exercise all
 adjustment scenarios, real `QUALIFY_TRACKING` participation targets, real
 `REWARD_USAGE` participation targets, reopened batch shape, leg roles, metrics,
 batch totals, and calculation target persistence. The pass also records one
-remaining functional decision: `UNMATCHED` calculation returns HEDGE1 stake as
-the active matched stake, while backend validation currently expects the
-persisted HEDGE1 stake to remain the original stake with matched/cancelled
-metadata in `adjustment`.
+resolved functional contract: `UNMATCHED` keeps persisted HEDGE1 stake as the
+original lay stake, while the active/matched stake and original metric snapshots
+are preserved in `adjustment` metadata.
 
 ## Next Milestone
 
@@ -352,8 +351,8 @@ scenario families, combined-two/three persistence, promotional `USE_FREEBET` /
 regressions, contextual selector previews, bonus usage tracking,
 `ENHANCED_ODDS` leg-level cuota mejorada flow, cashback/losses-cashback flows,
 and the full 41-scenario backend persistence matrix are validated. The next
-functional family to plan should start by resolving or explicitly accepting the
-`UNMATCHED` stake contract before adding more adjustment UX.
+functional family to plan should continue with adjustment UX/runtime evidence,
+starting with `PREPAYMENT` unless a concrete `UNMATCHED` regression appears.
 
 ## Active UI Follow-Ups
 
@@ -456,9 +455,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
   consumption.
 - Full calculated scenario persistence is covered at the backend service layer
   for all 41 scenario IDs; see `docs/bet-registration-scenario-qa-matrix.md`.
-- Resolve or explicitly accept the `UNMATCHED` stake contract: calculation
-  reports HEDGE1 active matched stake, while backend validation persists HEDGE1
-  original stake plus adjustment metadata.
+- `UNMATCHED` stake traceability is resolved: HEDGE1 keeps the original lay
+  stake, and adjustment metadata stores active/matched stake plus original
+  metric snapshots.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by

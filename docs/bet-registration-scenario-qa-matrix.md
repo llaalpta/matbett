@@ -86,14 +86,13 @@ was clean. Full scenario-by-scenario UI runtime execution remains deferred
 unless a concrete UI regression appears, because backend persistence now covers
 the complete catalog and previous runtime passes cover the high-risk families.
 
-## Residual Decisions
+## Resolved Contract
 
-- `UNMATCHED` currently has a contract mismatch to decide before deeper UX
-  polish: the calculation engine returns `HEDGE1.stake` as the active matched
-  stake after cancellation, while backend update validation expects the
-  persisted `HEDGE1.stake` to remain the original stake and stores
-  `matchedStake + cancelledStake` in the adjustment metadata. The new backend
-  test follows the current backend contract and verifies persistence of the
-  adjusted metrics.
+- `UNMATCHED` keeps `HEDGE1.stake` as the original lay stake for traceability.
+  The economic calculation still uses the active/matched stake, stored as
+  `adjustment.matchedStake` and snapshotted as `adjustment.activeStake`.
+  `adjustment.originalStake`, `originalProfit`, `originalRisk`, and
+  `originalYield` preserve the pre-adjustment state without overwriting the
+  persisted bet leg.
 - The next scenario work should start from the remaining functional gaps in
   `docs/bet-registration-implementation-plan.md`, not from UI consolidation.

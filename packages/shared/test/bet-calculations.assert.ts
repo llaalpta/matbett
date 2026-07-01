@@ -499,6 +499,28 @@ for (const expectation of adjustmentScenarioExpectations) {
 
   assert.equal(result.hedge1.stake, expectation.hedgeStake);
   assert.equal(result.hedge2?.stake, expectation.hedge2Stake);
+  if (isUnmatchedScenario) {
+    assert.equal(result.adjustment?.type, "UNMATCHED");
+    assert.equal(result.adjustment?.originalStake, originalHedgeStake);
+    assert.equal(result.adjustment?.activeStake, expectation.hedgeStake);
+    assert.equal(
+      result.adjustment?.matchedStake,
+      Math.max(0, originalHedgeStake - 5),
+    );
+    assert.equal(result.adjustment?.cancelledStake, 5);
+    assert.equal(
+      result.adjustment?.originalProfit,
+      preliminaryResult.hedge1.profit,
+    );
+    assert.equal(
+      result.adjustment?.originalRisk,
+      preliminaryResult.hedge1.risk,
+    );
+    assert.equal(
+      result.adjustment?.originalYield,
+      preliminaryResult.hedge1.yield,
+    );
+  }
   assert.equal(
     result.outcomes.totals.guaranteedBalance,
     expectation.guaranteedBalance,

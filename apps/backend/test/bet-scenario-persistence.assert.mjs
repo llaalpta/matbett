@@ -196,6 +196,9 @@ function buildUnmatchedAdjustment(scenarioId) {
     originalStake,
     matchedStake,
     cancelledStake: roundToCents(originalStake - matchedStake),
+    originalProfit: baseResult.hedge1.profit,
+    originalRisk: baseResult.hedge1.risk,
+    originalYield: baseResult.hedge1.yield,
   };
 }
 
@@ -320,6 +323,11 @@ function buildLeg({
             type: 'UNMATCHED',
             matchedStake: unmatchedAdjustment.matchedStake,
             cancelledStake: unmatchedAdjustment.cancelledStake,
+            originalStake: unmatchedAdjustment.originalStake,
+            activeStake: result.adjustment?.activeStake ?? unmatchedAdjustment.matchedStake,
+            originalProfit: result.adjustment?.originalProfit ?? unmatchedAdjustment.originalProfit,
+            originalRisk: result.adjustment?.originalRisk ?? unmatchedAdjustment.originalRisk,
+            originalYield: result.adjustment?.originalYield ?? unmatchedAdjustment.originalYield,
           },
         }
       : {}),

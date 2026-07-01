@@ -39,6 +39,32 @@ function syncLegCalculatedValues(args: {
   }
 }
 
+function syncUnmatchedAdjustmentMetadata(args: {
+  form: UseFormReturn<BetBatchFormValues>;
+  hedge1Index: number;
+  currentLeg: BatchLeg | undefined;
+  adjustment: NonNullable<BetBatchCalculationContext["result"]["adjustment"]>;
+}) {
+  const { form, hedge1Index, currentLeg, adjustment } = args;
+
+  if (!currentLeg?.adjustment || currentLeg.adjustment.type !== "UNMATCHED") {
+    return;
+  }
+
+  const nextAdjustment = {
+    ...currentLeg.adjustment,
+    originalStake: currentLeg.stake,
+    activeStake: adjustment.activeStake,
+    originalProfit: adjustment.originalProfit,
+    originalRisk: adjustment.originalRisk,
+    originalYield: adjustment.originalYield,
+  };
+
+  if (JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)) {
+    form.setValue(`legs.${hedge1Index}.adjustment`, nextAdjustment);
+  }
+}
+
 export function useBetBatchCalculationSync(args: {
   calculationContext: BetBatchCalculationContext | undefined;
   form: UseFormReturn<BetBatchFormValues>;
@@ -136,6 +162,14 @@ export function useBetBatchCalculationSync(args: {
       currentLeg: hedge1,
       nextValues: result.hedge1,
     });
+    if (isUnmatchedScenarioId && result.adjustment) {
+      syncUnmatchedAdjustmentMetadata({
+        form,
+        hedge1Index,
+        currentLeg: hedge1,
+        adjustment: result.adjustment,
+      });
+    }
     if (result.hedge2 && hedge2Index >= 0) {
       if (
         !calculationContext.isManualHedge2Stake &&

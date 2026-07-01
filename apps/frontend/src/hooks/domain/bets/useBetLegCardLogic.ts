@@ -177,6 +177,11 @@ export function useBetLegCardLogic({
         type: "UNMATCHED",
         matchedStake: hedge1Leg.stake,
         cancelledStake: 0,
+        originalStake: hedge1Leg.stake,
+        activeStake: hedge1Leg.stake,
+        originalProfit: hedge1Leg.profit,
+        originalRisk: hedge1Leg.risk,
+        originalYield: hedge1Leg.yield,
       });
     }
   };

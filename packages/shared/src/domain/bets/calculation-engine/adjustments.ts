@@ -74,6 +74,7 @@ export function calculateUnmatchedScenario(args: {
   const matchedStake = unmatchedMatchedStake;
   const cancelledStake = unmatchedCancelledStake;
   const activeHedge1Stake = hedge1OriginalStake - cancelledStake;
+  const originalHedge1 = { ...hedge1 };
 
   if (
     activeHedge1Stake < 0 ||
@@ -145,6 +146,16 @@ export function calculateUnmatchedScenario(args: {
     hedge1,
     hedge2,
     outcomes,
+    adjustment: {
+      type: "UNMATCHED",
+      originalStake: roundToCents(hedge1OriginalStake),
+      activeStake: hedge1.stake,
+      matchedStake: roundToCents(matchedStake),
+      cancelledStake: roundToCents(cancelledStake),
+      originalProfit: originalHedge1.profit,
+      originalRisk: originalHedge1.risk,
+      originalYield: originalHedge1.yield,
+    },
     rawSuggestedHedgeStake: hedge1OriginalStake,
     rawSuggestedHedge2Stake: hedge2StakeRaw,
   };
