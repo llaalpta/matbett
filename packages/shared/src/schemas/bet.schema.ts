@@ -68,16 +68,25 @@ export const EnhancedOddsSchema = z.object({
   originalOdds: z.number(),
 });
 
-export const BetLegAdjustmentSchema = z.object({
-  type: z.literal("UNMATCHED"),
-  matchedStake: z.number().min(0),
-  cancelledStake: z.number().min(0),
-  originalStake: z.number().min(0).optional(),
-  activeStake: z.number().min(0).optional(),
-  originalProfit: z.number().optional(),
-  originalRisk: z.number().optional(),
-  originalYield: z.number().optional(),
-});
+export const BetLegAdjustmentSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("UNMATCHED"),
+    matchedStake: z.number().min(0),
+    cancelledStake: z.number().min(0),
+    originalStake: z.number().min(0).optional(),
+    activeStake: z.number().min(0).optional(),
+    originalProfit: z.number().optional(),
+    originalRisk: z.number().optional(),
+    originalYield: z.number().optional(),
+  }),
+  z.object({
+    type: z.literal("PREPAYMENT"),
+    originalStake: z.number().min(0),
+    originalProfit: z.number(),
+    originalRisk: z.number(),
+    originalYield: z.number(),
+  }),
+]);
 
 // =============================================
 // STRATEGY + CALCULATION CONTEXT
@@ -787,12 +796,13 @@ function validateBetLegAdjustments(
       ? batch.strategy.hedgeAdjustmentType
       : undefined;
 
-  if (adjustmentType !== "UNMATCHED") {
+  if (!adjustmentType) {
     batch.legs.forEach((leg, legIndex) => {
       if (leg.adjustment) {
         ctx.addIssue({
           code: "custom",
-          message: "La leg solo puede tener adjustment con UNMATCHED activo.",
+          message:
+            "La leg solo puede tener adjustment si hay un ajuste activo.",
           path: ["legs", legIndex, "adjustment"],
         });
       }
@@ -800,8 +810,23 @@ function validateBetLegAdjustments(
     return;
   }
 
+  if (adjustmentType === "UNMATCHED") {
+    validateUnmatchedLegAdjustment(batch, ctx);
+    return;
+  }
+
+  validatePrepaymentLegAdjustment(batch, ctx);
+}
+
+function validateUnmatchedLegAdjustment(
+  batch: RegisterBetsBatch | UpdateBetsBatch,
+  ctx: z.RefinementCtx,
+) {
   batch.legs.forEach((leg, legIndex) => {
-    if (leg.legRole !== "HEDGE1" && leg.adjustment) {
+    if (
+      leg.adjustment &&
+      (leg.legRole !== "HEDGE1" || leg.adjustment.type !== "UNMATCHED")
+    ) {
       ctx.addIssue({
         code: "custom",
         message: "UNMATCHED guarda su metadata solo en HEDGE1.",
@@ -813,7 +838,7 @@ function validateBetLegAdjustments(
   const hedge1Index = batch.legs.findIndex((leg) => leg.legRole === "HEDGE1");
   const hedge1 = batch.legs[hedge1Index];
 
-  if (!hedge1?.adjustment) {
+  if (!hedge1?.adjustment || hedge1.adjustment.type !== "UNMATCHED") {
     ctx.addIssue({
       code: "custom",
       message: "UNMATCHED requiere stake igualado/cancelado en HEDGE1.",
@@ -861,6 +886,45 @@ function validateBetLegAdjustments(
       message:
         "En UNMATCHED, adjustment.activeStake debe coincidir con el stake igualado.",
       path: ["legs", hedge1Index, "adjustment", "activeStake"],
+    });
+  }
+}
+
+function validatePrepaymentLegAdjustment(
+  batch: RegisterBetsBatch | UpdateBetsBatch,
+  ctx: z.RefinementCtx,
+) {
+  batch.legs.forEach((leg, legIndex) => {
+    if (
+      leg.adjustment &&
+      (leg.legRole !== "MAIN" || leg.adjustment.type !== "PREPAYMENT")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "PREPAYMENT guarda su metadata solo en MAIN.",
+        path: ["legs", legIndex, "adjustment"],
+      });
+    }
+  });
+
+  const mainIndex = batch.legs.findIndex((leg) => leg.legRole === "MAIN");
+  const main = batch.legs[mainIndex];
+
+  if (!main?.adjustment || main.adjustment.type !== "PREPAYMENT") {
+    ctx.addIssue({
+      code: "custom",
+      message: "PREPAYMENT requiere metadata de ajuste en MAIN.",
+      path: mainIndex >= 0 ? ["legs", mainIndex, "adjustment"] : ["legs"],
+    });
+    return;
+  }
+
+  if (roundToCents(main.adjustment.originalStake) !== roundToCents(main.stake)) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En PREPAYMENT, adjustment.originalStake debe coincidir con el stake original de MAIN.",
+      path: ["legs", mainIndex, "adjustment", "originalStake"],
     });
   }
 }

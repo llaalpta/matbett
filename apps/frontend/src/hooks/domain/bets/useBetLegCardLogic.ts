@@ -158,12 +158,40 @@ export function useBetLegCardLogic({
   const setSelectedAdjustment = (value?: "UNMATCHED" | "PREPAYMENT") => {
     form.setValue("strategy.hedgeAdjustmentType", value);
 
-    if (value !== "UNMATCHED") {
+    if (!value) {
       allLegs.forEach((candidate, candidateIndex) => {
         if (candidate.adjustment) {
           form.setValue(`legs.${candidateIndex}.adjustment`, undefined);
         }
       });
+      return;
+    }
+
+    const targetRole = value === "UNMATCHED" ? "HEDGE1" : "MAIN";
+    allLegs.forEach((candidate, candidateIndex) => {
+      if (
+        candidate.adjustment &&
+        (candidate.legRole !== targetRole || candidate.adjustment.type !== value)
+      ) {
+        form.setValue(`legs.${candidateIndex}.adjustment`, undefined);
+      }
+    });
+
+    if (value === "PREPAYMENT") {
+      const mainIndex = allLegs.findIndex(
+        (candidate) => candidate.legRole === "MAIN"
+      );
+      const mainLeg = allLegs[mainIndex];
+
+      if (mainIndex >= 0 && mainLeg && !mainLeg.adjustment) {
+        form.setValue(`legs.${mainIndex}.adjustment`, {
+          type: "PREPAYMENT",
+          originalStake: mainLeg.stake,
+          originalProfit: mainLeg.profit,
+          originalRisk: mainLeg.risk,
+          originalYield: mainLeg.yield,
+        });
+      }
       return;
     }
 

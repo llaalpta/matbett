@@ -201,6 +201,11 @@ El frontend los lee de la reward vía API para alimentar el motor de cálculo.
   Topología: 2 legs → 3 legs.
   **Aplica a: MB + SINGLE y DUTCHING + SINGLE.** En ambos casos, el bookmaker puede pagar
   anticipadamente una apuesta simple. No aplica a combinadas.
+- **Trazabilidad de ajustes:** UNMATCHED guarda su metadata en HEDGE1 porque el
+  evento externo afecta a la cobertura original. PREPAYMENT guarda su metadata
+  en MAIN porque el evento externo es el pago anticipado de la apuesta principal.
+  En ambos casos, las legs originales conservan su identidad y HEDGE2 representa
+  la nueva apuesta real añadida por el ajuste.
 - **Regla de aplicabilidad:**
   - `hedgeAdjustmentType` SOLO se permite si `lineMode = SINGLE`.
   - Combinadas (COMBINED_2/3) NO admiten ajustes. Ya nacen con 3-4 legs y su topología

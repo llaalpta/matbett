@@ -224,6 +224,13 @@ export function calculatePrepaymentScenario(args: {
     hedge1,
     hedge2,
     outcomes,
+    adjustment: {
+      type: "PREPAYMENT",
+      originalStake: main.stake,
+      originalProfit: main.profit,
+      originalRisk: main.risk,
+      originalYield: main.yield,
+    },
     rawSuggestedHedgeStake,
     rawSuggestedHedge2Stake,
   };

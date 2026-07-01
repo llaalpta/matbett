@@ -129,10 +129,14 @@ function buildBetScenarioCalculationContext(args: {
   const hedge3Odds = toFiniteNumber(hedge3Leg?.odds);
   const hedge3Commission = toFiniteNumber(hedge3Leg?.commission);
   const unmatchedMatchedStake = toFiniteNumber(
-    hedge1Leg.adjustment?.matchedStake
+    hedge1Leg.adjustment?.type === "UNMATCHED"
+      ? hedge1Leg.adjustment.matchedStake
+      : undefined
   );
   const unmatchedCancelledStake = toFiniteNumber(
-    hedge1Leg.adjustment?.cancelledStake
+    hedge1Leg.adjustment?.type === "UNMATCHED"
+      ? hedge1Leg.adjustment.cancelledStake
+      : undefined
   );
 
   const upstreamSignature = JSON.stringify({

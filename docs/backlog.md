@@ -347,7 +347,9 @@ adjustment scenarios, real `QUALIFY_TRACKING` participation targets, real
 batch totals, and calculation target persistence. The pass also records one
 resolved functional contract: `UNMATCHED` keeps persisted HEDGE1 stake as the
 original lay stake, while the active/matched stake and original metric snapshots
-are preserved in `adjustment` metadata.
+are preserved in `adjustment` metadata. `PREPAYMENT` now follows the same
+traceability rule: MAIN stores the early-payout snapshot and HEDGE2 stores the
+new additional back bet.
 
 ## Next Milestone
 
@@ -357,9 +359,10 @@ scenario families, combined-two/three persistence, promotional `USE_FREEBET` /
 `GENERATE_FREEBET` runtime paths, bet registration persistence/tracking
 regressions, contextual selector previews, bonus usage tracking,
 `ENHANCED_ODDS` leg-level cuota mejorada flow, cashback/losses-cashback flows,
-and the full 41-scenario backend persistence matrix are validated. The next
-functional family to plan should continue with adjustment UX/runtime evidence,
-starting with `PREPAYMENT` unless a concrete `UNMATCHED` regression appears.
+adjustment traceability for `UNMATCHED`/`PREPAYMENT`, and the full 41-scenario
+backend persistence matrix are validated. The next functional family to plan
+should come from the remaining scenario gaps rather than reworking closed
+adjustment semantics unless a concrete regression appears.
 
 ## Active UI Follow-Ups
 
@@ -465,6 +468,9 @@ layout="inline"`, `OperationalSection`, `OperationalList`, and shared
 - `UNMATCHED` stake traceability is resolved: HEDGE1 keeps the original lay
   stake, and adjustment metadata stores active/matched stake plus original
   metric snapshots.
+- `PREPAYMENT` traceability is resolved: MAIN stores the original early-payout
+  snapshot, HEDGE2 represents the new back bet, and backend persistence reopens
+  the adjustment metadata through the real service path.
 - Keep lifecycle status changes manual; tracking recalculation updates metrics
   and balances, not lifecycle statuses.
 - Keep `UsageTracking` as metrics/progress only, with lifecycle owned by

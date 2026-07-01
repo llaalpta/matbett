@@ -520,6 +520,12 @@ for (const expectation of adjustmentScenarioExpectations) {
       result.adjustment?.originalYield,
       preliminaryResult.hedge1.yield,
     );
+  } else {
+    assert.equal(result.adjustment?.type, "PREPAYMENT");
+    assert.equal(result.adjustment?.originalStake, result.main.stake);
+    assert.equal(result.adjustment?.originalProfit, result.main.profit);
+    assert.equal(result.adjustment?.originalRisk, result.main.risk);
+    assert.equal(result.adjustment?.originalYield, result.main.yield);
   }
   assert.equal(
     result.outcomes.totals.guaranteedBalance,

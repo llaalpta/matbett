@@ -302,12 +302,19 @@ function buildLeg({
     isUnmatchedScenario(scenarioId) && role === 'HEDGE1'
       ? buildUnmatchedAdjustment(scenarioId)
       : undefined;
+  const prepaymentAdjustment =
+    isPrepaymentScenario(scenarioId) && role === 'MAIN'
+      ? result.adjustment
+      : undefined;
 
   return {
     ...(existingLeg ? { betId: existingLeg.id } : {}),
     legRole: role,
     legOrder,
-    bookmakerAccountId: role === 'MAIN' ? PRIMARY_ACCOUNT_ID : HEDGE_ACCOUNT_ID,
+    bookmakerAccountId:
+      role === 'MAIN' || (role === 'HEDGE2' && isPrepaymentScenario(scenarioId))
+        ? PRIMARY_ACCOUNT_ID
+        : HEDGE_ACCOUNT_ID,
     selections: buildSelections(descriptor, role, events),
     odds: getLegOdds(role),
     stake: unmatchedAdjustment?.originalStake ?? values.stake,
@@ -328,6 +335,17 @@ function buildLeg({
             originalProfit: result.adjustment?.originalProfit ?? unmatchedAdjustment.originalProfit,
             originalRisk: result.adjustment?.originalRisk ?? unmatchedAdjustment.originalRisk,
             originalYield: result.adjustment?.originalYield ?? unmatchedAdjustment.originalYield,
+          },
+        }
+      : {}),
+    ...(prepaymentAdjustment?.type === 'PREPAYMENT'
+      ? {
+          adjustment: {
+            type: 'PREPAYMENT',
+            originalStake: prepaymentAdjustment.originalStake,
+            originalProfit: prepaymentAdjustment.originalProfit,
+            originalRisk: prepaymentAdjustment.originalRisk,
+            originalYield: prepaymentAdjustment.originalYield,
           },
         }
       : {}),

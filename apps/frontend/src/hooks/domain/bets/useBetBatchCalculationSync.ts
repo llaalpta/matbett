@@ -3,6 +3,7 @@
 import {
   calculateStandaloneLegValues,
   isCalculatedBetScenario,
+  isPrepaymentScenario,
   isUnmatchedScenario,
   type CalculatedLegValues,
 } from "@matbett/shared";
@@ -47,7 +48,11 @@ function syncUnmatchedAdjustmentMetadata(args: {
 }) {
   const { form, hedge1Index, currentLeg, adjustment } = args;
 
-  if (!currentLeg?.adjustment || currentLeg.adjustment.type !== "UNMATCHED") {
+  if (
+    adjustment.type !== "UNMATCHED" ||
+    !currentLeg?.adjustment ||
+    currentLeg.adjustment.type !== "UNMATCHED"
+  ) {
     return;
   }
 
@@ -62,6 +67,35 @@ function syncUnmatchedAdjustmentMetadata(args: {
 
   if (JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)) {
     form.setValue(`legs.${hedge1Index}.adjustment`, nextAdjustment);
+  }
+}
+
+function syncPrepaymentAdjustmentMetadata(args: {
+  form: UseFormReturn<BetBatchFormValues>;
+  mainIndex: number;
+  currentLeg: BatchLeg | undefined;
+  adjustment: NonNullable<BetBatchCalculationContext["result"]["adjustment"]>;
+}) {
+  const { form, mainIndex, currentLeg, adjustment } = args;
+
+  if (
+    adjustment.type !== "PREPAYMENT" ||
+    !currentLeg?.adjustment ||
+    currentLeg.adjustment.type !== "PREPAYMENT"
+  ) {
+    return;
+  }
+
+  const nextAdjustment = {
+    ...currentLeg.adjustment,
+    originalStake: currentLeg.stake,
+    originalProfit: adjustment.originalProfit,
+    originalRisk: adjustment.originalRisk,
+    originalYield: adjustment.originalYield,
+  };
+
+  if (JSON.stringify(currentLeg.adjustment) !== JSON.stringify(nextAdjustment)) {
+    form.setValue(`legs.${mainIndex}.adjustment`, nextAdjustment);
   }
 }
 
@@ -138,6 +172,9 @@ export function useBetBatchCalculationSync(args: {
     const isUnmatchedScenarioId =
       isCalculatedBetScenario(nextScenarioId) &&
       isUnmatchedScenario(nextScenarioId);
+    const isPrepaymentScenarioId =
+      isCalculatedBetScenario(nextScenarioId) &&
+      isPrepaymentScenario(nextScenarioId);
     const main = legs[mainIndex];
     const hedge1 = legs[hedge1Index];
     const hedge2 = hedge2Index >= 0 ? legs[hedge2Index] : undefined;
@@ -167,6 +204,14 @@ export function useBetBatchCalculationSync(args: {
         form,
         hedge1Index,
         currentLeg: hedge1,
+        adjustment: result.adjustment,
+      });
+    }
+    if (isPrepaymentScenarioId && result.adjustment) {
+      syncPrepaymentAdjustmentMetadata({
+        form,
+        mainIndex,
+        currentLeg: main,
         adjustment: result.adjustment,
       });
     }

@@ -172,7 +172,10 @@ function BetBatchLegRow({
       return;
     }
 
-    const matchedStake = leg.adjustment?.matchedStake ?? leg.stake;
+    const matchedStake =
+      leg.adjustment?.type === "UNMATCHED"
+        ? leg.adjustment.matchedStake
+        : leg.stake;
     const cancelledStake = roundToCents(Math.max(0, leg.stake - matchedStake));
 
     if (!leg.adjustment) {
@@ -190,7 +193,17 @@ function BetBatchLegRow({
     }
 
     if (leg.adjustment.type !== "UNMATCHED") {
-      form.setValue(`legs.${legIndex}.adjustment.type`, "UNMATCHED");
+      form.setValue(`legs.${legIndex}.adjustment`, {
+        type: "UNMATCHED",
+        matchedStake,
+        cancelledStake,
+        originalStake: leg.stake,
+        activeStake: matchedStake,
+        originalProfit: leg.profit,
+        originalRisk: leg.risk,
+        originalYield: leg.yield,
+      });
+      return;
     }
 
     if (leg.adjustment.cancelledStake !== cancelledStake) {

@@ -94,5 +94,9 @@ the complete catalog and previous runtime passes cover the high-risk families.
   `adjustment.originalStake`, `originalProfit`, `originalRisk`, and
   `originalYield` preserve the pre-adjustment state without overwriting the
   persisted bet leg.
+- `PREPAYMENT` keeps the original `MAIN` leg as the source of the early payout
+  event and stores its pre-adjustment stake/profit/risk/yield snapshot in
+  `MAIN.adjustment`. The extra `HEDGE2` leg remains the real additional back bet
+  entered after the bookmaker prepayment.
 - The next scenario work should start from the remaining functional gaps in
   `docs/bet-registration-implementation-plan.md`, not from UI consolidation.
