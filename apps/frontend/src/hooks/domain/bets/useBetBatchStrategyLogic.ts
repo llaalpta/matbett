@@ -6,6 +6,7 @@ import {
   LegRole,
   UpdateBetLegInputSchema,
   betLineModeOptions,
+  calculatedBetScenarioIds,
   getExpectedLegRolesForStrategy,
   getAvailableScenarioOptions,
   getExpectedEventCount,
@@ -17,6 +18,7 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
+import { isOpposedBetSelectionLabel } from "@/utils/bets";
 
 type UseBetBatchStrategyLogicOptions = {
   mode: "create" | "edit";
@@ -32,6 +34,10 @@ type BetBatchLineMode = NonNullable<
 type BetBatchOperation = "create" | "update";
 type DutchingOptionsCount = 2 | 3;
 type BetLegFormValue = z.input<typeof UpdateBetLegInputSchema>;
+
+const calculatedScenarioAvailability = {
+  scenarioIds: calculatedBetScenarioIds,
+};
 
 type NormalizeHedgeStrategyArgs = {
   strategy: Extract<BetBatchStrategy, { kind: "HEDGE" }>;
@@ -264,13 +270,21 @@ function buildExpectedBatchLegs({
   return nextRoles.map((role, index) => {
     const existingLeg =
       legs.find((candidate) => candidate.legRole === role) ?? legs[index];
+    const adjustmentSourceLeg =
+      role === "HEDGE2" && strategy.hedgeAdjustmentType === "PREPAYMENT"
+        ? legs.find((candidate) => candidate.legRole === "MAIN")
+        : role === "HEDGE2" && strategy.hedgeAdjustmentType === "UNMATCHED"
+          ? legs.find((candidate) => candidate.legRole === "HEDGE1")
+          : undefined;
+    const fallbackBookmakerAccountId =
+      adjustmentSourceLeg?.bookmakerAccountId || defaultBookmakerAccountId;
 
     return syncLegShape(
       existingLeg,
       index,
       role,
       eventCount,
-      defaultBookmakerAccountId,
+      fallbackBookmakerAccountId,
       {
         defaultCommission: getDefaultLegCommissionForStrategy(strategy, role),
       }
@@ -289,7 +303,16 @@ function needsBatchLegShapeSync(
       return (
         currentLeg?.legRole !== nextLeg.legRole ||
         currentLeg?.selections.length !== nextLeg.selections.length ||
-        currentLeg?.legOrder !== nextLeg.legOrder
+        currentLeg?.legOrder !== nextLeg.legOrder ||
+        currentLeg?.selections.some((selection, selectionIndex) => {
+          const nextSelection = nextLeg.selections[selectionIndex];
+
+          return (
+            selection.eventIndex !== nextSelection?.eventIndex ||
+            selection.selection !== nextSelection?.selection ||
+            selection.odds !== nextSelection?.odds
+          );
+        })
       );
     })
   );
@@ -302,7 +325,10 @@ function normalizeHedgeStrategy({
   dutchingOptionsCountFromEvent,
   mode,
 }: NormalizeHedgeStrategyArgs): Extract<BetBatchStrategy, { kind: "HEDGE" }> {
-  const baseAvailability = getAvailableScenarioOptions({ operation });
+  const baseAvailability = getAvailableScenarioOptions({
+    ...calculatedScenarioAvailability,
+    operation,
+  });
   const requestedStrategyType =
     strategy.strategyType === "DUTCHING" &&
     operationLineMode === "SINGLE" &&
@@ -318,6 +344,7 @@ function normalizeHedgeStrategy({
       : baseAvailability.strategyTypes[0];
 
   const typeAvailability = getAvailableScenarioOptions({
+    ...calculatedScenarioAvailability,
     operation,
     strategyType,
   });
@@ -326,6 +353,7 @@ function normalizeHedgeStrategy({
     : typeAvailability.lineModes[0];
 
   const lineModeAvailability = getAvailableScenarioOptions({
+    ...calculatedScenarioAvailability,
     operation,
     strategyType,
     lineMode,
@@ -373,6 +401,10 @@ function getDefaultLegCommissionForStrategy(
   strategy: Extract<BetBatchStrategy, { kind: "HEDGE" }>,
   role: BetBatchLeg["legRole"]
 ): number {
+  if (role === "HEDGE2" && strategy.hedgeAdjustmentType === "PREPAYMENT") {
+    return 0;
+  }
+
   return strategy.strategyType === "MATCHED_BETTING" && role && role !== "MAIN"
     ? 2
     : 0;
@@ -421,7 +453,11 @@ export function useBetBatchStrategyLogic({
     name: "legs",
   });
   const baseAvailability = useMemo(
-    () => getAvailableScenarioOptions({ operation }),
+    () =>
+      getAvailableScenarioOptions({
+        ...calculatedScenarioAvailability,
+        operation,
+      }),
     [operation]
   );
   const dutchingOptionsCountFromEvent = useMemo(
@@ -450,6 +486,7 @@ export function useBetBatchStrategyLogic({
     () =>
       normalizedStrategy.kind === "HEDGE"
         ? getAvailableScenarioOptions({
+            ...calculatedScenarioAvailability,
             operation,
             strategyType: normalizedStrategy.strategyType,
             lineMode: normalizedStrategy.lineMode,
@@ -467,6 +504,7 @@ export function useBetBatchStrategyLogic({
     () =>
       normalizedStrategy.kind === "HEDGE"
         ? getAvailableScenarioOptions({
+            ...calculatedScenarioAvailability,
             operation,
             strategyType: normalizedStrategy.strategyType,
             lineMode: normalizedStrategy.lineMode,
@@ -478,6 +516,7 @@ export function useBetBatchStrategyLogic({
     () =>
       normalizedStrategy.kind === "HEDGE"
         ? getAvailableScenarioOptions({
+            ...calculatedScenarioAvailability,
             operation,
             strategyType: normalizedStrategy.strategyType,
           })
@@ -545,6 +584,34 @@ export function useBetBatchStrategyLogic({
     operationLineMode,
     strategy,
   ]);
+
+  useEffect(() => {
+    if (
+      normalizedStrategy.kind !== "HEDGE" ||
+      normalizedStrategy.strategyType !== "DUTCHING"
+    ) {
+      return;
+    }
+
+    legs.forEach((leg, legIndex) => {
+      if (leg.legRole === "MAIN") {
+        return;
+      }
+
+      leg.selections.forEach((selection, selectionIndex) => {
+        if (isOpposedBetSelectionLabel(selection.selection)) {
+          form.setValue(
+            `legs.${legIndex}.selections.${selectionIndex}.selection`,
+            ""
+          );
+        }
+      });
+
+      if (leg.commission === 2) {
+        form.setValue(`legs.${legIndex}.commission`, 0);
+      }
+    });
+  }, [form, legs, normalizedStrategy]);
 
   const lineModeOptionsFiltered =
     strategy.kind === "HEDGE" && lineModeAvailability

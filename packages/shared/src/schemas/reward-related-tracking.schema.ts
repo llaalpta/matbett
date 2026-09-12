@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { DepositEntitySchema } from "./deposit.schema";
-import { QualifyConditionTypeSchema } from "./enums";
-import { BetListItemSchema } from "./bet.schema";
+import { DepositEntitySchema } from "./deposit.schema.js";
+import { QualifyConditionTypeSchema } from "./enums.js";
+import { BetListItemSchema } from "./bet.schema.js";
 
 export const RewardRelatedTrackingRoleSchema = z.enum([
   "USAGE",

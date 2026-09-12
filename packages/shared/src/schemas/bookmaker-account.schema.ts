@@ -1,6 +1,9 @@
 import { z } from "zod";
-import { BookmakerAccountTypeSchema } from "./enums";
-import { PaginationInputSchema, FilterValueSchema } from "./pagination.schema";
+import { BookmakerAccountTypeSchema } from "./enums.js";
+import {
+  PaginationInputSchema,
+  FilterValueSchema,
+} from "./pagination.schema.js";
 
 // =============================================
 // BOOKMAKER ACCOUNT SCHEMA
@@ -16,6 +19,15 @@ export const BookmakerAccountSchema = z.object({
   bonusBalance: z.number().default(0),
   freebetBalance: z.number().default(0),
 });
+
+const BookmakerAccountUpdateDataSchema = z
+  .object({
+    bookmaker: BookmakerAccountSchema.shape.bookmaker.optional(),
+    accountType: BookmakerAccountSchema.shape.accountType.optional(),
+    accountIdentifier:
+      BookmakerAccountSchema.shape.accountIdentifier.optional(),
+  })
+  .strict();
 
 // =============================================
 // ENTITY SCHEMA (con campos de BD)
@@ -60,7 +72,7 @@ export const BookmakerAccountListInputSchema = PaginationInputSchema.extend({
  */
 export const UpdateBookmakerAccountInputSchema = z.object({
   id: z.string(),
-  data: BookmakerAccountSchema.partial(),
+  data: BookmakerAccountUpdateDataSchema,
 });
 
 // =============================================

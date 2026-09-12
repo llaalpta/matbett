@@ -7,8 +7,11 @@ import {
   BookmakerAccountTypeSchema,
   DepositParticipationRoleSchema,
   RewardTypeSchema,
-} from "./enums";
-import { PaginationInputSchema, FilterValueSchema } from "./pagination.schema";
+} from "./enums.js";
+import {
+  PaginationInputSchema,
+  FilterValueSchema,
+} from "./pagination.schema.js";
 
 // =============================================
 // BASE SCHEMA

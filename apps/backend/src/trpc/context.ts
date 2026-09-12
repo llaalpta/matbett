@@ -5,13 +5,13 @@
 
 import { Request, Response } from 'express';
 
-import { prisma } from '@/lib/prisma';
-import { DepositService } from '@/services/deposit.service';
-import { PromotionService } from '@/services/promotion.service';
-import { BookmakerAccountService } from '@/services/bookmaker-account.service';
-import { RewardService } from '@/services/reward.service'; // Importar el nuevo servicio
-import { BetService } from '@/services/bet.service';
-import { QualifyConditionService } from '@/services/qualify-condition.service';
+import { prisma } from '../lib/prisma.js';
+import { DepositService } from '../services/deposit.service.js';
+import { PromotionService } from '../services/promotion.service.js';
+import { BookmakerAccountService } from '../services/bookmaker-account.service.js';
+import { RewardService } from '../services/reward.service.js'; // Importar el nuevo servicio
+import { BetService } from '../services/bet.service.js';
+import { QualifyConditionService } from '../services/qualify-condition.service.js';
 
 /**
  * Creates context for tRPC requests.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/utils/errors";
 
 import { ApiErrorBanner } from "./ApiErrorBanner";
@@ -14,6 +15,7 @@ interface CenteredErrorStateProps {
   retryLabel?: string;
   backHref?: string;
   backLabel?: string;
+  className?: string;
 }
 
 export function CenteredErrorState({
@@ -23,11 +25,17 @@ export function CenteredErrorState({
   retryLabel = "Reintentar",
   backHref,
   backLabel = "Volver",
+  className,
 }: CenteredErrorStateProps) {
   const message = getErrorMessage(error, fallbackMessage);
 
   return (
-    <div className="flex min-h-[400px] items-center justify-center">
+    <div
+      className={cn(
+        "flex min-h-[400px] items-center justify-center",
+        className
+      )}
+    >
       <div className="w-full max-w-2xl space-y-4">
         <ApiErrorBanner errorMessage={message} />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Control,
   ControllerRenderProps,
@@ -94,6 +94,10 @@ interface InputFieldProps<
 }
 
 type NumericInputControlProps<TFieldValues extends FieldValues> = {
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+  "data-slot"?: string;
   field: ControllerRenderProps<TFieldValues>;
   autoComplete: string;
   placeholder?: string;
@@ -111,6 +115,10 @@ type NumericInputControlProps<TFieldValues extends FieldValues> = {
 };
 
 function NumericInputControl<TFieldValues extends FieldValues>({
+  id,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "data-slot": dataSlot,
   field,
   autoComplete,
   placeholder,
@@ -130,6 +138,7 @@ function NumericInputControl<TFieldValues extends FieldValues>({
     toNumericInputValue(field.value)
   );
   const [isFocused, setIsFocused] = useState(false);
+  const shouldKeepFocusSelectionRef = useRef(false);
 
   useEffect(() => {
     if (isFocused) {
@@ -175,6 +184,10 @@ function NumericInputControl<TFieldValues extends FieldValues>({
 
   return (
     <Input
+      id={id}
+      data-slot={dataSlot}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
       name={field.name}
       ref={field.ref}
       type="text"
@@ -201,6 +214,7 @@ function NumericInputControl<TFieldValues extends FieldValues>({
       onChange={(event) => commitNumericText(event.target.value)}
       onBlur={() => {
         setIsFocused(false);
+        shouldKeepFocusSelectionRef.current = false;
         field.onBlur();
 
         const parsedValue = parseNumericInputValue(displayValue);
@@ -216,16 +230,17 @@ function NumericInputControl<TFieldValues extends FieldValues>({
       }}
       onFocus={(event) => {
         setIsFocused(true);
-
-        if (field.value === 0) {
-          event.target.select();
-        }
+        shouldKeepFocusSelectionRef.current = true;
+        event.target.select();
       }}
       onMouseUp={(event) => {
-        if (field.value === 0) {
-          event.preventDefault();
-          event.currentTarget.select();
+        if (!shouldKeepFocusSelectionRef.current) {
+          return;
         }
+
+        event.preventDefault();
+        event.currentTarget.select();
+        shouldKeepFocusSelectionRef.current = false;
       }}
     />
   );

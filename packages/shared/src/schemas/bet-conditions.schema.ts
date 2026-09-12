@@ -8,7 +8,7 @@
 
 import { z } from "zod";
 
-import { RequiredBetOutcomeSchema } from "./enums";
+import { RequiredBetOutcomeSchema } from "./enums.js";
 
 // =============================================
 // COMPONENTES ATÓMICOS

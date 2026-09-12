@@ -1,6 +1,15 @@
 "use client";
 
 import {
+  isCalculatedBetScenario,
+  isCombinedThreeLinesScenario,
+  isCombinedTwoLinesScenario,
+  isDutchingThreeOptionsScenario,
+  isDutchingTwoOptionsScenario,
+  isUnmatchedScenario,
+} from "@matbett/shared";
+
+import {
   Table,
   TableBody,
   TableCell,
@@ -21,8 +30,11 @@ import type { ScenarioOutcomeSummary } from "../types";
 
 type BetBatchScenarioOutcomeTableProps = {
   summary: ScenarioOutcomeSummary;
+  scenarioId?: string;
   mainLeg: BetBatchFormValues["legs"][number] | undefined;
   hedge1Leg: BetBatchFormValues["legs"][number] | undefined;
+  hedge2Leg: BetBatchFormValues["legs"][number] | undefined;
+  hedge3Leg: BetBatchFormValues["legs"][number] | undefined;
 };
 
 const headClassName =
@@ -33,7 +45,67 @@ const numericCellClassName = cn(cellClassName, "text-right tabular-nums");
 
 export function BetBatchScenarioOutcomeTable({
   summary,
+  scenarioId,
+  hedge1Leg,
+  hedge2Leg,
+  hedge3Leg,
 }: BetBatchScenarioOutcomeTableProps) {
+  const hasHedge2 = Boolean(
+    hedge2Leg && summary.totals.hedge2Stake !== undefined
+  );
+  const hasHedge3 = Boolean(
+    hedge3Leg && summary.totals.hedge3Stake !== undefined
+  );
+  const calculatedScenarioId = isCalculatedBetScenario(scenarioId)
+    ? scenarioId
+    : undefined;
+  const isCombinedScenario = calculatedScenarioId
+    ? isCombinedTwoLinesScenario(calculatedScenarioId) ||
+      isCombinedThreeLinesScenario(calculatedScenarioId)
+    : false;
+  const isDutchingScenario = calculatedScenarioId
+    ? isDutchingTwoOptionsScenario(calculatedScenarioId) ||
+      isDutchingThreeOptionsScenario(calculatedScenarioId)
+    : false;
+  const isDutchingThreeOptionsScenarioId = calculatedScenarioId
+    ? isDutchingThreeOptionsScenario(calculatedScenarioId)
+    : false;
+  const isUnmatchedScenarioId = calculatedScenarioId
+    ? isUnmatchedScenario(calculatedScenarioId)
+    : false;
+  const mainLabel = isCombinedScenario ? "Combinada" : "Apuesta principal";
+  const hedge1Label = isCombinedScenario
+    ? "Cobertura línea 1"
+    : isDutchingScenario
+      ? "Segunda apuesta"
+      : "Cobertura";
+  const hedge1StakeLabel = isCombinedScenario
+    ? "Stake cobertura línea 1"
+    : isUnmatchedScenarioId
+      ? "Stake cobertura original"
+      : isDutchingScenario
+        ? "Stake segunda apuesta"
+        : "Stake cobertura";
+  const hedge2Label = isCombinedScenario
+    ? "Cobertura línea 2"
+    : isDutchingThreeOptionsScenarioId
+      ? "Tercera apuesta"
+      : "Ajuste";
+  const hedge2StakeLabel = isCombinedScenario
+    ? "Stake cobertura línea 2"
+    : isDutchingThreeOptionsScenarioId
+      ? "Stake tercera apuesta"
+      : "Stake ajuste";
+  const hedge3Label = isCombinedScenario ? "Cobertura línea 3" : "Ajuste 2";
+  const hedge3StakeLabel = isCombinedScenario
+    ? "Stake cobertura línea 3"
+    : "Stake ajuste 2";
+  const rows = summary.rows.length > 0 ? summary.rows : [];
+  const hedge1StakeValue =
+    isUnmatchedScenarioId && hedge1Leg
+      ? hedge1Leg.stake
+      : summary.totals.hedge1Stake;
+
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
@@ -42,9 +114,27 @@ export function BetBatchScenarioOutcomeTable({
           value={formatCurrencyAmount(summary.totals.mainStake)}
         />
         <SummaryMetric
-          label="Stake cobertura"
-          value={formatCurrencyAmount(summary.totals.hedge1Stake)}
+          label={hedge1StakeLabel}
+          value={formatCurrencyAmount(hedge1StakeValue)}
         />
+        {isUnmatchedScenarioId ? (
+          <SummaryMetric
+            label="Stake igualado"
+            value={formatCurrencyAmount(summary.totals.hedge1Stake)}
+          />
+        ) : null}
+        {hasHedge2 ? (
+          <SummaryMetric
+            label={hedge2StakeLabel}
+            value={formatCurrencyAmount(summary.totals.hedge2Stake ?? 0)}
+          />
+        ) : null}
+        {hasHedge3 ? (
+          <SummaryMetric
+            label={hedge3StakeLabel}
+            value={formatCurrencyAmount(summary.totals.hedge3Stake ?? 0)}
+          />
+        ) : null}
         <SummaryMetric
           label="Turnover"
           value={formatCurrencyAmount(summary.totals.turnover)}
@@ -70,18 +160,32 @@ export function BetBatchScenarioOutcomeTable({
         <Table className="w-full table-fixed border-separate border-spacing-0 text-xs">
           <colgroup>
             <col />
-            <col className="w-[112px]" />
-            <col className="w-[112px]" />
-            <col className="w-[112px]" />
+            <col className="w-28" />
+            <col className="w-28" />
+            {hasHedge2 ? <col className="w-28" /> : null}
+            {hasHedge3 ? <col className="w-28" /> : null}
+            <col className="w-28" />
             <col className="w-[92px]" />
           </colgroup>
           <TableHeader>
             <TableRow className="border-border/70 bg-muted/40 hover:bg-muted/40">
               <TableHead className={headClassName}>Resultado posible</TableHead>
               <TableHead className={numericHeadClassName}>
-                Apuesta principal
+                {mainLabel}
               </TableHead>
-              <TableHead className={numericHeadClassName}>Cobertura</TableHead>
+              <TableHead className={numericHeadClassName}>
+                {hedge1Label}
+              </TableHead>
+              {hasHedge2 ? (
+                <TableHead className={numericHeadClassName}>
+                  {hedge2Label}
+                </TableHead>
+              ) : null}
+              {hasHedge3 ? (
+                <TableHead className={numericHeadClassName}>
+                  {hedge3Label}
+                </TableHead>
+              ) : null}
               <TableHead className={numericHeadClassName}>
                 Balance estimado
               </TableHead>
@@ -91,20 +195,18 @@ export function BetBatchScenarioOutcomeTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            <ScenarioResultRow
-              label="Gana la apuesta principal"
-              mainValue={summary.mainWins.mainProfit}
-              hedgeValue={summary.mainWins.hedge1Risk}
-              balance={summary.mainWins.balance}
-              yieldValue={summary.mainWins.yield}
-            />
-            <ScenarioResultRow
-              label="Gana la cobertura"
-              mainValue={summary.hedge1Wins.mainRisk}
-              hedgeValue={summary.hedge1Wins.hedge1Profit}
-              balance={summary.hedge1Wins.balance}
-              yieldValue={summary.hedge1Wins.yield}
-            />
+            {rows.map((row) => (
+              <ScenarioResultRow
+                key={row.key}
+                label={row.label}
+                mainValue={row.main}
+                hedgeValue={row.hedge1}
+                hedge2Value={hasHedge2 ? (row.hedge2 ?? 0) : undefined}
+                hedge3Value={hasHedge3 ? (row.hedge3 ?? 0) : undefined}
+                balance={row.balance}
+                yieldValue={row.yield}
+              />
+            ))}
           </TableBody>
         </Table>
       </div>
@@ -143,12 +245,16 @@ function ScenarioResultRow({
   label,
   mainValue,
   hedgeValue,
+  hedge2Value,
+  hedge3Value,
   balance,
   yieldValue,
 }: {
   label: string;
   mainValue: number;
   hedgeValue: number;
+  hedge2Value?: number;
+  hedge3Value?: number;
   balance: number;
   yieldValue: number;
 }) {
@@ -175,6 +281,28 @@ function ScenarioResultRow({
       >
         {formatSignedCurrencyAmount(hedgeValue)}
       </TableCell>
+      {hedge2Value !== undefined ? (
+        <TableCell
+          className={cn(
+            numericCellClassName,
+            "font-semibold",
+            getSignedMetricToneClass(hedge2Value)
+          )}
+        >
+          {formatSignedCurrencyAmount(hedge2Value)}
+        </TableCell>
+      ) : null}
+      {hedge3Value !== undefined ? (
+        <TableCell
+          className={cn(
+            numericCellClassName,
+            "font-semibold",
+            getSignedMetricToneClass(hedge3Value)
+          )}
+        >
+          {formatSignedCurrencyAmount(hedge3Value)}
+        </TableCell>
+      ) : null}
       <TableCell
         className={cn(
           numericCellClassName,

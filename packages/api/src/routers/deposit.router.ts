@@ -13,7 +13,7 @@ import {
   createPaginatedResponseSchema,
 } from "@matbett/shared";
 
-import { publicProcedure, router } from "../trpc";
+import { publicProcedure, router } from "../trpc.js";
 
 /**
  * tRPC router for deposits with typed procedures

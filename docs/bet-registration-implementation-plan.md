@@ -201,6 +201,11 @@ El frontend los lee de la reward vía API para alimentar el motor de cálculo.
   Topología: 2 legs → 3 legs.
   **Aplica a: MB + SINGLE y DUTCHING + SINGLE.** En ambos casos, el bookmaker puede pagar
   anticipadamente una apuesta simple. No aplica a combinadas.
+- **Trazabilidad de ajustes:** UNMATCHED guarda su metadata en HEDGE1 porque el
+  evento externo afecta a la cobertura original. PREPAYMENT guarda su metadata
+  en MAIN porque el evento externo es el pago anticipado de la apuesta principal.
+  En ambos casos, las legs originales conservan su identidad y HEDGE2 representa
+  la nueva apuesta real añadida por el ajuste.
 - **Regla de aplicabilidad:**
   - `hedgeAdjustmentType` SOLO se permite si `lineMode = SINGLE`.
   - Combinadas (COMBINED_2/3) NO admiten ajustes. Ya nacen con 3-4 legs y su topología
@@ -360,9 +365,12 @@ BetSelection = {
   para MAIN combinada = producto de odds individuales),
   `commission?` (porcentaje de comisión de la exchange, ej: 2 para 2%, default funcional:
   2 en legs de exchange/cobertura y 0 en el resto),
+  `stakeAllocation?` ({ real, bonus, freebet }, importes reales por wallet usados para
+  colocar la apuesta; por defecto se normaliza a stake/exposición real),
   `profit` (beneficio estimado, calculado por frontend),
   `risk` (riesgo/pérdida potencial, calculado por frontend),
   `yield` (rendimiento %, calculado por frontend: profit / |risk| * 100),
+  `actualProfit?` (resultado real liquidado editable; null hasta resolver la apuesta),
   `status?` (BetStatus, default PENDING),
   `placedAt?` (timestamp, default now),
   `settledAt?` (timestamp de liquidación, null hasta que la apuesta se resuelve),
@@ -397,6 +405,11 @@ BetSelection = {
   - No-MAIN o no-combinada: `selections[i].odds` debe ser undefined (evitar redundancia).
 - **Comisión:** Solo aplica a exchanges (Betfair). Por defecto 0 en bookmakers.
   Cada leg tiene su propia comisión (son apuestas independientes en distintos sitios).
+- **Contabilidad de saldos:** La colocación de la apuesta genera movimientos negativos
+  por wallet según `stakeAllocation`. La liquidación genera un movimiento de cierre
+  usando `actualProfit` y la parte retornable del wallet de liquidación. Editar una
+  apuesta reemplaza sus movimientos `BET_PLACEMENT`/`BET_SETTLEMENT`; no se acumulan
+  deltas artificiales.
 - NO incluir `type` (BACK/LAY) — derivable, no es input.
 
 #### 1.5 Refactor `RegisterBetsBatchSchema`
@@ -970,20 +983,20 @@ type UpdateBetLegInput = BetLegInput & {
 - ids técnicos solo como dato secundario, no como información principal.
 
 **Checklist de implementación antes de pasar al siguiente cálculo**
-- [ ] `Añadir QT` abre selector contextual y no obliga al usuario a decidir con un label mínimo.
-- [ ] `Añadir RU` abre selector contextual y muestra saldo/progreso/condiciones de uso relevantes.
-- [ ] El usuario puede entender qué stake, odds o tipo de apuesta necesita sin salir del formulario.
-- [ ] La card persistida de participación mantiene contexto visible después de seleccionar el item.
-- [ ] La participación objetivo del cálculo se distingue visualmente del resto.
-- [ ] `getAvailablePromotionContexts` devuelve o permite resolver todo el contexto necesario sin UX opaca.
-- [ ] Contextos agotados o no usables (por ejemplo freebet con `remainingBalance=0`) no se ofrecen como seleccionables.
-- [ ] Verificado en navegador real con al menos:
+- [x] `Añadir QT` abre selector contextual y no obliga al usuario a decidir con un label mínimo.
+- [x] `Añadir RU` abre selector contextual y muestra saldo/progreso/condiciones de uso relevantes.
+- [x] El usuario puede entender qué stake, odds o tipo de apuesta necesita sin salir del formulario.
+- [x] La card persistida de participación mantiene contexto visible después de seleccionar el item.
+- [x] La participación objetivo del cálculo se distingue visualmente del resto.
+- [x] `getAvailablePromotionContexts` devuelve o permite resolver todo el contexto necesario sin UX opaca.
+- [x] Contextos agotados o no usables (por ejemplo freebet con `remainingBalance=0`) no se ofrecen como seleccionables.
+- [x] Verificado en navegador real con al menos:
   - 1 `QUALIFY_TRACKING` de tipo `BET`
   - 1 `REWARD_USAGE` de tipo `FREEBET`
   - derivación correcta de `scenarioId` al seleccionar cada contexto
   - submit correcto con `200`
   - red/console sin errores bloqueantes
-- [ ] Solo cuando esta checklist esté cerrada se continúa con el siguiente escenario de cálculo.
+- [x] Solo cuando esta checklist esté cerrada se continúa con el siguiente escenario de cálculo.
 
 **Orden de implementación acordado para esta mejora**
 1. [x] Añadir lanzadores contextuales desde detalle de `Qualify Condition` y detalle de `Reward` hacia `bets/new`.
@@ -1124,13 +1137,15 @@ type UpdateBetLegInput = BetLegInput & {
   reactivo en frontend, escenario por escenario.
 - Estado real detectado en la implementación actual:
   - `BetBatchForm` deriva `scenarioId` y sincroniza la topología de legs.
-  - `BetBatchForm` agrega `profit`, `risk`, `yield` del batch a partir de los valores YA
-    presentes en las legs.
-  - No existe todavía una conexión explícita entre el formulario y las funciones legacy de
-    `docs/legacy/calculate.ts`; por tanto, el cálculo secuencial automático de
-    stakes/beneficios/riesgos dependientes por escenario debe considerarse **pendiente**.
-  - También hay que validar la fórmula de `yield`: el plan define
-    `yield = profit / |risk| * 100`, y el frontend actual debe alinearse a esa definición.
+  - `BetBatchForm` agrega `profit`, `risk`, `yield` del batch a partir de los valores
+    calculados por leg.
+  - El motor compartido `@matbett/shared` cubre el catálogo calculado completo de 41
+    escenarios, incluyendo combinadas de 3 líneas con `HEDGE3`.
+  - La evidencia mínima vive en `packages/shared/test/bet-calculations.assert.ts`, que valida
+    escenarios, topologías, stakes calculados, balances garantizados y filas de resultado.
+  - La validación granular de persistencia/manual QA por cada escenario sigue siendo una fase
+    separada: el frontend debe enviar exactamente los valores calculados y el backend no debe
+    alterarlos.
 
 ##### Criterio de Done por escenario
 - [ ] El formulario deriva el `scenarioId` correcto según la configuración.
@@ -1202,52 +1217,106 @@ type UpdateBetLegInput = BetLegInput & {
 - [x] `SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO`
 - [x] `SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET`
 - [x] `SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
-- [ ] `SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED`
-- [ ] `SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED`
-- [ ] `SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED`
-- [ ] `SINGLE_MATCHED_BETTING_STANDARD_PREPAYMENT`
+- [x] `SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO_UNMATCHED`
+- [x] `SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET_UNMATCHED`
+- [x] `SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET_UNMATCHED`
+- [x] `SINGLE_MATCHED_BETTING_STANDARD_PREPAYMENT`
 - [x] `SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO`
-- [ ] `SINGLE_MATCHED_BETTING_UNDERLAY_USE_FREEBET`
-- [ ] `SINGLE_MATCHED_BETTING_UNDERLAY_GENERATE_FREEBET`
-- [ ] `SINGLE_MATCHED_BETTING_UNDERLAY_PREPAYMENT`
+- [x] `SINGLE_MATCHED_BETTING_UNDERLAY_USE_FREEBET`
+- [x] `SINGLE_MATCHED_BETTING_UNDERLAY_GENERATE_FREEBET`
+- [x] `SINGLE_MATCHED_BETTING_UNDERLAY_PREPAYMENT`
 - [x] `SINGLE_MATCHED_BETTING_OVERLAY_NO_PROMO`
-- [ ] `SINGLE_MATCHED_BETTING_OVERLAY_USE_FREEBET`
-- [ ] `SINGLE_MATCHED_BETTING_OVERLAY_GENERATE_FREEBET`
-- [ ] `SINGLE_MATCHED_BETTING_OVERLAY_PREPAYMENT`
+- [x] `SINGLE_MATCHED_BETTING_OVERLAY_USE_FREEBET`
+- [x] `SINGLE_MATCHED_BETTING_OVERLAY_GENERATE_FREEBET`
+- [x] `SINGLE_MATCHED_BETTING_OVERLAY_PREPAYMENT`
+
+Estado de sincronizacion: los 9 escenarios single matched betting sin ajuste
+y los 6 escenarios single matched betting con ajuste estan cubiertos por el
+motor compartido en `@matbett/shared`. La evidencia minima vive en
+`packages/shared/test/bet-calculations.assert.ts`, que valida filtros nullables
+y resultados esperados para los escenarios cubiertos. La validacion runtime de
+este pase fue `/bets` y `/bets/new`; no incluye creacion manual de QA para cada
+escenario individual.
 
 **Single dutching 2 options**
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_USE_FREEBET`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_GENERATE_FREEBET`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_USE_FREEBET`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_USE_FREEBET`
-- [ ] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_NO_PROMO`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_GENERATE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_STANDARD_PREPAYMENT`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_NO_PROMO`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_UNDERLAY_PREPAYMENT`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_NO_PROMO`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_2_OPTIONS_OVERLAY_PREPAYMENT`
+
+Estado de sincronizacion: los 10 escenarios de dutching simple con 2 opciones
+estan cubiertos por el motor compartido en `@matbett/shared`. La evidencia
+minima vive en `packages/shared/test/bet-calculations.assert.ts`, que valida
+los 7 escenarios base y los 3 escenarios `PREPAYMENT`. `PREPAYMENT` se activa
+solo desde la apuesta principal porque las formulas legacy modelan `main2Form`.
 
 **Single dutching 3 options**
-- [ ] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO`
-- [ ] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_USE_FREEBET`
-- [ ] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_GENERATE_FREEBET`
-- [ ] `SINGLE_DUTCHING_3_OPTIONS_UNDERLAY_NO_PROMO`
+- [x] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO`
+- [x] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_USE_FREEBET`
+- [x] `SINGLE_DUTCHING_3_OPTIONS_STANDARD_GENERATE_FREEBET`
+- [x] `SINGLE_DUTCHING_3_OPTIONS_UNDERLAY_NO_PROMO`
+
+Estado de persistencia runtime: Chrome DevTools MCP valido la configuracion y
+reapertura de `SINGLE_DUTCHING_3_OPTIONS_STANDARD_NO_PROMO` en
+`/bets/cmqsbax6u0000kgiboakanx9w`. El batch conserva 3 legs, comisiones `0`
+para las apuestas back de arbitraje, `dutchingOptionsCount=3`, `scenarioId`,
+metricas calculadas y resumen de tres resultados. Durante este pase se corrigio
+la normalizacion frontend para que una leg heredada desde matched betting no
+mantenga el `2%` legacy al cambiar a dutching.
 
 **Combined 2**
-- [ ] `COMBINED_2_DUTCHING_STANDARD_NO_PROMO`
-- [ ] `COMBINED_2_DUTCHING_STANDARD_USE_FREEBET`
-- [ ] `COMBINED_2_DUTCHING_STANDARD_GENERATE_FREEBET`
-- [ ] `COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO`
-- [ ] `COMBINED_2_MATCHED_BETTING_STANDARD_USE_FREEBET`
-- [ ] `COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
+- [x] `COMBINED_2_DUTCHING_STANDARD_NO_PROMO`
+- [x] `COMBINED_2_DUTCHING_STANDARD_USE_FREEBET`
+- [x] `COMBINED_2_DUTCHING_STANDARD_GENERATE_FREEBET`
+- [x] `COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO`
+- [x] `COMBINED_2_MATCHED_BETTING_STANDARD_USE_FREEBET`
+- [x] `COMBINED_2_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
+
+Estado de persistencia runtime: el motor compartido calculo un payload
+representativo de `COMBINED_2_MATCHED_BETTING_STANDARD_NO_PROMO`, persistido en
+`/bets/cmqsbdf9k0004kgibp5j55zxr` y reabierto con Chrome DevTools MCP. La UI
+renderiza 2 eventos, 3 legs, cuotas de selecciones de la combinada,
+`scenarioId`, metricas por leg y resumen de resultados sin errores de consola
+ni fetches fallidos.
 
 **Combined 3**
-- [ ] `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO`
-- [ ] `COMBINED_3_MATCHED_BETTING_STANDARD_USE_FREEBET`
-- [ ] `COMBINED_3_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
-- [ ] `COMBINED_3_DUTCHING_STANDARD_NO_PROMO`
-- [ ] `COMBINED_3_DUTCHING_STANDARD_USE_FREEBET`
-- [ ] `COMBINED_3_DUTCHING_STANDARD_GENERATE_FREEBET`
+- [x] `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO`
+- [x] `COMBINED_3_MATCHED_BETTING_STANDARD_USE_FREEBET`
+- [x] `COMBINED_3_MATCHED_BETTING_STANDARD_GENERATE_FREEBET`
+- [x] `COMBINED_3_DUTCHING_STANDARD_NO_PROMO`
+- [x] `COMBINED_3_DUTCHING_STANDARD_USE_FREEBET`
+- [x] `COMBINED_3_DUTCHING_STANDARD_GENERATE_FREEBET`
+
+Estado de sincronizacion: los 6 escenarios de combinada de 3 lineas estan cubiertos
+por el motor compartido en `@matbett/shared`. El frontend genera `HEDGE3`, sincroniza
+stake/beneficio/riesgo/yield para la cuarta leg y el resumen operativo muestra los
+cuatro resultados posibles de la combinada. La evidencia minima vive en
+`packages/shared/test/bet-calculations.assert.ts`.
+
+Estado de persistencia runtime: Chrome DevTools MCP valido la creacion y reapertura
+representativa de `COMBINED_3_MATCHED_BETTING_STANDARD_NO_PROMO` en
+`/bets/cmqo4a90s0000t8ibn8noc3oo`, y la creacion, reapertura, edicion de HEDGE3,
+guardado y recarga de `COMBINED_3_DUTCHING_STANDARD_NO_PROMO` en
+`/bets/cmqo4dyej0000eoibyitf5hp5`. El backend conserva las 4 legs, eventos,
+scenarioId, metricas calculadas de HEDGE3 y resumen recalculado.
+
+Estado de persistencia runtime promocional: Chrome DevTools MCP valido
+`SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET` desde la condicion
+`jd1ot6kq04w5mjazk8d0bopk` hasta el batch `cmqpxanju0000boibu7hpzqyq`, con
+participacion `QUALIFY_TRACKING`, target de calculo, reapertura del batch y
+actividad relacionada en la condicion. Tambien valido
+`SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET` desde la recompensa
+`wah6uwfd4nmj8620tgyufnps` hasta el batch `cmqpxpkgi0001qgib9eyk4ipf`, con
+participacion `REWARD_USAGE`, target de calculo, reapertura del batch y
+actividad relacionada marcada como `Uso` en la recompensa. Durante el pase se
+cerraron defensas de lifecycle para no permitir uso de recompensas fuera de su
+periodo ni duplicar usos agotados.
 
 ## 4. Orden de ejecución recomendado
 

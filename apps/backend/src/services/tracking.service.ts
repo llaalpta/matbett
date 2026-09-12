@@ -3,6 +3,8 @@ import {
   BonusRolloverUsageConditionsSchema,
   CasinoSpinsUsageConditionsSchema,
   FreeBetTypeSpecificFieldsSchema,
+  LossesCashbackConditionsSchema,
+  calculateLossesCashbackAmount,
 } from '@matbett/shared';
 import type { Prisma } from '@prisma/client';
 
@@ -11,8 +13,8 @@ import {
   type TrackingBetParticipation,
   type TrackingQualifyCondition,
   type TrackingUsageTracking,
-} from '@/repositories/tracking.repository';
-import { toInputJson } from '@/utils/prisma-json';
+} from '../repositories/tracking.repository.js';
+import { toInputJson } from '../utils/prisma-json.js';
 
 type TrackingTargets = {
   qualifyConditionIds: string[];
@@ -226,19 +228,36 @@ function buildQualifyTrackingData(
   }
 
   if (condition.type === 'LOSSES_CASHBACK') {
+    const parsedConditions = LossesCashbackConditionsSchema.safeParse(condition.conditions);
     const totalStakes = participations.reduce(
       (sum, participation) => sum + participation.bet.stake,
       0
     );
-    const totalWinnings = participations.reduce(
-      (sum, participation) => sum + (participation.bet.profit > 0 ? participation.bet.profit : 0),
+    const effectiveBalances = participations.map((participation) =>
+      resolveBetBalanceFromStatus(
+        participation.bet.status,
+        participation.bet.profit,
+        participation.bet.risk
+      )
+    );
+    const totalWinnings = effectiveBalances.reduce(
+      (sum, balance) => sum + (balance > 0 ? balance : 0),
       0
     );
-    const totalLosses = participations.reduce(
-      (sum, participation) =>
-        sum + (participation.bet.profit < 0 ? Math.abs(participation.bet.profit) : 0),
+    const totalLosses = effectiveBalances.reduce(
+      (sum, balance) => sum + (balance < 0 ? Math.abs(balance) : 0),
       0
     );
+    const cashback = parsedConditions.success
+      ? calculateLossesCashbackAmount({
+          calculationMethod: parsedConditions.data.calculationMethod,
+          cashbackPercentage: parsedConditions.data.cashbackPercentage ?? 0,
+          maxCashbackAmount: parsedConditions.data.maxCashbackAmount ?? 0,
+          totalStakes,
+          totalWinnings,
+          totalLosses,
+        })
+      : { calculatedCashbackAmount: 0, appliedMaxLimit: 0 };
 
     return {
       type: 'LOSSES_CASHBACK',
@@ -246,8 +265,8 @@ function buildQualifyTrackingData(
       totalStakes,
       totalWinnings,
       totalLosses,
-      calculatedCashbackAmount: 0,
-      appliedMaxLimit: 0,
+      calculatedCashbackAmount: cashback.calculatedCashbackAmount,
+      appliedMaxLimit: cashback.appliedMaxLimit,
       ...totals,
     };
   }
@@ -401,6 +420,7 @@ function buildUsageTrackingData(
     case 'CASHBACK_FREEBET':
       return {
         type: 'CASHBACK_FREEBET',
+        totalUsed,
         totalCashback: Math.max(totals.balance, 0),
         ...totals,
       };
@@ -451,6 +471,20 @@ function aggregateBetMetrics(
     balance,
     yield: totalRisk === 0 ? 0 : (balance / Math.abs(totalRisk)) * 100,
   };
+}
+
+function resolveBetBalanceFromStatus(status: string, profit: number, risk: number) {
+  switch (status) {
+    case 'WON':
+    case 'CASHOUT':
+      return profit;
+    case 'LOST':
+      return risk;
+    case 'VOID':
+      return 0;
+    default:
+      return 0;
+  }
 }
 
 function toTrackingBetRef(bet: TrackingBetParticipation['bet']): Prisma.JsonObject {

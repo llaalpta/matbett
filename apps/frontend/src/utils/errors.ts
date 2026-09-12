@@ -1,8 +1,45 @@
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-const sanitizeTechnicalMessage = (message: string): string => {
+const API_UNAVAILABLE_MESSAGE =
+  "No se pudo contactar con la API. Comprueba que el backend está levantado y reintenta.";
+
+const isApiTransportMessage = (message: string): boolean => {
+  const normalized = message.toLowerCase();
+
+  return (
+    normalized.includes("failed to fetch") ||
+    normalized.includes("networkerror") ||
+    normalized.includes("econnrefused") ||
+    normalized.includes("connection refused") ||
+    normalized.includes("socket hang up") ||
+    normalized.includes("fetch failed") ||
+    normalized.includes("internal server error") ||
+    normalized.includes("is not valid json")
+  );
+};
+
+const isStructuredTechnicalMessage = (message: string): boolean => {
+  const normalized = message.trim();
+
+  return (
+    normalized.startsWith("ZodError:") ||
+    ((normalized.startsWith("[") || normalized.startsWith("{")) &&
+      normalized.includes('"code"') &&
+      normalized.includes('"message"'))
+  );
+};
+
+const sanitizeTechnicalMessage = (message: string): string | null => {
   const normalized = message.replace(/\r/g, "").trim();
+
+  if (isStructuredTechnicalMessage(normalized)) {
+    return null;
+  }
+
+  if (isApiTransportMessage(normalized)) {
+    return API_UNAVAILABLE_MESSAGE;
+  }
 
   if (
     normalized.includes("No 'User' record") &&
@@ -21,7 +58,10 @@ const sanitizeTechnicalMessage = (message: string): string => {
     .filter((line) => line.length > 0);
 
   const meaningfulLine = lines.find(
-    (line) => !line.startsWith("Invalid `") && !line.startsWith("at ")
+    (line) =>
+      !line.startsWith("Invalid `") &&
+      !line.startsWith("at ") &&
+      !["[", "]", "{", "}"].includes(line)
   );
 
   return meaningfulLine ?? normalized;

@@ -11,6 +11,9 @@ export const useBookmakerAccounts = (params?: BookmakerAccountListInput) => {
       params ?? {
         pageIndex: 0,
         pageSize: 100,
+      },
+      {
+        retry: false,
       }
     ),
   });
@@ -23,6 +26,28 @@ export const useBookmakerAccount = (id: string | undefined) => {
     ...trpc.bookmakerAccount.getById.queryOptions(
       { id: id! },
       { enabled: Boolean(id) }
+    ),
+  });
+};
+
+export const useBookmakerAccountLedgerEntries = (params: {
+  accountId: string | undefined;
+  pageIndex: number;
+  pageSize: number;
+}) => {
+  const trpc = useTRPC();
+
+  return useQuery({
+    ...trpc.bookmakerAccount.listLedgerEntries.queryOptions(
+      {
+        accountId: params.accountId!,
+        pageIndex: params.pageIndex,
+        pageSize: params.pageSize,
+      },
+      {
+        enabled: Boolean(params.accountId),
+        retry: false,
+      }
     ),
   });
 };

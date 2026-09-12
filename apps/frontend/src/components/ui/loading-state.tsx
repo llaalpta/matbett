@@ -16,7 +16,7 @@ export function LoadingState({
   return (
     <div
       className={cn(
-        "flex min-h-[240px] items-center justify-center rounded-lg border border-dashed",
+        "flex min-h-60 items-center justify-center rounded-lg border border-dashed",
         className
       )}
     >

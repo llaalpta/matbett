@@ -8,7 +8,7 @@ import type { TRPC_ERROR_CODE_KEY } from "@trpc/server/rpc";
 import { ZodError } from "zod";
 import superjson from "superjson";
 
-import { Context } from "./context";
+import { Context } from "./context.js";
 
 const appStatusToTrpcCode = (statusCode: number): TRPC_ERROR_CODE_KEY => {
   if (statusCode === 400) {

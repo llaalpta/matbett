@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
 import { Providers } from "@/components/providers";
 import { AppMainScrollArea } from "@/components/ui/app-main-scroll-area";
 import { AppNavigation } from "@/components/ui/app-navigation";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "MatBett - Matched Betting Manager",
@@ -37,8 +26,6 @@ export const metadata: Metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#000000",
 };
@@ -50,9 +37,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="h-dvh overflow-hidden">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground h-dvh overflow-hidden antialiased`}
-      >
+      <body className="bg-background text-foreground h-dvh overflow-hidden antialiased">
         <Providers>
           <div className="flex h-dvh min-h-0 flex-col overflow-hidden lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
             <AppNavigation />

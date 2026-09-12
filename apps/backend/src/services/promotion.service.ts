@@ -22,16 +22,16 @@ import {
   generateAnchorCatalog,
   generateAnchorOccurrences,
   toPromotionQualifyConditionEntity,
-} from '@/lib/transformers/promotion.transformer';
-import { AppError, BadRequestError } from '@/utils/errors';
-import { prisma } from '@/lib/prisma';
-import type { PromotionWithRelations } from '@/repositories/promotion.repository';
-import { PromotionRepository } from '@/repositories/promotion.repository';
+} from '../lib/transformers/promotion.transformer.js';
+import { AppError, BadRequestError } from '../utils/errors.js';
+import { prisma } from '../lib/prisma.js';
+import type { PromotionWithRelations } from '../repositories/promotion.repository.js';
+import { PromotionRepository } from '../repositories/promotion.repository.js';
 import {
   compareNullableDates,
   formatLifecycleReasons,
   getDisabledStatusReasons,
-} from '@/services/lifecycle.helpers';
+} from './lifecycle.helpers.js';
 
 /**
  * PromotionService

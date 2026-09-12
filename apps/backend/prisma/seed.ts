@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { BoundedTimeframeSchema, UsageConditionsSchema } from '@matbett/shared';
 import pg from 'pg';
 import 'dotenv/config';
 
@@ -34,6 +35,7 @@ const fixtureIds = {
 } as const;
 
 const promotionStart = new Date('2026-05-01T09:00:00.000Z');
+const promotionEnd = new Date('2026-06-30T23:59:59.000Z');
 const rewardReceivedAt = new Date('2026-05-01T09:05:00.000Z');
 const rewardUseStartedAt = new Date('2026-05-01T11:20:00.000Z');
 const depositDate = new Date('2026-05-01T09:20:00.000Z');
@@ -41,6 +43,58 @@ const qualifyBetPlacedAt = new Date('2026-05-01T10:15:00.000Z');
 const qualifyBetSettledAt = new Date('2026-05-01T11:00:00.000Z');
 const usageBetPlacedAt = new Date('2026-05-01T11:25:00.000Z');
 const usageBetSettledAt = new Date('2026-05-01T12:05:00.000Z');
+
+const requireValidBoundedTimeframe = <T>(value: T, label: string): T => {
+  const result = BoundedTimeframeSchema.safeParse(value);
+  if (!result.success) {
+    throw new Error(`Invalid seed bounded timeframe for ${label}: ${result.error.message}`);
+  }
+  return value;
+};
+
+const requireValidUsageConditions = <T>(value: T, label: string): T => {
+  const result = UsageConditionsSchema.safeParse(value);
+  if (!result.success) {
+    throw new Error(`Invalid seed usage conditions for ${label}: ${result.error.message}`);
+  }
+  return value;
+};
+
+const promotionTimeframe = {
+  mode: 'ABSOLUTE',
+  start: promotionStart.toISOString(),
+};
+
+const fixtureBoundedTimeframe = requireValidBoundedTimeframe(
+  {
+    mode: 'ABSOLUTE',
+    start: promotionStart.toISOString(),
+    end: promotionEnd.toISOString(),
+  },
+  'reward tracking fixture'
+);
+
+const rewardUsageConditions = requireValidUsageConditions(
+  {
+    type: 'FREEBET',
+    timeframe: {
+      mode: 'ABSOLUTE',
+      start: rewardReceivedAt.toISOString(),
+      end: promotionEnd.toISOString(),
+    },
+    mustUseComplete: false,
+    oddsRestriction: {
+      minOdds: 1.7,
+    },
+    stakeRestriction: {},
+    allowMultipleBets: true,
+    voidConsumesBalance: true,
+    allowLiveOddsChanges: false,
+    multipleBetCondition: {},
+    lockWinningsUntilFullyUsed: false,
+  },
+  'reward tracking fixture freebet usage'
+);
 
 async function ensureDevUser() {
   const user = await prisma.user.upsert({
@@ -168,10 +222,7 @@ async function seedRewardTrackingFixture() {
         bookmaker: bookmakerAccount.bookmaker,
         bookmakerAccountId: bookmakerAccount.id,
         status: 'ACTIVE',
-        timeframe: {
-          mode: 'ABSOLUTE',
-          start: promotionStart.toISOString(),
-        },
+        timeframe: promotionTimeframe,
         cardinality: 'SINGLE',
         activationMethod: 'AUTOMATIC',
         totalBalance: 34,
@@ -186,10 +237,7 @@ async function seedRewardTrackingFixture() {
         name: 'Fase 1',
         description: 'Tracking completo de reward',
         status: 'ACTIVE',
-        timeframe: {
-          mode: 'ABSOLUTE',
-          start: promotionStart.toISOString(),
-        },
+        timeframe: fixtureBoundedTimeframe,
         activationMethod: 'AUTOMATIC',
         totalBalance: 34,
         activatedAt: promotionStart,
@@ -244,10 +292,7 @@ async function seedRewardTrackingFixture() {
           status: 'FULFILLED',
           priority: 1,
           balance: 16,
-          timeframe: {
-            mode: 'ABSOLUTE',
-            start: promotionStart.toISOString(),
-          },
+          timeframe: fixtureBoundedTimeframe,
           conditions: {
             maxAttempts: 1,
             targetStake: 20,
@@ -310,23 +355,7 @@ async function seedRewardTrackingFixture() {
           retentionRate: 75,
           stakeNotReturned: true,
         },
-        usageConditions: {
-          type: 'FREEBET',
-          timeframe: {
-            mode: 'ABSOLUTE',
-            start: rewardReceivedAt.toISOString(),
-          },
-          mustUseComplete: false,
-          oddsRestriction: {
-            minOdds: 1.7,
-          },
-          stakeRestriction: {},
-          allowMultipleBets: true,
-          voidConsumesBalance: true,
-          allowLiveOddsChanges: false,
-          multipleBetCondition: {},
-          lockWinningsUntilFullyUsed: false,
-        },
+        usageConditions: rewardUsageConditions,
         qualifyConditions: {
           connect: [{ id: fixtureIds.qualifyDeposit }, { id: fixtureIds.qualifyBet }],
         },

@@ -28,6 +28,7 @@ model User {
   deposits          Deposit[]
   betRegistrationBatches BetRegistrationBatch[]
   bets              Bet[]
+  ledgerEntries     BookmakerAccountLedgerEntry[]
   refreshTokens     RefreshToken[]
   bookmakerAccounts BookmakerAccount[]
 
@@ -74,11 +75,33 @@ model BookmakerAccount {
   promotions        Promotion[]
   deposits          Deposit[]
   bets              Bet[]
+  ledgerEntries     BookmakerAccountLedgerEntry[]
 
   @@unique([userId, bookmaker, accountIdentifier])
   @@index([userId])
   @@index([userId, accountType])
   @@map("bookmaker_accounts")
+}
+
+model BookmakerAccountLedgerEntry {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookmakerAccountId String
+  bookmakerAccount   BookmakerAccount @relation(fields: [bookmakerAccountId], references: [id], onDelete: Cascade)
+  wallet             String
+  amount             Float
+  sourceType         String
+  sourceId           String
+  occurredAt         DateTime
+  metadata           Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([userId, occurredAt])
+  @@index([bookmakerAccountId, occurredAt])
+  @@index([sourceType, sourceId])
+  @@map("bookmaker_account_ledger_entries")
 }
 
 
@@ -241,7 +264,7 @@ model RewardUsageTracking {
   usageData Json // Ejemplos por tipo:
   // BET_BONUS_ROLLOVER: { totalUsed: 50, rolloverProgress: 250, remainingRollover: 250 }
   // FREEBET: { totalUsed: 25, remainingBalance: 25 }
-  // CASHBACK_FREEBET: { totalCashback: 15.50 }
+  // CASHBACK_FREEBET: { totalUsed: 25, totalCashback: 15.50 }
   // CASINO_SPINS: { spinsUsed: 10, spinsRemaining: 10, totalWinnings: 32.50 }
   // ENHANCED_ODDS: { oddsUsed: 1 }
 
@@ -386,13 +409,16 @@ model Bet {
   odds              Float
   stake             Float
   commission        Float   @default(0)
+  stakeAllocation   Json?
   enhancedOdds      Json?
+  adjustment        Json?
 
   // Resultados
   status String @default("PENDING") // "PENDING", "WON", "LOST", "VOID", "CASHOUT"
   profit Float
   risk   Float
   yield  Float
+  actualProfit Float?
 
   // Participaciones contextuales
   participations BetParticipation[]

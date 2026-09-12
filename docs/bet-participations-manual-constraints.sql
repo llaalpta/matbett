@@ -1,4 +1,8 @@
--- Manual SQL complementario a la migracion de Fase 2.
+-- Referencia historica del inventario N6.
+-- No aplicar este archivo completo directamente.
+-- Las tandas operativas viven en:
+-- apps/backend/prisma/migrations/20260630120000_add_bet_registration_integrity_checks/migration.sql
+-- apps/backend/prisma/migrations/20260630123000_add_bet_registration_partial_indexes/migration.sql
 -- Prisma no soporta CHECK constraints, partial unique indexes ni GIN indexes.
 
 ALTER TABLE "bet_registration_batches"

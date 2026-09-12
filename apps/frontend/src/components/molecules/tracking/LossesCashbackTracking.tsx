@@ -18,25 +18,24 @@ export function LossesCashbackTracking({
     <Card className="border-muted-foreground/30 border-dashed">
       <CardHeader className="pb-3">
         <CardTitle className="text-muted-foreground text-sm font-medium">
-          Seguimiento de Condición de Calificación (Cashback de Pérdidas de
-          Apuestas)
+          Seguimiento de condición de cashback por pérdidas
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <h5 className="text-sm font-medium">Acumuladores Dinámicos</h5>
+          <h5 className="text-sm font-medium">Acumuladores de tracking</h5>
           <div className="grid grid-cols-2 gap-4">
             <InputField
               control={control}
               name={`${basePath}.tracking.totalStakes`}
-              label="Total Apostado (€)"
+              label="Total apostado (€)"
               type="number"
               placeholder="0"
             />
             <InputField
               control={control}
               name={`${basePath}.tracking.totalWinnings`}
-              label="Total Ganado (€)"
+              label="Total ganado (€)"
               type="number"
               placeholder="0"
             />
@@ -46,14 +45,14 @@ export function LossesCashbackTracking({
             <InputField
               control={control}
               name={`${basePath}.tracking.totalLosses`}
-              label="Total Perdido (€)"
+              label="Total perdido (€)"
               type="number"
               placeholder="0"
             />
             <InputField
               control={control}
               name={`${basePath}.tracking.calculatedCashbackAmount`}
-              label="Cashback Calculado (€)"
+              label="Cashback calculado (€)"
               type="number"
               placeholder="0"
             />
@@ -62,7 +61,7 @@ export function LossesCashbackTracking({
           <InputField
             control={control}
             name={`${basePath}.tracking.appliedMaxLimit`}
-            label="Límite Aplicado (€)"
+            label="Límite aplicado (€)"
             type="number"
             placeholder="0"
           />
@@ -71,10 +70,10 @@ export function LossesCashbackTracking({
         <Separator />
 
         <div className="text-muted-foreground text-sm">
-          <p className="mb-1">IDs de Apuestas Calificadas:</p>
+          <p className="mb-1">Apuestas calificadas:</p>
           <div className="bg-muted/50 rounded p-2 text-xs">
-            Los IDs de las apuestas que califican para cashback se gestionan
-            automáticamente
+            Las apuestas que califican para cashback se gestionan
+            automáticamente.
           </div>
         </div>
       </CardContent>

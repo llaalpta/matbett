@@ -1,7 +1,8 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { TableMetricValue } from "@/components/ui/table-metric-value";
 import type { ProfitabilityAnalysis } from "@/types/calculators";
 import { formatCurrency, formatPercentage } from "@/utils/formatters";
 
@@ -11,15 +12,15 @@ interface RolloverAnalysisPanelProps {
 
 const strategyConfig = {
   UNDERLAY_FIRST: {
-    color: "bg-green-100 text-green-800 border-green-300",
+    tone: "success",
     label: "Underlay viable",
   },
   STANDARD_ONLY: {
-    color: "bg-yellow-100 text-yellow-800 border-yellow-300",
-    label: "Unica via tecnica",
+    tone: "warning",
+    label: "Única vía técnica",
   },
   AVOID: {
-    color: "bg-red-100 text-red-800 border-red-300",
+    tone: "danger",
     label: "No rentable",
   },
 } as const;
@@ -118,10 +119,10 @@ export function RolloverAnalysisPanel({
       : "valido_no_rentable";
   const statusLabel =
     analysisStatus === "invalido"
-      ? "Estado: Invalido"
+      ? "Estado: inválido"
       : analysisStatus === "valido_rentable"
-        ? "Estado: Valido y rentable"
-        : "Estado: Valido, no rentable";
+        ? "Estado: válido y rentable"
+        : "Estado: válido, no rentable";
 
   return (
     <div className="space-y-6">
@@ -165,19 +166,15 @@ export function RolloverAnalysisPanel({
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className={config.color}>
-            {config.label}
-          </Badge>
-          <Badge variant="secondary">{statusLabel}</Badge>
+          <StatusBadge tone={config.tone} label={config.label} />
+          <StatusBadge label={statusLabel} />
         </div>
-        <div
-          className={`text-2xl font-bold ${
-            expectedValue > 0 ? "text-green-600" : "text-red-600"
-          }`}
-        >
-          {expectedValue > 0 ? "+" : ""}
-          {formatCurrency(expectedValue)}
-        </div>
+        <TableMetricValue
+          layout="inline"
+          className="text-xl font-semibold"
+          tone={expectedValue > 0 ? "positive" : "negative"}
+          value={`${expectedValue > 0 ? "+" : ""}${formatCurrency(expectedValue)}`}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">

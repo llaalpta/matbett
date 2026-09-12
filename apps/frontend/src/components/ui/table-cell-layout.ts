@@ -166,13 +166,13 @@ const fallbackDataTableColumnMeta: ResolvedDataTableColumnMeta = {
 };
 
 const compactTableCellWidthClassName: Record<CompactTableCellKind, string> = {
-  date: "min-w-[96px]",
+  date: "min-w-24",
   datetime: "min-w-[116px]",
-  time: "min-w-[80px]",
-  money: "min-w-[96px]",
+  time: "min-w-20",
+  money: "min-w-24",
   odds: "min-w-[72px]",
   percent: "min-w-[84px]",
-  rate: "min-w-[64px]",
+  rate: "min-w-16",
 };
 
 const dataTableActionSlotWidths: Record<DataTableActionSlots, number> = {

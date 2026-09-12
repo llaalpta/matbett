@@ -3,26 +3,29 @@ import {
   BetLineModeSchema,
   BetParticipationKindSchema,
   BetStatusSchema,
+  CashbackCalculationMethodSchema,
   HedgeAdjustmentTypeSchema,
   HedgeModeSchema,
   LegRoleSchema,
   OptionsSchema,
   QualifyConditionTypeSchema,
+  RequiredBetOutcomeSchema,
   RewardTypeSchema,
   ScenarioIdSchema,
   StrategyKindSchema,
   StrategyTypeSchema,
-} from "./enums";
+} from "./enums.js";
+import { StakeAllocationSchema } from "./account-ledger.schema.js";
 import {
   getScenarioId,
   type ScenarioId as ScenarioIdValue,
   type ScenarioPromoAction,
   validateLegShapeByScenario,
-} from "./bet-scenarios";
+} from "./bet-scenarios.js";
 import {
   PaginationInputSchema,
   createPaginatedResponseSchema,
-} from "./pagination.schema";
+} from "./pagination.schema.js";
 
 const EntityIdSchema = z.string().min(1);
 const DutchingOptionsCountSchema = z.union([z.literal(2), z.literal(3)]);
@@ -32,6 +35,18 @@ const SupportedPromoActions: readonly ScenarioPromoAction[] = [
   "GENERATE_FREEBET",
   "USE_FREEBET",
 ];
+const NullAsUndefinedEntityIdSchema = z
+  .preprocess(nullAsUndefined, EntityIdSchema.optional())
+  .optional();
+const NullAsUndefinedBetStatusSchema = z
+  .preprocess(nullAsUndefined, BetStatusSchema.optional())
+  .optional();
+const NullAsUndefinedStrategyKindSchema = z
+  .preprocess(nullAsUndefined, StrategyKindSchema.optional())
+  .optional();
+const NullAsUndefinedDateSchema = z
+  .preprocess(nullAsUndefined, z.date().optional())
+  .optional();
 
 // =============================================
 // BATCH-LEVEL EVENT DATA
@@ -53,6 +68,26 @@ export const BetSelectionSchema = z.object({
 export const EnhancedOddsSchema = z.object({
   originalOdds: z.number(),
 });
+
+export const BetLegAdjustmentSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("UNMATCHED"),
+    matchedStake: z.number().min(0),
+    cancelledStake: z.number().min(0),
+    originalStake: z.number().min(0).optional(),
+    activeStake: z.number().min(0).optional(),
+    originalProfit: z.number().optional(),
+    originalRisk: z.number().optional(),
+    originalYield: z.number().optional(),
+  }),
+  z.object({
+    type: z.literal("PREPAYMENT"),
+    originalStake: z.number().min(0),
+    originalProfit: z.number(),
+    originalRisk: z.number(),
+    originalYield: z.number(),
+  }),
+]);
 
 // =============================================
 // STRATEGY + CALCULATION CONTEXT
@@ -201,13 +236,16 @@ export const BetLegInputSchema = z.object({
   stake: z.number(),
   odds: z.number(),
   commission: z.number().min(0).default(0),
+  stakeAllocation: StakeAllocationSchema.optional(),
   profit: z.number(),
   risk: z.number(),
   yield: z.number(),
+  actualProfit: z.number().nullable().optional(),
   status: BetStatusSchema.default("PENDING"),
   placedAt: z.date().optional(),
   settledAt: z.date().nullable().optional(),
   enhancedOdds: EnhancedOddsSchema.optional(),
+  adjustment: BetLegAdjustmentSchema.optional(),
   participations: z.array(PromotionParticipationInputSchema).default([]),
 });
 
@@ -301,9 +339,9 @@ export const BetPromotionContextSchema = z.object({
 });
 
 export const BetBatchListInputSchema = PaginationInputSchema.extend({
-  strategyKind: StrategyKindSchema.optional(),
-  status: BetStatusSchema.optional(),
-  bookmakerAccountId: EntityIdSchema.optional(),
+  strategyKind: NullAsUndefinedStrategyKindSchema,
+  status: NullAsUndefinedBetStatusSchema,
+  bookmakerAccountId: NullAsUndefinedEntityIdSchema,
 });
 
 export const BetListItemSchema = BetSchema.extend({
@@ -318,15 +356,56 @@ export const BetListItemSchema = BetSchema.extend({
 });
 
 export const BetListInputSchema = PaginationInputSchema.extend({
-  status: BetStatusSchema.optional(),
-  bookmakerAccountId: EntityIdSchema.optional(),
-  promotionId: EntityIdSchema.optional(),
-  qualifyConditionId: EntityIdSchema.optional(),
-  usageTrackingId: EntityIdSchema.optional(),
-  batchId: EntityIdSchema.optional(),
-  placedFrom: z.date().optional(),
-  placedTo: z.date().optional(),
+  status: NullAsUndefinedBetStatusSchema,
+  bookmakerAccountId: NullAsUndefinedEntityIdSchema,
+  promotionId: NullAsUndefinedEntityIdSchema,
+  qualifyConditionId: NullAsUndefinedEntityIdSchema,
+  usageTrackingId: NullAsUndefinedEntityIdSchema,
+  batchId: NullAsUndefinedEntityIdSchema,
+  placedFrom: NullAsUndefinedDateSchema,
+  placedTo: NullAsUndefinedDateSchema,
 });
+
+export const AvailableBetRestrictionPreviewSchema = z.object({
+  minOdds: z.number().optional(),
+  maxOdds: z.number().optional(),
+  minStake: z.number().optional(),
+  maxStake: z.number().optional(),
+  requiredBetOutcome: RequiredBetOutcomeSchema.optional(),
+  allowRetries: z.boolean().optional(),
+  maxAttempts: z.number().optional(),
+  allowMultipleBets: z.boolean().optional(),
+  onlyFirstBetCounts: z.boolean().optional(),
+});
+
+export const AvailableQualifyTrackingPreviewSchema =
+  AvailableBetRestrictionPreviewSchema.extend({
+    targetStake: z.number().optional(),
+    cashbackPercentage: z.number().optional(),
+    maxCashbackAmount: z.number().optional(),
+    calculationMethod: CashbackCalculationMethodSchema.optional(),
+  });
+
+export const AvailableRewardUsagePreviewSchema =
+  AvailableBetRestrictionPreviewSchema.extend({
+    totalUsed: z.number().optional(),
+    remainingBalance: z.number().optional(),
+    rolloverProgress: z.number().optional(),
+    remainingRollover: z.number().optional(),
+    totalCashback: z.number().optional(),
+    oddsUsed: z.number().optional(),
+    balance: z.number().optional(),
+    yield: z.number().optional(),
+    mustUseComplete: z.boolean().optional(),
+    voidConsumesBalance: z.boolean().optional(),
+    stakeNotReturned: z.boolean().optional(),
+    maxConversionMultiplier: z.number().optional(),
+    maxConvertibleAmount: z.number().optional(),
+    normalOdds: z.number().optional(),
+    enhancedOdds: z.number().optional(),
+    enhancedOddsMode: z.enum(["FIXED", "PERCENTAGE"]).optional(),
+    enhancementPercentage: z.number().optional(),
+  });
 
 export const AvailableRewardUsageContextSchema = z.object({
   rewardId: EntityIdSchema,
@@ -337,11 +416,13 @@ export const AvailableRewardUsageContextSchema = z.object({
   promotionName: z.string().min(1),
   phaseId: EntityIdSchema,
   phaseName: z.string().min(1),
+  usagePreview: AvailableRewardUsagePreviewSchema.optional(),
 });
 
 export const AvailableQualifyRewardOptionSchema = z.object({
   rewardId: EntityIdSchema,
   rewardType: RewardTypeSchema,
+  rewardValue: z.number(),
   phaseId: EntityIdSchema,
   phaseName: z.string().min(1),
 });
@@ -352,6 +433,7 @@ export const AvailableQualifyTrackingContextSchema = z.object({
   description: z.string().optional(),
   promotionId: EntityIdSchema,
   promotionName: z.string().min(1),
+  conditionPreview: AvailableQualifyTrackingPreviewSchema.optional(),
   rewards: z.array(AvailableQualifyRewardOptionSchema).min(1),
 });
 
@@ -417,6 +499,7 @@ export const BetListResponseSchema = z.object({
 export type BatchEvent = z.infer<typeof BatchEventSchema>;
 export type BetSelection = z.infer<typeof BetSelectionSchema>;
 export type EnhancedOdds = z.infer<typeof EnhancedOddsSchema>;
+export type BetLegAdjustment = z.infer<typeof BetLegAdjustmentSchema>;
 
 export type NoStrategyContext = z.infer<typeof NoStrategyContextSchema>;
 export type HedgeStrategyContext = z.infer<typeof HedgeStrategyContextSchema>;
@@ -641,6 +724,7 @@ function validateBatch(
   validateLegOrders(batch.legs, ctx);
   validateParticipationKeys(batch.legs, ctx);
   validateTrackingContributionUniqueness(batch.legs, ctx);
+  validateEnhancedOddsConsistency(batch.legs, ctx);
   validateSelections(batch, ctx);
 
   const hasParticipations = batch.legs.some(
@@ -659,6 +743,8 @@ function validateBatch(
       path: ["strategy", "hedgeAdjustmentType"],
     });
   }
+
+  validateBetLegAdjustments(batch, ctx, mode);
 
   if (!batch.calculation.scenarioId) {
     ctx.addIssue({
@@ -688,6 +774,164 @@ function validateBatch(
 
   validateHedgeLegShape(batch, ctx, mode);
   validateScenarioCoherence(batch, ctx);
+}
+
+function validateBetLegAdjustments(
+  batch: RegisterBetsBatch | UpdateBetsBatch,
+  ctx: z.RefinementCtx,
+  mode: "create" | "update",
+) {
+  if (mode === "create") {
+    batch.legs.forEach((leg, legIndex) => {
+      if (leg.adjustment) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Los ajustes de leg solo se admiten en updateBatch.",
+          path: ["legs", legIndex, "adjustment"],
+        });
+      }
+    });
+    return;
+  }
+
+  const adjustmentType =
+    batch.strategy.kind === "HEDGE"
+      ? batch.strategy.hedgeAdjustmentType
+      : undefined;
+
+  if (!adjustmentType) {
+    batch.legs.forEach((leg, legIndex) => {
+      if (leg.adjustment) {
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "La leg solo puede tener adjustment si hay un ajuste activo.",
+          path: ["legs", legIndex, "adjustment"],
+        });
+      }
+    });
+    return;
+  }
+
+  if (adjustmentType === "UNMATCHED") {
+    validateUnmatchedLegAdjustment(batch, ctx);
+    return;
+  }
+
+  validatePrepaymentLegAdjustment(batch, ctx);
+}
+
+function validateUnmatchedLegAdjustment(
+  batch: RegisterBetsBatch | UpdateBetsBatch,
+  ctx: z.RefinementCtx,
+) {
+  batch.legs.forEach((leg, legIndex) => {
+    if (
+      leg.adjustment &&
+      (leg.legRole !== "HEDGE1" || leg.adjustment.type !== "UNMATCHED")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "UNMATCHED guarda su metadata solo en HEDGE1.",
+        path: ["legs", legIndex, "adjustment"],
+      });
+    }
+  });
+
+  const hedge1Index = batch.legs.findIndex((leg) => leg.legRole === "HEDGE1");
+  const hedge1 = batch.legs[hedge1Index];
+
+  if (!hedge1?.adjustment || hedge1.adjustment.type !== "UNMATCHED") {
+    ctx.addIssue({
+      code: "custom",
+      message: "UNMATCHED requiere stake igualado/cancelado en HEDGE1.",
+      path: hedge1Index >= 0 ? ["legs", hedge1Index, "adjustment"] : ["legs"],
+    });
+    return;
+  }
+
+  const matchedStake = roundToCents(hedge1.adjustment.matchedStake);
+  const cancelledStake = roundToCents(hedge1.adjustment.cancelledStake);
+  const originalStake = roundToCents(hedge1.stake);
+  const adjustmentOriginalStake =
+    hedge1.adjustment.originalStake !== undefined
+      ? roundToCents(hedge1.adjustment.originalStake)
+      : undefined;
+  const activeStake =
+    hedge1.adjustment.activeStake !== undefined
+      ? roundToCents(hedge1.adjustment.activeStake)
+      : undefined;
+
+  if (roundToCents(matchedStake + cancelledStake) !== originalStake) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En UNMATCHED, stake igualado + stake cancelado debe coincidir con el stake original de HEDGE1.",
+      path: ["legs", hedge1Index, "adjustment"],
+    });
+  }
+
+  if (
+    adjustmentOriginalStake !== undefined &&
+    adjustmentOriginalStake !== originalStake
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En UNMATCHED, adjustment.originalStake debe coincidir con el stake original de HEDGE1.",
+      path: ["legs", hedge1Index, "adjustment", "originalStake"],
+    });
+  }
+
+  if (activeStake !== undefined && activeStake !== matchedStake) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En UNMATCHED, adjustment.activeStake debe coincidir con el stake igualado.",
+      path: ["legs", hedge1Index, "adjustment", "activeStake"],
+    });
+  }
+}
+
+function validatePrepaymentLegAdjustment(
+  batch: RegisterBetsBatch | UpdateBetsBatch,
+  ctx: z.RefinementCtx,
+) {
+  batch.legs.forEach((leg, legIndex) => {
+    if (
+      leg.adjustment &&
+      (leg.legRole !== "MAIN" || leg.adjustment.type !== "PREPAYMENT")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "PREPAYMENT guarda su metadata solo en MAIN.",
+        path: ["legs", legIndex, "adjustment"],
+      });
+    }
+  });
+
+  const mainIndex = batch.legs.findIndex((leg) => leg.legRole === "MAIN");
+  const main = batch.legs[mainIndex];
+
+  if (!main?.adjustment || main.adjustment.type !== "PREPAYMENT") {
+    ctx.addIssue({
+      code: "custom",
+      message: "PREPAYMENT requiere metadata de ajuste en MAIN.",
+      path: mainIndex >= 0 ? ["legs", mainIndex, "adjustment"] : ["legs"],
+    });
+    return;
+  }
+
+  if (
+    roundToCents(main.adjustment.originalStake) !== roundToCents(main.stake)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message:
+        "En PREPAYMENT, adjustment.originalStake debe coincidir con el stake original de MAIN.",
+      path: ["legs", mainIndex, "adjustment", "originalStake"],
+    });
+  }
 }
 
 function validateEventCardinality(
@@ -856,6 +1100,56 @@ function validateTrackingContributionUniqueness(
         code: "custom",
         message: `Cada objetivo de tracking debe tener exactamente una participacion con contributesToTracking=true. Objetivo afectado: ${objectiveKey}.`,
         path: ["legs"],
+      });
+    }
+  });
+}
+
+function validateEnhancedOddsConsistency(
+  legs: ReadonlyArray<BetLegInput | UpdateBetLegInput>,
+  ctx: z.RefinementCtx,
+) {
+  legs.forEach((leg, legIndex) => {
+    const enhancedOdds = leg.enhancedOdds;
+    const hasEnhancedOddsUsage = leg.participations.some(
+      (participation) =>
+        participation.kind === "REWARD_USAGE" &&
+        participation.rewardType === "ENHANCED_ODDS",
+    );
+    const hasEnhancedOddsData = enhancedOdds !== undefined;
+
+    if (hasEnhancedOddsUsage && !hasEnhancedOddsData) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "Las apuestas con uso de cuota mejorada requieren enhancedOdds.originalOdds.",
+        path: ["legs", legIndex, "enhancedOdds", "originalOdds"],
+      });
+    }
+
+    if (hasEnhancedOddsData && !hasEnhancedOddsUsage) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "enhancedOdds solo puede informarse si la apuesta usa una recompensa de cuota mejorada.",
+        path: ["legs", legIndex, "enhancedOdds"],
+      });
+    }
+
+    if (enhancedOdds !== undefined && enhancedOdds.originalOdds <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "La cuota original debe ser mayor que 0.",
+        path: ["legs", legIndex, "enhancedOdds", "originalOdds"],
+      });
+    }
+
+    if (hasEnhancedOddsUsage && leg.odds <= 0) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "La cuota efectiva debe ser mayor que 0 cuando se usa cuota mejorada.",
+        path: ["legs", legIndex, "odds"],
       });
     }
   });
@@ -1312,3 +1606,11 @@ export {
   ScenarioIdSchema,
   StrategyTypeSchema,
 };
+
+function nullAsUndefined(value: unknown) {
+  return value === null ? undefined : value;
+}
+
+function roundToCents(value: number): number {
+  return Math.round((value + Math.sign(value) * 1e-10) * 100) / 100;
+}

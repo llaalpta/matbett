@@ -5,7 +5,7 @@
 
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 
 export class BookmakerAccountRepository {
   async findMany(

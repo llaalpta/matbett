@@ -1,15 +1,17 @@
 "use client";
 
 import {
+  calculatedBetScenarioIds,
   getAvailableScenarioOptions,
   hedgeAdjustmentTypeOptions,
+  isCalculatedBetScenario,
 } from "@matbett/shared";
 import { useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import type { BetBatchFormValues } from "@/hooks/useBetBatchForm";
+import { deriveOpposedBetSelectionLabel } from "@/utils/bets";
 import {
-  buildBookmakerAccountTypeById,
   formatBookmakerAccountLabel,
   getBookmakerAccountType,
 } from "@/utils/bookmakerAccounts";
@@ -53,21 +55,24 @@ function isAdjustmentCompatibleWithAccountType(
 
 function filterAdjustmentOptionsForAccountType<T extends { value: string }>(
   options: readonly T[],
-  accountType?: string | null
+  accountType: string | null | undefined,
+  legRole: BetBatchFormValues["legs"][number]["legRole"]
 ) {
-  return options.filter((option) =>
-    isAdjustmentCompatibleWithAccountType(option.value, accountType)
-  );
-}
+  return options.filter((option) => {
+    if (!isAdjustmentCompatibleWithAccountType(option.value, accountType)) {
+      return false;
+    }
 
-function deriveOpposedSelectionLabel(selection?: string) {
-  const normalizedSelection = selection?.trim();
+    if (option.value === "UNMATCHED") {
+      return legRole === "HEDGE1";
+    }
 
-  if (!normalizedSelection) {
-    return "";
-  }
+    if (option.value === "PREPAYMENT") {
+      return legRole === "MAIN";
+    }
 
-  return `En contra de ${normalizedSelection}`;
+    return false;
+  });
 }
 
 function isSingleMatchedBettingLayout(
@@ -78,16 +83,6 @@ function isSingleMatchedBettingLayout(
     strategy.kind === "HEDGE" &&
     strategy.strategyType === "MATCHED_BETTING" &&
     operation.lineMode === "SINGLE"
-  );
-}
-
-function isCalculatedSingleMatchedScenario(scenarioId?: string) {
-  return (
-    scenarioId === "SINGLE_MATCHED_BETTING_STANDARD_NO_PROMO" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_STANDARD_USE_FREEBET" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_STANDARD_GENERATE_FREEBET" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_UNDERLAY_NO_PROMO" ||
-    scenarioId === "SINGLE_MATCHED_BETTING_OVERLAY_NO_PROMO"
   );
 }
 
@@ -125,33 +120,22 @@ export function useBetLegCardLogic({
     operation,
     strategy
   );
-  const derivedHedge1Selection = deriveOpposedSelectionLabel(mainSelection);
+  const derivedHedge1Selection = deriveOpposedBetSelectionLabel(mainSelection);
   const sharedEvent = events[0];
   const hideGenericSelections =
     isSingleMatchedLayout && (isMainLeg || isHedge1Leg);
-  const hideCalculatedLegMetrics =
-    isCalculatedSingleMatchedScenario(scenarioId);
+  const hideCalculatedLegMetrics = isCalculatedBetScenario(scenarioId);
 
   const selectedAccount = bookmakerAccounts.find(
     (account) => account.id === leg?.bookmakerAccountId
   );
   const selectedAccountType = getBookmakerAccountType(selectedAccount);
-  const accountTypeById = useMemo(
-    () => buildBookmakerAccountTypeById(bookmakerAccounts),
-    [bookmakerAccounts]
-  );
-  const firstExchangeLegIndex = allLegs.findIndex((candidate) =>
-    isExchangeAccountType(accountTypeById.get(candidate.bookmakerAccountId))
-  );
-  const firstNonExchangeLegIndex = allLegs.findIndex((candidate) => {
-    const accountType = accountTypeById.get(candidate.bookmakerAccountId);
-    return Boolean(accountType) && !isExchangeAccountType(accountType);
-  });
   const availableAdjustmentTypes =
     mode === "edit" &&
     strategy.kind === "HEDGE" &&
     operation.lineMode === "SINGLE"
       ? getAvailableScenarioOptions({
+          scenarioIds: calculatedBetScenarioIds,
           operation: "update",
           strategyType: strategy.strategyType,
           lineMode: operation.lineMode,
@@ -164,17 +148,72 @@ export function useBetLegCardLogic({
   );
   const legAdjustmentOptions = filterAdjustmentOptionsForAccountType(
     baseAdjustmentOptions,
-    selectedAccountType
+    selectedAccountType,
+    leg?.legRole
   );
   const shouldRenderAdjustmentSection =
-    legAdjustmentOptions.length > 0 &&
-    ((isExchangeAccountType(selectedAccountType) &&
-      legIndex === firstExchangeLegIndex) ||
-      (!!selectedAccountType &&
-        !isExchangeAccountType(selectedAccountType) &&
-        legIndex === firstNonExchangeLegIndex));
+    legAdjustmentOptions.length > 0 && mode === "edit";
   const selectedAdjustment =
     strategy.kind === "HEDGE" ? strategy.hedgeAdjustmentType : undefined;
+  const setSelectedAdjustment = (value?: "UNMATCHED" | "PREPAYMENT") => {
+    form.setValue("strategy.hedgeAdjustmentType", value);
+
+    if (!value) {
+      allLegs.forEach((candidate, candidateIndex) => {
+        if (candidate.adjustment) {
+          form.setValue(`legs.${candidateIndex}.adjustment`, undefined);
+        }
+      });
+      return;
+    }
+
+    const targetRole = value === "UNMATCHED" ? "HEDGE1" : "MAIN";
+    allLegs.forEach((candidate, candidateIndex) => {
+      if (
+        candidate.adjustment &&
+        (candidate.legRole !== targetRole ||
+          candidate.adjustment.type !== value)
+      ) {
+        form.setValue(`legs.${candidateIndex}.adjustment`, undefined);
+      }
+    });
+
+    if (value === "PREPAYMENT") {
+      const mainIndex = allLegs.findIndex(
+        (candidate) => candidate.legRole === "MAIN"
+      );
+      const mainLeg = allLegs[mainIndex];
+
+      if (mainIndex >= 0 && mainLeg && !mainLeg.adjustment) {
+        form.setValue(`legs.${mainIndex}.adjustment`, {
+          type: "PREPAYMENT",
+          originalStake: mainLeg.stake,
+          originalProfit: mainLeg.profit,
+          originalRisk: mainLeg.risk,
+          originalYield: mainLeg.yield,
+        });
+      }
+      return;
+    }
+
+    const hedge1Index = allLegs.findIndex(
+      (candidate) => candidate.legRole === "HEDGE1"
+    );
+    const hedge1Leg = allLegs[hedge1Index];
+
+    if (hedge1Index >= 0 && hedge1Leg && !hedge1Leg.adjustment) {
+      form.setValue(`legs.${hedge1Index}.adjustment`, {
+        type: "UNMATCHED",
+        matchedStake: hedge1Leg.stake,
+        cancelledStake: 0,
+        originalStake: hedge1Leg.stake,
+        activeStake: hedge1Leg.stake,
+        originalProfit: hedge1Leg.profit,
+        originalRisk: hedge1Leg.risk,
+        originalYield: hedge1Leg.yield,
+      });
+    }
+  };
 
   return {
     leg,
@@ -190,7 +229,6 @@ export function useBetLegCardLogic({
     shouldRenderAdjustmentSection,
     legAdjustmentOptions,
     selectedAdjustment,
-    setSelectedAdjustment: (value?: "UNMATCHED" | "PREPAYMENT") =>
-      form.setValue("strategy.hedgeAdjustmentType", value),
+    setSelectedAdjustment,
   };
 }

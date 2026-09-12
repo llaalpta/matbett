@@ -8,21 +8,21 @@ import { z } from "zod";
 import {
   QualifyConditionStatusSchema,
   CashbackCalculationMethodSchema,
-} from "./enums";
-import { requiredInteger, requiredNumber } from "./utils";
-import { BoundedTimeframeSchema } from "./timeframe.schema";
-import { PaginationInputSchema } from "./pagination.schema";
+} from "./enums.js";
+import { requiredInteger, requiredNumber } from "./utils.js";
+import { BoundedTimeframeSchema } from "./timeframe.schema.js";
+import { PaginationInputSchema } from "./pagination.schema.js";
 import {
   OddsRestrictionSchema,
   StakeRestrictionSchema,
   MultipleBetConditionSchema,
   RequiredBetOutcomeSchema,
-} from "./bet-conditions.schema";
+} from "./bet-conditions.schema.js";
 import {
   DepositQualifyTrackingSchema,
   BetQualifyTrackingSchema,
   LossesCashbackQualifyTrackingSchema,
-} from "./qualify-tracking.schema";
+} from "./qualify-tracking.schema.js";
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS

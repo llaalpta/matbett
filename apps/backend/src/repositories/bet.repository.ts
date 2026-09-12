@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 
 const betBatchInclude = {
   calculationParticipation: true,
@@ -76,6 +76,15 @@ const betReferenceQualifyConditionInclude = {
 } satisfies Prisma.RewardQualifyConditionInclude;
 
 const betReferenceUsageTrackingInclude = {
+  _count: {
+    select: {
+      betParticipations: {
+        where: {
+          contributesToTracking: true,
+        },
+      },
+    },
+  },
   reward: {
     include: {
       phase: {
@@ -91,6 +100,7 @@ const betReferenceUsageTrackingInclude = {
           name: true,
           bookmakerAccountId: true,
           status: true,
+          timeframe: true,
         },
       },
     },
@@ -98,6 +108,15 @@ const betReferenceUsageTrackingInclude = {
 } satisfies Prisma.RewardUsageTrackingInclude;
 
 const betAvailableRewardUsageTrackingInclude = {
+  _count: {
+    select: {
+      betParticipations: {
+        where: {
+          contributesToTracking: true,
+        },
+      },
+    },
+  },
   reward: {
     include: {
       promotion: {
@@ -105,6 +124,7 @@ const betAvailableRewardUsageTrackingInclude = {
           id: true,
           name: true,
           status: true,
+          timeframe: true,
         },
       },
       phase: {

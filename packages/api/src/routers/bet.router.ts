@@ -12,7 +12,7 @@ import {
   UpdateBetsBatchSchema,
 } from "@matbett/shared";
 
-import { publicProcedure, router } from "../trpc";
+import { publicProcedure, router } from "../trpc.js";
 
 const BetScopedListInputSchema = z.object({
   id: z.string(),

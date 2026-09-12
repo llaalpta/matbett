@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 
 import { CenteredErrorState } from "@/components/feedback";
 import { BookmakerAccountForm } from "@/components/molecules";
+import { AccountLedgerSection } from "@/components/molecules/bookmakerAccounts/AccountLedgerSection";
 import { DetailDeleteAction } from "@/components/ui/detail-delete-action";
 import { LoadingState } from "@/components/ui/loading-state";
 import { PageContent } from "@/components/ui/page-content";
@@ -38,11 +39,15 @@ export default function EditBookmakerAccountPage() {
 
   const handleSubmit = async (data: BookmakerAccountFormData) => {
     clearApiError();
+    const { realBalance, bonusBalance, freebetBalance, ...editableData } = data;
+    void realBalance;
+    void bonusBalance;
+    void freebetBalance;
 
     try {
       await updateBookmakerAccount.mutateAsync({
         id: accountId,
-        data,
+        data: editableData,
       });
       notifySuccess("Cuenta actualizada.");
       router.push("/bookmaker-accounts");
@@ -114,7 +119,10 @@ export default function EditBookmakerAccountPage() {
         showBackButton
         backHref="/bookmaker-accounts"
         backToLabel="Volver a cuentas"
+        balancesReadOnly
       />
+
+      <AccountLedgerSection accountId={account.id} />
     </PageContent>
   );
 }

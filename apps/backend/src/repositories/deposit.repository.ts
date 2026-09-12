@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 
 const depositInclude = {
   user: true,
@@ -163,29 +163,6 @@ export class DepositRepository {
         bookmaker: true,
       },
     });
-  }
-
-  async incrementBookmakerRealBalance(
-    bookmakerAccountId: string,
-    amountDelta: number,
-    tx: Prisma.TransactionClient = prisma
-  ): Promise<number> {
-    if (amountDelta === 0) {
-      return 0;
-    }
-
-    const result = await tx.bookmakerAccount.updateMany({
-      where: {
-        id: bookmakerAccountId,
-      },
-      data: {
-        realBalance: {
-          increment: amountDelta,
-        },
-      },
-    });
-
-    return result.count;
   }
 
   async findContextualParticipationByQualifyCondition(

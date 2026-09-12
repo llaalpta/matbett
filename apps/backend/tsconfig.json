@@ -1,24 +1,7 @@
 {
+  "extends": "../../tsconfig.node-esm.json",
   "compilerOptions": {
-    /* Language and Environment */
-    "target": "ES2022",
-    "lib": ["ES2022"],
-
-    /* Modules */
-    "module": "ESNext",
     "rootDir": "./src",
-    "moduleResolution": "bundler",
-    "paths": {
-      "@/*": ["./src/*"],
-      "@controllers/*": ["./src/controllers/*"],
-      "@services/*": ["./src/services/*"],
-      "@repositories/*": ["./src/repositories/*"],
-      "@middleware/*": ["./src/middleware/*"],
-      "@utils/*": ["./src/utils/*"],
-      "@types/*": ["./src/types/*"],
-      "@validators/*": ["./src/validators/*"],
-      "@routes/*": ["./src/routes/*"]
-    },
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
 
@@ -29,8 +12,6 @@
     "noEmit": false,
 
     /* Interop Constraints */
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
 
     /* Type Checking */
@@ -48,16 +29,10 @@
     "noImplicitThis": true,
     "alwaysStrict": true,
 
-    /* Completeness */
-    "skipLibCheck": true,
-
     /* Experimental */
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "tests", "**/*.spec.ts", "**/*.test.ts"],
-  "ts-node": {
-    "require": ["tsconfig-paths/register"]
-  }
+  "exclude": ["node_modules", "dist", "tests", "**/*.spec.ts", "**/*.test.ts"]
 }

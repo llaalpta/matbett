@@ -28,7 +28,7 @@ export function RelatedEntityEmptyState({
       description={description}
       action={action}
       icon={icon}
-      className={cn("min-h-[112px] px-4 py-5", className)}
+      className={cn("min-h-28 px-4 py-5", className)}
     />
   );
 }

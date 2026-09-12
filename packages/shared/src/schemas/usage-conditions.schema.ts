@@ -10,15 +10,15 @@
 
 import { z } from "zod";
 
-import { BoundedTimeframeSchema } from "./timeframe.schema";
-import { requiredNumber } from "./utils";
+import { BoundedTimeframeSchema } from "./timeframe.schema.js";
+import { requiredNumber } from "./utils.js";
 import {
   OddsRestrictionSchema,
   StakeRestrictionSchema,
   MultipleBetConditionSchema,
   RequiredBetOutcomeSchema,
   BetTextRestrictionsSchema,
-} from "./bet-conditions.schema";
+} from "./bet-conditions.schema.js";
 
 // =============================================
 // FREEBET USAGE CONDITIONS

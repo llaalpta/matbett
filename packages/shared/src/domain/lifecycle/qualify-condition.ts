@@ -5,15 +5,16 @@ import {
   type QualifyConditionStatus,
   type QualifyConditionType,
   type RewardStatus,
-} from "../../options";
+  type CashbackCalculationMethod,
+} from "../../options.js";
 
 import type {
   LifecycleActionPolicy,
   LifecycleReason,
   LifecycleStatusOption,
   LifecycleWarning,
-} from "./types";
-import type { TimeframeEvaluation } from "./timeframe";
+} from "./types.js";
+import type { TimeframeEvaluation } from "./timeframe.js";
 
 export type QualifyConditionParentContext = {
   rewardStatus?: RewardStatus | string;
@@ -45,8 +46,60 @@ export type QualifyConditionLifecyclePolicy = {
   depositEntry: LifecycleActionPolicy;
 };
 
+export type LossesCashbackCalculationInput = {
+  calculationMethod: CashbackCalculationMethod;
+  cashbackPercentage: number;
+  maxCashbackAmount: number;
+  totalStakes: number;
+  totalWinnings: number;
+  totalLosses: number;
+};
+
+export type LossesCashbackCalculationResult = {
+  baseAmount: number;
+  rawCashbackAmount: number;
+  calculatedCashbackAmount: number;
+  appliedMaxLimit: number;
+};
+
 const qcTrackableStatuses = new Set<string>(["PENDING", "QUALIFYING"]);
 type ParentConsistencyReasonTarget = "structure" | "status";
+
+function roundToCents(value: number): number {
+  const epsilon = value >= 0 ? Number.EPSILON : -Number.EPSILON;
+  return Math.round((value + epsilon) * 100) / 100;
+}
+
+export function calculateLossesCashbackAmount({
+  calculationMethod,
+  cashbackPercentage,
+  maxCashbackAmount,
+  totalStakes,
+  totalWinnings,
+  totalLosses,
+}: LossesCashbackCalculationInput): LossesCashbackCalculationResult {
+  const baseAmount =
+    calculationMethod === "NET_LOSS"
+      ? Math.max(totalLosses - totalWinnings, 0)
+      : calculationMethod === "GROSS_LOSS"
+        ? totalLosses
+        : totalStakes;
+  const rawCashbackAmount =
+    Math.max(baseAmount, 0) * (cashbackPercentage / 100);
+  const calculatedCashbackAmount = Math.min(
+    rawCashbackAmount,
+    Math.max(maxCashbackAmount, 0),
+  );
+
+  return {
+    baseAmount: roundToCents(baseAmount),
+    rawCashbackAmount: roundToCents(rawCashbackAmount),
+    calculatedCashbackAmount: roundToCents(calculatedCashbackAmount),
+    appliedMaxLimit: roundToCents(
+      Math.max(rawCashbackAmount - calculatedCashbackAmount, 0),
+    ),
+  };
+}
 
 function dedupeReasons(reasons: LifecycleReason[]): LifecycleReason[] {
   const seen = new Set<string>();

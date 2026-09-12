@@ -77,16 +77,22 @@ export default function RewardListPageContent() {
   );
   const columns = useRewardTableColumns(promotionDataById);
 
-  if (error && !data) {
+  const blockingError =
+    error && !data
+      ? error
+      : promotionsQuery.error && !promotionsQuery.data
+        ? promotionsQuery.error
+        : null;
+
+  if (blockingError) {
     return (
       <CenteredErrorState
-        error={error}
+        error={blockingError}
         fallbackMessage="No se pudieron cargar las recompensas."
         onRetry={() => {
           void refetch();
+          void promotionsQuery.refetch();
         }}
-        backHref="/promotions"
-        backLabel="Volver a promociones"
       />
     );
   }

@@ -17,17 +17,18 @@ import {
 import type { IDepositService } from '@matbett/api';
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '../lib/prisma.js';
 import {
   DepositRepository,
   type DepositQualifyConditionForSync,
-} from '@/repositories/deposit.repository';
+} from '../repositories/deposit.repository.js';
 import {
   toDepositCreateInput,
   toDepositEntity,
   toDepositUpdateInput,
-} from '@/lib/transformers/deposit.transformer';
-import { AppError, BadRequestError } from '@/utils/errors';
+} from '../lib/transformers/deposit.transformer.js';
+import { AppError, BadRequestError } from '../utils/errors.js';
+import { AccountLedgerService } from './account-ledger.service.js';
 
 type QualifyTrackingDepositParticipation = Extract<
   DepositParticipation,
@@ -41,11 +42,23 @@ type DepositTrackingSnapshot = {
   depositId: string;
 };
 
+type DepositLedgerSource = {
+  id: string;
+  userId: string;
+  bookmakerAccountId: string;
+  bookmaker: string;
+  amount: number;
+  date: Date;
+  code: string | null;
+};
+
 export class DepositService implements IDepositService {
   private readonly repository: DepositRepository;
+  private readonly ledgerService: AccountLedgerService;
 
   constructor() {
     this.repository = new DepositRepository();
+    this.ledgerService = new AccountLedgerService();
   }
 
   async list(userId: string, input: DepositListInput): Promise<PaginatedResponse<DepositEntity>> {
@@ -188,14 +201,6 @@ export class DepositService implements IDepositService {
         );
       }
 
-      await this.applyBookmakerBalanceTransition(
-        tx,
-        existing.bookmakerAccountId,
-        existing.amount,
-        nextBookmakerAccount.id,
-        nextAmount
-      );
-
       const updatePayload = toDepositUpdateInput({
         amount: nextAmount,
         date: nextDate,
@@ -207,6 +212,7 @@ export class DepositService implements IDepositService {
       };
 
       const updatedDeposit = await this.repository.update(id, updatePayload, tx);
+      await this.syncDepositLedger(tx, updatedDeposit);
 
       if (contextual && contextualCondition) {
         await this.syncDepositQualifyConditionState(tx, contextualCondition, {
@@ -232,8 +238,6 @@ export class DepositService implements IDepositService {
       const contextual = extractContextParticipation(existingEntity.participations);
       const promotionId = contextual?.promotionId;
 
-      await this.updateBookmakerBalance(tx, existing.bookmakerAccountId, -existing.amount);
-
       if (contextual) {
         const contextualCondition = await this.requireDepositQualifyCondition(
           tx,
@@ -243,6 +247,7 @@ export class DepositService implements IDepositService {
         await this.syncDepositQualifyConditionState(tx, contextualCondition, null);
       }
 
+      await this.ledgerService.replaceSourceMovements(tx, 'DEPOSIT', existing.id, []);
       await this.repository.delete(id, tx);
 
       return DeleteDepositResultSchema.parse({
@@ -262,7 +267,7 @@ export class DepositService implements IDepositService {
       const prismaData = toDepositCreateInput(data, userId, bookmakerAccount);
       const newDeposit = await this.repository.create(prismaData, tx);
 
-      await this.updateBookmakerBalance(tx, newDeposit.bookmakerAccountId, newDeposit.amount);
+      await this.syncDepositLedger(tx, newDeposit);
 
       return toDepositEntity(newDeposit);
     });
@@ -323,7 +328,7 @@ export class DepositService implements IDepositService {
         tx
       );
 
-      await this.updateBookmakerBalance(tx, newDeposit.bookmakerAccountId, newDeposit.amount);
+      await this.syncDepositLedger(tx, newDeposit);
       await this.syncDepositQualifyConditionState(tx, condition, {
         depositId: newDeposit.id,
         amount: newDeposit.amount,
@@ -351,38 +356,6 @@ export class DepositService implements IDepositService {
     }
 
     return bookmakerAccount;
-  }
-
-  private async updateBookmakerBalance(
-    tx: Prisma.TransactionClient,
-    bookmakerAccountId: string,
-    amountDelta: number
-  ) {
-    const updatedCount = await this.repository.incrementBookmakerRealBalance(
-      bookmakerAccountId,
-      amountDelta,
-      tx
-    );
-
-    if (amountDelta !== 0 && updatedCount === 0) {
-      throw new BadRequestError(`Bookmaker account ${bookmakerAccountId} not found.`);
-    }
-  }
-
-  private async applyBookmakerBalanceTransition(
-    tx: Prisma.TransactionClient,
-    currentBookmakerAccountId: string,
-    currentAmount: number,
-    nextBookmakerAccountId: string,
-    nextAmount: number
-  ) {
-    if (currentBookmakerAccountId === nextBookmakerAccountId) {
-      await this.updateBookmakerBalance(tx, currentBookmakerAccountId, nextAmount - currentAmount);
-      return;
-    }
-
-    await this.updateBookmakerBalance(tx, currentBookmakerAccountId, -currentAmount);
-    await this.updateBookmakerBalance(tx, nextBookmakerAccountId, nextAmount);
   }
 
   private async requireDepositQualifyCondition(
@@ -486,6 +459,24 @@ export class DepositService implements IDepositService {
       calculatedRewardValue.value,
       tx
     );
+  }
+
+  private async syncDepositLedger(tx: Prisma.TransactionClient, deposit: DepositLedgerSource) {
+    await this.ledgerService.replaceSourceMovements(tx, 'DEPOSIT', deposit.id, [
+      {
+        userId: deposit.userId,
+        bookmakerAccountId: deposit.bookmakerAccountId,
+        wallet: 'REAL',
+        amount: deposit.amount,
+        sourceType: 'DEPOSIT',
+        sourceId: deposit.id,
+        occurredAt: deposit.date,
+        metadata: {
+          code: deposit.code ?? undefined,
+          bookmaker: deposit.bookmaker,
+        },
+      },
+    ]);
   }
 }
 

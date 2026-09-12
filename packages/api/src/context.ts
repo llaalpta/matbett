@@ -3,6 +3,8 @@
  */
 
 import type {
+  AccountLedgerEntry,
+  AccountLedgerListInput,
   AnchorCatalog,
   AnchorOccurrences,
   AvailablePromotionContexts,
@@ -43,6 +45,10 @@ export interface IBookmakerAccountService {
     input: BookmakerAccountListInput,
   ): Promise<PaginatedResponse<BookmakerAccountEntity>>;
   getById(userId: string, id: string): Promise<BookmakerAccountEntity | null>;
+  listLedgerEntries(
+    userId: string,
+    input: AccountLedgerListInput,
+  ): Promise<PaginatedResponse<AccountLedgerEntry>>;
   create(
     data: BookmakerAccount,
     userId: string,

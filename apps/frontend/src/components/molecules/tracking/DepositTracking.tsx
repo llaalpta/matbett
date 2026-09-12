@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { DepositQualifyConditionServerModel } from "@/types/hooks";
 import {
   formatCurrency,
@@ -50,21 +50,19 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
   }
 
   return (
-    <Card className="border-blue-200 bg-blue-50/50">
+    <Card className="border-border/70 bg-card">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium text-blue-900">
+          <CardTitle className="text-sm font-semibold">
             Seguimiento de depósito
           </CardTitle>
           {tracking?.totalDepositedAmount && (
-            <Badge variant="outline" className="bg-blue-100">
-              Completado
-            </Badge>
+            <StatusBadge tone="success" label="Completado" />
           )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <div className="border-warning bg-warning/10 text-warning-foreground rounded-md border px-3 py-2 text-xs">
           Esta condición admite un único depósito calificatorio. Si te
           equivocaste, edita o elimina ese depósito para registrar uno nuevo.
         </div>
@@ -129,11 +127,9 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
 
         {tracking ? (
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-blue-900">
-              Depósito realizado:
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-md border bg-white p-3">
+            <div className="text-xs font-semibold">Depósito realizado:</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="bg-card rounded-md border p-3">
                 <div className="text-muted-foreground text-xs">
                   ID de depósito
                 </div>
@@ -141,7 +137,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
                   {tracking.qualifyingDepositId || "Sin depósito"}
                 </div>
               </div>
-              <div className="rounded-md border bg-white p-3">
+              <div className="bg-card rounded-md border p-3">
                 <div className="text-muted-foreground text-xs">
                   Importe depositado
                 </div>
@@ -154,7 +150,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
             </div>
 
             {qualifyingDeposit?.code && (
-              <div className="rounded-md border bg-white p-3">
+              <div className="bg-card rounded-md border p-3">
                 <div className="text-muted-foreground text-xs">
                   Código usado
                 </div>
@@ -165,7 +161,7 @@ export function DepositTracking({ conditionServerData }: DepositTrackingProps) {
             )}
 
             {qualifyingDeposit?.depositedAt && (
-              <div className="rounded-md border bg-white p-3">
+              <div className="bg-card rounded-md border p-3">
                 <div className="text-muted-foreground text-xs">
                   Fecha de depósito
                 </div>

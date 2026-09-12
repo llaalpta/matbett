@@ -35,7 +35,11 @@ export default function PromotionListPageContent() {
   });
   const [filters, setFilters] = useState(defaultPromotionFilters);
 
-  const { data: bookmakerAccountsData } = useBookmakerAccounts({
+  const {
+    data: bookmakerAccountsData,
+    error: bookmakerAccountsError,
+    refetch: refetchBookmakerAccounts,
+  } = useBookmakerAccounts({
     pageIndex: 0,
     pageSize: 100,
   });
@@ -72,13 +76,21 @@ export default function PromotionListPageContent() {
   );
   const columns = usePromotionTableColumns(bookmakerAccountLabelById);
 
-  if (error && !data) {
+  const blockingError =
+    error && !data
+      ? error
+      : bookmakerAccountsError && !bookmakerAccountsData
+        ? bookmakerAccountsError
+        : null;
+
+  if (blockingError) {
     return (
       <CenteredErrorState
-        error={error}
+        error={blockingError}
         fallbackMessage="No se pudieron cargar las promociones."
         onRetry={() => {
           void refetch();
+          void refetchBookmakerAccounts();
         }}
       />
     );

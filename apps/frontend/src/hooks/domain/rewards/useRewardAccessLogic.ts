@@ -1,5 +1,9 @@
 import {
+  BonusRolloverUsageTrackingSchema,
+  CasinoSpinsUsageTrackingSchema,
   evaluateTimeframeState,
+  FreeBetUsageConditionsSchema,
+  FreeBetUsageTrackingSchema,
   getRewardLifecyclePolicy,
   type AnchorOccurrences,
   type LifecycleReason,
@@ -27,6 +31,8 @@ type RewardAccessLogicParams = {
     | string;
   usageTimeframe?: unknown;
   promotionTimeframe?: unknown;
+  usageConditions?: unknown;
+  usageTracking?: RewardServerModel["usageTracking"] | null;
   anchorOccurrences?: AnchorOccurrences;
 };
 
@@ -58,6 +64,8 @@ export function useRewardAccessLogic({
   phaseStatus,
   usageTimeframe,
   promotionTimeframe,
+  usageConditions,
+  usageTracking,
   anchorOccurrences,
 }: RewardAccessLogicParams) {
   return useMemo(() => {
@@ -91,6 +99,11 @@ export function useRewardAccessLogic({
       phaseStatus: resolvedPhaseStatus,
       qualifyConditionStatuses,
       usageTimeframeState,
+      usageAvailable: resolveRewardUsageAvailable({
+        rewardType,
+        usageConditions,
+        usageTracking,
+      }),
     });
     const structureLockedReason = joinReasonMessages(
       lifecycle.structureReasons
@@ -131,9 +144,61 @@ export function useRewardAccessLogic({
     qualifyConditionStatuses,
     rewardStatus,
     rewardType,
+    usageConditions,
+    usageTracking,
     usageTimeframe,
   ]);
 }
 
 const joinReasonMessages = (reasons: LifecycleReason[]) =>
   reasons.map((reason) => reason.message).join(" ") || undefined;
+
+function resolveRewardUsageAvailable({
+  rewardType,
+  usageConditions,
+  usageTracking,
+}: Pick<
+  RewardAccessLogicParams,
+  "rewardType" | "usageConditions" | "usageTracking"
+>) {
+  switch (rewardType) {
+    case "FREEBET": {
+      const parsedTracking =
+        FreeBetUsageTrackingSchema.safeParse(usageTracking);
+      const parsedConditions =
+        FreeBetUsageConditionsSchema.safeParse(usageConditions);
+
+      if (!parsedTracking.success || !parsedConditions.success) {
+        return undefined;
+      }
+
+      if (
+        parsedConditions.data.mustUseComplete ||
+        parsedConditions.data.allowMultipleBets === false
+      ) {
+        return (
+          parsedTracking.data.totalUsed === 0 &&
+          parsedTracking.data.remainingBalance > 0
+        );
+      }
+
+      return parsedTracking.data.remainingBalance > 0;
+    }
+    case "BET_BONUS_ROLLOVER": {
+      const parsedTracking =
+        BonusRolloverUsageTrackingSchema.safeParse(usageTracking);
+      return parsedTracking.success
+        ? parsedTracking.data.remainingRollover > 0
+        : undefined;
+    }
+    case "CASINO_SPINS": {
+      const parsedTracking =
+        CasinoSpinsUsageTrackingSchema.safeParse(usageTracking);
+      return parsedTracking.success
+        ? parsedTracking.data.remainingSpins > 0
+        : undefined;
+    }
+    default:
+      return undefined;
+  }
+}

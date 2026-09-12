@@ -80,6 +80,12 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
     ? "border-border/40 bg-muted/10 space-y-2 rounded-md border p-3"
     : "border-border/40 bg-muted/20 space-y-4 rounded-md border p-4";
   const gridDensity = isCompact ? "compact" : "default";
+  const calculatedDateLabelClassName = isCompact
+    ? "text-muted-foreground mb-1 block text-[11px] leading-none font-medium"
+    : "text-muted-foreground mb-1 block text-sm font-medium";
+  const calculatedDateShellClassName = isCompact
+    ? "bg-muted/30 text-muted-foreground flex min-h-8 w-full items-center rounded-md border px-2 py-1.5 text-xs"
+    : "bg-muted/30 text-muted-foreground flex min-h-10 w-full items-center rounded-md border px-3 py-2 text-sm";
 
   // --- RENDER ---
   return (
@@ -209,22 +215,10 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
 
             {/* Campo Informativo (Read-only) */}
             <div>
-              <label
-                className={
-                  isCompact
-                    ? "text-muted-foreground mb-1 block text-[11px] leading-none font-medium"
-                    : "mb-1 block text-sm font-medium text-gray-700"
-                }
-              >
+              <label className={calculatedDateLabelClassName}>
                 Fecha de finalización (calculada)
               </label>
-              <div
-                className={
-                  isCompact
-                    ? "bg-muted/30 text-muted-foreground flex min-h-8 w-full items-center rounded-md border px-2 py-1.5 text-xs"
-                    : "flex min-h-10 w-full items-center rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-700"
-                }
-              >
+              <div className={calculatedDateShellClassName}>
                 {calculatedEndDate ? (
                   calculatedEndDate.toLocaleDateString("es-ES", {
                     year: "numeric",
@@ -234,7 +228,7 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
                     minute: "2-digit",
                   })
                 ) : (
-                  <span className="text-gray-400">
+                  <span className="text-muted-foreground/70">
                     Se calculara automaticamente
                   </span>
                 )}
@@ -244,10 +238,12 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
 
           {/* Info Adicional */}
           {calculatedAnchorDate && (
-            <div className="rounded-md border border-blue-200 bg-blue-50 p-3">
+            <div className="border-border/70 bg-muted/30 rounded-md border p-3">
               <p
                 className={
-                  isCompact ? "text-xs text-blue-700" : "text-sm text-blue-700"
+                  isCompact
+                    ? "text-muted-foreground text-xs"
+                    : "text-muted-foreground text-sm"
                 }
               >
                 <strong>Fecha de referencia:</strong>{" "}
@@ -263,10 +259,8 @@ export function TimeframeForm<T extends FieldValues = PromotionFormData>({
           )}
 
           {dependencyNotice ? (
-            <Alert className="border-amber-300 bg-amber-50/70 text-amber-900">
-              <AlertDescription className="text-amber-900">
-                {dependencyNotice}
-              </AlertDescription>
+            <Alert className="border-warning bg-warning/10 text-warning-foreground">
+              <AlertDescription>{dependencyNotice}</AlertDescription>
             </Alert>
           ) : null}
         </div>

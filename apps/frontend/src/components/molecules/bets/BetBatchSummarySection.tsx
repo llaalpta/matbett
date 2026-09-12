@@ -13,6 +13,8 @@ export function BetBatchSummarySection() {
     shouldShowSummary,
     mainLeg,
     hedge1Leg,
+    hedge2Leg,
+    hedge3Leg,
   } = useBetBatchSummaryLogic();
 
   if (!shouldShowSummary) {
@@ -33,8 +35,11 @@ export function BetBatchSummarySection() {
         {scenarioOutcomeSummary ? (
           <BetBatchScenarioOutcomeTable
             summary={scenarioOutcomeSummary}
+            scenarioId={scenarioId}
             mainLeg={mainLeg}
             hedge1Leg={hedge1Leg}
+            hedge2Leg={hedge2Leg}
+            hedge3Leg={hedge3Leg}
           />
         ) : null}
       </CardContent>

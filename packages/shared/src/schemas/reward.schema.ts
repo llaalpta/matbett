@@ -9,13 +9,13 @@ import {
   ClaimMethodSchema,
   RewardStatusSchema,
   RewardValueTypeSchema,
-} from "./enums";
-import { requiredNumber } from "./utils";
+} from "./enums.js";
+import { requiredNumber } from "./utils.js";
 import {
   QualifyConditionSchema,
   QualifyConditionEntitySchema,
-} from "./qualify-condition.schema";
-import { PaginationInputSchema } from "./pagination.schema";
+} from "./qualify-condition.schema.js";
+import { PaginationInputSchema } from "./pagination.schema.js";
 import {
   FreeBetUsageConditionsSchema,
   BonusRolloverUsageConditionsSchema,
@@ -23,7 +23,7 @@ import {
   CashbackUsageConditionsSchema,
   EnhancedOddsUsageConditionsSchema,
   CasinoSpinsUsageConditionsSchema,
-} from "./usage-conditions.schema";
+} from "./usage-conditions.schema.js";
 import {
   FreeBetUsageTrackingSchema,
   BonusRolloverUsageTrackingSchema,
@@ -31,8 +31,8 @@ import {
   CashbackUsageTrackingSchema,
   EnhancedOddsUsageTrackingSchema,
   CasinoSpinsUsageTrackingSchema,
-} from "./usage-tracking.schema";
-import { FreeBetTypeSpecificFieldsSchema } from "./type-specific-fields.schema";
+} from "./usage-tracking.schema.js";
+import { FreeBetTypeSpecificFieldsSchema } from "./type-specific-fields.schema.js";
 
 // =============================================
 // REUSABLE TIMESTAMP SCHEMAS

@@ -10,7 +10,7 @@ import {
   QualifyConditionEntitySchema,
 } from "@matbett/shared";
 
-import { publicProcedure, router } from "../trpc";
+import { publicProcedure, router } from "../trpc.js";
 
 export const promotionRouter = router({
   list: publicProcedure

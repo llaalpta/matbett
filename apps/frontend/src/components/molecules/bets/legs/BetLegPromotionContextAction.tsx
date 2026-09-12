@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  getLabel,
-  qualifyConditionTypeOptions,
-  rewardTypeOptions,
-} from "@matbett/shared";
-import { CheckCircle2, Gift, Link2, Plus, Target, Trash2 } from "lucide-react";
+import { CheckCircle2, Link2, Plus, Target, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -23,46 +18,16 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useAvailableBetPromotionContexts } from "@/hooks/api/useBets";
 import { useBetPromotionContextAssignment } from "@/hooks/domain/bets/useBetPromotionContextAssignment";
 import { cn } from "@/lib/utils";
-import { formatPhaseContextLabel } from "@/utils/formatters";
+
+import { BetPromotionContextSelectorContent } from "./BetPromotionContextSelectorContent";
 
 type BetLegPromotionContextActionProps = {
   legIndex: number;
   bookmakerAccountId: string | undefined;
 };
-
-function formatRewardSummary(
-  rewards: Array<{ rewardType: string; phaseName: string }>,
-  promotionName: string
-) {
-  return rewards
-    .map((reward) =>
-      [
-        getLabel(rewardTypeOptions, reward.rewardType),
-        formatPhaseContextLabel({
-          phaseName: reward.phaseName,
-          promotionName,
-        }),
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    )
-    .join(", ");
-}
-
-const contextDialogHeadClassName =
-  "text-muted-foreground h-auto px-3 py-2 text-left text-xs font-medium uppercase tracking-[0.04em]";
-const contextDialogCellClassName = "px-3 py-2 align-top";
 
 export function BetLegPromotionContextAction({
   legIndex,
@@ -217,218 +182,22 @@ export function BetLegPromotionContextAction({
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="max-h-[560px] overflow-auto rounded-md border">
-                <Table
-                  containerClassName="overflow-visible"
-                  className="w-full table-fixed text-sm"
-                >
-                  <colgroup>
-                    <col className="w-[170px]" />
-                    <col className="w-[22%]" />
-                    <col className="w-[22%]" />
-                    <col />
-                    <col className="w-[108px]" />
-                  </colgroup>
-                  <TableHeader className="bg-muted/50">
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className={contextDialogHeadClassName}>
-                        Contexto
-                      </TableHead>
-                      <TableHead className={contextDialogHeadClassName}>
-                        Promoción
-                      </TableHead>
-                      <TableHead className={contextDialogHeadClassName}>
-                        Recompensa
-                      </TableHead>
-                      <TableHead className={contextDialogHeadClassName}>
-                        Detalle
-                      </TableHead>
-                      <TableHead
-                        className={cn(contextDialogHeadClassName, "text-right")}
-                      />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {qualifyContexts.map((context) => {
-                      const contextKey = getQualifyContextKey(context);
-                      const isAlreadyLinked = hasContext(contextKey);
-
-                      return (
-                        <TableRow
-                          key={context.qualifyConditionId}
-                          className="border-t"
-                        >
-                          <TableCell className={contextDialogCellClassName}>
-                            <Badge variant="outline">
-                              Condición de calificación
-                            </Badge>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "font-medium"
-                            )}
-                          >
-                            <div
-                              className="min-w-0 truncate"
-                              title={context.promotionName}
-                            >
-                              {context.promotionName}
-                            </div>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-muted-foreground"
-                            )}
-                          >
-                            <div
-                              className="min-w-0 truncate"
-                              title={formatRewardSummary(
-                                context.rewards,
-                                context.promotionName
-                              )}
-                            >
-                              {formatRewardSummary(
-                                context.rewards,
-                                context.promotionName
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-muted-foreground"
-                            )}
-                          >
-                            <div className="text-foreground truncate font-medium">
-                              {getLabel(
-                                qualifyConditionTypeOptions,
-                                context.qualifyConditionType
-                              )}
-                            </div>
-                            <div className="truncate">
-                              {context.description ||
-                                "Sin descripción registrada"}
-                            </div>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-right"
-                            )}
-                          >
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={isAlreadyLinked}
-                              onClick={() => {
-                                addQualifyContextToLeg(legIndex, context);
-                                setIsDialogOpen(false);
-                              }}
-                            >
-                              <Plus className="mr-1 h-3.5 w-3.5" />
-                              {isAlreadyLinked ? "Vinculado" : "Vincular"}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-
-                    {rewardUsageContexts.map((context) => {
-                      const contextKey = getRewardUsageContextKey(context);
-                      const isAlreadyLinked = hasContext(contextKey);
-
-                      return (
-                        <TableRow
-                          key={context.usageTrackingId}
-                          className="border-t"
-                        >
-                          <TableCell className={contextDialogCellClassName}>
-                            <Badge variant="outline">Uso de recompensa</Badge>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "font-medium"
-                            )}
-                          >
-                            <div
-                              className="min-w-0 truncate"
-                              title={context.promotionName}
-                            >
-                              {context.promotionName}
-                            </div>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-muted-foreground"
-                            )}
-                          >
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <Gift className="h-3.5 w-3.5" />
-                              <span className="min-w-0 truncate">
-                                {getLabel(
-                                  rewardTypeOptions,
-                                  context.rewardType
-                                )}{" "}
-                                · {context.rewardValue}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-muted-foreground"
-                            )}
-                          >
-                            <div className="min-w-0 truncate">
-                              {formatPhaseContextLabel({
-                                phaseName: context.phaseName,
-                                promotionName: context.promotionName,
-                              }) ?? "Sin fase"}
-                            </div>
-                          </TableCell>
-                          <TableCell
-                            className={cn(
-                              contextDialogCellClassName,
-                              "text-right"
-                            )}
-                          >
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              disabled={isAlreadyLinked}
-                              onClick={() => {
-                                addRewardUsageContextToLeg(legIndex, context);
-                                setIsDialogOpen(false);
-                              }}
-                            >
-                              <Plus className="mr-1 h-3.5 w-3.5" />
-                              {isAlreadyLinked ? "Vinculado" : "Vincular"}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-
-                    {!hasAvailableContexts ? (
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell
-                          className="text-muted-foreground px-3 py-8 text-center"
-                          colSpan={5}
-                        >
-                          No hay condiciones ni recompensas disponibles para la
-                          cuenta seleccionada en esta apuesta.
-                        </TableCell>
-                      </TableRow>
-                    ) : null}
-                  </TableBody>
-                </Table>
-              </div>
+              <BetPromotionContextSelectorContent
+                qualifyContexts={qualifyContexts}
+                rewardUsageContexts={rewardUsageContexts}
+                hasAvailableContexts={hasAvailableContexts}
+                hasContext={hasContext}
+                getQualifyContextKey={getQualifyContextKey}
+                getRewardUsageContextKey={getRewardUsageContextKey}
+                onSelectQualifyContext={(context) => {
+                  addQualifyContextToLeg(legIndex, context);
+                  setIsDialogOpen(false);
+                }}
+                onSelectRewardUsageContext={(context) => {
+                  addRewardUsageContextToLeg(legIndex, context);
+                  setIsDialogOpen(false);
+                }}
+              />
             </DialogContent>
           </Dialog>
         </div>

@@ -1,7 +1,7 @@
 import type {
   AnchorOccurrences,
   Timeframe,
-} from "../../schemas/timeframe.schema";
+} from "../../schemas/timeframe.schema.js";
 
 export type TimeframeEvaluationState =
   | "before_start"

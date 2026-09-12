@@ -4,11 +4,11 @@ import type {
   QualifyConditionEntity,
   RewardEntity,
   Timeframe,
-} from "../schemas";
+} from "../schemas/index.js";
 import {
   evaluateTimeframeState,
   type TimeframeEvaluation,
-} from "../domain/lifecycle";
+} from "../domain/lifecycle/index.js";
 
 type RewardDeadlineState =
   | "date"
